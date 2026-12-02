@@ -90,6 +90,8 @@ export type ModelRow = {
   id: string;
   label: string;
   maker: string;
+  size?: string;
+  local?: string;
   price_in: number;
   price_out: number;
   correct: number | null;

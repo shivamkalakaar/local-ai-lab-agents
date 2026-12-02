@@ -242,7 +242,7 @@ export function ChatPane({ studio, onOpenSource }: { studio: Studio; onOpenSourc
               ask<span className="text-accent">(</span>anything<span className="text-accent">)</span>
             </div>
             <p className="mt-2 text-muted">
-              Company documents and a 2001 email archive. Every search, read, command and check streams on the right.
+              Company documents and a 2001 email archive. Open trace.log on the right to watch every search, read and command as it happens.
             </p>
             <div className="mt-5 grid gap-2">
               {SUGGESTIONS.map((s, i) => (

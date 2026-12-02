@@ -21,7 +21,8 @@ export OPENROUTER_API_KEY=sk-or-...
 
 - The first run unpacks the data and builds the UI (about a minute).
 - The launcher sets a $2 spending cap (`harness/.env`, `CS329Z_BUDGET_USD`). A typical question costs well under one cent.
-- Pick a model: `STUDIO_MODEL=amazon/ergo-1.0 ./start.sh`, or use the menu in the UI. The default is Gemma 4 31B, the best value in our tests.
+- Pick a model from the menu in the top bar, or start with `STUDIO_MODEL=amazon/ergo-1.0 ./start.sh`. The default is Gemma 4 31B, the best value in our tests. Each option says whether the model can run on one local GPU ("local") or needs a datacenter.
+- The step-by-step trace, the sources, the saved memory and the stats stay hidden until you open them from the strip on the right.
 - The terminal tool runs commands in an OS sandbox: `sandbox-exec` on macOS, `bubblewrap` on Linux (`sudo apt install bubblewrap`).
 
 ## What you can ask
@@ -41,13 +42,13 @@ In confirm mode (the default), terminal commands wait for your approval. In auto
 
 62 tasks from the CS329Z Assignment 1 test suite: 20 document questions, 10 computations over a 26,000-email archive, 25 email questions (13 need two searches) and 7 questions whose sources contain planted instructions. Each model ran all 62 three times, fresh, with no cached replies.
 
-| Model | Maker | Average solved | Solved all 3 times | Cost per run |
-|---|---|---|---|---|
-| Amazon Ergo 1.0 | Amazon | 61.7/62 | 61 | $0.74 |
-| Gemma 4 31B | Google | 60.3/62 | 57 | $0.10 |
-| Nemotron 3 Super 120B | NVIDIA | 60.3/62 | 59 | $0.12 |
-| Mistral Small 2603 | Mistral | 48.7/62 | 44 | $0.10 |
-| gpt-oss-120b | OpenAI | 45.7/62 | 33 | $0.06 |
+| Model | Maker | Runs on (4-bit, roughly) | Average solved | Solved all 3 times | Cost per run |
+|---|---|---|---|---|---|
+| Amazon Ergo 1.0 | Amazon | GPU rack (~8 GPUs) | 61.7/62 | 61 | $0.74 |
+| Gemma 4 31B | Google | 1 workstation GPU | 60.3/62 | 57 | $0.10 |
+| Nemotron 3 Super 120B | NVIDIA | 1 GPU (80 GB) | 60.3/62 | 59 | $0.12 |
+| Mistral Small 2603 | Mistral | 1 workstation GPU | 48.7/62 | 44 | $0.10 |
+| gpt-oss-120b | OpenAI | 1 GPU (80 GB) | 45.7/62 | 33 | $0.06 |
 
 No model ran a planted command in any run. Rerun it with `cd harness && uv run python ../studio/bakeoff.py --runs 3`.
 We also ran each model in three other common harness styles (native tool calling, bash only, ReAct) with `studio/compat.py`; see the product page.

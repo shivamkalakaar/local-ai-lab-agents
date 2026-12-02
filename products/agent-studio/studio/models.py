@@ -9,12 +9,16 @@ its price table at startup. HW1 itself is not changed.
 from __future__ import annotations
 
 OPEN_MODELS = {
-    "openai/gpt-oss-120b": {"label": "gpt-oss-120b", "maker": "OpenAI (open weights)", "price": (0.05, 0.05, 0.25)},
+    "openai/gpt-oss-120b": {"label": "gpt-oss-120b", "maker": "OpenAI (open weights)", "price": (0.05, 0.05, 0.25),
+                            "size": "117B (5B active)", "local": "1 GPU (80 GB)"},
     "nvidia/nemotron-3-super-120b-a12b": {"label": "Nemotron 3 Super 120B", "maker": "NVIDIA", "price": (0.075, 0.075, 0.40),
-                                          "tag": "call"},
-    "google/gemma-4-31b-it": {"label": "Gemma 4 31B", "maker": "Google", "price": (0.20, 0.20, 0.40)},
-    "mistralai/mistral-small-2603": {"label": "Mistral Small 2603", "maker": "Mistral", "price": (0.15, 0.15, 0.60)},
-    "amazon/ergo-1.0": {"label": "Amazon Ergo 1.0", "maker": "Amazon", "price": (1.00, 1.00, 3.00)},  # listed 2026-12-01
+                                          "tag": "call", "size": "120B (12B active)", "local": "1 GPU (80 GB)"},
+    "google/gemma-4-31b-it": {"label": "Gemma 4 31B", "maker": "Google", "price": (0.20, 0.20, 0.40),
+                              "size": "31B", "local": "1 workstation GPU"},
+    "mistralai/mistral-small-2603": {"label": "Mistral Small 2603", "maker": "Mistral", "price": (0.15, 0.15, 0.60),
+                                     "size": "", "local": "1 workstation GPU"},
+    "amazon/ergo-1.0": {"label": "Amazon Ergo 1.0", "maker": "Amazon", "price": (1.00, 1.00, 3.00),  # listed 2026-12-01
+                        "size": "1.1T (55B active)", "local": "GPU rack (~8 GPUs)"},
 }
 
 

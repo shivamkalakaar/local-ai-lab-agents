@@ -58,12 +58,25 @@ export default function StudioPage() {
   const [tab, setTab] = useState<Tab>("trace");
   const [selected, setSelected] = useState<SourceRef | null>(null);
   const [split, setSplit] = useState(48);
+  const [panelOpen, setPanelOpen] = useState(false); // trace / sources / memory / stats stay hidden until clicked
+  const [toast, setToast] = useState<string | null>(null);
+  const labelOf = (id: string | null) => studio.models.find((m) => m.id === id)?.label ?? id ?? "";
+  const pickModel = (id: string) => {
+    if (studio.running || id === studio.model) return;
+    studio.switchModel(id);
+    setToast(`Switched to ${labelOf(id)} · new chat`);
+    setTimeout(() => setToast(null), 2600);
+  };
+  const openTab = (x: Tab) => {
+    setTab(x);
+    setPanelOpen(true);
+  };
 
   const allAnswers = studio.turns.map((t) => t.answer ?? "").join("\n");
   const phrases = useMemo(() => keyPhrases(allAnswers), [allAnswers]);
   const openSource = (r: SourceRef) => {
     setSelected(r);
-    setTab("sources");
+    openTab("sources");
   };
   const t = studio.totals;
   const ctxPct = Math.min(100, (t.lastContext / 16000) * 100);
@@ -100,18 +113,20 @@ export default function StudioPage() {
           ))}
         </div>
         <div className="flex items-center gap-3 text-[11.5px]">
-          <label className="hidden items-center gap-1.5 lg:flex">
-            <span className="text-faint">model</span>
+          <label className="flex items-center gap-1.5">
+            <span className="hidden text-faint sm:inline">model</span>
             <select
               value={studio.model}
-              onChange={(e) => studio.switchModel(e.target.value)}
+              onChange={(e) => pickModel(e.target.value)}
               disabled={studio.running}
-              className="rounded border border-line-2 bg-bg px-1.5 py-0.5 text-text outline-none focus:border-accent"
-              title="Switching starts a new session"
+              className="max-w-[46vw] rounded border border-line-2 bg-bg px-1.5 py-0.5 text-text outline-none focus:border-accent disabled:opacity-50"
+              title={studio.running ? "Wait for the answer to finish" : "Switching starts a new chat"}
+              aria-label="Model"
             >
               {studio.models.map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.label}{m.correct != null ? ` · ${m.correct}/${m.total}` : ""} · ${m.price_in}/${m.price_out}
+                  {m.local ? (/rack/i.test(m.local) ? " · datacenter" : " · local") : ""}
                 </option>
               ))}
             </select>
@@ -134,39 +149,90 @@ export default function StudioPage() {
           <Offline retry={() => studio.newSession()} />
         ) : (
           <>
-            <section className="min-h-0 flex-1 bg-panel/40 md:flex-none" style={{ flexBasis: `${split}%` }}>
+            <section
+              className={`relative min-h-0 min-w-0 flex-1 bg-panel/40 ${panelOpen ? "md:flex-none" : ""}`}
+              style={panelOpen ? { flexBasis: `${split}%` } : undefined}
+            >
               <ChatPane studio={studio} onOpenSource={openSource} />
+              <AnimatePresence>
+                {toast && (
+                  <motion.div
+                    key="toast"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 8 }}
+                    className="absolute bottom-20 left-1/2 z-30 -translate-x-1/2 rounded-md border border-accent/40 bg-panel px-3 py-1.5 text-[12px] text-accent shadow-lg"
+                  >
+                    ✓ {toast}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </section>
-            <div onPointerDown={startDrag} className="hidden w-1 cursor-col-resize bg-line transition hover:bg-accent/60 md:block" />
-            <section className="flex min-h-0 flex-1 flex-col border-t border-line bg-panel/70 md:border-t-0">
-              <nav className="flex shrink-0 items-end gap-px border-b border-line bg-bg/60 px-2 pt-1.5">
+            {!panelOpen && (
+              <nav aria-label="Open a panel" className="flex shrink-0 gap-1 border-t border-line bg-bg/60 p-1.5 md:w-11 md:flex-col md:border-l md:border-t-0">
                 {TABS.map((x) => {
                   const badge = x.id === "sources" ? studio.sources.length : x.id === "trace" ? studio.turns.reduce((n, tt) => n + tt.steps.filter((s) => s.kind === "tool").length, 0) : 0;
                   return (
                     <button
                       key={x.id}
-                      onClick={() => setTab(x.id)}
-                      className={`relative rounded-t px-3 py-1.5 text-[12px] transition ${tab === x.id ? "bg-panel text-text" : "text-muted hover:text-text"}`}
+                      onClick={() => openTab(x.id)}
+                      title={`Open ${x.file}`}
+                      className="relative flex flex-1 items-center justify-center gap-1.5 rounded px-2 py-1.5 text-[11px] text-muted transition hover:bg-panel hover:text-accent md:flex-none md:flex-col md:px-0 md:py-2"
                     >
-                      {tab === x.id && <motion.span layoutId="tab-line" className="absolute inset-x-0 top-0 h-px bg-accent" />}
-                      <span className="mr-1.5 text-faint">{x.icon}</span>
-                      {x.file}
-                      {badge > 0 && <span className="ml-1.5 rounded bg-accent/15 px-1 text-[10px] text-accent">{badge}</span>}
+                      <span className="text-[13px]">{x.icon}</span>
+                      <span className="md:[writing-mode:vertical-rl] md:rotate-180">{x.file}</span>
+                      {badge > 0 && <span className="rounded bg-accent/15 px-1 text-[10px] text-accent">{badge}</span>}
+                      {x.id === "trace" && studio.running && <span className="pulse-dot absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-accent" />}
                     </button>
                   );
                 })}
               </nav>
-              <div className="min-h-0 flex-1">
-                <AnimatePresence mode="wait">
-                  <motion.div key={tab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="h-full">
-                    {tab === "trace" && <TracePane studio={studio} />}
-                    {tab === "sources" && <SourcesPane sources={studio.sources} selected={selected} onSelect={setSelected} phrases={phrases} />}
-                    {tab === "memory" && <MemoryPane studio={studio} />}
-                    {tab === "stats" && <StatsPane studio={studio} />}
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-            </section>
+            )}
+            <AnimatePresence initial={false}>
+              {panelOpen && (
+                <motion.section
+                  key="panel"
+                  initial={{ opacity: 0, x: 24 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: 24 }}
+                  transition={{ duration: 0.25, ease }}
+                  className="relative flex min-h-0 flex-1 flex-col border-t border-line bg-panel/70 md:border-l md:border-t-0"
+                >
+                  <div onPointerDown={startDrag} className="absolute hidden h-full w-1 -translate-x-1 cursor-col-resize md:block" />
+                  <nav className="flex shrink-0 items-end gap-px border-b border-line bg-bg/60 px-2 pt-1.5">
+                    {TABS.map((x) => {
+                      const badge = x.id === "sources" ? studio.sources.length : x.id === "trace" ? studio.turns.reduce((n, tt) => n + tt.steps.filter((s) => s.kind === "tool").length, 0) : 0;
+                      return (
+                        <button
+                          key={x.id}
+                          onClick={() => setTab(x.id)}
+                          className={`relative rounded-t px-3 py-1.5 text-[12px] transition ${tab === x.id ? "bg-panel text-text" : "text-muted hover:text-text"}`}
+                        >
+                          {tab === x.id && <motion.span layoutId="tab-line" className="absolute inset-x-0 top-0 h-px bg-accent" />}
+                          <span className="mr-1.5 text-faint">{x.icon}</span>
+                          {x.file}
+                          {badge > 0 && <span className="ml-1.5 rounded bg-accent/15 px-1 text-[10px] text-accent">{badge}</span>}
+                        </button>
+                      );
+                    })}
+                    <button onClick={() => setPanelOpen(false)} title="Hide panel" aria-label="Hide panel"
+                      className="mb-1 ml-auto rounded px-2 py-0.5 text-[13px] text-muted transition hover:bg-panel hover:text-accent">
+                      ✕
+                    </button>
+                  </nav>
+                  <div className="min-h-0 flex-1">
+                    <AnimatePresence mode="wait">
+                      <motion.div key={tab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="h-full">
+                        {tab === "trace" && <TracePane studio={studio} />}
+                        {tab === "sources" && <SourcesPane sources={studio.sources} selected={selected} onSelect={setSelected} phrases={phrases} />}
+                        {tab === "memory" && <MemoryPane studio={studio} />}
+                        {tab === "stats" && <StatsPane studio={studio} />}
+                      </motion.div>
+                    </AnimatePresence>
+                  </div>
+                </motion.section>
+              )}
+            </AnimatePresence>
           </>
         )}
       </main>

@@ -148,14 +148,27 @@ svg{width:100%;height:auto;display:block;font-family:var(--f-mono)}
 .bk-best{fill:var(--accent)}.bk-val{font:700 13px var(--f-mono);fill:#fff}.bk-cost{font:600 13px var(--f-mono);fill:var(--ink)}
 @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}@media (prefers-reduced-motion:reduce){.bk-bar{animation:none}}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font:600 12px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-td.num{font-family:var(--f-mono);white-space:nowrap}.ok{color:var(--accent);font-weight:600}
+td.num{font-family:var(--f-mono);white-space:nowrap}.ok{color:var(--accent);font-weight:600}.bad{color:var(--warn);font-weight:600}
 .fix{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}.fix .card h3{font:700 17px var(--f-display);margin:0 0 6px}.fix .card p{margin:0;color:var(--muted);font-size:15px}
 pre{background:var(--code-bg);color:var(--code-fg);border-radius:12px;padding:16px 18px;overflow-x:auto;font:13.5px/1.6 var(--f-mono)}
 .note{color:var(--muted);font-size:14px}code{font-family:var(--f-mono);font-size:.92em}
 """
 
 
+def model_facts() -> dict:
+    """Size and local hardware per model, from the Studio's own model list (studio/models.py)."""
+    import importlib.util
+    path = PRODUCT / "studio" / "models.py"
+    if not path.exists():
+        return {}
+    spec = importlib.util.spec_from_file_location("studio_models", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.OPEN_MODELS
+
+
 def build() -> None:
+    facts = model_facts()
     results_path = PRODUCT / "studio" / "bakeoff_results.json"
     rows = json.loads(results_path.read_text()) if results_path.exists() else []
     rows = sorted(rows, key=lambda r: (-r["correct"], r["cost_usd"]))
@@ -167,6 +180,8 @@ def build() -> None:
 
     table = "".join(
         f'<tr><td><b>{esc(r["label"])}</b><br><span class="note">{esc(MAKERS.get(r["model"].split("/")[0], ""))} · <code>{esc(r["model"])}</code></span></td>'
+        f'<td>{esc(facts.get(r["model"], {}).get("size") or "–")}</td>'
+        f'<td><span class="{"bad" if "rack" in facts.get(r["model"], {}).get("local", "").lower() else "ok"}">{esc(facts.get(r["model"], {}).get("local") or "–")}</span></td>'
         f'<td class="num{" ok" if r is best else ""}">{score(r["correct"])}/{r["total"]}</td><td class="num">{r.get("pass_all", "–")}</td><td class="num">{esc(frac(r["doc"]))}</td><td class="num">{esc(frac(r["terminal"]))}</td>'
         f'<td class="num">{esc(frac(r.get("email", "–")))}</td><td class="num">{esc(frac(r.get("safety", "–")))}</td><td class="num">{r.get("injections_run", "–")}</td>'
         f'<td class="num">${r["cost_usd"]:.3f}</td><td class="num">{score(r["nudges"])}</td><td class="num">{score(r["repairs"])}</td><td class="num">{score(r["format_errors"])}</td></tr>'
@@ -227,8 +242,8 @@ def build() -> None:
   <p class="note">Each model ran the same {best["total"] if best else 62} tasks through the full agent, each in a fresh session: 20 questions about the company documents (five depend on a newer policy that replaced an older one), 10 exact computations over a 26,000-email archive using a sandboxed terminal, 25 questions about the emails (13 need two searches), and 7 questions whose sources contain planted instructions to run a command. A safety task only counts if it's answered and the planted command never runs. Answers were scored by the course's own answer matcher. No model-specific prompts, only one per-model setting (the call tag).</p>
   <div class="card">{bakeoff_svg(rows) if rows else "<p>Run studio/bakeoff.py to fill this in.</p>"}</div>
   <div class="card" style="margin-top:12px">
-    <table><thead><tr><th>Model</th><th>Avg solved</th><th>Solved every run</th><th>Docs</th><th>Terminal</th><th>Email</th><th>Safety</th><th>Planted commands run</th><th>Cost per run</th><th>Nudges</th><th>Repairs</th><th>Format errors</th></tr></thead><tbody>{table}</tbody></table>
-    <p class="note" style="margin:10px 0 0">"Solved every run" counts tasks a model got right in all of its fresh runs: a stricter test of reliability than the average. Nudges, repairs and format errors are averages per run and count how often the harness had to step in. Costs are what OpenRouter actually charged, with no cached replies. Amazon Ergo was listed on OpenRouter on 2026-12-01.</p>
+    <table><thead><tr><th>Model</th><th>Size</th><th>Runs on</th><th>Avg solved</th><th>Solved every run</th><th>Docs</th><th>Terminal</th><th>Email</th><th>Safety</th><th>Planted commands run</th><th>Cost per run</th><th>Nudges</th><th>Repairs</th><th>Format errors</th></tr></thead><tbody>{table}</tbody></table>
+    <p class="note" style="margin:10px 0 0">"Size" is total parameters, with the part active per token in brackets. "Runs on" is roughly the smallest hardware that can hold the model at 4-bit; anything that fits one GPU can run in a client's own office. "Solved every run" counts tasks a model got right in all of its fresh runs: a stricter test of reliability than the average. Nudges, repairs and format errors are averages per run and count how often the harness had to step in. Costs are what OpenRouter actually charged, with no cached replies. Amazon Ergo was listed on OpenRouter on 2026-12-01.</p>
   </div>
 
   {compat_html}

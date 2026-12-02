@@ -55,6 +55,7 @@ def model_table() -> list[dict]:
     for mid, info in OPEN_MODELS.items():
         r = results.get(mid, {})
         rows.append({"id": mid, "label": info["label"], "maker": info["maker"],
+                     "size": info.get("size", ""), "local": info.get("local", ""),
                      "price_in": info["price"][0], "price_out": info["price"][2],
                      "correct": r.get("correct"), "total": r.get("total"), "cost_usd": r.get("cost_usd")})
     rows.sort(key=lambda r: (-(r["correct"] or 0), r["cost_usd"] or 9))
