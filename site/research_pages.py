@@ -12,10 +12,10 @@ import markdown
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = [
-    ("harness-research.md", "harness.html", "How good agent harnesses work",
-     "What we learned from reading the source code of Pi, Codex CLI, Gemini CLI, OpenHands, mini-swe-agent and more."),
+    ("harness-research.md", "harness.html", "Inside an agent harness",
+     "How Pi, Codex CLI, Gemini CLI and other agents handle tool calls, long outputs and user permissions."),
     ("playbook.md", "playbook.html", "12 rules for building agents",
-     "The lessons of Stanford CS329Z (Engineering AI Agents), in plain words."),
+     "Design choices from Stanford CS329Z, from writing the first test to deciding whether a model needs fine-tuning."),
 ]
 
 CSS = """

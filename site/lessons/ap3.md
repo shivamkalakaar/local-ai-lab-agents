@@ -1,12 +1,12 @@
 ---
-summary: How a Stanford team made a model strong at hard math with distillation, GRPO and reranking, and which step mattered most.
+summary: Trace a math model’s gains through distillation, GRPO training and reranking. Compare how much each stage added on the reported benchmark.
 minutes: 16
 source: CS329A past project · Enhancing Mathematical Reasoning
 slides: https://cs329a.stanford.edu/winter2025projects/enhancing.pdf
 ---
 
 ## Learning objective
-- Build the three-stage reasoning recipe in miniature (distill, RL, rerank), know which stage gives the most, and read the reported numbers with care.
+- Rebuild the three stages on a small scale and use the study’s ablations to attribute changes in accuracy and token use.
 
 # The problem and why it matters
 
@@ -368,7 +368,7 @@ def format_reward(completions, **kwargs):
 
 ## Check your understanding
 **Q: Which stage gave the biggest gain in the ablation?**
-A: Distillation, from 50.0% to 72.1%. GRPO and reranking added smaller gains.
+A: In the reported ablation, distillation raised accuracy from 50.0% to 72.1%. GRPO and reranking added smaller gains.
 
 **Q: What did GRPO mainly buy?**
 A: Token efficiency: from 31,764 to 5,048 tokens per problem, plus +4.6 points.
@@ -391,4 +391,4 @@ A: Raising the context window from 8,192 to 16,384 tokens, so hard answers were 
 ## Try it in Colab
 - Build the distillation file; count rejected answers, including right answers with a wrong step.
 - Compare the five pickers; look at the gap between first sample and oracle.
-- On a GPU, set `RUN_LONG = True` and watch GRPO raise the tiny model's mean reward.
+- On a GPU, set `RUN_LONG = True` and compare the small model’s mean reward before and after GRPO training.

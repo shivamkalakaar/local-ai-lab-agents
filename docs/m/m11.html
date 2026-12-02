@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Optimization: prompts, then weights · Agent Engineering School</title>
-<meta name="description" content="When to optimize an AI system, and how: tune prompts (GEPA, MIPROv2), then weights (SFT, GRPO, on-policy distillation), or let agents optimize.">
+<meta name="description" content="Compare prompt optimization, fine-tuning and reinforcement learning. Use GEPA to revise a local model’s prompt from feedback on its mistakes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -230,7 +230,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="m7.html" data-mod-link="m7"><span class="n">07</span>Frameworks and harnesses</a></li>
     <li><a href="m8.html" data-mod-link="m8"><span class="n">08</span>Memory</a></li>
     <li><a href="m9.html" data-mod-link="m9"><span class="n">09</span>Multi-agent systems</a></li>
-    <li class="part">Make it good</li>
+    <li class="part">Evaluation and reliability</li>
     <li><a href="m10.html" data-mod-link="m10"><span class="n">10</span>Evaluation</a></li>
     <li><a href="m11.html" data-mod-link="m11" aria-current="page" style="background:var(--accent-soft);font-weight:600"><span class="n">11</span>Optimization</a></li>
     <li><a href="m12.html" data-mod-link="m12"><span class="n">12</span>Data and flywheels</a></li>
@@ -242,7 +242,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="p1.html" data-mod-link="p1"><span class="n">P1</span>Build your own harness</a></li>
     <li><a href="p2.html" data-mod-link="p2"><span class="n">P2</span>Build an eval task</a></li>
     <li class="part">Part 2 · Self-improving agents</li>
-    <li><a href="part2-lessons.html" data-mod-link="part2-lessons"><span class="n">★</span>What this means</a></li>
+    <li><a href="part2-lessons.html" data-mod-link="part2-lessons"><span class="n">★</span>Learning from feedback</a></li>
     <li><a href="a01.html" data-mod-link="a01"><span class="n">A01</span>Test-time compute scaling</a></li>
     <li><a href="a02.html" data-mod-link="a02"><span class="n">A02</span>Robust verification</a></li>
     <li><a href="a03.html" data-mod-link="a03"><span class="n">A03</span>Learning from feedback with tools and code</a></li>
@@ -262,8 +262,8 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="ap5.html" data-mod-link="ap5"><span class="n">AP5</span>ARCHON Augmented</a></li>
     <li><a href="glossary.html" data-mod-link="glossary"><span class="n">··</span>Glossary</a></li>
   </ol>
-</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Module 11</span></div><section class="mod" id="m11" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Module 11</div><h2>Optimization: prompts, then weights</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/11_optimization_gepa.ipynb">Open in Colab</a><button class="done-btn" data-done="m11" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>30 min read</span><span>Slides first, then the deeper material</span></div><p class="lesson-summary">When to optimize an AI system, and how: tune prompts (GEPA, MIPROv2), then weights (SFT, GRPO, on-policy distillation), or let agents optimize.</p><article class="lesson"><p class="deck-src">Based on CS329Z Lecture 9 · Optimization · <a href="https://web.stanford.edu/class/cs329z/slides/lecture09.pdf" target="_blank" rel="noopener">original slides (PDF)</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (85 slides)</b><ol><li><a href="#sec-1">Conditions for optimization</a> <span>6 slides</span></li><li><a href="#sec-2">Context optimization</a> <span>26 slides</span></li><li><a href="#sec-3">Weight optimization</a> <span>29 slides</span></li><li><a href="#sec-4">Optimization with agents</a> <span>9 slides</span></li><li><a href="#sec-5">Which strategy to use</a> <span>6 slides</span></li><li><a href="#sec-6">How this applies to us</a> <span>7 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/85</span></div><ul>
-<li>Know when optimization pays off, how the main prompt and weight methods work, and which one to pick. Then improve a small local model's prompt with GEPA.</li>
+</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Module 11</span></div><section class="mod" id="m11" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Module 11</div><h2>Optimization: prompts, then weights</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/11_optimization_gepa.ipynb">Open in Colab</a><button class="done-btn" data-done="m11" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>30 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">Compare prompt optimization, fine-tuning and reinforcement learning. Use GEPA to revise a local model’s prompt from feedback on its mistakes.</p><article class="lesson"><p class="deck-src">Based on CS329Z Lecture 9 · Optimization · <a href="https://web.stanford.edu/class/cs329z/slides/lecture09.pdf" target="_blank" rel="noopener">original slides (PDF)</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (85 slides)</b><ol><li><a href="#sec-1">Conditions for optimization</a> <span>6 slides</span></li><li><a href="#sec-2">Context optimization</a> <span>26 slides</span></li><li><a href="#sec-3">Weight optimization</a> <span>29 slides</span></li><li><a href="#sec-4">Optimization with agents</a> <span>9 slides</span></li><li><a href="#sec-5">Which strategy to use</a> <span>6 slides</span></li><li><a href="#sec-6">How this applies to us</a> <span>7 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/85</span></div><ul>
+<li>Choose between changing the prompt and training the model, then test a GEPA-generated prompt on held-out examples.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Lecture overview</h3><span class="slide-no">2/85</span></div><ul>
 <li>Conditions for optimization: what you need before you start.</li>
 <li>Context optimization: better prompts and examples.</li>
@@ -293,7 +293,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>B wins. Nobody would guess that by hand.</li>
+<li>Prompt B scored higher in this experiment.</li>
 <li>Small wording changes move the score by points. A search can find wording people would not.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The idea of optimization</h3><span class="slide-no">4/85</span></div><ul>
 <li>Optimization: you state your intent through <strong>data and evals</strong>, and a method improves the system to match.</li>
@@ -1190,7 +1190,7 @@ print(advantages.round(2), &quot;&lt;- raise the probability of the positive one
 </ul>
 </li>
 <li>Minimize it: the student moves toward what the teacher would say, on the student's own path.</li>
-<li>Needs the teacher's probability for every token. So the teacher must be a model you can run (open weights).</li>
+<li>This method needs the teacher’s probabilities for tokens chosen by the student. Running an open-weight teacher gives access to those probabilities.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>On-policy distillation example</h3><span class="slide-no">60/85</span></div><ul>
 <li>Ice-cube puzzle: "Beth places four whole ice cubes in a frying pan ... while it was frying a crispy egg ... how many whole ice cubes can be found in the pan at the end of the third minute?"</li>
 <li>The student answers "4 + 5 + 11 = 20", final "C. 20".</li>
@@ -1560,7 +1560,7 @@ print(f&quot;held-out test: {before:.0%} -&gt; {after:.0%}&quot;)
 <li>No client contract leaves the building: student and reflection model both run locally.</li>
 <li>The result is text: read it, version it (<code>renewal_terms_gepa.json</code>), roll it back.</li>
 <li>A tuned small model is faster and cheaper to run in-house than a big one.</li>
-<li>On-policy distillation needs per-token teacher scores. A local open-weight teacher gives them; closed APIs don't.</li>
+<li>On-policy distillation needs per-token teacher scores. A locally hosted teacher lets you compute them directly.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The ladder for the firm</h3><span class="slide-no">84/85</span></div><ol>
 <li>Prompt optimization (GEPA): cheap; tells you if you need training at all.</li>
 <li>SFT on a local teacher's outputs that pass our checker (rejection sampling).</li>
@@ -1580,7 +1580,7 @@ print(f&quot;held-out test: {before:.0%} -&gt; {after:.0%}&quot;)
 
 <details><summary>What does GRPO remove compared to PPO, and what replaces it?</summary><p>It removes the value model. The baseline comes from the group: each answer&#x27;s reward minus the group mean, divided by the group std.</p></details>
 
-<details><summary>Why does on-policy distillation need an open-weight teacher?</summary><p>It needs the teacher&#x27;s probability for every token the student wrote. Closed APIs don&#x27;t return those.</p></details>
+<details><summary>What information does the teacher need to expose for this method?</summary><p>The training code needs the teacher’s score for each token the student chose, given the preceding text. An interface that returns only a completed answer cannot supply those scores.</p></details>
 
 <details><summary>In the Qwen3 report, how did on-policy distillation compare to RL?</summary><p>Higher scores (74.4% vs 67.6% on AIME&#x27;24) with 1,800 vs 17,920 GPU hours.</p></details>
 
@@ -1589,11 +1589,11 @@ print(f&quot;held-out test: {before:.0%} -&gt; {after:.0%}&quot;)
 <li>Read the printed instructions: that text is the whole change.</li>
 <li>Run the GRPO cell and check which answers get positive advantages.</li>
 <li>Solutions (off by default): budget 150, and vague feedback.</li>
-</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Key terms, papers, evidence, the full notebook code and worked solutions.</p>
+</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Read the notebook one cell at a time and explore the references below.</p>
   
   <p class="src">Lecture 9 · GEPA · MIPROv2 · DeepSeekMath (GRPO) · Thinking Machines, on-policy distillation · BetterTogether · FireAct</p>
-  <p class="big">Improve prompts first; it's fast and cheap. Move to weights when prompts plateau on a small model. On-policy distillation from an open teacher is the most compute-efficient way to make a small model good at one task.</p>
-  <div class="terms"><h4>Key terms</h4><dl><div><dt>Prompt optimization</dt><dd>Automatically improving instructions and examples against a metric without changing weights.<span class="from">Source: Opsahl-Ong et al., &quot;MIPROv2&quot;, EMNLP (2024)</span></dd></div><div><dt>GEPA</dt><dd>Reflective prompt evolution: a model reads failures and their text feedback, proposes better instructions, and keeps a Pareto set of candidates. Beat GRPO with far fewer rollouts.<span class="from">Source: Agrawal et al., &quot;GEPA&quot;, ICLR (2026)</span></dd></div><div><dt>SFT</dt><dd>Supervised fine-tuning: train the model on example inputs and the outputs you want.<span class="from">Source: Lecture 9</span></dd></div><div><dt>GRPO</dt><dd>Group Relative Policy Optimization: sample a group of answers per prompt, score them, and push toward those above the group average. No value model needed.<span class="from">Source: Shao et al., &quot;DeepSeekMath&quot; (2024)</span></dd></div><div><dt>On-policy distillation</dt><dd>The student generates; a teacher scores every token (reverse KL). Dense feedback at a fraction of RL&#x27;s cost; needs teacher log-probabilities.<span class="from">Source: Thinking Machines (2025); Lecture 9</span></dd></div><div><dt>Rollout</dt><dd>One full attempt by the system on one input, used to compute a score or a training signal.<span class="from">Source: Lecture 9</span></dd></div></dl></div>
+  <p class="big">Start by testing prompt changes. If gains level off, compare fine-tuning on verified answers with distillation on the student’s own attempts.</p>
+  <div class="terms"><h4>Key terms</h4><dl><div><dt>Prompt optimization</dt><dd>Automatically improving instructions and examples against a metric without changing weights.<span class="from">Source: Opsahl-Ong et al., &quot;MIPROv2&quot;, EMNLP (2024)</span></dd></div><div><dt>GEPA</dt><dd>Reflective prompt evolution: a model reads failures and their text feedback, proposes better instructions, and keeps a Pareto set of candidates. Beat GRPO with far fewer rollouts.<span class="from">Source: Agrawal et al., &quot;GEPA&quot;, ICLR (2026)</span></dd></div><div><dt>SFT</dt><dd>Supervised fine-tuning: train the model on example inputs and the outputs you want.<span class="from">Source: Lecture 9</span></dd></div><div><dt>GRPO</dt><dd>Group Relative Policy Optimization: sample a group of answers per prompt, score them, and push toward those above the group average. No value model needed.<span class="from">Source: Shao et al., &quot;DeepSeekMath&quot; (2024)</span></dd></div><div><dt>On-policy distillation</dt><dd>The student generates a response and learns from the teacher’s token probabilities on that response. This provides feedback throughout generation.<span class="from">Source: Thinking Machines (2025); Lecture 9</span></dd></div><div><dt>Rollout</dt><dd>One full attempt by the system on one input, used to compute a score or a training signal.<span class="from">Source: Lecture 9</span></dd></div></dl></div>
   <h3>The ladder</h3>
   <ol>
     <li><b>Prompt optimization</b> (GEPA, MIPROv2). Hundreds to a few thousand runs. Tells you whether you need training at all.</li>
@@ -1609,7 +1609,7 @@ print(f&quot;held-out test: {before:.0%} -&gt; {after:.0%}&quot;)
   </div>
 
 
-<div class="nbhead"><h4>The code, cell by cell</h4><p>Everything below is exactly what runs in <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/11_optimization_gepa.ipynb" target="_blank" rel="noopener">11_optimization_gepa.ipynb</a>, in the same order. The notebook starts with the shared setup cell (shown in Module 00), then these cells.</p></div>
+<div class="nbhead"><h4>Notebook walkthrough</h4><p>Follow the cells in <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/11_optimization_gepa.ipynb" target="_blank" rel="noopener">11_optimization_gepa.ipynb</a>, in order. Start with the shared setup cell (shown in Module 00), then run the cells below.</p></div>
 <div class="code"><div class="cap"><span class="cell">11_optimization_gepa.ipynb · cell 2</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">import random, re
 import dspy
 from lal.data import contract, sections, labels, ids
@@ -1706,7 +1706,7 @@ if RUN_VAGUE:
   </ul></div>
   <div class="check"><h4>Check yourself</h4>
     <details><summary>Our 12B local model gets 70% on clause extraction. What do we try first?</summary><p>GEPA prompt optimization with a big model reflecting on its mistakes, using a metric that returns text feedback. Only if it plateaus, build an SFT set by rejection sampling from a teacher.</p></details>
-    <details><summary>Why does on-policy distillation favor open-weight teachers?</summary><p>It needs the teacher's probability for every token the student wrote. Closed APIs don't return those, so you need a teacher you can run.</p></details>
+    <details><summary>Why does on-policy distillation favor open-weight teachers?</summary><p>This method needs the teacher’s probabilities for tokens chosen by the student. Running the teacher yourself gives you access to those scores.</p></details>
   </div>
 </div></section><nav class="pager"><a class="prev" href="m10.html"><small>← Previous</small>Evaluation</a><a class="next" href="m12.html"><small>Next →</small>Data and flywheels</a></nav></main></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>

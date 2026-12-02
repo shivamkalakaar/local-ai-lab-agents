@@ -1,12 +1,12 @@
 ---
-summary: How a Stanford team added a planner and web search to a pipeline of model calls, and why search helps only when it finds the right pages.
+summary: Add planning and web search to a pipeline of model calls. Test each addition separately and inspect the pages the search returns.
 minutes: 13
 source: CS329A past project · ARCHON Augmented
 slides: https://cs329a.stanford.edu/winter2025projects/archon.pdf
 ---
 
 ## Learning objective
-- Build a plan → search → generate → critique → fuse → verify pipeline, ablate each block on your own data, and spot when a comparison isn't fair.
+- Track a question through planning, search, drafting, critique and verification. Remove one step at a time and compare the results.
 
 # The problem and why it matters
 
@@ -289,7 +289,7 @@ question → Planner (plan + search queries) → Web search (BM25) → 3 Generat
 - Run search over the firm's own documents, on the firm's machine.
 - No pages leave the building; no web noise.
 
-## Decoys are the real risk
+## How irrelevant search results affect an answer
 | Search finds the right page | Search finds a look-alike |
 |---|---|
 | "Acme Holdings MSA: liability cap 12 months of fees" | "Acme Holdings UK MSA: cap 24 months" |
@@ -305,13 +305,13 @@ question → Planner (plan + search queries) → Web search (BM25) → 3 Generat
 ## Common mistakes
 - Assuming search always helps → check what it returns; on HLE it hurt.
 - Adding blocks without testing → the Expander helped in one setup and hurt in another; ablate.
-- Reading tiny gaps as wins → four questions out of 453 is noise.
+- A difference of four questions out of 453 calls for an uncertainty estimate before ranking the systems.
 - Changing two things at once → swap one block or one model per ablation.
 - Ignoring cost → 7 calls per question; compare with the 2-call setup.
 
 ## Check your understanding
 **Q: Why did web search hurt on Humanity's Last Exam?**
-A: The results were often off-topic or cluttered. That confused the models instead of helping.
+A: The search returned off-topic pages, adding text to the prompt without supplying the evidence the question required.
 
 **Q: What does the Planner add to the pipeline?**
 A: It rephrases the question and writes a plan and search queries. Every later block uses that plan.

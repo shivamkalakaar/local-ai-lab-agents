@@ -21,16 +21,16 @@ TEAM = [
 ]
 
 PRINCIPLES = [
-    ("Open Source AI Models", "Everything we build uses openly licensed models and is released as open source, open to inspect and modify."),
-    ("Local Hardware", "Our tools run entirely on hardware you own, from laptops to community servers, with no cloud subscription and no data leaving the device."),
-    ("Open Models That Keep Improving", "We build on open models and post-train them on your approved work, so agents get better over time."),
+    ("Open-weight models", "We publish our code so you can inspect how each agent runs. We use models whose weights you can download."),
+    ("Local hardware", "The school notebooks let you run the model and its tools on your own machine. Agent Studio runs its tools locally and sends model requests through OpenRouter."),
+    ("Learning from corrections", "A correction you approve can become a training example. We test the updated model on separate examples to see whether it improved."),
 ]
 
 STACK = [
     ("Hardware", "We pick and set up the machines you own, from a laptop to a small server."),
-    ("Open models", "Open-weight models, chosen for your task by testing several on the same work."),
-    ("Agents", "Ready agents that run on our own harness, the code that drives the model. They look things up and check their answers."),
-    ("Training", "Your approved corrections become training data, so the models improve over time."),
+    ("Open models", "We give several open-weight models the same tasks and compare their answers."),
+    ("Agents", "We write the code that lets a model call tools, read the results and check an answer against its sources."),
+    ("Training", "We use approved corrections to fine-tune models for tasks people repeat."),
 ]
 
 CSS = """
@@ -118,8 +118,8 @@ def build() -> None:
   <p class="eyebrow">Stanford University</p>
   <h1>The Local AI Lab</h1>
   <p class="tag">Own Your AI Stack</p>
-  <p class="lede">A Stanford student lab building the full stack to run AI on your own computers: hardware, tuned open models, ready agents, and training that keeps them improving. Strong AI for the private work that cloud AI can't touch.</p>
-  <div class="btns"><a class="btn p" href="products/agent-studio.html">See Product 1: Agent Studio</a><a class="btn" href="school/">Start learning</a><a class="btn" href="#try">Try it</a></div>
+  <p class="lede">We’re Stanford students studying how to run AI on hardware you own. We build agents, test open-weight models on the same tasks, and publish the code and results.</p>
+  <div class="btns"><a class="btn p" href="products/agent-studio.html">Explore Agent Studio</a><a class="btn" href="school/">Start learning</a><a class="btn" href="#try">Try it</a></div>
 </div></header>
 
 <section id="stack"><div class="w">
@@ -130,13 +130,13 @@ def build() -> None:
 
 <section id="products"><div class="w">
   <p class="eyebrow">Products</p><h2>What we've shipped</h2>
-  <p class="sub">We number products as we launch them. Each one is open source and comes with a page that shows how well it works.</p>
+  <p class="sub">Each product page includes the source code, the tasks we tested and the results.</p>
   <div class="card prod reveal">
     <div class="txt">
       <span class="pill live">Product 1 · live</span>
       <h3 style="font-size:30px">Agent Studio</h3>
-      <p>An AI agent on open-weight models with a harness we wrote ourselves. You ask about company policies or a 26,000-email archive and watch each step as it runs. Every answer points to its source.</p>
-      <div class="stats"><div><b>{best_line}</b><span>tasks solved by {best_name}</span></div><div><b>{len(rows)}</b><span>open models tested</span></div><div><b>287</b><span>tests passing</span></div></div>
+      <p>Ask about a company policy or search an archive of 26,000 emails. You can follow each tool call and open the passage the agent used. The tools run on your computer, and OpenRouter handles model inference.</p>
+      <div class="stats"><div><b>{best_line}</b><span>tasks solved per run by {best_name}, on average</span></div><div><b>{len(rows)}</b><span>open models tested</span></div><div><b>287</b><span>offline course tests passed</span></div></div>
       <div class="btns" style="margin-top:0"><a class="btn p" href="products/agent-studio.html">Product page</a><a class="btn" href="{REPO}/tree/main/products/agent-studio">Code</a></div>
     </div>
     <div class="shot"><img src="products/img/agent-studio.png" alt="Agent Studio: the chat on the left and every step the agent takes on the right" loading="lazy"></div>
@@ -155,8 +155,8 @@ def build() -> None:
 <section id="school"><div class="w school">
   <div class="reveal">
     <p class="eyebrow">Agent Engineering School</p><h2>Learn to build agents that run on your own computer</h2>
-    <p class="sub">A free course in Colab notebooks that follows Stanford's CS329Z and CS329A. Each lesson is a short set of slides, then code you can run on a free GPU.</p>
-    <div class="stats"><div><b>16</b><span>modules, from a first model call to a contract-review agent</span></div><div><b>2</b><span>build-it-yourself projects</span></div><div><b>11</b><span>lessons on self-improving agents</span></div><div><b>5</b><span>past student projects, rebuilt small</span></div></div>
+    <p class="sub">Study agent engineering through slide decks and Python notebooks based on Stanford’s CS329Z and CS329A. Run the examples in Colab or on your own machine.</p>
+    <div class="stats"><div><b>16</b><span>modules, from a first model call to a contract-review agent</span></div><div><b>2</b><span>build-it-yourself projects</span></div><div><b>11</b><span>lessons on self-improving agents</span></div><div><b>5</b><span>small-scale versions of student projects</span></div></div>
     <div class="btns" style="margin-top:0"><a class="btn p" href="school/">Start learning</a><a class="btn" href="m/m1.html">Lesson 1: what an agent is</a></div>
   </div>
   <div class="collage reveal">
@@ -167,18 +167,18 @@ def build() -> None:
 </div></section>
 
 <section id="try"><div class="w">
-  <p class="eyebrow">Try it</p><h2>Things you can try today</h2>
+  <p class="eyebrow">Try it</p><h2>Demos, notebooks and research</h2>
   <div class="grid g3" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
-    <a class="card reveal" href="products/agent-studio.html"><span class="pill">Coming soon</span><h3>Live demo</h3><p>Ask Agent Studio a question in your browser, with nothing to install. Until then, run it on your laptop with one command.</p></a>
+    <a class="card reveal" href="products/agent-studio.html"><span class="pill">Coming soon</span><h3>Live demo</h3><p>A hosted demo is planned. Today you can download Agent Studio and run the app on your laptop.</p></a>
     <a class="card reveal" href="school/"><span class="pill">Free</span><h3>Colab notebooks</h3><p>16 notebooks and 2 projects that run an open model on Colab's free GPU. No API keys.</p></a>
-    <a class="card reveal" href="products/agent-studio.html#bake-off"><span class="pill">Results</span><h3>Model bake-off</h3><p>Open models from five labs on the same harness and the same 62 tasks, with the cost of each.</p></a>
-    <a class="card reveal" href="research/harness.html"><span class="pill">Read</span><h3>How good harnesses work</h3><p>What we learned from reading the code of Pi, Codex CLI, Gemini CLI, OpenHands and more.</p></a>
+    <a class="card reveal" href="products/agent-studio.html#bake-off"><span class="pill">Results</span><h3>Model bake-off</h3><p>See how five open-weight models scored on the same 62 tasks and what each run cost.</p></a>
+    <a class="card reveal" href="research/harness.html"><span class="pill">Read</span><h3>Inside an agent harness</h3><p>What we learned from reading the code of Pi, Codex CLI, Gemini CLI, OpenHands and more.</p></a>
     <a class="card reveal" href="research/playbook.html"><span class="pill">Read</span><h3>12 rules for building agents</h3><p>The lessons from Stanford CS329Z, in plain words, with the evidence behind each one.</p></a>
   </div>
 </div></section>
 
 <section id="principles"><div class="w">
-  <p class="eyebrow">Principles</p><h2>Our Principles</h2>
+  <p class="eyebrow">Principles</p><h2>Our principles</h2>
   <div class="pr">{principles}</div>
 </div></section>
 
@@ -199,7 +199,7 @@ def build() -> None:
 
     page = ("<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
             "<title>The Local AI Lab · Own Your AI Stack</title>\n"
-            "<meta name=\"description\" content=\"A Stanford student lab building the full stack to run AI on your own computers: hardware, open models, agents and training.\">\n"
+            "<meta name=\"description\" content=\"A Stanford student lab building agents for local hardware. Explore our open-weight model benchmarks, source code and hands-on course.\">\n"
             "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n"
             "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Inter:wght@400;500;600&display=swap\">\n"
             f"<style>{CSS}</style>\n</head>\n<body>{body}\n</body>\n</html>\n")

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>What this means for building agents · Agent Engineering School</title>
-<meta name="description" content="The big idea of CS329A: an agent gets better only as fast as you can check its work automatically. Almost every paper below is a way to use a checker: to pick the best answer, to give…">
+<title>How agents learn from feedback · Agent Engineering School</title>
+<meta name="description" content="How can you tell which of a model’s answers to keep? The CS329A readings compare tests, learned verifiers and expert judgments, then use that feedback to guide search or training.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -230,7 +230,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="m7.html" data-mod-link="m7"><span class="n">07</span>Frameworks and harnesses</a></li>
     <li><a href="m8.html" data-mod-link="m8"><span class="n">08</span>Memory</a></li>
     <li><a href="m9.html" data-mod-link="m9"><span class="n">09</span>Multi-agent systems</a></li>
-    <li class="part">Make it good</li>
+    <li class="part">Evaluation and reliability</li>
     <li><a href="m10.html" data-mod-link="m10"><span class="n">10</span>Evaluation</a></li>
     <li><a href="m11.html" data-mod-link="m11"><span class="n">11</span>Optimization</a></li>
     <li><a href="m12.html" data-mod-link="m12"><span class="n">12</span>Data and flywheels</a></li>
@@ -242,7 +242,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="p1.html" data-mod-link="p1"><span class="n">P1</span>Build your own harness</a></li>
     <li><a href="p2.html" data-mod-link="p2"><span class="n">P2</span>Build an eval task</a></li>
     <li class="part">Part 2 · Self-improving agents</li>
-    <li><a href="part2-lessons.html" data-mod-link="part2-lessons" aria-current="page" style="background:var(--accent-soft);font-weight:600"><span class="n">★</span>What this means</a></li>
+    <li><a href="part2-lessons.html" data-mod-link="part2-lessons" aria-current="page" style="background:var(--accent-soft);font-weight:600"><span class="n">★</span>Learning from feedback</a></li>
     <li><a href="a01.html" data-mod-link="a01"><span class="n">A01</span>Test-time compute scaling</a></li>
     <li><a href="a02.html" data-mod-link="a02"><span class="n">A02</span>Robust verification</a></li>
     <li><a href="a03.html" data-mod-link="a03"><span class="n">A03</span>Learning from feedback with tools and code</a></li>
@@ -262,18 +262,18 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="ap5.html" data-mod-link="ap5"><span class="n">AP5</span>ARCHON Augmented</a></li>
     <li><a href="glossary.html" data-mod-link="glossary"><span class="n">··</span>Glossary</a></li>
   </ol>
-</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Part 2 · Start here</span></div><section class="mod" id="part2-lessons" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Part 2 · Start here</div><h2>What this means for building agents</h2></div></div>
+</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Part 2 · Start here</span></div><section class="mod" id="part2-lessons" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Part 2 · Start here</div><h2>How agents learn from feedback</h2></div></div>
   
-  <p class="big"><b>The big idea of CS329A:</b> an agent gets better only as fast as you can check its work automatically. Almost every paper below is a way to use a checker: to pick the best answer, to give feedback, to search, or to train.</p>
+  <p class="big">How can you tell which of a model’s answers to keep? The CS329A readings compare tests, learned verifiers and expert judgments, then use that feedback to guide search or training.</p>
   <ol>
-    <li><b>More tries plus a good checker can beat a bigger model.</b> The chance that at least one of many samples is right keeps rising as you sample more, roughly following a power law. The hard part is picking the right answer: with a checker you capture the gain, while majority vote flattens early (Brown et al., <i>Large Language Monkeys</i>; module A01).</li>
-    <li><b>Weak checkers, combined, make a strong one.</b> Several imperfect checks, such as a model judge, answer agreement and simple rules, can be weighted into one reliable verifier (<i>Weaver</i>; module A02). Contract review needs exactly this: quote checks + rule checks + a judge.</li>
-    <li><b>Feedback from running code is the best teacher.</b> Train or loop on real test results, and pick among many attempts by running tests (<i>RLEF</i>, <i>CodeMonkeys</i>; modules A03 and A08).</li>
-    <li><b>Searching for better designs beats hand-designing them, but only with an automatic score.</b> AlphaEvolve, ADAS and the AI Scientist all propose, score automatically, keep the best and repeat. If the score has a loophole, the search will find it (module A06 shows a cheat winning once a validity check is removed).</li>
-    <li><b>Reinforcement learning on checkable rewards is now cheap enough to use.</b> GRPO and DAPO's fixes make it practical on small models; module A05 trains a 360M model on a free Colab GPU.</li>
-    <li><b>Measure how long a task an agent can finish, not just whether it's right.</b> METR's "time horizon" is the length of task an AI can complete half the time, and it has been roughly doubling every seven months. GDPval grades AI work on real paid tasks against expert work (module A10).</li>
+    <li><b>Generating a correct answer and finding it are separate problems.</b> Sampling more candidates increases the chance of finding a solution. The selected answer improves only if the selection method can recognize it. In <i>Large Language Monkeys</i>, majority voting leveled off while correct solutions continued to appear (A01).</li>
+    <li><b>Check different kinds of mistakes separately.</b> Weaver combines imperfect signals into a verifier (A02). For a contract review, code can check whether a quote exists and a rule was applied correctly. A reviewer can judge whether the quote supports the finding.</li>
+    <li><b>Run the proposed fix.</b> A test failure gives the model specific feedback for its next attempt. Tests can also help select among competing patches (<i>RLEF</i> and <i>CodeMonkeys</i>, A03 and A08).</li>
+    <li><b>Test what the score rewards.</b> AlphaEvolve, ADAS and the AI Scientist evaluate proposed changes and retain promising ones. In the A06 notebook, removing a validity check lets an invalid candidate win.</li>
+    <li><b>Try reinforcement learning on a task you can grade.</b> A05 compares GRPO and DAPO and includes a small GRPO experiment with a 360-million-parameter model.</li>
+    <li><b>Give the score a human reference point.</b> METR’s 50% time horizon estimates the time a human expert takes on tasks an agent completes with 50% probability. GDPval asks experts to compare AI and human work on professional tasks (A10).</li>
   </ol>
-  <div class="thesis"><b>For Local AI Lab:</b> the moat isn't the model. It's the <b>checkers and tests we build for each customer's repeated task.</b> Once a task has an automatic score, every technique in this part (sample and select, combined verifiers, search, RL on small models) can keep improving a local model on that task, cheaply. The pitch: <i>we turn your repeated work into a scored task, and the model on your own computers keeps getting better at it.</i></div>
+  <div class="thesis">In the contract notebooks, start with a known issue, its clause and the expected finding. That gives you a way to compare a new prompt, a different model or another round of training on the same review task.</div>
 </section><nav class="pager"><a class="prev" href="p2.html"><small>← Previous</small>Build an eval task, then test agents on it</a><a class="next" href="a01.html"><small>Next →</small>Test-time compute scaling</a></nav></main></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>

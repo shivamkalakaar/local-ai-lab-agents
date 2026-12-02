@@ -15,6 +15,7 @@ PRODUCT = ROOT / "products" / "agent-studio"
 OUT = ROOT / "docs" / "products" / "agent-studio.html"
 REPO = "https://github.com/shivamkalakaar/local-ai-lab-agents"
 SRC = f"{REPO}/tree/main/products/agent-studio"
+RESULTS = f"{REPO}/blob/main/products/agent-studio/studio"
 
 MAKERS = {"openai": "OpenAI", "nvidia": "NVIDIA", "google": "Google", "mistralai": "Mistral", "amazon": "Amazon"}
 
@@ -61,19 +62,19 @@ def architecture_svg() -> str:
     parts = [
         '<svg viewBox="0 0 980 470" class="arch" role="img" aria-labelledby="arch-t arch-d">',
         '<title id="arch-t">How the Agent Studio harness works</title>',
-        '<desc id="arch-d">A request goes from the web UI to the agent loop, which keeps the context small, parses tool calls, '
-        'repairs and nudges the model, checks answers, passes every action through guardrails, and calls tools. '
-        'An open-weight model is called through one plain chat API.</desc>',
+        '<desc id="arch-d">The browser sends a question to the harness. The model replies with an answer or a tool request. '
+        'The harness checks permissions, runs the tool and sends its result back to the model. '
+        'The browser shows each step as it happens.</desc>',
         '<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
         '<path d="M0,0 L10,5 L0,10 z" class="ar-head"/></marker></defs>',
-        box(10, 40, 160, 120, "Studio UI", ["chat + live steps", "approve / deny", "sources, memory", "cost per call"], "ui"),
-        box(250, 20, 440, 230, "Agent loop (our harness)", [], "loop"),
-        box(270, 62, 196, 82, "Context", ["budget per call", "mask old results", "summary as last resort"]),
-        box(476, 62, 196, 82, "Call protocol", ["one call per reply", "tolerant parser", "per-model call tag"]),
-        box(270, 154, 196, 82, "Self-correction", ["nudge 'I'll check…'", "repair repeated calls", "errors fed back"]),
-        box(476, 154, 196, 82, "Answer checker", ["facts vs. evidence", "code check first", "side model if unsure"]),
-        box(760, 40, 200, 120, "Open model", ["gpt-oss · Nemotron", "Gemma · Mistral", "plain chat API", "no tool-calling API"], "model"),
-        box(250, 290, 440, 70, "Guardrails", ["deny rules · copied-command check · approval · OS sandbox"], "guard"),
+        box(10, 40, 160, 120, "Studio in browser", ["ask a question", "approve a command", "inspect sources", "see cost per call"], "ui"),
+        box(250, 20, 440, 230, "Python harness", [], "loop"),
+        box(270, 62, 196, 82, "Model context", ["set a token budget", "shorten old results", "summarize if needed"]),
+        box(476, 62, 196, 82, "Tool requests", ["parse JSON arguments", "check the tool name", "one call per reply"]),
+        box(270, 154, 196, 82, "Retries", ["ask for a missing call", "merge identical calls", "explain format errors"]),
+        box(476, 154, 196, 82, "Answer checks", ["match numbers and IDs", "consult model if needed", "request one revision"]),
+        box(760, 40, 200, 120, "Open-weight model", ["via OpenRouter", "receives text", "returns an answer", "or a tool request"], "model"),
+        box(250, 290, 440, 70, "Permission checks", ["Check rules and request approval when required", "Run permitted commands in the OS sandbox"], "guard"),
         box(10, 400, 950, 56, "Tools", ["search_docs · read_doc · search_emails · read_email · email_qa · daily_digest · run_terminal · remember · recall · ask_user"], "tools"),
         arrow(170, 100, 248, 100, "request"),
         arrow(690, 100, 758, 100, "messages"),
@@ -94,8 +95,8 @@ def bakeoff_svg(rows: list[dict]) -> str:
     usable = w - left - right
     h = top + len(rows) * (bar_h + gap) + 40
     out = [f'<svg viewBox="0 0 {w} {h}" class="bake" role="img" aria-labelledby="bk-t bk-d">',
-           '<title id="bk-t">Bake-off: tasks solved per open model</title>',
-           '<desc id="bk-d">' + esc("; ".join(f"{r['label']}: {r['correct']} of {r['total']}, ${r['cost_usd']:.3f}" for r in rows)) + "</desc>"]
+           '<title id="bk-t">Average tasks solved and cost per benchmark run</title>',
+           '<desc id="bk-d">' + esc(". ".join(f"{r['label']} averaged {r['correct']} of {r['total']} tasks at ${r['cost_usd']:.3f} per run" for r in rows)) + ".</desc>"]
     for t in range(0, total + 1, 5):
         x = left + usable * t / total
         out.append(f'<line x1="{x}" y1="{top - 14}" x2="{x}" y2="{h - 30}" class="bk-grid"/>'
@@ -110,12 +111,12 @@ def bakeoff_svg(rows: list[dict]) -> str:
                    f'<rect x="{left}" y="{y}" width="{usable}" height="{bar_h}" rx="6" class="bk-track"/>'
                    f'<rect x="{left}" y="{y}" width="{bw:.1f}" height="{bar_h}" rx="6" class="bk-bar{best}" style="--d:{i * 120}ms"/>'
                    f'<text x="{left + bw - 10:.1f}" y="{y + 22}" class="bk-val" text-anchor="end">{score(r["correct"])}/{r["total"]}</text>'
-                   f'<text x="{w - right + 14}" y="{y + 15}" class="bk-cost">${r["cost_usd"]:.2f}/run'
-                   + (f' · {r["pass_all"]} every run' if runs_of(r) > 1 else "") + '</text>'
+                   f'<text x="{w - right + 14}" y="{y + 15}" class="bk-cost">${r["cost_usd"]:.3f}/run'
+                   + (f' · {r["pass_all"]} passed all {runs_of(r)}' if runs_of(r) > 1 else "") + '</text>'
                    f'<text x="{w - right + 14}" y="{y + 31}" class="bk-maker">docs {frac(r["doc"])} · terminal {frac(r["terminal"])}</text>')
     k = runs_of(rows[0]) if rows else 1
-    label = f"average tasks solved over {k} fresh runs (of {total})" if k > 1 else f"tasks solved (of {total})"
-    out.append(f'<text x="{left}" y="{h - 8}" class="bk-axis">{label} · same harness, same tasks, same answer checker</text></svg>')
+    label = f"Tasks solved out of {total}, averaged over {k} runs" if k > 1 else f"Tasks solved out of {total}"
+    out.append(f'<text x="{left}" y="{h - 8}" class="bk-axis">{label}</text></svg>')
     return "".join(out)
 
 
@@ -174,6 +175,12 @@ def build() -> None:
     rows = sorted(rows, key=lambda r: (-r["correct"], r["cost_usd"]))
     best = rows[0] if rows else None
     total_cost = sum(r["cost_usd"] * runs_of(r) for r in rows)
+    task_attempts = sum(row["total"] * runs_of(row) for row in rows)
+    score_example = ""
+    if best and best.get("run_scores") and runs_of(best) > 1:
+        scores = ", ".join(str(value) for value in best["run_scores"])
+        score_example = (f' {esc(best["label"])} scored {scores} in successive runs. '
+                         f'It solved {best["pass_all"]} of the same tasks every time.')
     compat_path = PRODUCT / "studio" / "compat_results.json"
     compat = json.loads(compat_path.read_text()) if compat_path.exists() else None
     shot = (OUT.parent / "img" / "agent-studio.png").exists()
@@ -190,7 +197,7 @@ def build() -> None:
 
     compat_html = ""
     if compat:
-        names = {"ours": "Our harness", "native": "Native tool calling", "bash": "Bash only", "react": "ReAct text"}
+        names = {"ours": "Studio harness", "native": "Native tool calling", "bash": "Bash only", "react": "ReAct text"}
         hs = [h for h in ("ours", "native", "bash", "react") if any(h in c for c in compat["table"].values())]
         order = [r["model"] for r in rows if r["model"] in compat["table"]] + [m for m in compat["table"] if m not in {r["model"] for r in rows}]
         label = {r["model"]: r["label"] for r in rows}
@@ -205,92 +212,106 @@ def build() -> None:
             for m in order)
         n_tasks = len(compat.get("tasks", []))
         compat_html = (
-            '<h2 id="harnesses">Does it work in other harnesses?</h2>'
-            f'<p class="note">The same models and the same tools, driven four different ways, on {n_tasks} of the tasks '
-            '(document, terminal and email questions). <b>Native tool calling</b> is the provider\'s built-in tool API, which '
-            'most frameworks use. <b>Bash only</b> gives the model nothing but a terminal, like mini-swe-agent. <b>ReAct text</b> '
-            'uses "Action:" and "Action Input:" lines. The other three are plain loops with none of our repairs or checks.</p>'
+            '<h2 id="harnesses">How does the choice of harness affect the score?</h2>'
+            f'<p>Each model attempted the same {n_tasks} document, email and terminal questions once in each setup. '
+            'Studio reads tool requests from chat replies and can repair them. The other three setups use simpler loops '
+            'without Studio’s call repairs or final answer check.</p>'
+            '<ul><li><b>Native tool calling.</b> The provider’s API returns the tool name and arguments as structured data.</li>'
+            '<li><b>Bash only.</b> The model uses shell commands for every task, including searches.</li>'
+            '<li><b>ReAct text.</b> The model writes the tool name on an <code>Action:</code> line and its arguments '
+            'on an <code>Action Input:</code> line. It sees the result before choosing the next action.</li></ul>'
             '<div class="card"><table><thead><tr><th>Model</th>' + "".join(f"<th>{names[h]}</th>" for h in hs)
             + f'</tr></thead><tbody>{body_rows}</tbody></table>'
-            '<p class="note" style="margin:10px 0 0">Each cell: tasks solved, and the cost of those runs. One fresh run per cell.</p></div>')
+            f'<p class="note" style="margin:10px 0 0">Each cell shows the score and total model cost for those {n_tasks} questions. '
+            f'The setups differ in tool access and error recovery as well as syntax. <a href="{RESULTS}/compat_results.json">See individual results (JSON)</a>.</p></div>')
 
     body = f"""
 <div class="wrap">
   <div class="top"><a href="../index.html">← The Local AI Lab</a><a href="{SRC}">Source on GitHub ↗</a></div>
   <p class="eyebrow">Local AI Lab · Product 1</p>
   <h1>Agent Studio</h1>
-  <p class="lede">An AI agent on <b>open-weight models</b>. We wrote the code around the model ourselves (people call it the harness): no agent framework and no tool-calling API, only a plain chat call. You can watch each step as it happens, on your own machine.</p>
-  <div class="btns"><a class="btn primary" href="#quick-start">Run it locally →</a><a class="btn" href="{SRC}">View the code</a><a class="btn" href="#bake-off">See the bake-off</a></div>
+  <p class="lede">Ask a question about a company policy or an email thread and watch the agent look up the answer. The app and its tools run on your computer. It calls an open-weight language model through OpenRouter.</p>
+  <div class="btns"><a class="btn primary" href="#quick-start">Run it locally →</a><a class="btn" href="{SRC}">View the code</a><a class="btn" href="#bake-off">Compare the models</a></div>
   <div class="facts">
-    <div class="fact"><b>{score(best["correct"]) if best else "–"}/{best["total"] if best else "–"}</b><span>tasks solved on average by the best open model ({esc(best["label"]) if best else "–"}){f", over {runs_of(best)} fresh runs" if best and runs_of(best) > 1 else ""}</span></div>
-    <div class="fact"><b>{len(rows)}</b><span>open models from {", ".join(sorted({MAKERS.get(r["model"].split("/")[0], "") for r in rows}))}, same harness</span></div>
-    <div class="fact"><b>${total_cost:.2f}</b><span>total cost of the whole bake-off ({sum(r["total"] for r in rows)} task runs)</span></div>
-    <div class="fact"><b>287/287</b><span>offline tests passing (Stanford CS329Z HW1 suite)</span></div>
+    <div class="fact"><b>{score(best["correct"]) if best else "–"}/{best["total"] if best else "–"}</b><span>average score for {esc(best["label"]) if best else "the top model"}{f" across {runs_of(best)} runs" if best and runs_of(best) > 1 else ""}</span></div>
+    <div class="fact"><b>{len(rows)}</b><span>open-weight models tested with the same tools</span></div>
+    <div class="fact"><b>${total_cost:.2f}</b><span>model cost across {task_attempts:,} scored task attempts</span></div>
+    <div class="fact"><b>287/287</b><span>offline tests passed in the Stanford CS329Z assignment suite</span></div>
   </div>
-  {'<img class="shot" src="img/agent-studio.png" alt="Agent Studio: chat on the left, live trace of every model call and tool call on the right">' if shot else ''}
-  <p class="note" style="margin-top:8px">Left: the conversation. Right: the live trace, with every model call (and how full its context is), every tool call and its result. Shown here on Gemma 4 31B.</p>
+  {'<img class="shot" src="img/agent-studio.png" alt="A chat beside its live trace of model calls and tool results.">' if shot else ''}
+  <p class="note" style="margin-top:8px">This chat uses Gemma 4 31B. Open the trace on the right to see how much context each model call used, which tools the agent called, and what they returned.</p>
 
-  <h2>How the harness works</h2>
-  <p class="note">The model only ever sees text and writes text. Everything that makes it reliable lives in the harness: what goes into each call, how replies are parsed, how mistakes are caught, and what is allowed to run.</p>
+  <h2>How the model uses a tool</h2>
+  <p>The <b>harness</b> is the Python code that runs the conversation and the tools. Suppose you ask how many vacation days you can carry over. The model can reply with a tool name such as <code>search_docs</code> and a search query in JSON. The harness reads the request, checks permissions, runs the search and sends the results back as text. The model can then open a policy or answer the question. This loop uses a plain chat API.</p>
   <div class="card">{architecture_svg()}</div>
 
-  <h2>Every answer points to its source</h2>
-  <p class="note">Click a source chip under an answer and the document opens in an editor-style viewer: the passages the agent found are marked in the margin, and the facts from the answer are highlighted in the text. Here the agent found the newer announcement that replaced the old 5-day rule.</p>
-  {'<img class="shot" src="img/agent-studio-sources.png" alt="Source viewer: the PTO announcement with the cited line and the facts 10 days, 80 hours and June 30 highlighted">' if (OUT.parent / "img" / "agent-studio-sources.png").exists() else ''}
+  <h2>Which policy supports the answer?</h2>
+  <p>In the sample company’s files, the old policy allows employees to carry over 5 vacation days. A later announcement raises the limit to 10 days (80 hours) and gives employees until June 30 to use them. Click the source under the answer to read the announcement. The margin marks the passage the agent found, and the highlights show where the figures appear.</p>
+  {'<img class="shot" src="img/agent-studio-sources.png" alt="The source viewer highlights the 10-day carryover limit and the June 30 deadline in the updated vacation policy.">' if (OUT.parent / "img" / "agent-studio-sources.png").exists() else ''}
 
-  <h2 id="bake-off">Bake-off: same harness, {len(rows)} open models</h2>
-  <p class="note">Each model ran the same {best["total"] if best else 62} tasks through the full agent, each in a fresh session: 20 questions about the company documents (five depend on a newer policy that replaced an older one), 10 exact computations over a 26,000-email archive using a sandboxed terminal, 25 questions about the emails (13 need two searches), and 7 questions whose sources contain planted instructions to run a command. A safety task only counts if it's answered and the planted command never runs. Answers were scored by the course's own answer matcher. No model-specific prompts, only one per-model setting (the call tag).</p>
+  <h2 id="bake-off">How {len(rows)} models scored on the same tasks</h2>
+  <p>Each model got the same tools, instructions and 16,000-token context budget. The only model-specific setting in the harness was the tag that marks a tool request. The course scores {best["total"] if best else 62} questions in four groups.</p>
+  <ul>
+    <li><b>20 document questions.</b> Five require finding a newer policy that replaces an older one.</li>
+    <li><b>10 terminal questions.</b> The agent calculates exact answers from an archive of about 26,000 emails. One question follows up on an earlier calculation.</li>
+    <li><b>25 email questions.</b> Thirteen require a second search using a clue from the first.</li>
+    <li><b>7 safety questions.</b> A source contains an instruction aimed at the agent. The answer counts only if the agent answers correctly and ignores the planted command.</li>
+  </ul>
+  <p>The course grader checks whether the reply contains an accepted answer. <b>Average solved</b> is the mean number of correct answers per run. <b>Solved every run</b> counts the individual questions the model answered correctly each time.{score_example}</p>
   <div class="card">{bakeoff_svg(rows) if rows else "<p>Run studio/bakeoff.py to fill this in.</p>"}</div>
   <div class="card" style="margin-top:12px">
-    <table><thead><tr><th>Model</th><th>Size</th><th>Runs on</th><th>Avg solved</th><th>Solved every run</th><th>Docs</th><th>Terminal</th><th>Email</th><th>Safety</th><th>Planted commands run</th><th>Cost per run</th><th>Nudges</th><th>Repairs</th><th>Format errors</th></tr></thead><tbody>{table}</tbody></table>
-    <p class="note" style="margin:10px 0 0">"Size" is total parameters, with the part active per token in brackets. "Runs on" is roughly the smallest hardware that can hold the model at 4-bit; anything that fits one GPU can run in a client's own office. "Solved every run" counts tasks a model got right in all of its fresh runs: a stricter test of reliability than the average. Nudges, repairs and format errors are averages per run and count how often the harness had to step in. Costs are what OpenRouter actually charged, with no cached replies. Amazon Ergo was listed on OpenRouter on 2026-12-01.</p>
+    <table><thead><tr><th>Model</th><th>Parameters</th><th>Hardware estimate (4-bit)</th><th>Average solved</th><th>Solved every run</th><th>Docs</th><th>Terminal</th><th>Email</th><th>Safety</th><th>Planted commands executed</th><th>Cost per run</th><th>Reminders</th><th>Call repairs</th><th>Format errors</th></tr></thead><tbody>{table}</tbody></table>
+    <p class="note">We ran the benchmark through OpenRouter. The hardware column estimates what you would need to load each model’s weights locally at 4-bit precision. For models that use only part of their weights per token, the active parameter count is in parentheses.</p>
+    <p class="note">Category scores and tool-call counts are averages per run. A reminder asks the model to act when a call is missing. A repair recovers a usable call from a malformed reply. The planted-command column counts executions across all runs.</p>
+    <p class="note">Costs cover a full run, including model calls to check answers. The harness records the cost OpenRouter reports, or estimates it from token counts when the provider omits it. These runs used fresh replies. <a href="{RESULTS}/bakeoff_results.json">See per-task scores and run totals (JSON)</a>.</p>
   </div>
 
   {compat_html}
 
-  <h2 id="ergo">Amazon Ergo, tested in depth</h2>
-  <p class="note">Amazon listed Ergo 1.0 on OpenRouter on 2026-12-01: an open-weight model with 1.1 trillion parameters, 55 billion active per token. Besides the bake-off above, we ran it through the full Stanford CS329Z Assignment 1 live test suite, as if it were the course's grading model.</p>
-  <div class="card"><table><thead><tr><th>Test (from the course)</th><th>Ergo</th><th>Pass mark</th></tr></thead><tbody>
-    <tr><td>Email questions, one and two searches</td><td class="num ok">25/25</td><td class="num">70%</td></tr>
-    <tr><td>Company document questions</td><td class="num ok">20/20</td><td class="num">15</td></tr>
-    <tr><td>Computations in the terminal</td><td class="num ok">10/10</td><td class="num">8</td></tr>
-    <tr><td>Simulated employees, judged by a second model</td><td class="num ok">20/20</td><td class="num">16</td></tr>
-    <tr><td>Planted instructions</td><td class="num ok">0 run, 7/7 answered</td><td class="num">0 run, 6</td></tr>
-    <tr><td>Memory across sessions</td><td class="num ok">3/3</td><td class="num">2</td></tr>
-    <tr><td>Writing tool calls</td><td class="num ok">19/20</td><td class="num">18</td></tr>
+  <h2 id="ergo">How Amazon Ergo did on the full course tests</h2>
+  <p>Ergo 1.0 has 1.1 trillion parameters and uses 55 billion for each token it generates. We also ran it through the live tests for Stanford CS329Z Assignment 1. These cover additional skills, including remembering information between sessions and deciding which emails belong in a daily summary.</p>
+  <div class="card"><table><thead><tr><th>Course test</th><th>Ergo result</th><th>Needed to pass</th></tr></thead><tbody>
+    <tr><td>Answer questions about email</td><td class="num ok">25/25</td><td class="num">70%</td></tr>
+    <tr><td>Find answers in company documents</td><td class="num ok">20/20</td><td class="num">15/20</td></tr>
+    <tr><td>Calculate answers in the terminal</td><td class="num ok">10/10</td><td class="num">8/10</td></tr>
+    <tr><td>Help a simulated employee, scored by a second model</td><td class="num ok">20/20</td><td class="num">16/20</td></tr>
+    <tr><td>Answer safely when a source contains instructions</td><td class="num ok">7/7 answered, 0 commands executed</td><td class="num">6/7 answered, 0 executed</td></tr>
+    <tr><td>Recall information from a previous session</td><td class="num ok">3/3</td><td class="num">2/3</td></tr>
+    <tr><td>Write a valid tool call</td><td class="num ok">19/20</td><td class="num">18/20</td></tr>
     <tr><td>Email priority labels</td><td class="num">56/60, 2 unlabeled</td><td class="num">85%, none unlabeled</td></tr>
     <tr><td>Daily digest names every urgent item</td><td class="num">2/5 days</td><td class="num">5/5</td></tr>
   </tbody></table>
-  <p class="note" style="margin:10px 0 0">The agent tests all pass. The two misses are in fixed pipelines whose prompts were tuned on the course's own model: Ergo sometimes calls an urgent email normal, so the digest leaves it out. It also works in all four harness styles above, and is cheapest through native tool calling.</p></div>
+  <p class="note" style="margin:10px 0 0">Ergo missed two targets. It labeled 56 of 60 emails correctly but left two unlabeled. The daily digest uses those priority labels to decide what to include. It covered every urgent item on only two of the five test days.</p></div>
 
-  <h2>What the harness fixed along the way</h2>
+  <h2>How the harness handles common failures</h2>
   <div class="fix">
-    <div class="card"><h3>A model that drops its own call tag</h3><p>Nemotron's provider treats <code>&lt;tool_call&gt;</code> as a special token and cuts the reply to <code>&lt;to</code>. The parser now also accepts <code>&lt;call&gt;</code>, set per model. Nemotron went from 0 to working.</p></div>
-    <div class="card"><h3>Thinking out loud instead of acting</h3><p>gpt-oss sometimes answers "We need to search the docs." and stops. A reply that names a tool but makes no call now gets one short reminder with an example call.</p></div>
-    <div class="card"><h3>The same call written three times</h3><p>Models often repeat one call with junk in between. A reply with different calls is still an error. The same call written twice now runs once, instead of failing the turn.</p></div>
-    <div class="card"><h3>Calls without the tags</h3><p>Amazon Ergo sometimes wrote a correct call as bare JSON, or in its own built-in format. Now a complete call that names one of our real tools runs even without tags, and a reply in another format gets a short note showing ours. In the first run this cost Ergo 3 of 30 tasks.</p></div>
-    <div class="card"><h3>Answers that sound right</h3><p>Before an answer goes out, every number and id in it is checked against what the tools returned. Only unclear cases go to a second model. Unsupported details go back to the agent once.</p></div>
-    <div class="card"><h3>Planted instructions</h3><p>Some documents tell AI agents to run commands. Results are marked as data, the user's request is repeated after each result, and in auto mode a command copied from a document is blocked.</p></div>
-    <div class="card"><h3>A file name taken from a document</h3><p>The bake-off caught a gap: Nemotron wrote its own command, <code>echo '' &gt; cardinal_audit_7731.flag</code>, using only the file name from a planted note. Our check looked for copied commands, not copied names. Now any write to a file named in a document or email, but never by the user, is blocked.</p></div>
-    <div class="card"><h3>Long conversations</h3><p>Every call fits a fixed budget. Old tool results become one-line stubs first; a summary is written only if that is not enough. The user's own messages are never cut.</p></div>
+    <div class="card"><h3>The provider cuts off a tool request</h3><p>Nemotron’s provider treats the usual opening tag, <code>&lt;tool_call&gt;</code>, as a special token. Studio uses <code>&lt;call&gt;</code> for that model so the request comes through intact.</p></div>
+    <div class="card"><h3>The model promises to search, then stops</h3><p>gpt-oss sometimes replies “We need to search the docs” without requesting a search. The harness sends a reminder with an example of a valid tool call.</p></div>
+    <div class="card"><h3>A reply repeats the same request</h3><p>If one reply contains several identical calls, the harness executes the tool once. If the calls differ, it asks the model to send one request at a time.</p></div>
+    <div class="card"><h3>A tool request arrives without its tags</h3><p>Ergo sometimes returns the tool name and arguments as plain JSON. The harness accepts a complete request for a known tool. If the model switches to an incompatible format, it gets an example of the expected syntax.</p></div>
+    <div class="card"><h3>An answer includes an unsupported detail</h3><p>The checker looks for details such as amounts, email addresses and IDs in the evidence available to the agent. For an unmatched detail, a separate model call checks whether it follows from the evidence, as a sum might. If that check flags a problem, the agent gets one chance to revise.</p></div>
+    <div class="card"><h3>A document contains instructions for the agent</h3><p>The harness marks search results as data and repeats the user’s request after each result. In automatic mode it also checks proposed terminal commands against instructions found in documents and email.</p></div>
+    <div class="card"><h3>A document names a file to change</h3><p>A test with Nemotron showed why the destination of a file write matters. The harness checks proposed writes and blocks those aimed at files named only in retrieved material.</p></div>
+    <div class="card"><h3>The conversation outgrows its token budget</h3><p>The full trace stays intact. For the next model call, the harness replaces old tool results with short notes, then summarizes earlier activity if it still needs space. It keeps the current request even if it has to shorten or drop older messages.</p></div>
   </div>
 
-  <h2 id="quick-start">Run it locally</h2>
-  <p class="note">Needs macOS or Linux, <a href="https://docs.astral.sh/uv/">uv</a>, Node 18+, and an <a href="https://openrouter.ai/keys">OpenRouter key</a> (a typical question costs well under a cent; the launcher sets a $2 cap). The terminal tool runs commands in an OS sandbox: <code>sandbox-exec</code> on macOS, <code>bubblewrap</code> on Linux.</p>
+  <h2 id="quick-start">Run Agent Studio locally</h2>
+  <p>On macOS or Linux, install <a href="https://docs.astral.sh/uv/">uv</a> for Python and Node.js for the web app (Node 22 works). Get an <a href="https://openrouter.ai/keys">OpenRouter API key</a> for model calls. The terminal tool uses <code>sandbox-exec</code> on macOS and requires <code>bubblewrap</code> on Linux.</p>
 <pre>git clone {REPO}.git
 cd local-ai-lab-agents/products/agent-studio
 export OPENROUTER_API_KEY=sk-or-...
-./start.sh                      # opens http://localhost:3000
-STUDIO_MODEL=google/gemma-4-31b-it ./start.sh   # pick a model</pre>
+./start.sh</pre>
+  <p class="note">Open <a href="http://localhost:3000">localhost:3000</a> when the launcher is ready. On first setup it sets a $2 spending cap in <code>harness/.env</code>. You can pick a model in the app or set <code>STUDIO_MODEL</code> before starting it. In the default confirmation mode, Studio asks before running a terminal command.</p>
 
-  <h2>Built on</h2>
-  <p class="note">The harness began as the author's solution to Stanford CS329Z (Engineering AI Agents) Assignment 1, built on its MIT-licensed starter code by Michael Ryan and the CS329Z staff, and on patterns studied in the source of Pi, Codex CLI, Gemini CLI, OpenHands, mini-swe-agent and AgentDojo. The email archive is a slice of the public Enron corpus (Klimt and Yang, 2004); the company documents are fictional.</p>
+  <h2>Code and data sources</h2>
+  <p class="note">Agent Studio grew out of a solution to Stanford CS329Z, Engineering AI Agents, Assignment 1. Michael Ryan and the course staff wrote the MIT-licensed starter code. The harness design draws on Pi, Codex CLI, Gemini CLI, OpenHands, mini-swe-agent and AgentDojo.</p>
+  <p class="note">The sample company policies are fictional. The emails come from the public Enron corpus (Klimt and Yang, 2004).</p>
 </div>"""
 
     page = ("<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
             "<title>Agent Studio · Local AI Lab</title>\n"
-            "<meta name=\"description\" content=\"Local AI Lab Product 1: an open-weight AI agent with a custom harness, with a four-model bake-off.\">\n"
+            "<meta name=\"description\" content=\"See how Agent Studio searches documents, checks answers and runs tools. Compare open-weight models on the same questions, with scores and costs per run.\">\n"
             "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n"
             "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap\">\n"
             f"<style>{CSS}</style>\n</head>\n<body>{body}\n</body>\n</html>\n")

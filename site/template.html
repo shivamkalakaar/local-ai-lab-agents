@@ -141,7 +141,7 @@ html{scroll-behavior:smooth}
     <li><a href="#m7"><span class="n">07</span>Frameworks and harnesses</a></li>
     <li><a href="#m8"><span class="n">08</span>Memory</a></li>
     <li><a href="#m9"><span class="n">09</span>Multi-agent systems</a></li>
-    <li class="part">Make it good</li>
+    <li class="part">Evaluation and reliability</li>
     <li><a href="#m10"><span class="n">10</span>Evaluation</a></li>
     <li><a href="#m11"><span class="n">11</span>Optimization</a></li>
     <li><a href="#m12"><span class="n">12</span>Data and flywheels</a></li>
@@ -160,24 +160,24 @@ html{scroll-behavior:smooth}
 <main>
 <header class="hero">
   <p class="eyebrow">Self-paced course · 16 modules + 2 projects · every line of code runs in Colab</p>
-  <h1>How to build agents that actually work</h1>
+  <h1>Build and evaluate AI agents</h1>
   <p class="lede">Everything useful from Stanford's CS329Z "Engineering AI Agents" (Fall 2026), rewritten in plain language. Each module gives you the idea, key terms from the papers, the evidence, <b>the exact code from its Colab notebook</b> with explanations, the traps, a self-check, and worked solutions.</p>
   <div class="meta"><span>Built from 11 lecture decks, about 50 papers and posts, and the course code</span><span>The code on this page is generated from the Colab notebooks, cell for cell</span></div>
-  <div class="thesis"><b>The one idea to remember:</b> a great agent is mostly not the model. It is an eval you trust, a simple workflow, a few good tools, a clean context, hard rules in code, and a loop that turns every mistake into a test. <b>The weaker the model, the more this matters</b>, which is why it is the core of what Local AI Lab sells.</div>
-  <div class="runbox"><b>Run every module in Google Colab.</b><p>Each module has an <b>Open in Colab</b> button. The notebook installs a free open model (Meta Llama 3.1 8B via Ollama) on Colab's free T4 GPU and runs everything locally: no API keys, no data leaving the machine. In Colab, pick <code>Runtime → Change runtime type → T4 GPU</code>, then run the first cell (2–3 minutes).</p><p>All notebooks and the two projects: <a href="https://github.com/shivamkalakaar/local-ai-lab-agents">github.com/shivamkalakaar/local-ai-lab-agents</a></p><p><b>For one-click Colab, use the team site:</b> claude.ai blocks pages from opening new tabs, so the buttons here may not open. The same course with working buttons and solutions: <code id="repoLink">https://shivamkalakaar.github.io/local-ai-lab-agents/</code> <button type="button" class="done-btn" id="copyRepo">Copy link</button></p></div>
+  <div class="thesis">The running example is a contract reviewer. A model reads a clause, code compares the extracted terms with a playbook, and a person checks the proposed change against the original text.</div>
+  <div class="runbox"><b>Run every module in Google Colab.</b><p>Each module has an <b>Open in Colab</b> button. The setup cell downloads Llama 3.1 8B and starts Ollama in your notebook runtime. In Colab, choose a GPU under <code>Runtime → Change runtime type</code>, then run the first cell. For on-device inference, run the notebook on your own machine.</p><p>Course notebooks and projects: <a href="https://github.com/shivamkalakaar/local-ai-lab-agents">github.com/shivamkalakaar/local-ai-lab-agents</a></p><p><b>For one-click Colab, use the team site:</b> claude.ai blocks pages from opening new tabs, so the buttons here may not open. The same course with working buttons and solutions: <code id="repoLink">https://shivamkalakaar.github.io/local-ai-lab-agents/</code> <button type="button" class="done-btn" id="copyRepo">Copy link</button></p></div>
 </header>
 
 <!-- ============ M0 ============ -->
 <section class="mod" id="m0" data-mod="m0">
   <div class="mod-head"><div><div class="mod-num">Module 00</div><h2>Start here</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/00_setup_first_call.ipynb">Open in Colab</a><button class="done-btn" data-done="m0" aria-pressed="false">Mark done</button></span></div>
   <p class="src">How to use this page</p>
-  <p>Work through the modules in order. The course itself goes basics → building blocks → making it good, and later modules assume earlier ones. Each module has:</p>
+  <p>The modules build on one another. Start with the model call in this notebook, then add tools, retrieval and checks as you go.</p>
   <ul>
     <li><b>The big idea</b>, in one or two sentences.</li>
     <li><b>Evidence</b>: the numbers from the lectures and papers that back it up.</li>
     <li><b>Code</b>: short, readable sketches. They are meant to be adapted, not pasted into production unchanged.</li>
     <li><b>Traps</b>: the mistakes the course saw people make.</li>
-    <li><b>Check yourself</b>: two or three questions. Click to see the answer.</li>
+    <li><b>Check yourself</b>: practice questions with answers you can reveal.</li>
     <li><b>Try it</b>: a small exercise, usually on our own contract-review or document-check work.</li>
   </ul>
 <!--NB:m0-->
@@ -187,7 +187,7 @@ html{scroll-behavior:smooth}
 <section class="mod" id="m1" data-mod="m1">
   <div class="mod-head"><div><div class="mod-num">Module 01</div><h2>What an agent is, and when you don't need one</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/01_agent_loop.ipynb">Open in Colab</a><button class="done-btn" data-done="m1" aria-pressed="false">Mark done</button></span></div>
   <p class="src">Lecture 1 · Zaharia et al., "Compound AI Systems" · Weng, "LLM Powered Autonomous Agents" · Kapoor et al., "AI Agents That Matter"</p>
-  <p class="big">An agent is an LLM in a loop that picks its own next step, uses tools, and sees the results. Most real business tasks should not be agents. They should be <b>workflows</b>, where your code fixes the steps and the LLM fills in the fuzzy parts.</p>
+  <p class="big">In an agent loop, the model chooses its next action after seeing the last result. In a workflow, code determines the order and calls a model for steps such as reading a clause.</p>
   <!--TERMS:m1-->
   <h3>The anatomy</h3>
   <ul>
@@ -228,7 +228,7 @@ html{scroll-behavior:smooth}
 <section class="mod" id="m2" data-mod="m2">
   <div class="mod-head"><div><div class="mod-num">Module 02</div><h2>LLMs for builders</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/02_llms_for_builders.ipynb">Open in Colab</a><button class="done-btn" data-done="m2" aria-pressed="false">Mark done</button></span></div>
   <p class="src">Lecture 2 · DSPy · SGLang and vLLM structured output</p>
-  <p class="big">Treat the model as an unreliable component with a typed interface. Force its output into a schema, and when you can check answers, sample several and keep the one that passes.</p>
+  <p class="big">Use a schema to specify the fields an extraction must return. Then check the values against the document. If several candidates are available, the same check can help select one.</p>
   <!--TERMS:m2-->
   <h3>Four things every builder should know</h3>
   <ol>
@@ -249,7 +249,7 @@ html{scroll-behavior:smooth}
     <li>Trusting the model's own confidence score. Use agreement across samples or an outside check instead.</li>
   </ul></div>
   <div class="check"><h4>Check yourself</h4>
-    <details><summary>Constrained decoding guarantees valid JSON. Why validate anyway?</summary><p>Valid format is not correct content. The value can still be wrong, made up, or in the wrong unit. Check values against the source (for example, the quote must really appear in the document).</p></details>
+    <details><summary>A completed response matches the JSON schema. Why check its contents?</summary><p>Valid format is not correct content. The value can still be wrong, made up, or in the wrong unit. Check values against the source (for example, the quote must really appear in the document).</p></details>
     <details><summary>When does majority vote help and when does best-of-n help?</summary><p>Best-of-n needs a checker (tests, rules, a schema plus source match). Majority vote works without a checker, but only for short answers you can compare, like labels or numbers.</p></details>
   </div>
 </section>
@@ -258,7 +258,7 @@ html{scroll-behavior:smooth}
 <section class="mod" id="m3" data-mod="m3">
   <div class="mod-head"><div><div class="mod-num">Module 03</div><h2>Context engineering</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/03_context_engineering.ipynb">Open in Colab</a><button class="done-btn" data-done="m3" aria-pressed="false">Mark done</button></span></div>
   <p class="src">Lectures 2 and 6 · Anthropic, "Effective Context Engineering" · LangChain, "Context Engineering" · MemGPT</p>
-  <p class="big">The context window is a small, expensive desk. Put only what the next step needs on it. Quality starts to drop well before the window is full.</p>
+  <p class="big">A longer prompt can make the relevant detail harder to find. Preserve the full record elsewhere and choose what the model needs for this turn.</p>
   <!--TERMS:m3-->
   <div class="evidence">
     <div class="ev"><div class="num">~84%</div><p>Share of a coding agent's tokens that are tool outputs. Hiding old ones roughly halved cost with equal or better results (L6).</p></div>
@@ -290,7 +290,7 @@ html{scroll-behavior:smooth}
 <section class="mod" id="m4" data-mod="m4">
   <div class="mod-head"><div><div class="mod-num">Module 04</div><h2>Retrieval (RAG)</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/04_retrieval_rag.ipynb">Open in Colab</a><button class="done-btn" data-done="m4" aria-pressed="false">Mark done</button></span></div>
   <p class="src">Lecture 3 · Lewis et al. (RAG) · DPR · ColBERT · Anthropic, "Contextual Retrieval"</p>
-  <p class="big">Retrieval finds the few passages the model needs. The default that works: search two ways (keywords and meaning), merge, rerank, and check every citation in code.</p>
+  <p class="big">A clause number is easy to match by keyword. A paraphrased question may need vector search. Merge the candidates, rerank them and verify each quoted passage.</p>
   <!--TERMS:m4-->
   <h3>The decision</h3>
   <ul>
@@ -328,7 +328,7 @@ html{scroll-behavior:smooth}
 <section class="mod" id="m5" data-mod="m5">
   <div class="mod-head"><div><div class="mod-num">Module 05</div><h2>Tools and function calling</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/05_tools.ipynb">Open in Colab</a><button class="done-btn" data-done="m5" aria-pressed="false">Mark done</button></span></div>
   <p class="src">Lecture 4 · Toolformer · Gorilla · MCP spec · BFCL · τ-bench · SWE-agent</p>
-  <p class="big">Spend more design effort on tools than on the prompt. A good tool is narrow, clearly described, hard to misuse, returns short output, and fails with a helpful message.</p>
+  <p class="big">A search tool should say which inputs it accepts, return a manageable number of matches and explain how to recover from an invalid query.</p>
   <!--TERMS:m5-->
   <h3>Tool design rules</h3>
   <ul>
@@ -362,7 +362,7 @@ html{scroll-behavior:smooth}
 <section class="mod" id="m6" data-mod="m6">
   <div class="mod-head"><div><div class="mod-num">Module 06</div><h2>Design patterns</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/06_design_patterns.ipynb">Open in Colab</a><button class="done-btn" data-done="m6" aria-pressed="false">Mark done</button></span></div>
   <p class="src">Lecture 6 · Anthropic, "Building Effective Agents" · ReAct · Reflexion · CodeAct · ReWOO</p>
-  <p class="big">Five workflow patterns and four agent patterns cover almost everything. Start with the simplest one that works and add complexity only when your eval shows it helps.</p>
+  <p class="big">A second model call can perform a separate check, revise a draft or choose the next step. Measure whether it helps enough to justify the extra cost.</p>
   <!--TERMS:m6-->
   <h3>Five workflow patterns</h3>
   <div class="tbl"><table>
@@ -399,7 +399,7 @@ html{scroll-behavior:smooth}
 <section class="mod" id="m7" data-mod="m7">
   <div class="mod-head"><div><div class="mod-num">Module 07</div><h2>Frameworks and harnesses</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/07_frameworks.ipynb">Open in Colab</a><button class="done-btn" data-done="m7" aria-pressed="false">Mark done</button></span></div>
   <p class="src">Lecture 5 · DSPy · LangGraph · Temporal · Arena, "HarnessTax" · course repo lecture5-frameworks</p>
-  <p class="big">The harness is all the code around the model: the loop, tools, prompts, limits and logging. For weaker models it matters as much as the model itself. Pick it by measuring.</p>
+  <p class="big">The harness controls what the model sees and which actions it can take. Compare harnesses with the model and test cases held fixed.</p>
   <!--TERMS:m7-->
   <h3>The HarnessTax result</h3>
   <div class="tbl"><table>
@@ -431,7 +431,7 @@ html{scroll-behavior:smooth}
 <section class="mod" id="m8" data-mod="m8">
   <div class="mod-head"><div><div class="mod-num">Module 08</div><h2>Memory</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/08_memory.ipynb">Open in Colab</a><button class="done-btn" data-done="m8" aria-pressed="false">Mark done</button></span></div>
   <p class="src">Lecture 7 · CoALA · MemGPT · Generative Agents · MemoryArena · LoCoMo</p>
-  <p class="big">Keep memory simple, cited and approved. Plain files and plain search beat fancy memory products, and an agent that silently rewrites its own memory can't be trusted or audited.</p>
+  <p class="big">Store a correction with its source, approval and scope. Test whether a searchable file gives the reviewer enough information before adding a more complex memory system.</p>
   <!--TERMS:m8-->
   <h3>The four types (CoALA)</h3>
   <div class="tbl"><table>
@@ -463,7 +463,7 @@ html{scroll-behavior:smooth}
 <section class="mod" id="m9" data-mod="m9">
   <div class="mod-head"><div><div class="mod-num">Module 09</div><h2>Multi-agent systems</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/09_multi_agent.ipynb">Open in Colab</a><button class="done-btn" data-done="m9" aria-pressed="false">Mark done</button></span></div>
   <p class="src">Lecture 8 · Kim et al., "Towards a Science of Scaling Agent Systems" · MAST · AutoGen · Anthropic multi-agent research</p>
-  <p class="big">Default to one strong agent plus a separate checker. Add more agents only for wide, separable work, and only when your eval shows a gain.</p>
+  <p class="big">Use one agent and a checker as a baseline. Try parallel agents when they can work on separate documents, then measure the cost of combining and checking their findings.</p>
   <!--TERMS:m9-->
   <div class="evidence">
     <div class="ev"><div class="num">−0.3%</div><p>Average effect of multi-agent vs. single agent across 260 setups (Kim et al.).</p></div>
@@ -497,7 +497,7 @@ html{scroll-behavior:smooth}
 <section class="mod" id="m10" data-mod="m10">
   <div class="mod-head"><div><div class="mod-num">Module 10</div><h2>Evaluation</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/10_evaluation.ipynb">Open in Colab</a><button class="done-btn" data-done="m10" aria-pressed="false">Mark done</button></span></div>
   <p class="src">Lecture 10 (Terminal-Bench guest lecture) · Anthropic, "Demystifying Evals" · Zhu et al. agentic benchmark checklist · Zheng et al., LLM-as-a-Judge · tinyBenchmarks · τ-bench</p>
-  <p class="big">Build the eval before the agent. It is the only way to know whether a change helped, whether a cheap local model is good enough, and what to tell a customer.</p>
+  <p class="big">Choose representative tasks and write down what counts as success. Use the same cases to compare a new design with the current one, and reserve separate cases for the final score.</p>
   <!--TERMS:m10-->
   <h3>The four parts of every eval task</h3>
   <ol>
@@ -516,10 +516,10 @@ html{scroll-behavior:smooth}
     <div class="ev"><div class="num">65%</div><p>How often GPT-4 as judge kept its verdict when the two answers swapped order (Zheng).</p></div>
     <div class="ev"><div class="num">70% → 15%</div><p>Judge errors on math when given a reference answer (Zheng).</p></div>
     <div class="ev"><div class="num">38%</div><p>Score an agent that does nothing got on one τ-bench task set. Always test a do-nothing baseline.</p></div>
-    <div class="ev"><div class="num">~100</div><p>Well-chosen items estimate a score to within about 2 points (tinyBenchmarks).</p></div>
+    <div class="ev"><div class="num">~100</div><p>In tinyBenchmarks, selected subsets estimated scores on the benchmarks studied. The error on a new task depends on the sample.</p></div>
   </div>
   <h3>pass@k vs pass^k</h3>
-  <p><b>pass@k</b>: solved if <i>any</i> of k tries works. Fits when a person picks the best draft. <b>pass^k</b>: solved only if <i>all</i> k tries work. Fits repeated business work, where it must be right every time. At 75% per try, pass^3 is only about 42%.</p>
+  <p><b>pass@k</b>: solved if <i>any</i> of k tries works. Fits when a person picks the best draft. <b>pass^k</b>: solved only if <i>all</i> k tries work. Fits repeated business work, where it must be right every time. If each attempt independently succeeds with probability 0.75, the chance of three successes is about 42%.</p>
 
 <h3>Test the eval itself</h3>
   <ul>
@@ -545,7 +545,7 @@ html{scroll-behavior:smooth}
 <section class="mod" id="m11" data-mod="m11">
   <div class="mod-head"><div><div class="mod-num">Module 11</div><h2>Optimization: prompts, then weights</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/11_optimization_gepa.ipynb">Open in Colab</a><button class="done-btn" data-done="m11" aria-pressed="false">Mark done</button></span></div>
   <p class="src">Lecture 9 · GEPA · MIPROv2 · DeepSeekMath (GRPO) · Thinking Machines, on-policy distillation · BetterTogether · FireAct</p>
-  <p class="big">Improve prompts first; it's fast and cheap. Move to weights when prompts plateau on a small model. On-policy distillation from an open teacher is the most compute-efficient way to make a small model good at one task.</p>
+  <p class="big">Start by testing prompt changes. If gains level off, compare fine-tuning on verified answers with distillation on the student’s own attempts.</p>
   <!--TERMS:m11-->
   <h3>The ladder</h3>
   <ol>
@@ -570,7 +570,7 @@ html{scroll-behavior:smooth}
   </ul></div>
   <div class="check"><h4>Check yourself</h4>
     <details><summary>Our 12B local model gets 70% on clause extraction. What do we try first?</summary><p>GEPA prompt optimization with a big model reflecting on its mistakes, using a metric that returns text feedback. Only if it plateaus, build an SFT set by rejection sampling from a teacher.</p></details>
-    <details><summary>Why does on-policy distillation favor open-weight teachers?</summary><p>It needs the teacher's probability for every token the student wrote. Closed APIs don't return those, so you need a teacher you can run.</p></details>
+    <details><summary>Why does on-policy distillation favor open-weight teachers?</summary><p>This method needs the teacher’s probabilities for tokens chosen by the student. Running the teacher yourself gives you access to those scores.</p></details>
   </div>
 </section>
 
@@ -578,7 +578,7 @@ html{scroll-behavior:smooth}
 <section class="mod" id="m12" data-mod="m12">
   <div class="mod-head"><div><div class="mod-num">Module 12</div><h2>Data and flywheels</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/12_data_flywheel.ipynb">Open in Colab</a><button class="done-btn" data-done="m12" aria-pressed="false">Mark done</button></span></div>
   <p class="src">Lecture 11 · Shankar, "Data Flywheels" · "Who Validates the Validators?" · SWE-smith · LIMA</p>
-  <p class="big">Every run, every human correction and every failure is data. Store it with the reason, and it becomes a test today, an example tomorrow, and training data next month.</p>
+  <p class="big">A correction is more useful when you know why the first answer failed. Keep that explanation with the example and decide whether to use it for development, training or an independent test.</p>
   <!--TERMS:m12-->
   <h3>Three kinds of agent data</h3>
   <ul>
@@ -613,7 +613,7 @@ html{scroll-behavior:smooth}
 <section class="mod" id="m13" data-mod="m13">
   <div class="mod-head"><div><div class="mod-num">Module 13</div><h2>Safety and guardrails</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/13_safety.ipynb">Open in Colab</a><button class="done-btn" data-done="m13" aria-pressed="false">Mark done</button></span></div>
   <p class="src">PrivacyLens · Zhang &amp; Yang, privacy risks via simulation · Contextualized Privacy Defense · OpenAI on prompt injection · Claude Code docs</p>
-  <p class="big">Safety lives in the harness, not the prompt. Remove the ways data can leave and the actions that can do harm, treat every document as untrusted, and keep a person on every irreversible step.</p>
+  <p class="big">A document reader only needs permission to read. Keep actions such as sending a report in a separate step that a person approves.</p>
   <!--TERMS:m13-->
   <div class="evidence">
     <div class="ev"><div class="num">~99% vs 25–39%</div><p>Models answer "should I share this?" correctly, yet still leak in 25–39% of agent actions (PrivacyLens).</p></div>
@@ -646,7 +646,7 @@ html{scroll-behavior:smooth}
 <section class="mod" id="m14" data-mod="m14">
   <div class="mod-head"><div><div class="mod-num">Module 14</div><h2>Long-running and coding agents</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/14_long_running_agents.ipynb">Open in Colab</a><button class="done-btn" data-done="m14" aria-pressed="false">Mark done</button></span></div>
   <p class="src">SWE-agent · OpenHands · Anthropic, "Effective Harnesses for Long-Running Agents" · Claude Code best practices · Terminal-Bench</p>
-  <p class="big">For jobs longer than one context window, the agent's memory must be written down: a checklist it can only mark done with evidence, a progress file, and a commit after each step.</p>
+  <p class="big">Record progress outside the context window. Save the evidence for each completed item so a later session can resume without reviewing the same contract twice.</p>
   <!--TERMS:m14-->
   <h3>The long-running harness</h3>
   <ol>
@@ -674,7 +674,7 @@ html{scroll-behavior:smooth}
 <section class="mod" id="m15" data-mod="m15">
   <div class="mod-head"><div><div class="mod-num">Module 15</div><h2>Capstone: a contract-review agent on a local box</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/15_capstone_contract_review.ipynb">Open in Colab</a><button class="done-btn" data-done="m15" aria-pressed="false">Mark done</button></span></div>
   <p class="src">Everything above, applied to our first pilot</p>
-  <p class="big">A fixed workflow, typed at every step, with code making decisions, citations checked, one checker, a human sign-off, and an eval that compares our box to the firm's current tool and the same model in the cloud.</p>
+  <p class="big">The model extracts terms and drafts changes. Code applies the playbook and checks quotations. The resulting packet gives a lawyer the evidence needed for sign-off.</p>
   <!--TERMS:m15-->
   <pre class="mermaid">
 flowchart LR
@@ -733,7 +733,7 @@ flowchart LR
 <section class="mod" id="p1" data-mod="p1">
   <div class="mod-head"><div><div class="mod-num">Project 1</div><h2>Build your own agent harness</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/projects/P1_build_your_own_harness.ipynb">Open in Colab</a><button class="done-btn" data-done="p1" aria-pressed="false">Mark done</button></span></div>
   <p class="src">Homework-style project built on the skills of CS329Z Homework 1 · not the course's assignment</p>
-  <p class="big">Build every part of an agent harness yourself, with no framework: a reply parser that never crashes, a tool registry with deny rules and approval, a loop with turn, token and three-strikes limits, an append-only transcript, and injection resistance. Test it with a scripted fake model first, then plug in the local model.</p>
+  <p class="big">Write a reply parser, permission checks, a bounded loop and an append-only transcript. Send the harness scripted replies, including malformed ones, before connecting a model.</p>
   <!--TERMS:p1-->
   <!--NB:p1-->
 </section>
@@ -741,7 +741,7 @@ flowchart LR
 <section class="mod" id="p2" data-mod="p2">
   <div class="mod-head"><div><div class="mod-num">Project 2</div><h2>Build an eval task, then test agents on it</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/projects/P2_build_an_eval_task.ipynb">Open in Colab</a><button class="done-btn" data-done="p2" aria-pressed="false">Mark done</button></span></div>
   <p class="src">Homework-style project built on the skills of CS329Z Homework 2 and the Terminal-Bench lecture · not the course's assignment</p>
-  <p class="big">A benchmark task has four parts: an instruction, a starting environment, a hidden verifier that writes a reward, and a reference solution. You prove the task itself is sound, then run an agent on it several times and report pass@k and pass^k.</p>
+  <p class="big">Define the instructions, starting environment, hidden verifier and reference solution. Check how the verifier handles good and bad outputs before scoring repeated agent attempts.</p>
   <!--TERMS:p2-->
   <!--NB:p2-->
 </section>
@@ -751,33 +751,35 @@ flowchart LR
 <!-- ============ Glossary ============ -->
 <section class="mod" id="glossary">
   <div class="mod-head"><div><div class="mod-num">Reference</div><h2>Glossary</h2></div></div>
+  <p class="big">Definitions for the terms used in the lessons, from the agent loop to the difference between pass@k and pass^k.</p>
   <dl class="gloss">
-    <div><dt>Agent</dt><dd>An LLM in a loop that chooses its own next step and uses tools.</dd></div>
-    <div><dt>Workflow / compound AI system</dt><dd>Code fixes the steps; LLMs fill in parts.</dd></div>
-    <div><dt>Harness</dt><dd>All code around the model: loop, tools, prompts, limits, logs.</dd></div>
-    <div><dt>Constrained decoding</dt><dd>The server forces output to match a schema, token by token.</dd></div>
-    <div><dt>Context rot</dt><dd>Answers get worse as the context grows, starting early.</dd></div>
+    <div><dt>Agent</dt><dd>A system in which a language model chooses the next action, observes the result and decides whether to continue.</dd></div>
+    <div><dt>Workflow</dt><dd>A sequence of steps defined in code. A step can call a model, use a tool or apply a rule.</dd></div>
+    <div><dt>Compound AI system</dt><dd>A system that combines components such as model calls, retrieval and tools to produce a result.</dd></div>
+    <div><dt>Harness</dt><dd>The code that sends prompts to the model, handles tool calls, enforces limits and records what happened.</dd></div>
+    <div><dt>Constrained decoding</dt><dd>The server allows only tokens that fit a grammar or schema. The resulting values still need to be checked.</dd></div>
+    <div><dt>Context rot</dt><dd>A decline in answer quality as more material enters the prompt, sometimes well before the context window is full.</dd></div>
     <div><dt>Observation masking</dt><dd>Hiding old tool outputs to keep the context small.</dd></div>
     <div><dt>Compaction</dt><dd>Summarizing older history when nearing the context limit.</dd></div>
     <div><dt>RAG</dt><dd>Retrieval-augmented generation: find relevant passages, then answer from them.</dd></div>
-    <div><dt>BM25</dt><dd>Classic keyword search scoring. Good for exact strings.</dd></div>
-    <div><dt>RRF</dt><dd>Reciprocal rank fusion: merging two ranked lists by 1/(60+rank).</dd></div>
-    <div><dt>Reranker</dt><dd>A slower, more accurate model that reorders search results.</dd></div>
+    <div><dt>BM25</dt><dd>A keyword ranking method that uses term frequency, term rarity and document length. It is useful for names and identifiers.</dd></div>
+    <div><dt>RRF</dt><dd>Reciprocal rank fusion combines search results by adding a score for each list in which a document appears. A common contribution is 1/(60 + rank).</dd></div>
+    <div><dt>Reranker</dt><dd>A model that scores initial search results against the query to put the most relevant candidates first.</dd></div>
     <div><dt>MCP</dt><dd>Model Context Protocol: a standard way to expose tools and data to models.</dd></div>
-    <div><dt>ReAct</dt><dd>Think, act, observe, repeat.</dd></div>
+    <div><dt>ReAct</dt><dd>A method that interleaves reasoning, tool calls and observations so each result can inform the next step.</dd></div>
     <div><dt>Reflexion</dt><dd>Write a lesson after a failure and retry with it.</dd></div>
     <div><dt>CodeAct</dt><dd>The model acts by writing code instead of JSON tool calls.</dd></div>
     <div><dt>DSPy</dt><dd>Framework where you declare inputs/outputs and an optimizer tunes the prompts.</dd></div>
     <div><dt>GEPA</dt><dd>Prompt optimizer that reflects on failures in text to evolve better instructions.</dd></div>
     <div><dt>SFT</dt><dd>Supervised fine-tuning: train on example input/output pairs.</dd></div>
-    <div><dt>On-policy distillation</dt><dd>The student writes; a teacher scores each token; the student learns from that.</dd></div>
-    <div><dt>GRPO</dt><dd>RL method that compares a group of answers to the same prompt and favors the better ones.</dd></div>
-    <div><dt>pass@k / pass^k</dt><dd>Any of k tries succeeds / all k tries succeed.</dd></div>
+    <div><dt>On-policy distillation</dt><dd>The student generates a response and the teacher supplies training feedback on the tokens the student chose.</dd></div>
+    <div><dt>GRPO</dt><dd>Group Relative Policy Optimization. This reinforcement learning method uses the relative rewards of answers sampled for the same prompt.</dd></div>
+    <div><dt>pass@k / pass^k</dt><dd>pass@k estimates the chance that at least one of k attempts succeeds. pass^k estimates the chance that all k succeed.</dd></div>
     <div><dt>LLM-as-judge</dt><dd>Using a model to grade outputs. Needs bias controls and human calibration.</dd></div>
     <div><dt>Prompt injection</dt><dd>Instructions hidden in content (a document, a web page) that try to steer the agent.</dd></div>
-    <div><dt>Flywheel</dt><dd>Usage creates data, data improves the system, a better system gets more usage.</dd></div>
+    <div><dt>Flywheel</dt><dd>A feedback loop in which records of real use supply examples for testing and improving later versions.</dd></div>
   </dl>
-  <footer>Source: Stanford CS329Z "Engineering AI Agents", Fall 2026 (Diyi Yang, Michael Ryan, John Yang), lectures 1–11 and assigned readings, as of Nov 2, 2026. Lectures on evaluation, safety and coding agents had no slides yet; those modules draw on their assigned papers. Numbers are as reported in the slides and papers. Code is illustrative and should be tested before use.</footer>
+  <footer>Course sources include Stanford CS329Z, Engineering AI Agents (Fall 2026, Diyi Yang, Michael Ryan and John Yang), and the CS329A readings and projects. Each lesson identifies its source. Benchmark results refer to the experiments described there.</footer>
 </section>
 </main>
 </div>
