@@ -17,7 +17,8 @@ from cs329z_hw1.agent.cardinal_tools import ask_user_tool, build_cardinal_tools,
 from cs329z_hw1.agent.context import Context, cap_result
 from cs329z_hw1.agent.memory import MemoryStore
 from cs329z_hw1.agent.prompts import system_prompt
-from cs329z_hw1.agent.protocol import _find_open, format_tool_result, parse_response, render_tools, repeated_call
+from cs329z_hw1.agent.protocol import (_find_open, bare_call, format_tool_result, native_format, parse_response,
+                                       render_tools, repeated_call)
 from cs329z_hw1.agent.registry import ToolRegistry
 from cs329z_hw1.llm import OutputTruncated
 from cs329z_hw1.tokens import count_message_tokens, count_tokens
@@ -143,6 +144,15 @@ class AgentSession:
                 if same is not None:
                     self._log({"type": "repaired", "content": "the reply repeated one call; it was run once"})
                     parsed = type(parsed)(text=reply[: (_find_open(reply) or (len(reply),))[0]].strip(), tool_call=same)
+            if parsed.error is None and parsed.tool_call is None and self.check_answers:
+                call, start = bare_call(reply, self.registry.names())
+                if call is not None:  # a real call written without its tags: run it
+                    self._log({"type": "repaired", "content": "the reply had an untagged call; it was run"})
+                    parsed = type(parsed)(text=reply[:start].strip(), tool_call=call)
+                elif native_format(reply):  # the model's own special-token format: tell it ours
+                    parsed = type(parsed)(text=parsed.text, error=(
+                        "Your reply used a different tool-call format, so nothing ran. Write the call exactly like this, "
+                        f"with nothing after it:\n<{self.call_tag}>\n{{\"name\": \"<tool name>\", \"arguments\": {{...}}}}\n</{self.call_tag}>"))
             if parsed.error is not None:
                 malformed += 1
                 self._error(reply, parsed.error)

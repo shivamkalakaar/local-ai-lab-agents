@@ -44,7 +44,7 @@ from cs329z_hw1.user import UserIO  # noqa: E402
 from models import OPEN_MODELS, configure, register  # noqa: E402
 
 register()
-DEFAULT_MODEL = os.environ.get("STUDIO_MODEL", "")  # empty = best model in bakeoff_results.json
+DEFAULT_MODEL = os.environ.get("STUDIO_MODEL", "google/gemma-4-31b-it")  # best value in the bake-off; the menu lists every model
 
 
 def model_table() -> list[dict]:

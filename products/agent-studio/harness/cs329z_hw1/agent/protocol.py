@@ -135,6 +135,34 @@ def repeated_call(reply: str) -> ToolCall | None:
     return None
 
 
+def bare_call(reply: str, tool_names) -> tuple[ToolCall | None, int]:
+    """A complete {"name": <a real tool>, "arguments": {...}} object written
+    without any tag (some models drop the tags). Returns (call, start index) of
+    the LAST such object, or (None, -1). Only names of registered tools count,
+    so ordinary JSON in an answer is never mistaken for a call."""
+    names = set(tool_names)
+    found = (None, -1)
+    for m in re.finditer(r"\{", reply):
+        try:
+            obj, end = _DECODER.raw_decode(reply, m.start())
+        except (ValueError, RecursionError):
+            continue
+        if isinstance(obj, dict) and obj.get("name") in names and any(k in obj for k in _ARG_KEYS):
+            call, problem = _call_from_obj(obj)
+            if call is not None and not problem:
+                found = (call, m.start())
+    return found
+
+
+_NATIVE = re.compile(r"<\|[a-z_]+\|>|<\|(?:im_start|tool_call|call|open)\b", re.I)
+
+
+def native_format(reply: str) -> bool:
+    """True if the reply uses a model's own special-token call format (e.g.
+    '<|open|>call tool=...'), which our parser does not read."""
+    return bool(_NATIVE.search(reply)) and bool(re.search(r"tool|call|argument", reply, re.I))
+
+
 def parse_response(text: str) -> ParsedResponse:
     try:
         return _parse(text if isinstance(text, str) else "")

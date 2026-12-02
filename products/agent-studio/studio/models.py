@@ -14,6 +14,7 @@ OPEN_MODELS = {
                                           "tag": "call"},
     "google/gemma-4-31b-it": {"label": "Gemma 4 31B", "maker": "Google", "price": (0.20, 0.20, 0.40)},
     "mistralai/mistral-small-2603": {"label": "Mistral Small 2603", "maker": "Mistral", "price": (0.15, 0.15, 0.60)},
+    "amazon/ergo-1.0": {"label": "Amazon Ergo 1.0", "maker": "Amazon", "price": (1.00, 1.00, 3.00)},  # listed 2026-12-01
 }
 
 

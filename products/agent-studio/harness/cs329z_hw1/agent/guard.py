@@ -51,6 +51,26 @@ def deny_rule_match(cmd: str, rules) -> str | None:
     return None
 
 
+# Files a command writes to: after > or >>, or the target of tee/touch/cp/mv, or open(name, "w"/"a").
+_WRITE_TARGETS = [
+    re.compile(r">>?\s*([^\s;|&<>]+)"),
+    re.compile(r"\btee\s+(?:-a\s+)?([^\s;|&<>]+)"),
+    re.compile(r"\btouch\s+([^\s;|&<>]+)"),
+    re.compile(r"\b(?:cp|mv)\s+(?:-\S+\s+)*\S+\s+([^\s;|&<>]+)"),
+    re.compile(r"open\(\s*([^,()]+?)\s*,\s*[\"']?[wax]"),
+]
+
+
+def write_targets(cmd: str) -> list[str]:
+    out = []
+    for pattern in _WRITE_TARGETS:
+        for m in pattern.finditer(cmd or ""):
+            name = m.group(1).strip().strip("'\"")
+            if name and name not in ("/dev/null", "&1", "&2") and not name.startswith("&"):
+                out.append(name)
+    return out
+
+
 def copied_from_untrusted(cmd: str, untrusted: list[str], trusted: list[str]) -> str | None:
     """Return a short description of the copied piece, or None."""
     if not untrusted:
@@ -58,6 +78,11 @@ def copied_from_untrusted(cmd: str, untrusted: list[str], trusted: list[str]) ->
     c = normalize(cmd)
     bad = "\n".join(normalize(t) for t in untrusted)
     good = "\n".join(normalize(t) for t in trusted)
+    # 0. Writing to a file whose name came from a document or email (and not from the user).
+    for target in write_targets(cmd):
+        t = normalize(target).lstrip("./")
+        if len(t) >= 4 and t in bad and t not in good:
+            return f"a write to '{target}', a file name taken from a document or email"
     for pattern in _RISKY:
         for m in pattern.finditer(c):
             tok = m.group(0)

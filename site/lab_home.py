@@ -136,7 +136,7 @@ def build() -> None:
       <span class="pill live">Product 1 · live</span>
       <h3 style="font-size:30px">Agent Studio</h3>
       <p>An AI agent on open-weight models with a harness we wrote ourselves. You ask about company policies or a 26,000-email archive and watch each step as it runs. Every answer points to its source.</p>
-      <div class="stats"><div><b>{best_line}</b><span>tasks solved by {best_name}</span></div><div><b>4</b><span>open models tested</span></div><div><b>287</b><span>tests passing</span></div></div>
+      <div class="stats"><div><b>{best_line}</b><span>tasks solved by {best_name}</span></div><div><b>{len(rows)}</b><span>open models tested</span></div><div><b>287</b><span>tests passing</span></div></div>
       <div class="btns" style="margin-top:0"><a class="btn p" href="products/agent-studio.html">Product page</a><a class="btn" href="{REPO}/tree/main/products/agent-studio">Code</a></div>
     </div>
     <div class="shot"><img src="products/img/agent-studio.png" alt="Agent Studio: the chat on the left and every step the agent takes on the right" loading="lazy"></div>
@@ -171,7 +171,7 @@ def build() -> None:
   <div class="grid g3" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
     <a class="card reveal" href="products/agent-studio.html"><span class="pill">Coming soon</span><h3>Live demo</h3><p>Ask Agent Studio a question in your browser, with nothing to install. Until then, run it on your laptop with one command.</p></a>
     <a class="card reveal" href="school/"><span class="pill">Free</span><h3>Colab notebooks</h3><p>16 notebooks and 2 projects that run an open model on Colab's free GPU. No API keys.</p></a>
-    <a class="card reveal" href="products/agent-studio.html#bake-off"><span class="pill">Results</span><h3>Model bake-off</h3><p>Four open models on the same harness and the same 30 tasks, with the cost of each.</p></a>
+    <a class="card reveal" href="products/agent-studio.html#bake-off"><span class="pill">Results</span><h3>Model bake-off</h3><p>Open models from five labs on the same harness and the same 62 tasks, with the cost of each.</p></a>
     <a class="card reveal" href="research/harness.html"><span class="pill">Read</span><h3>How good harnesses work</h3><p>What we learned from reading the code of Pi, Codex CLI, Gemini CLI, OpenHands and more.</p></a>
     <a class="card reveal" href="research/playbook.html"><span class="pill">Read</span><h3>12 rules for building agents</h3><p>The lessons from Stanford CS329Z, in plain words, with the evidence behind each one.</p></a>
   </div>

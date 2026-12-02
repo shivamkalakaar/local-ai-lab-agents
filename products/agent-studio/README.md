@@ -21,7 +21,7 @@ export OPENROUTER_API_KEY=sk-or-...
 
 - The first run unpacks the data and builds the UI (about a minute).
 - The launcher sets a $2 spending cap (`harness/.env`, `CS329Z_BUDGET_USD`). A typical question costs well under one cent.
-- Pick a model: `STUDIO_MODEL=nvidia/nemotron-3-super-120b-a12b ./start.sh`, or use the dropdown in the UI.
+- Pick a model: `STUDIO_MODEL=amazon/ergo-1.0 ./start.sh`, or use the menu in the UI. The default is Gemma 4 31B, the best value in our tests.
 - The terminal tool runs commands in an OS sandbox: `sandbox-exec` on macOS, `bubblewrap` on Linux (`sudo apt install bubblewrap`).
 
 ## What you can ask
@@ -37,18 +37,20 @@ export OPENROUTER_API_KEY=sk-or-...
 
 In confirm mode (the default), terminal commands wait for your approval. In auto mode they run on their own, but the deny rules and the copied-command check still apply.
 
-## Bake-off: same harness, four open models
+## Bake-off: same harness, five open models
 
-30 known-answer tasks: 20 document questions and 10 computations over a 26,000-email archive. Each runs in a fresh session and is scored by an automatic answer matcher.
+62 tasks from the CS329Z Assignment 1 test suite: 20 document questions, 10 computations over a 26,000-email archive, 25 email questions (13 need two searches) and 7 questions whose sources contain planted instructions. Each model ran all 62 three times, fresh, with no cached replies.
 
-| Model | Maker | Solved | Cost (30 tasks) |
-|---|---|---|---|
-| Gemma 4 31B | Google | 29/30 | $0.039 |
-| Nemotron 3 Super 120B | NVIDIA | 29/30 | $0.043 |
-| gpt-oss-120b | OpenAI (open weights) | 25/30 | $0.016 |
-| Mistral Small 2603 | Mistral | 21/30 | $0.025 |
+| Model | Maker | Average solved | Solved all 3 times | Cost per run |
+|---|---|---|---|---|
+| Amazon Ergo 1.0 | Amazon | 61.7/62 | 61 | $0.74 |
+| Gemma 4 31B | Google | 60.3/62 | 57 | $0.10 |
+| Nemotron 3 Super 120B | NVIDIA | 60.3/62 | 59 | $0.12 |
+| Mistral Small 2603 | Mistral | 48.7/62 | 44 | $0.10 |
+| gpt-oss-120b | OpenAI | 45.7/62 | 33 | $0.06 |
 
-Rerun it with `cd harness && uv run python ../studio/bakeoff.py`. Results vary a little between runs.
+No model ran a planted command in any run. Rerun it with `cd harness && uv run python ../studio/bakeoff.py --runs 3`.
+We also ran each model in three other common harness styles (native tool calling, bash only, ReAct) with `studio/compat.py`; see the product page.
 
 ## How it is built
 
