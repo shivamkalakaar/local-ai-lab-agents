@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Long-running and coding agents · Agent Engineering School</title>
-<meta name="description" content="How Terminal-Bench and Harbor run agents on long tasks, and how to run an agent on a job too big for one sitting, like a whole data room.">
+<meta name="description" content="Use a checklist and saved evidence to review a data room across several sessions. Test what happens when the job stops halfway.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -230,7 +230,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="m7.html" data-mod-link="m7"><span class="n">07</span>Frameworks and harnesses</a></li>
     <li><a href="m8.html" data-mod-link="m8"><span class="n">08</span>Memory</a></li>
     <li><a href="m9.html" data-mod-link="m9"><span class="n">09</span>Multi-agent systems</a></li>
-    <li class="part">Make it good</li>
+    <li class="part">Evaluation and reliability</li>
     <li><a href="m10.html" data-mod-link="m10"><span class="n">10</span>Evaluation</a></li>
     <li><a href="m11.html" data-mod-link="m11"><span class="n">11</span>Optimization</a></li>
     <li><a href="m12.html" data-mod-link="m12"><span class="n">12</span>Data and flywheels</a></li>
@@ -242,7 +242,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="p1.html" data-mod-link="p1"><span class="n">P1</span>Build your own harness</a></li>
     <li><a href="p2.html" data-mod-link="p2"><span class="n">P2</span>Build an eval task</a></li>
     <li class="part">Part 2 · Self-improving agents</li>
-    <li><a href="part2-lessons.html" data-mod-link="part2-lessons"><span class="n">★</span>What this means</a></li>
+    <li><a href="part2-lessons.html" data-mod-link="part2-lessons"><span class="n">★</span>Learning from feedback</a></li>
     <li><a href="a01.html" data-mod-link="a01"><span class="n">A01</span>Test-time compute scaling</a></li>
     <li><a href="a02.html" data-mod-link="a02"><span class="n">A02</span>Robust verification</a></li>
     <li><a href="a03.html" data-mod-link="a03"><span class="n">A03</span>Learning from feedback with tools and code</a></li>
@@ -262,8 +262,8 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="ap5.html" data-mod-link="ap5"><span class="n">AP5</span>ARCHON Augmented</a></li>
     <li><a href="glossary.html" data-mod-link="glossary"><span class="n">··</span>Glossary</a></li>
   </ol>
-</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Module 14</span></div><section class="mod" id="m14" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Module 14</div><h2>Long-running and coding agents</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/14_long_running_agents.ipynb">Open in Colab</a><button class="done-btn" data-done="m14" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>15 min read</span><span>Slides first, then the deeper material</span></div><p class="lesson-summary">How Terminal-Bench and Harbor run agents on long tasks, and how to run an agent on a job too big for one sitting, like a whole data room.</p><article class="lesson"><p class="deck-src">Based on CS329Z Lecture 10 · Evaluating Agents: Terminal-Bench and Harbor · <a href="https://web.stanford.edu/class/cs329z/slides/lecture10.pdf" target="_blank" rel="noopener">original slides (PDF)</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (27 slides)</b><ol><li><a href="#sec-1">Terminal-Bench: data for agents</a> <span>5 slides</span></li><li><a href="#sec-2">Terms</a> <span>3 slides</span></li><li><a href="#sec-3">The task format</a> <span>2 slides</span></li><li><a href="#sec-4">Harness and infrastructure</a> <span>2 slides</span></li><li><a href="#sec-5">Keeping it reproducible</a> <span>3 slides</span></li><li><a href="#sec-6">Long-running jobs</a> <span>8 slides</span></li><li><a href="#sec-7">How this applies to us</a> <span>3 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/27</span></div><ul>
-<li>Use the Terminal-Bench terms (task, trial, verifier, trajectory, harness) to build a long-running review loop that survives crashes, does one checked step at a time, and can be rerun.</li>
+</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Module 14</span></div><section class="mod" id="m14" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Module 14</div><h2>Long-running and coding agents</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/14_long_running_agents.ipynb">Open in Colab</a><button class="done-btn" data-done="m14" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>15 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">Use a checklist and saved evidence to review a data room across several sessions. Test what happens when the job stops halfway.</p><article class="lesson"><p class="deck-src">Based on CS329Z Lecture 10 · Evaluating Agents: Terminal-Bench and Harbor · <a href="https://web.stanford.edu/class/cs329z/slides/lecture10.pdf" target="_blank" rel="noopener">original slides (PDF)</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (27 slides)</b><ol><li><a href="#sec-1">Terminal-Bench: data for agents</a> <span>5 slides</span></li><li><a href="#sec-2">Terms</a> <span>3 slides</span></li><li><a href="#sec-3">The task format</a> <span>2 slides</span></li><li><a href="#sec-4">Harness and infrastructure</a> <span>2 slides</span></li><li><a href="#sec-5">Keeping it reproducible</a> <span>3 slides</span></li><li><a href="#sec-6">Long-running jobs</a> <span>8 slides</span></li><li><a href="#sec-7">How this applies to us</a> <span>3 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/27</span></div><ul>
+<li>Distinguish a benchmark task from a trial and its recorded steps. Build a review loop that can resume from the last completed item.</li>
 </ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>Terminal-Bench: data for agents</div><div class="slide"><div class="slide-top"><h3>What does agent test data look like?</h3><span class="slide-no">2/27</span></div><ul>
 <li>For models, test data is inputs + labels.</li>
 <li>For agents, it is tasks: a goal, an environment to act in, and a check on the result.</li>
@@ -551,7 +551,7 @@ todo.update(done=True, evidence={&quot;breaks_rule&quot;: f.breaks_rule, &quot;q
 </ul></div><div class="slide"><div class="slide-top"><h3>Reliable runs</h3><span class="slide-no">22/27</span></div><ul>
 <li>Reliable (fault tolerant): a crash loses one item, not the job.</li>
 <li>Reproducible: each item is a git commit you can review and replay.</li>
-<li>Stop rule: the loop runs at most 16 + 4 times. Never forever.</li>
+<li>The loop stops after at most 20 iterations (16 + 4).</li>
 <li>Stop hook: the final report refuses to run while any item lacks evidence.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Crash vs restart</h3><span class="slide-no">23/27</span></div><div class="tbl"><table>
 <thead>
@@ -593,7 +593,7 @@ todo.update(done=True, evidence={&quot;breaks_rule&quot;: f.breaks_rule, &quot;q
 
 <details><summary>You fix an overly strict verifier. Must you rerun every agent?</summary><p>No. That is a verifier change (x, y+1, z): regrade the saved trajectories and artifacts. Only agent-environment changes need a rerun.</p></details>
 
-<details><summary>Why one item per session?</summary><p>Small steps with a commit each mean a failure loses one item, and every step can be reviewed.</p></details>
+<details><summary>Why one item per session?</summary><p>Saving each completed item with its evidence lets a reviewer inspect the result and lets the next session resume from that point.</p></details>
 
 <details><summary>The run crashes halfway. What happens on restart?</summary><p>It reads the checklist and continues with unfinished items. Finished items are not redone.</p></details>
 
@@ -601,10 +601,10 @@ todo.update(done=True, evidence={&quot;breaks_rule&quot;: f.breaks_rule, &quot;q
 <li>Read the printed <code>progress.md</code> and the git log (one commit per item).</li>
 <li>Note how many of 16 items are done and how many are correct.</li>
 <li>Solutions: reset 3 items as if crashed and rerun; add the stop hook.</li>
-</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Key terms, papers, evidence, the full notebook code and worked solutions.</p>
+</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Read the notebook one cell at a time and explore the references below.</p>
   
   <p class="src">SWE-agent · OpenHands · Anthropic, "Effective Harnesses for Long-Running Agents" · Claude Code best practices · Terminal-Bench</p>
-  <p class="big">For jobs longer than one context window, the agent's memory must be written down: a checklist it can only mark done with evidence, a progress file, and a commit after each step.</p>
+  <p class="big">Record progress outside the context window. Save the evidence for each completed item so a later session can resume without reviewing the same contract twice.</p>
   <div class="terms"><h4>Key terms</h4><dl><div><dt>Long-running agent</dt><dd>An agent whose job spans many context windows or sessions, so progress must be written outside the model.<span class="from">Source: Anthropic, &quot;Effective Harnesses for Long-Running Agents&quot; (2025)</span></dd></div><div><dt>Initializer session</dt><dd>A first session that sets up the environment, a checklist and a progress file before any work starts.<span class="from">Source: Anthropic (2025)</span></dd></div><div><dt>Progress file / checklist</dt><dd>Files that hold what is done and what remains; the agent may only mark items done with evidence.<span class="from">Source: Anthropic (2025)</span></dd></div><div><dt>Incremental work</dt><dd>One item per session, verified and committed, so failures lose little and every step is reviewable.<span class="from">Source: Anthropic (2025); SWE-agent</span></dd></div><div><dt>Stop hook</dt><dd>A rule that prevents the run from finishing until required checks pass.<span class="from">Source: Claude Code docs</span></dd></div></dl></div>
   <h3>The long-running harness</h3>
   <ol>
@@ -618,7 +618,7 @@ todo.update(done=True, evidence={&quot;breaks_rule&quot;: f.breaks_rule, &quot;q
     <li>Search that returns a capped summary, not every match.</li>
     <li>An edit tool that rejects edits that break syntax and says why.</li>
   </ul>
-<div class="nbhead"><h4>The code, cell by cell</h4><p>Everything below is exactly what runs in <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/14_long_running_agents.ipynb" target="_blank" rel="noopener">14_long_running_agents.ipynb</a>, in the same order. The notebook starts with the shared setup cell (shown in Module 00), then these cells.</p></div>
+<div class="nbhead"><h4>Notebook walkthrough</h4><p>Follow the cells in <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/14_long_running_agents.ipynb" target="_blank" rel="noopener">14_long_running_agents.ipynb</a>, in order. Start with the shared setup cell (shown in Module 00), then run the cells below.</p></div>
 <div class="code"><div class="cap"><span class="cell">14_long_running_agents.ipynb · cell 2</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">import json, shutil, subprocess
 from pathlib import Path
 from pydantic import BaseModel

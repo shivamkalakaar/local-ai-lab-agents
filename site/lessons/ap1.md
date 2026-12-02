@@ -1,12 +1,12 @@
 ---
-summary: How a Stanford team graded AI-built web apps by what a user can do, and how to check the grader first.
+summary: Build a grader for AI-generated web apps. Check whether it agrees with people about which requested features actually work.
 minutes: 19
 source: CS329A past project · AppBench
 slides: https://cs329a.stanford.edu/winter2025projects/appbench.pdf
 ---
 
 ## Learning objective
-- Build a checklist grader for AI-built apps from a plain request, and test the grader against people before you trust it.
+- Turn a user request into a checklist, test the grader against human judgments, and inspect the disagreements.
 
 # The problem and why it matters
 
@@ -462,7 +462,7 @@ if any(not results.get(d, (False,))[0] for d in deps):
 
 ## Check your understanding
 **Q: Why does AppBench skip a check when its parent check fails?**
-A: So one root problem shows up once. Otherwise one missing feature causes a pile of confusing failures.
+A: If navigation to a page fails, its controls cannot be tested. Mark those checks as blocked so the report identifies the original failure.
 
 **Q: What is the difference between an explicit and an implicit check?**
 A: Explicit tests what the user asked for. Implicit tests what a good app would also do, like a back button.
@@ -477,7 +477,7 @@ A: The overall trend matches, but the grader often orders close apps differently
 A: Best on l2-add-to-cart (MSE 0.0042); worst on l3-food-order (MSE 0.0751), Table 3.
 
 **Q: Did agent products beat one-shot models?**
-A: Only modestly, sometimes not at all. At L4 nearly everything failed, so the gap disappeared.
+A: The measured advantage was small or absent. On the hardest level, nearly all systems failed, so the scores did little to distinguish them.
 
 **Q: Why does our rebuild need `window.app`?**
 A: Colab has no browser. Exposed functions let Node.js call the app's logic like a user's clicks would.

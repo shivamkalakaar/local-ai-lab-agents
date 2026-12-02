@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Frameworks and harnesses · Agent Engineering School</title>
-<meta name="description" content="The harness is all the code around the model. Learn DSPy and LangGraph on a local model, compare open harnesses, and make long jobs survive a crash.">
+<meta name="description" content="Compare DSPy, LangGraph and Temporal by following one model call, one workflow and one job that resumes after a crash.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -230,7 +230,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="m7.html" data-mod-link="m7" aria-current="page" style="background:var(--accent-soft);font-weight:600"><span class="n">07</span>Frameworks and harnesses</a></li>
     <li><a href="m8.html" data-mod-link="m8"><span class="n">08</span>Memory</a></li>
     <li><a href="m9.html" data-mod-link="m9"><span class="n">09</span>Multi-agent systems</a></li>
-    <li class="part">Make it good</li>
+    <li class="part">Evaluation and reliability</li>
     <li><a href="m10.html" data-mod-link="m10"><span class="n">10</span>Evaluation</a></li>
     <li><a href="m11.html" data-mod-link="m11"><span class="n">11</span>Optimization</a></li>
     <li><a href="m12.html" data-mod-link="m12"><span class="n">12</span>Data and flywheels</a></li>
@@ -242,7 +242,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="p1.html" data-mod-link="p1"><span class="n">P1</span>Build your own harness</a></li>
     <li><a href="p2.html" data-mod-link="p2"><span class="n">P2</span>Build an eval task</a></li>
     <li class="part">Part 2 · Self-improving agents</li>
-    <li><a href="part2-lessons.html" data-mod-link="part2-lessons"><span class="n">★</span>What this means</a></li>
+    <li><a href="part2-lessons.html" data-mod-link="part2-lessons"><span class="n">★</span>Learning from feedback</a></li>
     <li><a href="a01.html" data-mod-link="a01"><span class="n">A01</span>Test-time compute scaling</a></li>
     <li><a href="a02.html" data-mod-link="a02"><span class="n">A02</span>Robust verification</a></li>
     <li><a href="a03.html" data-mod-link="a03"><span class="n">A03</span>Learning from feedback with tools and code</a></li>
@@ -262,8 +262,8 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="ap5.html" data-mod-link="ap5"><span class="n">AP5</span>ARCHON Augmented</a></li>
     <li><a href="glossary.html" data-mod-link="glossary"><span class="n">··</span>Glossary</a></li>
   </ol>
-</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Module 07</span></div><section class="mod" id="m7" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Module 07</div><h2>Frameworks and harnesses</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/07_frameworks.ipynb">Open in Colab</a><button class="done-btn" data-done="m7" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>22 min read</span><span>Slides first, then the deeper material</span></div><p class="lesson-summary">The harness is all the code around the model. Learn DSPy and LangGraph on a local model, compare open harnesses, and make long jobs survive a crash.</p><article class="lesson"><p class="deck-src">Based on CS329Z Lecture 5 · Frameworks &amp; Orchestration · <a href="https://web.stanford.edu/class/cs329z/slides/lecture05.pdf" target="_blank" rel="noopener">original slides (PDF)</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (54 slides)</b><ol><li><a href="#sec-1">What does it mean to &quot;engineer&quot; agents?</a> <span>5 slides</span></li><li><a href="#sec-2">Frameworks for Workflows and Programs</a> <span>21 slides</span></li><li><a href="#sec-3">Open Source Agent Harnesses</a> <span>7 slides</span></li><li><a href="#sec-4">Orchestration and Telemetry</a> <span>8 slides</span></li><li><a href="#sec-5">Best Practices and Challenges</a> <span>6 slides</span></li><li><a href="#sec-6">How this applies to us</a> <span>4 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/54</span></div><ul>
-<li>Name the common agent frameworks, relate their abstractions (DSPy, LangGraph, Temporal) back to the system designs from earlier modules, and judge which tools help orchestration and reliability.</li>
+</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Module 07</span></div><section class="mod" id="m7" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Module 07</div><h2>Frameworks and harnesses</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/07_frameworks.ipynb">Open in Colab</a><button class="done-btn" data-done="m7" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>22 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">Compare DSPy, LangGraph and Temporal by following one model call, one workflow and one job that resumes after a crash.</p><article class="lesson"><p class="deck-src">Based on CS329Z Lecture 5 · Frameworks &amp; Orchestration · <a href="https://web.stanford.edu/class/cs329z/slides/lecture05.pdf" target="_blank" rel="noopener">original slides (PDF)</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (54 slides)</b><ol><li><a href="#sec-1">What does it mean to &quot;engineer&quot; agents?</a> <span>5 slides</span></li><li><a href="#sec-2">Frameworks for Workflows and Programs</a> <span>21 slides</span></li><li><a href="#sec-3">Open Source Agent Harnesses</a> <span>7 slides</span></li><li><a href="#sec-4">Orchestration and Telemetry</a> <span>8 slides</span></li><li><a href="#sec-5">Best Practices and Challenges</a> <span>6 slides</span></li><li><a href="#sec-6">How this applies to us</a> <span>4 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/54</span></div><ul>
+<li>Identify what each framework manages and what your code must record so a job can resume safely.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Abstractions in frameworks</h3><span class="slide-no">2/54</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -617,7 +617,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <ul>
 <li>"Dentist Appointment Confirmed, Wednesday October 7th at 11am." → tooth emoji, "added to calendar".</li>
 <li>"CS329Z Open Router Credits have arrived!" → all fields None, goes straight to end.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>LangGraph agents: `create_agent`</h3><span class="slide-no">26/54</span></div><ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>LangGraph agents: <code>create_agent</code></h3><span class="slide-no">26/54</span></div><ul>
 <li>Like DSPy, an agent in two lines: <code>create_agent(langchain_llm, tools=tinycal.TOOLS)</code>.</li>
 <li>Graph: start → model ⇄ tools; model → end.</li>
 <li>"Please move my coffee with John on Oct 7th to be 30 minutes later" → coffee moved to 3:30–4:00pm.</li>
@@ -735,7 +735,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <ul>
 <li>Success rate and cost per rollout, same model in each row (Arena, "coding-agents-harness-tax").</li>
 <li>Big models move about 3–5 points across harnesses. Haiku moves almost 17.</li>
-<li>No harness wins every row.</li>
+<li>The highest-scoring harness changes with the model.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Meta-Harness: let a model write the harness</h3><span class="slide-no">34/54</span></div><ul>
 <li>Meta-Harness (arXiv 2603.28052): a search loop over harness code.</li>
 <li>An agent reads a filesystem with every past candidate's code, traces and scores, and proposes new harness code.</li>
@@ -835,7 +835,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>A fake <code>select_emoji</code> raises "503 Service Unavailable" on attempts 1 and 2.</li>
 <li>The server retries it under the retry policy; attempt 3 succeeds.</li>
 <li>Output: "select_emoji attempt 1, 2, 3" → "added to calendar" (Go for a walk, Tue Oct 6, 9:00–9:30).</li>
-<li>The workflow code never handled the error itself.</li>
+<li>The workflow delegates retries to the execution engine.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Server-based timing</h3><span class="slide-no">41/54</span></div><ul>
 <li><code>ReminderWorkflow</code>: run <code>CalendarWorkflow</code> as a child, then <code>workflow.sleep(seconds)</code>. A workflow can sleep months or years in one line.</li>
 <li>Demo: start it with a 20 s sleep, wait 10 s, kill the worker. Status is still RUNNING with no worker alive.</li>
@@ -960,7 +960,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 
 <details><summary>What did GEPA change to take Gemma 3 12B from 55% to 100%?</summary><p>Only the instruction text of the prompt. The small model&#x27;s weights stayed the same.</p></details>
 
-<details><summary>In the LangGraph example, who decides whether a contract goes to a person?</summary><p>Code. `decide` checks that the model&#x27;s answer looks like a state name; if not, it routes to &quot;needs human.&quot;</p></details>
+<details><summary>In the LangGraph example, who decides whether a contract goes to a person?</summary><p>Code. <code>decide</code> checks that the model&#x27;s answer looks like a state name; if not, it routes to &quot;needs human.&quot;</p></details>
 
 <details><summary>Why does the harness matter more for Haiku than for Opus on Terminal-Bench 2?</summary><p>Haiku ranged from 31.1% to 47.8% across harnesses; the big models moved only a few points. Weaker models lean more on the harness.</p></details>
 
@@ -970,10 +970,10 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>Run the DSPy extraction on msa_08 and read the prompt DSPy sent.</li>
 <li>Run the graph on msa_04 and msa_10 and compare their status.</li>
 <li>Check the timing line: the rerun should be faster with <code>same results: True</code>.</li>
-</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Key terms, papers, evidence, the full notebook code and worked solutions.</p>
+</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Read the notebook one cell at a time and explore the references below.</p>
   
   <p class="src">Lecture 5 · DSPy · LangGraph · Temporal · Arena, "HarnessTax" · course repo lecture5-frameworks</p>
-  <p class="big">The harness is all the code around the model: the loop, tools, prompts, limits and logging. For weaker models it matters as much as the model itself. Pick it by measuring.</p>
+  <p class="big">The harness controls what the model sees and which actions it can take. Compare harnesses with the model and test cases held fixed.</p>
   <div class="terms"><h4>Key terms</h4><dl><div><dt>Harness</dt><dd>All the code around the model: the loop, tools, prompts, context handling, limits and logging.<span class="from">Source: Lecture 5; Arena, &quot;HarnessTax&quot; (2026)</span></dd></div><div><dt>DSPy signature</dt><dd>A typed declaration of what goes into and comes out of an LM call (for example clause: str -&gt; cap_months: int | None). DSPy writes the prompt.<span class="from">Source: Khattab et al., &quot;DSPy&quot;, ICLR (2024)</span></dd></div><div><dt>DSPy module / optimizer</dt><dd>A module composes signatures with Python; an optimizer (such as GEPA or MIPROv2) improves prompts or examples against your metric.<span class="from">Source: Khattab et al. (2024); Lecture 5</span></dd></div><div><dt>LangGraph</dt><dd>A library for agents as graphs: shared state, nodes that update it, and edges (including conditional ones) that decide what runs next.<span class="from">Source: LangChain, &quot;LangGraph Overview&quot;</span></dd></div><div><dt>Durable execution</dt><dd>Recording each finished step so a crashed run resumes without repeating work or side effects (Temporal workflows and activities).<span class="from">Source: Lecture 5 (Temporal demo)</span></dd></div></dl></div>
   <h3>The HarnessTax result</h3>
   <div class="tbl"><table>
@@ -989,7 +989,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><b>Temporal</b>: durable execution. Each LLM call is a retryable step; after a crash the workflow resumes without redoing finished steps.</li>
   </ul>
 
-<div class="nbhead"><h4>The code, cell by cell</h4><p>Everything below is exactly what runs in <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/07_frameworks.ipynb" target="_blank" rel="noopener">07_frameworks.ipynb</a>, in the same order. The notebook starts with the shared setup cell (shown in Module 00), then these cells.</p></div>
+<div class="nbhead"><h4>Notebook walkthrough</h4><p>Follow the cells in <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/07_frameworks.ipynb" target="_blank" rel="noopener">07_frameworks.ipynb</a>, in order. Start with the shared setup cell (shown in Module 00), then run the cells below.</p></div>
 <div class="code"><div class="cap"><span class="cell">07_frameworks.ipynb · cell 2</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">import json, os, sqlite3, hashlib, time
 import dspy
 from lal.data import contract, sections, labels, ids

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tools and function calling · Agent Engineering School</title>
-<meta name="description" content="Why LLMs need tools, how models learn to call them, how tools are exposed (function calling, MCP), how tool use is tested, and a safe registry.">
+<meta name="description" content="Give a language model access to tools. Follow a call from the model’s request through argument checks, permissions and execution.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -230,7 +230,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="m7.html" data-mod-link="m7"><span class="n">07</span>Frameworks and harnesses</a></li>
     <li><a href="m8.html" data-mod-link="m8"><span class="n">08</span>Memory</a></li>
     <li><a href="m9.html" data-mod-link="m9"><span class="n">09</span>Multi-agent systems</a></li>
-    <li class="part">Make it good</li>
+    <li class="part">Evaluation and reliability</li>
     <li><a href="m10.html" data-mod-link="m10"><span class="n">10</span>Evaluation</a></li>
     <li><a href="m11.html" data-mod-link="m11"><span class="n">11</span>Optimization</a></li>
     <li><a href="m12.html" data-mod-link="m12"><span class="n">12</span>Data and flywheels</a></li>
@@ -242,7 +242,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="p1.html" data-mod-link="p1"><span class="n">P1</span>Build your own harness</a></li>
     <li><a href="p2.html" data-mod-link="p2"><span class="n">P2</span>Build an eval task</a></li>
     <li class="part">Part 2 · Self-improving agents</li>
-    <li><a href="part2-lessons.html" data-mod-link="part2-lessons"><span class="n">★</span>What this means</a></li>
+    <li><a href="part2-lessons.html" data-mod-link="part2-lessons"><span class="n">★</span>Learning from feedback</a></li>
     <li><a href="a01.html" data-mod-link="a01"><span class="n">A01</span>Test-time compute scaling</a></li>
     <li><a href="a02.html" data-mod-link="a02"><span class="n">A02</span>Robust verification</a></li>
     <li><a href="a03.html" data-mod-link="a03"><span class="n">A03</span>Learning from feedback with tools and code</a></li>
@@ -262,9 +262,9 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="ap5.html" data-mod-link="ap5"><span class="n">AP5</span>ARCHON Augmented</a></li>
     <li><a href="glossary.html" data-mod-link="glossary"><span class="n">··</span>Glossary</a></li>
   </ol>
-</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Module 05</span></div><section class="mod" id="m5" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Module 05</div><h2>Tools and function calling</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/05_tools.ipynb">Open in Colab</a><button class="done-btn" data-done="m5" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>22 min read</span><span>Slides first, then the deeper material</span></div><p class="lesson-summary">Why LLMs need tools, how models learn to call them, how tools are exposed (function calling, MCP), how tool use is tested, and a safe registry.</p><article class="lesson"><p class="deck-src">Based on CS329Z Lecture 4 · Tool Use · <a href="https://web.stanford.edu/class/cs329z/slides/lecture04.pdf" target="_blank" rel="noopener">original slides (PDF)</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (61 slides)</b><ol><li><a href="#sec-1">Why tools?</a> <span>4 slides</span></li><li><a href="#sec-2">What are tools?</a> <span>3 slides</span></li><li><a href="#sec-3">Learning to call tools: Toolformer</a> <span>14 slides</span></li><li><a href="#sec-4">Scaling to many tools: Gorilla</a> <span>7 slides</span></li><li><a href="#sec-5">Standard interfaces: REST, function calling, MCP</a> <span>11 slides</span></li><li><a href="#sec-6">Evaluating tool use: BFCL, ToolBench, τ-bench</a> <span>13 slides</span></li><li><a href="#sec-7">How this applies to us</a> <span>8 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/61</span></div><ul>
-<li>Understand why LLMs need tools, how models learn to call them, how tools are exposed through standard interfaces, and how tool use is evaluated.</li>
-</ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>Why tools?</div><div class="slide"><div class="slide-top"><h3>LLMs can&#x27;t solve that?</h3><span class="slide-no">2/61</span></div><ul>
+</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Module 05</span></div><section class="mod" id="m5" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Module 05</div><h2>Tools and function calling</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/05_tools.ipynb">Open in Colab</a><button class="done-btn" data-done="m5" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>22 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">Give a language model access to tools. Follow a call from the model’s request through argument checks, permissions and execution.</p><article class="lesson"><p class="deck-src">Based on CS329Z Lecture 4 · Tool Use · <a href="https://web.stanford.edu/class/cs329z/slides/lecture04.pdf" target="_blank" rel="noopener">original slides (PDF)</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (61 slides)</b><ol><li><a href="#sec-1">Why tools?</a> <span>4 slides</span></li><li><a href="#sec-2">What are tools?</a> <span>3 slides</span></li><li><a href="#sec-3">Learning to call tools: Toolformer</a> <span>14 slides</span></li><li><a href="#sec-4">Scaling to many tools: Gorilla</a> <span>7 slides</span></li><li><a href="#sec-5">Standard interfaces: REST, function calling, MCP</a> <span>11 slides</span></li><li><a href="#sec-6">Evaluating tool use: BFCL, ToolBench, τ-bench</a> <span>13 slides</span></li><li><a href="#sec-7">How this applies to us</a> <span>8 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/61</span></div><ul>
+<li>Explain how models learn to request tools, how function calling and MCP expose them, and how to test whether the right call ran.</li>
+</ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>Why tools?</div><div class="slide"><div class="slide-top"><h3>Which questions need a tool?</h3><span class="slide-no">2/61</span></div><ul>
 <li>"Who is the current President of the United States?" → "I don't have real-time data …"</li>
 <li>"Multiply 999 by 867." GPT-4 gets multi-digit multiplication right only 59% of the time (slide text partly hidden).</li>
 <li>o1-mini, digits in number 1 × digits in number 2 (1–20 each): 100% for small numbers.</li>
@@ -351,7 +351,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>RAG over internal documents</td>
 </tr>
 </tbody>
-</table></div></div><div class="slide"><div class="slide-top"><h3>Why tools? What LLMs can&#x27;t reach</h3><span class="slide-no">5/61</span></div><div class="tbl"><table>
+</table></div></div><div class="slide"><div class="slide-top"><h3>What a tool can access</h3><span class="slide-no">5/61</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>What LLMs can't reach</th>
@@ -628,7 +628,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 <tr>
 <td>Tool-mode prompt</td>
-<td>Demos in <a href="args">tool</a> syntax</td>
+<td>Examples written as <code>[tool](args)</code></td>
 </tr>
 <tr>
 <td>Arguments filled</td>
@@ -953,13 +953,13 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>MCP client: lives inside the host; one per server, each with a dedicated connection.</li>
 <li>MCP server: exposes tools. Can be local (filesystem, database) or remote (e.g., Sentry).</li>
 <li>Example: one host with 4 clients → local server A (filesystem), local server B (database), remote server C (Sentry, two clients).</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>MCP: tool discovery (`tools/list`)</h3><span class="slide-no">36/61</span></div><ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>MCP: tool discovery (<code>tools/list</code>)</h3><span class="slide-no">36/61</span></div><ul>
 <li>Request: <code>{"jsonrpc": "2.0", "id": 2, "method": "tools/list"}</code>. "What tools do you have?"</li>
 <li>The server returns a list of tools.</li>
 <li>Each tool has a name, description and JSON <code>inputSchema</code>.</li>
 <li>Example: <code>weather_current</code>, "Current weather for a location"; <code>location</code> (string, required), <code>units</code> (enum: metric, imperial).</li>
 <li><code>ttlMs: 300000</code>: how long the client may cache the list (300,000 ms).</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>MCP: tool execution (`tools/call`)</h3><span class="slide-no">37/61</span></div><ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>MCP: tool execution (<code>tools/call</code>)</h3><span class="slide-no">37/61</span></div><ul>
 <li>Request: <code>"method": "tools/call"</code>, <code>"name": "weather_current"</code>, <code>"arguments": {"location": "Stanford", "units": "imperial"}</code>.</li>
 <li><code>name</code> picks a listed tool; <code>arguments</code> follow its inputSchema.</li>
 <li>Result is a <code>content</code> array the host hands back to the LLM.</li>
@@ -1380,7 +1380,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>BFCL / ToolBench / τ-bench: single call, multi-step chain, tool-agent-user.</li>
 <li>Failure modes: wrong tool, made-up arguments, wrong order.</li>
 </ul></div><div class="deck-sec" id="sec-7"><span>Part 7</span>How this applies to us</div><div class="slide"><div class="slide-top"><h3>Our registry: four gates, in order</h3><span class="slide-no">54/61</span></div><ul>
-<li>Validate: do the arguments match the JSON schema? If not, never run.</li>
+<li>Validate the arguments against the tool’s schema before running the call.</li>
 <li>Permission: does the tool change the world (<code>read_only=False</code>)? Ask for approval.</li>
 <li>Run: call the function; catch any crash.</li>
 <li>Truncate: output over 1,500 characters → cut it, and say how to ask for less.</li>
@@ -1503,7 +1503,7 @@ if len(out) &gt; self.max_chars:
 <li>Raising errors → return them as results so the model can recover.</li>
 <li>No "none of these fits" path → the model picks a wrong tool. BFCL tests this.</li>
 <li>Testing once → run each task several times and report pass^k.</li>
-</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>Where should &quot;never email a client without approval&quot; live?</summary><p>In code. `send_email` is not read-only, so the registry calls the approval gate before running it.</p></details>
+</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>Where should &quot;never email a client without approval&quot; live?</summary><p>In code. <code>send_email</code> is not read-only, so the registry calls the approval gate before running it.</p></details>
 
 <details><summary>Why validate arguments before running the tool?</summary><p>So bad calls never execute. The model gets a clear error and can retry with the right format.</p></details>
 
@@ -1511,7 +1511,7 @@ if len(out) &gt; self.max_chars:
 
 <details><summary>What does Gorilla&#x27;s AST sub-tree matching measure?</summary><p>Whether a generated API call matches a real API in the database. A call that matches no real API counts as a hallucination.</p></details>
 
-<details><summary>What problem does MCP solve that plain function calling doesn&#x27;t?</summary><p>With function calling, schemas live in each app&#x27;s code and get rewritten per API. MCP servers list their tools at runtime (`tools/list`), so one server works with any host.</p></details>
+<details><summary>What problem does MCP solve that plain function calling doesn&#x27;t?</summary><p>With function calling, schemas live in each app&#x27;s code and get rewritten per API. MCP servers list their tools at runtime (<code>tools/list</code>), so one server works with any host.</p></details>
 
 <details><summary>What does pass^k measure, and why does it fall as k grows?</summary><p>The chance the agent succeeds on all k tries of the same task. Every extra try is another chance to fail, so it rewards reliability.</p></details>
 
@@ -1519,10 +1519,10 @@ if len(out) &gt; self.max_chars:
 <li>Run the five hand-made calls and read each status.</li>
 <li>Run the email task. Confirm "emails actually sent: []".</li>
 <li>In the solutions, try the <code>@yourfirm.com</code> approver and the "reads stuff" description.</li>
-</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Key terms, papers, evidence, the full notebook code and worked solutions.</p>
+</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Read the notebook one cell at a time and explore the references below.</p>
   
   <p class="src">Lecture 4 · Toolformer · Gorilla · MCP spec · BFCL · τ-bench · SWE-agent</p>
-  <p class="big">Spend more design effort on tools than on the prompt. A good tool is narrow, clearly described, hard to misuse, returns short output, and fails with a helpful message.</p>
+  <p class="big">A search tool should say which inputs it accepts, return a manageable number of matches and explain how to recover from an invalid query.</p>
   <div class="terms"><h4>Key terms</h4><dl><div><dt>Function (tool) calling</dt><dd>The model returns a structured request to run a named function with JSON arguments; your code runs it and returns the result.<span class="from">Source: Lecture 4</span></dd></div><div><dt>JSON Schema</dt><dd>A standard way to describe the allowed shape of JSON (types, required fields, patterns, enums). Used to validate tool arguments before running anything.<span class="from">Source: MCP specification (2025-06-18)</span></dd></div><div><dt>Model Context Protocol (MCP)</dt><dd>An open standard for exposing tools, resources and prompts to models through servers, with errors returned as results (isError).<span class="from">Source: modelcontextprotocol.io, spec revision 2025-06-18</span></dd></div><div><dt>Agent-computer interface (ACI)</dt><dd>The design of the tools and outputs an agent sees. Small changes (paged file views, edits that reject syntax errors) changed coding-agent success a lot.<span class="from">Source: Yang et al., &quot;SWE-agent&quot;, NeurIPS (2024)</span></dd></div><div><dt>Toolformer / Gorilla</dt><dd>Research showing models can learn when and how to call APIs, and that retrieval of up-to-date API docs reduces made-up calls.<span class="from">Source: Schick et al., NeurIPS (2023); Patil et al., NeurIPS (2024)</span></dd></div><div><dt>τ-bench</dt><dd>A benchmark of tool-using agents talking to simulated users under policies; it popularized pass^k because agents were inconsistent across repeats.<span class="from">Source: Yao et al., τ-bench (2024), cited in Lecture 4</span></dd></div></dl></div>
   <h3>Tool design rules</h3>
   <ul>
@@ -1540,7 +1540,7 @@ if len(out) &gt; self.max_chars:
     <tr><th>Bad</th><th>Good</th></tr>
     <tr><td><code>search(q)</code>: "Searches documents."</td><td><code>search_contract(contract_id, query, max_results=5)</code>: "Find passages in ONE contract. Use clause numbers like '7.2(b)' for exact lookups. Returns up to 5 passages with clause numbers. Use get_clause to read a full clause."</td></tr>
   </table></div>
-  <div class="nbhead"><h4>The code, cell by cell</h4><p>Everything below is exactly what runs in <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/05_tools.ipynb" target="_blank" rel="noopener">05_tools.ipynb</a>, in the same order. The notebook starts with the shared setup cell (shown in Module 00), then these cells.</p></div>
+  <div class="nbhead"><h4>Notebook walkthrough</h4><p>Follow the cells in <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/05_tools.ipynb" target="_blank" rel="noopener">05_tools.ipynb</a>, in order. Start with the shared setup cell (shown in Module 00), then run the cells below.</p></div>
 <div class="code"><div class="cap"><span class="cell">05_tools.ipynb · cell 2</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">import json
 from dataclasses import dataclass
 from typing import Any, Callable, Literal

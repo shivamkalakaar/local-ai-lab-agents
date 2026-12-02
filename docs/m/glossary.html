@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Glossary · Agent Engineering School</title>
-<meta name="description" content="">
+<meta name="description" content="Definitions for the terms used in the lessons, from the agent loop to the difference between pass@k and pass^k.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -230,7 +230,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="m7.html" data-mod-link="m7"><span class="n">07</span>Frameworks and harnesses</a></li>
     <li><a href="m8.html" data-mod-link="m8"><span class="n">08</span>Memory</a></li>
     <li><a href="m9.html" data-mod-link="m9"><span class="n">09</span>Multi-agent systems</a></li>
-    <li class="part">Make it good</li>
+    <li class="part">Evaluation and reliability</li>
     <li><a href="m10.html" data-mod-link="m10"><span class="n">10</span>Evaluation</a></li>
     <li><a href="m11.html" data-mod-link="m11"><span class="n">11</span>Optimization</a></li>
     <li><a href="m12.html" data-mod-link="m12"><span class="n">12</span>Data and flywheels</a></li>
@@ -242,7 +242,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="p1.html" data-mod-link="p1"><span class="n">P1</span>Build your own harness</a></li>
     <li><a href="p2.html" data-mod-link="p2"><span class="n">P2</span>Build an eval task</a></li>
     <li class="part">Part 2 · Self-improving agents</li>
-    <li><a href="part2-lessons.html" data-mod-link="part2-lessons"><span class="n">★</span>What this means</a></li>
+    <li><a href="part2-lessons.html" data-mod-link="part2-lessons"><span class="n">★</span>Learning from feedback</a></li>
     <li><a href="a01.html" data-mod-link="a01"><span class="n">A01</span>Test-time compute scaling</a></li>
     <li><a href="a02.html" data-mod-link="a02"><span class="n">A02</span>Robust verification</a></li>
     <li><a href="a03.html" data-mod-link="a03"><span class="n">A03</span>Learning from feedback with tools and code</a></li>
@@ -264,33 +264,35 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
   </ol>
 </nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Reference</span></div><section class="mod" id="glossary" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Reference</div><h2>Glossary</h2></div></div>
   
+  <p class="big">Definitions for the terms used in the lessons, from the agent loop to the difference between pass@k and pass^k.</p>
   <dl class="gloss">
-    <div><dt>Agent</dt><dd>An LLM in a loop that chooses its own next step and uses tools.</dd></div>
-    <div><dt>Workflow / compound AI system</dt><dd>Code fixes the steps; LLMs fill in parts.</dd></div>
-    <div><dt>Harness</dt><dd>All code around the model: loop, tools, prompts, limits, logs.</dd></div>
-    <div><dt>Constrained decoding</dt><dd>The server forces output to match a schema, token by token.</dd></div>
-    <div><dt>Context rot</dt><dd>Answers get worse as the context grows, starting early.</dd></div>
+    <div><dt>Agent</dt><dd>A system in which a language model chooses the next action, observes the result and decides whether to continue.</dd></div>
+    <div><dt>Workflow</dt><dd>A sequence of steps defined in code. A step can call a model, use a tool or apply a rule.</dd></div>
+    <div><dt>Compound AI system</dt><dd>A system that combines components such as model calls, retrieval and tools to produce a result.</dd></div>
+    <div><dt>Harness</dt><dd>The code that sends prompts to the model, handles tool calls, enforces limits and records what happened.</dd></div>
+    <div><dt>Constrained decoding</dt><dd>The server allows only tokens that fit a grammar or schema. The resulting values still need to be checked.</dd></div>
+    <div><dt>Context rot</dt><dd>A decline in answer quality as more material enters the prompt, sometimes well before the context window is full.</dd></div>
     <div><dt>Observation masking</dt><dd>Hiding old tool outputs to keep the context small.</dd></div>
     <div><dt>Compaction</dt><dd>Summarizing older history when nearing the context limit.</dd></div>
     <div><dt>RAG</dt><dd>Retrieval-augmented generation: find relevant passages, then answer from them.</dd></div>
-    <div><dt>BM25</dt><dd>Classic keyword search scoring. Good for exact strings.</dd></div>
-    <div><dt>RRF</dt><dd>Reciprocal rank fusion: merging two ranked lists by 1/(60+rank).</dd></div>
-    <div><dt>Reranker</dt><dd>A slower, more accurate model that reorders search results.</dd></div>
+    <div><dt>BM25</dt><dd>A keyword ranking method that uses term frequency, term rarity and document length. It is useful for names and identifiers.</dd></div>
+    <div><dt>RRF</dt><dd>Reciprocal rank fusion combines search results by adding a score for each list in which a document appears. A common contribution is 1/(60 + rank).</dd></div>
+    <div><dt>Reranker</dt><dd>A model that scores initial search results against the query to put the most relevant candidates first.</dd></div>
     <div><dt>MCP</dt><dd>Model Context Protocol: a standard way to expose tools and data to models.</dd></div>
-    <div><dt>ReAct</dt><dd>Think, act, observe, repeat.</dd></div>
+    <div><dt>ReAct</dt><dd>A method that interleaves reasoning, tool calls and observations so each result can inform the next step.</dd></div>
     <div><dt>Reflexion</dt><dd>Write a lesson after a failure and retry with it.</dd></div>
     <div><dt>CodeAct</dt><dd>The model acts by writing code instead of JSON tool calls.</dd></div>
     <div><dt>DSPy</dt><dd>Framework where you declare inputs/outputs and an optimizer tunes the prompts.</dd></div>
     <div><dt>GEPA</dt><dd>Prompt optimizer that reflects on failures in text to evolve better instructions.</dd></div>
     <div><dt>SFT</dt><dd>Supervised fine-tuning: train on example input/output pairs.</dd></div>
-    <div><dt>On-policy distillation</dt><dd>The student writes; a teacher scores each token; the student learns from that.</dd></div>
-    <div><dt>GRPO</dt><dd>RL method that compares a group of answers to the same prompt and favors the better ones.</dd></div>
-    <div><dt>pass@k / pass^k</dt><dd>Any of k tries succeeds / all k tries succeed.</dd></div>
+    <div><dt>On-policy distillation</dt><dd>The student generates a response and the teacher supplies training feedback on the tokens the student chose.</dd></div>
+    <div><dt>GRPO</dt><dd>Group Relative Policy Optimization. This reinforcement learning method uses the relative rewards of answers sampled for the same prompt.</dd></div>
+    <div><dt>pass@k / pass^k</dt><dd>pass@k estimates the chance that at least one of k attempts succeeds. pass^k estimates the chance that all k succeed.</dd></div>
     <div><dt>LLM-as-judge</dt><dd>Using a model to grade outputs. Needs bias controls and human calibration.</dd></div>
     <div><dt>Prompt injection</dt><dd>Instructions hidden in content (a document, a web page) that try to steer the agent.</dd></div>
-    <div><dt>Flywheel</dt><dd>Usage creates data, data improves the system, a better system gets more usage.</dd></div>
+    <div><dt>Flywheel</dt><dd>A feedback loop in which records of real use supply examples for testing and improving later versions.</dd></div>
   </dl>
-  <footer>Source: Stanford CS329Z "Engineering AI Agents", Fall 2026 (Diyi Yang, Michael Ryan, John Yang), lectures 1–11 and assigned readings, as of Nov 2, 2026. Lectures on evaluation, safety and coding agents had no slides yet; those modules draw on their assigned papers. Numbers are as reported in the slides and papers. Code is illustrative and should be tested before use.</footer>
+  <footer>Course sources include Stanford CS329Z, Engineering AI Agents (Fall 2026, Diyi Yang, Michael Ryan and John Yang), and the CS329A readings and projects. Each lesson identifies its source. Benchmark results refer to the experiments described there.</footer>
 </section><nav class="pager"><a class="prev" href="ap5.html"><small>← Previous</small>ARCHON Augmented: Planning and Web-Enhanced Components</a></nav></main></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>

@@ -1,12 +1,12 @@
 ---
-summary: How a Stanford team let an agent pick the reasoning trick for each step, and why you compare at equal call budgets.
+summary: Use tree search to choose a reasoning method for each subgoal. Compare it with retries that have the same model-call budget.
 minutes: 15
 source: CS329A past project · PRIME
 slides: https://cs329a.stanford.edu/winter2025projects/prime.pdf
 ---
 
 ## Learning objective
-- Use tree search to pick a reasoning trick per subgoal, read its results with care, and compare it fairly at the same call budget.
+- Trace how tree search chooses its next move and compare the outcome with a simpler solver given the same number of calls.
 
 # The problem and why it matters
 
@@ -220,7 +220,7 @@ slides: https://cs329a.stanford.edu/winter2025projects/prime.pdf
 - The agent got stuck in local minima.
 - (The report calls the method "PRISM" in this paragraph, likely an old name.)
 
-## Game of 24: the clear win
+## Game of 24 results
 - PRIME picks tools per puzzle; LATS uses one approach for all.
 - Drill down: split hard number combinations into smaller steps.
 - Solve: compute simple expressions directly.
@@ -304,7 +304,7 @@ arm["V"] = (arm["V"] * arm["N"] + r) / (arm["N"] + 1); arm["N"] += 1; total += 1
 | Retry with feedback (checker message, try again) | up to 5 |
 | PRIME-lite | up to 5 |
 
-- PRIME-lite beats single shot only → the extra calls did the work.
+- If PRIME-lite beats one attempt but ties an equal-budget retry baseline, the result does not establish a benefit from tree search.
 - PRIME-lite beats retry → the strategy choice did the work.
 
 ## Solutions: three experiments
@@ -340,7 +340,7 @@ arm["V"] = (arm["V"] * arm["N"] + r) / (arm["N"] + 1); arm["N"] += 1; total += 1
 
 ## Check your understanding
 **Q: What does the curiosity bonus in UCT do?**
-A: It raises the score of moves tried rarely. The search doesn't lock onto its first favorite too early.
+A: The exploration term increases the priority of moves tried less often, giving the search a chance to discover a better move.
 
 **Q: How does PRIME update a node's value after a try?**
 A: Running mean: new value = (old value × visits + reward) / (visits + 1).

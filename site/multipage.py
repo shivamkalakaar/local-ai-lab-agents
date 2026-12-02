@@ -20,13 +20,13 @@ GROUPS = [
     ("Part 1 · Engineering AI agents", [
         ("Basics", ["m0", "m1", "m2", "m3"]),
         ("Building blocks", ["m4", "m5", "m6", "m7", "m8", "m9"]),
-        ("Make it good", ["m10", "m11", "m12", "m13", "m14"]),
+        ("Evaluation and reliability", ["m10", "m11", "m12", "m13", "m14"]),
         ("Put it together", ["m15", "p1", "p2"]),
     ]),
     ("Part 2 · Self-improving agents", [
         ("Start here", ["part2-lessons"]),
         ("Lectures", ["a01", "a02", "a03", "a04", "a05", "a06", "a07", "a08", "a09", "a10", "a11"]),
-        ("Past student projects, rebuilt small", ["ap1", "ap2", "ap3", "ap4", "ap5"]),
+        ("Student projects at notebook scale", ["ap1", "ap2", "ap3", "ap4", "ap5"]),
     ]),
     ("Reference", [("", ["glossary"])]),
 ]
@@ -139,10 +139,13 @@ def read_lesson(mid):
                 k, v = line.split(":", 1)
                 meta[k.strip()] = v.strip()
         text = text[m.end():]
+    def inline_code(value):
+        return re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(value))
+
     # Q/A pairs -> click-to-reveal
     def qa(mm):
-        return (f'<details><summary>{html.escape(mm.group(1).strip())}</summary>'
-                f'<p>{html.escape(mm.group(2).strip())}</p></details>\n')
+        return (f'<details><summary>{inline_code(mm.group(1).strip())}</summary>'
+                f'<p>{inline_code(mm.group(2).strip())}</p></details>\n')
     md = lambda s: re.sub(r"<table>", '<div class="tbl"><table>',
                           markdown.markdown(re.sub(r"(?m)^(?!\|)(.+)\n(?=\|.*\|\s*\n\|[-: |]+\|)", r"\1\n\n", re.sub(r"(?m)^  (?=[-*] )", "    ", s)), extensions=["tables", "fenced_code", "md_in_html"])).replace("</table>", "</table></div>")
     # "# Section" lines divide the deck; "## Title" lines are slides.
@@ -170,7 +173,7 @@ def read_lesson(mid):
         cur = sec
         parts_html.append(
             f'<div class="slide{" objective" if h.lower().startswith("learning objective") else ""}">'
-            f'<div class="slide-top"><h3>{html.escape(h)}</h3><span class="slide-no">{k}/{n}</span></div>{b}</div>')
+            f'<div class="slide-top"><h3>{inline_code(h)}</h3><span class="slide-no">{k}/{n}</span></div>{b}</div>')
     deck = "".join(parts_html)
     if len(sections) > 1:
         counts = [sum(1 for s in slides if s[0] == i) for i in range(len(sections))]
@@ -262,13 +265,13 @@ def build():
             head = f"<h3>{html.escape(gname)}</h3>" if gname else ""
             cards.append(f'<div class="cards-group">{head}<div class="cards">{"".join(cs)}</div></div>')
     howto = ('<div class="howto"><b>How to use this course</b><ol>'
-             '<li>Pick a card below. Each lesson is a short set of slides: one idea per slide, short bullets, side-by-side examples.</li>'
-             '<li>Answer the three questions at the end of the lesson to check you got it.</li>'
-             '<li>Open the module in Colab and run the code. It runs a free open model on Colab\'s GPU, with no API keys.</li>'
-             '<li>Want more detail? Each page has a "Go deeper" section with key terms, papers and the full code.</li></ol></div>')
+             '<li>Choose a lesson. Start with the slides and work through the examples.</li>'
+             '<li>Try the questions at the end before revealing the answers.</li>'
+             '<li>Open the notebook in Colab. Its setup cell downloads an open-weight model to the runtime.</li>'
+             '<li>Under “Go deeper” you can read the notebook code alongside the supporting material.</li></ol></div>')
     hero_home = re.sub(r"<p><b>For one-click Colab, use the team site:</b>.*?</p>", "", hero, flags=re.S)
-    hero_home = re.sub(r'<p class="eyebrow">.*?</p>', '<p class="eyebrow">Self-paced course · 34 short lessons · every line of code runs in Colab</p>', hero_home, flags=re.S)
-    hero_home = re.sub(r'<p class="lede">.*?</p>', '<p class="lede">Slide-style lessons on building AI agents that run on your own computers, drawn from Stanford CS329Z (Engineering AI Agents) and CS329A (Self-Improving AI Agents). Each lesson links to the original lecture slides and a runnable Colab notebook.</p>', hero_home, flags=re.S)
+    hero_home = re.sub(r'<p class="eyebrow">.*?</p>', '<p class="eyebrow">Self-paced course · 34 lessons and projects</p>', hero_home, flags=re.S)
+    hero_home = re.sub(r'<p class="lede">.*?</p>', '<p class="lede">Build an agent that can search documents, use tools and check its answers. The lessons pair Colab notebooks with slides from Stanford CS329Z (Engineering AI Agents) or readings for CS329A (Self-Improving AI Agents).</p>', hero_home, flags=re.S)
     hero_home = re.sub(r'<div class="meta">.*?</div>', '', hero_home, flags=re.S)
     hero_home = fix_links(hero_home, False).replace("</header>", howto + "</header>")
     home_body = (f'<div class="wrap">{rail_for(None, False)}<main>{hero_home}{"".join(cards)}'
@@ -294,10 +297,10 @@ def build():
             head_html = f'<div class="mod-head"><div><div class="mod-num">{html.escape(i["num"])}</div><h2>{html.escape(i["title"])}</h2></div></div>'
         les = i["lesson"]
         if les:
-            meta = f'<div class="lesson-meta">{("<span>" + i["minutes"] + " min read</span>") if i["minutes"] else ""}<span>Slides first, then the deeper material</span></div>'
+            meta = f'<div class="lesson-meta">{("<span>" + i["minutes"] + " min read</span>") if i["minutes"] else ""}<span>Lesson slides and notebook</span></div>'
             body = (f'{head_html}{meta}<p class="lesson-summary">{html.escape(i["summary"])}</p>'
                     f'<article class="lesson">{les[1]}</article>'
-                    f'<div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Key terms, papers, evidence, the full notebook code and worked solutions.</p>{inner}</div>')
+                    f'<div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Read the notebook one cell at a time and explore the references below.</p>{inner}</div>')
         else:
             body = head_html + inner
         prev_l = f'<a class="prev" href="{ORDER[k-1]}.html"><small>← Previous</small>{html.escape(INFO[ORDER[k-1]]["title"])}</a>' if k > 0 else ""

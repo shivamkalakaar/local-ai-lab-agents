@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Context engineering · Agent Engineering School</title>
-<meta name="description" content="Keep only what the next step needs in the model&#x27;s context. Why long context is hard, context rot, avoiding bloat, the KV cache, compaction, recursive LMs, and the notebook&#x27;s masking…">
+<meta name="description" content="Decide what a model needs on its next turn. Keep the full transcript while trimming old tool results from the prompt.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -230,7 +230,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="m7.html" data-mod-link="m7"><span class="n">07</span>Frameworks and harnesses</a></li>
     <li><a href="m8.html" data-mod-link="m8"><span class="n">08</span>Memory</a></li>
     <li><a href="m9.html" data-mod-link="m9"><span class="n">09</span>Multi-agent systems</a></li>
-    <li class="part">Make it good</li>
+    <li class="part">Evaluation and reliability</li>
     <li><a href="m10.html" data-mod-link="m10"><span class="n">10</span>Evaluation</a></li>
     <li><a href="m11.html" data-mod-link="m11"><span class="n">11</span>Optimization</a></li>
     <li><a href="m12.html" data-mod-link="m12"><span class="n">12</span>Data and flywheels</a></li>
@@ -242,7 +242,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="p1.html" data-mod-link="p1"><span class="n">P1</span>Build your own harness</a></li>
     <li><a href="p2.html" data-mod-link="p2"><span class="n">P2</span>Build an eval task</a></li>
     <li class="part">Part 2 · Self-improving agents</li>
-    <li><a href="part2-lessons.html" data-mod-link="part2-lessons"><span class="n">★</span>What this means</a></li>
+    <li><a href="part2-lessons.html" data-mod-link="part2-lessons"><span class="n">★</span>Learning from feedback</a></li>
     <li><a href="a01.html" data-mod-link="a01"><span class="n">A01</span>Test-time compute scaling</a></li>
     <li><a href="a02.html" data-mod-link="a02"><span class="n">A02</span>Robust verification</a></li>
     <li><a href="a03.html" data-mod-link="a03"><span class="n">A03</span>Learning from feedback with tools and code</a></li>
@@ -262,13 +262,12 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="ap5.html" data-mod-link="ap5"><span class="n">AP5</span>ARCHON Augmented</a></li>
     <li><a href="glossary.html" data-mod-link="glossary"><span class="n">··</span>Glossary</a></li>
   </ol>
-</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Module 03</span></div><section class="mod" id="m3" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Module 03</div><h2>Context engineering</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/03_context_engineering.ipynb">Open in Colab</a><button class="done-btn" data-done="m3" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>15 min read</span><span>Slides first, then the deeper material</span></div><p class="lesson-summary">Keep only what the next step needs in the model&#x27;s context. Why long context is hard, context rot, avoiding bloat, the KV cache, compaction, recursive LMs, and the notebook&#x27;s masking…</p><article class="lesson"><p class="deck-src">Based on CS329Z Lecture 2 · LLMs for Builders (context engineering; patterns from Lecture 6) · <a href="https://web.stanford.edu/class/cs329z/slides/lecture02.pdf" target="_blank" rel="noopener">original slides (PDF)</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (32 slides)</b><ol><li><a href="#sec-1">Why long context is hard</a> <span>4 slides</span></li><li><a href="#sec-2">Context engineering</a> <span>13 slides</span></li><li><a href="#sec-3">Context management in practice</a> <span>10 slides</span></li><li><a href="#sec-4">How this applies to us</a> <span>4 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/32</span></div><ul>
-<li>Choose what goes into the context window each turn, and trim it without losing the full record.</li>
+</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Module 03</span></div><section class="mod" id="m3" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Module 03</div><h2>Context engineering</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/03_context_engineering.ipynb">Open in Colab</a><button class="done-btn" data-done="m3" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>15 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">Decide what a model needs on its next turn. Keep the full transcript while trimming old tool results from the prompt.</p><article class="lesson"><p class="deck-src">Based on CS329Z Lecture 2 · LLMs for Builders (context engineering; patterns from Lecture 6) · <a href="https://web.stanford.edu/class/cs329z/slides/lecture02.pdf" target="_blank" rel="noopener">original slides (PDF)</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (32 slides)</b><ol><li><a href="#sec-1">Why long context is hard</a> <span>4 slides</span></li><li><a href="#sec-2">Context engineering</a> <span>13 slides</span></li><li><a href="#sec-3">Context management in practice</a> <span>10 slides</span></li><li><a href="#sec-4">How this applies to us</a> <span>4 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/32</span></div><ul>
+<li>Compare masking and summarization, and keep the user’s requirements visible when the context window fills.</li>
 </ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>Why long context is hard</div><div class="slide"><div class="slide-top"><h3>A note about context length</h3><span class="slide-no">2/32</span></div><ul>
 <li>Context window: all the text the model can see in one call.</li>
-<li>Nothing in the transformer or linear attention sets a hard length limit...</li>
-<li>...except how the model handles positional embeddings (the vectors that encode each token's position).</li>
-<li>The model must learn to use those positions, so in practice it is limited to the context length it was trained on.</li>
+<li>A model needs a way to represent token positions. Its training and positional encoding affect how well it handles long sequences.</li>
+<li>The serving software sets a context limit, and available memory can limit how much of it you can use.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Long context costs time and memory</h3><span class="slide-no">3/32</span></div><ul>
 <li>Full attention compares every token with every earlier token: work grows with the square of the length, O(n²).</li>
 <li>The KV cache (stored keys and values of earlier tokens) grows with every token in the prompt.</li>
@@ -363,7 +362,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>Memories</li>
 <li>Tool call results</li>
 <li>Attached files</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Why not just put everything? Context rot</h3><span class="slide-no">8/32</span></div><ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>Why a longer prompt can hurt recall</h3><span class="slide-no">8/32</span></div><ul>
 <li>Context rot: answer quality drops as the context grows, well before the window is full.</li>
 <li>OOLONG (arXiv 2511.02817) tests reasoning over many pieces spread through a long input:<ul>
 <li>"Were there more news articles about the economy in September or August?" over dated articles → "September".</li>
@@ -469,7 +468,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>The server keeps keys and values for tokens it already read: "The class was about".</li>
 <li>Add new text to the end, and the cached part is reused.</li>
 <li>Insert "Actually" at the start: every later token's position embedding changes.<ul>
-<li>The whole KV cache is invalidated and must be recomputed.</li>
+<li>Cached states after the changed token must be recomputed. An unchanged prefix may still be reused.</li>
 </ul>
 </li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Evaluate context choices empirically</h3><span class="slide-no">14/32</span></div><ul>
@@ -701,7 +700,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>Safety rules only in chat history → compaction can delete them. Pin them.</li>
 <li>Editing earlier messages → breaks the KV cache. Rebuild from the log.</li>
 <li>Trusting the advertised window → test quality at the lengths you actually use.</li>
-</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>A model was trained on 4K-token inputs. Why not just feed it 16K?</summary><p>It only learned to use positional embeddings up to its trained length, so in practice it is limited to that length.</p></details>
+</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>A model was trained on 4K-token inputs. Why not just feed it 16K?</summary><p>The server may reject the longer input. Even if it accepts it, the model may use positions beyond its training range poorly.</p></details>
 
 <details><summary>What is context rot?</summary><p>Answer quality falls as the context grows, well before the window is full. On OOLONG every model scored lower at longer lengths.</p></details>
 
@@ -715,11 +714,11 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>Run the 1, 5 and 10 contract test. Watch prompt tokens and seconds grow.</li>
 <li>Compare the full and trimmed sizes printed by <code>build_context</code>.</li>
 <li>In the solutions, put the question at the start of the long prompt instead of the end and compare answers.</li>
-</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Key terms, papers, evidence, the full notebook code and worked solutions.</p>
+</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Read the notebook one cell at a time and explore the references below.</p>
   
   <p class="src">Lectures 2 and 6 · Anthropic, "Effective Context Engineering" · LangChain, "Context Engineering" · MemGPT</p>
-  <p class="big">The context window is a small, expensive desk. Put only what the next step needs on it. Quality starts to drop well before the window is full.</p>
-  <div class="terms"><h4>Key terms</h4><dl><div><dt>Context window</dt><dd>The maximum text (in tokens) a model can read at once. Everything the model knows about the current task must fit here.<span class="from">Source: CS329Z Lecture 2</span></dd></div><div><dt>Context rot</dt><dd>Answer quality drops as the context grows, often well before the window is full, and facts in the middle are used least.<span class="from">Source: Anthropic, &quot;Effective Context Engineering for AI Agents&quot; (2025); Lecture 2</span></dd></div><div><dt>Context engineering</dt><dd>Choosing the smallest set of high-value tokens to put in front of the model at each step: what to write down, select, compress or isolate.<span class="from">Source: Rajasekaran et al., Anthropic (2025); LangChain, &quot;Context Engineering&quot; (2025)</span></dd></div><div><dt>Observation masking</dt><dd>Replacing old tool outputs with a short placeholder. Cheap, needs no model call, and in coding agents roughly halved cost with equal or better results.<span class="from">Source: CS329Z Lecture 6</span></dd></div><div><dt>Compaction</dt><dd>Summarizing older history when nearing the window limit while keeping the system prompt, goal and recent turns word for word.<span class="from">Source: Lecture 6; MemGPT (Packer et al., 2023)</span></dd></div><div><dt>KV cache / prefix caching</dt><dd>The server keeps computed state for a prompt prefix it has seen. A stable prefix means the next call skips that work, which speeds up local inference.<span class="from">Source: Lecture 2</span></dd></div></dl></div>
+  <p class="big">A longer prompt can make the relevant detail harder to find. Preserve the full record elsewhere and choose what the model needs for this turn.</p>
+  <div class="terms"><h4>Key terms</h4><dl><div><dt>Context window</dt><dd>The token budget for a model call. Instructions, conversation history, tool results and the response compete for space.<span class="from">Source: CS329Z Lecture 2</span></dd></div><div><dt>Context rot</dt><dd>Answer quality drops as the context grows, often well before the window is full, and facts in the middle are used least.<span class="from">Source: Anthropic, &quot;Effective Context Engineering for AI Agents&quot; (2025); Lecture 2</span></dd></div><div><dt>Context engineering</dt><dd>Choosing the smallest set of high-value tokens to put in front of the model at each step: what to write down, select, compress or isolate.<span class="from">Source: Rajasekaran et al., Anthropic (2025); LangChain, &quot;Context Engineering&quot; (2025)</span></dd></div><div><dt>Observation masking</dt><dd>Replacing old tool outputs with a short placeholder. Cheap, needs no model call, and in coding agents roughly halved cost with equal or better results.<span class="from">Source: CS329Z Lecture 6</span></dd></div><div><dt>Compaction</dt><dd>Summarizing older history when nearing the window limit while keeping the system prompt, goal and recent turns word for word.<span class="from">Source: Lecture 6; MemGPT (Packer et al., 2023)</span></dd></div><div><dt>KV cache / prefix caching</dt><dd>The server keeps computed state for a prompt prefix it has seen. A stable prefix means the next call skips that work, which speeds up local inference.<span class="from">Source: Lecture 2</span></dd></div></dl></div>
   <div class="evidence">
     <div class="ev"><div class="num">~84%</div><p>Share of a coding agent's tokens that are tool outputs. Hiding old ones roughly halved cost with equal or better results (L6).</p></div>
     <div class="ev"><div class="num">51% vs 34%</div><p>A small model searching a 263K-token input with code beat a big model reading it all (L2 s.173).</p></div>
@@ -734,7 +733,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><b>Pin critical rules.</b> Never let a rule like "confirm before acting" live only in the chat history. One agent deleted a user's inbox after that rule was summarized away (L2 s.171).</li>
     <li><b>Just-in-time loading and notes.</b> Keep references (file paths, IDs) and load content when needed. Write progress to a notes file so it survives resets.</li>
   </ol>
-<div class="nbhead"><h4>The code, cell by cell</h4><p>Everything below is exactly what runs in <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/03_context_engineering.ipynb" target="_blank" rel="noopener">03_context_engineering.ipynb</a>, in the same order. The notebook starts with the shared setup cell (shown in Module 00), then these cells.</p></div>
+<div class="nbhead"><h4>Notebook walkthrough</h4><p>Follow the cells in <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/03_context_engineering.ipynb" target="_blank" rel="noopener">03_context_engineering.ipynb</a>, in order. Start with the shared setup cell (shown in Module 00), then run the cells below.</p></div>
 <div class="nb-md"><h3>1. Measure it: longer prompts are slower</h3>
 <p>We ask the same question with 1, 5 and 10 contracts in the prompt.</p></div>
 <div class="code"><div class="cap"><span class="cell">03_context_engineering.ipynb · cell 2</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">import time

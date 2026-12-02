@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Multi-agent systems · Agent Engineering School</title>
-<meta name="description" content="When a team of agents helps and when it hurts. Orchestration, communication, coordination and failure modes; default to one agent plus a checker.">
+<meta name="description" content="Compare a single agent with a team. Measure when parallel work offsets the cost of coordinating agents and checking their answers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -230,7 +230,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="m7.html" data-mod-link="m7"><span class="n">07</span>Frameworks and harnesses</a></li>
     <li><a href="m8.html" data-mod-link="m8"><span class="n">08</span>Memory</a></li>
     <li><a href="m9.html" data-mod-link="m9" aria-current="page" style="background:var(--accent-soft);font-weight:600"><span class="n">09</span>Multi-agent systems</a></li>
-    <li class="part">Make it good</li>
+    <li class="part">Evaluation and reliability</li>
     <li><a href="m10.html" data-mod-link="m10"><span class="n">10</span>Evaluation</a></li>
     <li><a href="m11.html" data-mod-link="m11"><span class="n">11</span>Optimization</a></li>
     <li><a href="m12.html" data-mod-link="m12"><span class="n">12</span>Data and flywheels</a></li>
@@ -242,7 +242,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="p1.html" data-mod-link="p1"><span class="n">P1</span>Build your own harness</a></li>
     <li><a href="p2.html" data-mod-link="p2"><span class="n">P2</span>Build an eval task</a></li>
     <li class="part">Part 2 · Self-improving agents</li>
-    <li><a href="part2-lessons.html" data-mod-link="part2-lessons"><span class="n">★</span>What this means</a></li>
+    <li><a href="part2-lessons.html" data-mod-link="part2-lessons"><span class="n">★</span>Learning from feedback</a></li>
     <li><a href="a01.html" data-mod-link="a01"><span class="n">A01</span>Test-time compute scaling</a></li>
     <li><a href="a02.html" data-mod-link="a02"><span class="n">A02</span>Robust verification</a></li>
     <li><a href="a03.html" data-mod-link="a03"><span class="n">A03</span>Learning from feedback with tools and code</a></li>
@@ -262,8 +262,8 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="ap5.html" data-mod-link="ap5"><span class="n">AP5</span>ARCHON Augmented</a></li>
     <li><a href="glossary.html" data-mod-link="glossary"><span class="n">··</span>Glossary</a></li>
   </ol>
-</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Module 09</span></div><section class="mod" id="m9" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Module 09</div><h2>Multi-agent systems</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/09_multi_agent.ipynb">Open in Colab</a><button class="done-btn" data-done="m9" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>21 min read</span><span>Slides first, then the deeper material</span></div><p class="lesson-summary">When a team of agents helps and when it hurts. Orchestration, communication, coordination and failure modes; default to one agent plus a checker.</p><article class="lesson"><p class="deck-src">Based on CS329Z Lecture 8 · Multi-Agent Systems · <a href="https://web.stanford.edu/class/cs329z/slides/lecture08.pdf" target="_blank" rel="noopener">original slides (PDF)</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (63 slides)</b><ol><li><a href="#sec-1">Single vs Multi-Agent Systems</a> <span>7 slides</span></li><li><a href="#sec-2">MAS Orchestration Patterns</a> <span>11 slides</span></li><li><a href="#sec-3">Communication</a> <span>15 slides</span></li><li><a href="#sec-4">Coordination Infrastructure and Patterns</a> <span>9 slides</span></li><li><a href="#sec-5">Failures and Challenges</a> <span>10 slides</span></li><li><a href="#sec-6">Case Study: An Engineering Swarm</a> <span>3 slides</span></li><li><a href="#sec-7">How this applies to us</a> <span>6 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/63</span></div><ul>
-<li>Tell single-agent and multi-agent systems apart, name the orchestration, communication and coordination patterns, compare their failure modes, and build the one-agent-plus-checker design that usually wins.</li>
+</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Module 09</span></div><section class="mod" id="m9" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Module 09</div><h2>Multi-agent systems</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/09_multi_agent.ipynb">Open in Colab</a><button class="done-btn" data-done="m9" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>21 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">Compare a single agent with a team. Measure when parallel work offsets the cost of coordinating agents and checking their answers.</p><article class="lesson"><p class="deck-src">Based on CS329Z Lecture 8 · Multi-Agent Systems · <a href="https://web.stanford.edu/class/cs329z/slides/lecture08.pdf" target="_blank" rel="noopener">original slides (PDF)</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (63 slides)</b><ol><li><a href="#sec-1">Single vs Multi-Agent Systems</a> <span>7 slides</span></li><li><a href="#sec-2">MAS Orchestration Patterns</a> <span>11 slides</span></li><li><a href="#sec-3">Communication</a> <span>15 slides</span></li><li><a href="#sec-4">Coordination Infrastructure and Patterns</a> <span>9 slides</span></li><li><a href="#sec-5">Failures and Challenges</a> <span>10 slides</span></li><li><a href="#sec-6">Case Study: An Engineering Swarm</a> <span>3 slides</span></li><li><a href="#sec-7">How this applies to us</a> <span>6 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/63</span></div><ul>
+<li>Decide which steps can run independently, how agents should share their findings, and where a checker can catch errors.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Lecture overview</h3><span class="slide-no">2/63</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -338,7 +338,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>Error propagation: one agent's mistake misleads others.</li>
 <li>Engineering complexity: more roles, prompts and interfaces to maintain and debug.</li>
 <li>Collaboration helps only when its benefits outweigh the coordination costs.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Sometimes a single agent wins (Kim et al., 2026)</h3><span class="slide-no">7/63</span></div><div class="tbl"><table>
+</ul></div><div class="slide"><div class="slide-top"><h3>When a single agent performed better (Kim et al., 2026)</h3><span class="slide-no">7/63</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Model family</th>
@@ -362,7 +362,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div>
 <ul>
 <li>Chart: performance vs model "intelligence index", for single agent and four MAS types.</li>
-<li>Module material (same paper): across 260 setups, multi-agent averaged −0.3% vs a single agent.</li>
+<li>Across the 260 setups reported in the course material, teams averaged 0.3% below a single agent.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>When to use SAS vs MAS</h3><span class="slide-no">8/63</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -1199,10 +1199,10 @@ if days: flags = (flags - {&quot;termination_notice&quot;}) | ({&quot;terminatio
 <li>Compare precision, recall, time and calls for "single+checker" vs "team of 5".</li>
 <li>Run Solution 1: remove the checker and watch recall on the renewal rules.</li>
 <li>Run Solution 2: the vague team on msa_15. See it fail to map prose back to rule names.</li>
-</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Key terms, papers, evidence, the full notebook code and worked solutions.</p>
+</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Read the notebook one cell at a time and explore the references below.</p>
   
   <p class="src">Lecture 8 · Kim et al., "Towards a Science of Scaling Agent Systems" · MAST · AutoGen · Anthropic multi-agent research</p>
-  <p class="big">Default to one strong agent plus a separate checker. Add more agents only for wide, separable work, and only when your eval shows a gain.</p>
+  <p class="big">Use one agent and a checker as a baseline. Try parallel agents when they can work on separate documents, then measure the cost of combining and checking their findings.</p>
   <div class="terms"><h4>Key terms</h4><dl><div><dt>Multi-agent system</dt><dd>Several LLM agents with separate roles or contexts that communicate to solve a task.<span class="from">Source: Wu et al., &quot;AutoGen&quot;, COLM (2024)</span></dd></div><div><dt>Orchestrator vs. swarm</dt><dd>A central agent that delegates and integrates, versus peers that coordinate among themselves.<span class="from">Source: Lecture 8</span></dd></div><div><dt>Error amplification</dt><dd>Mistakes compounding across agents. Independent agents with a naive merge amplified errors 17.2×; with a central checker, 4.4×.<span class="from">Source: Kim et al., &quot;Towards a Science of Scaling Agent Systems&quot; (2025)</span></dd></div><div><dt>MAST taxonomy</dt><dd>A catalog of why multi-agent systems fail: system design (44.2%), misalignment between agents (32.3%), and weak verification (23.5%).<span class="from">Source: Cemri et al., &quot;Why Do Multi-Agent LLM Systems Fail?&quot; (2025)</span></dd></div><div><dt>Agent-as-tool</dt><dd>Calling a sub-agent like a function with a bounded brief and getting a short result back, so the caller keeps control.<span class="from">Source: Lecture 8</span></dd></div></dl></div>
   <div class="evidence">
     <div class="ev"><div class="num">−0.3%</div><p>Average effect of multi-agent vs. single agent across 260 setups (Kim et al.).</p></div>
@@ -1221,7 +1221,7 @@ if days: flags = (flags - {&quot;termination_notice&quot;}) | ({&quot;terminatio
     <li>Yes: many independent documents in parallel, broad research, separate checks that don't depend on each other.</li>
     <li>No: tightly linked steps (cross-checking dates, parties and amounts across one contract), or when one agent already scores above about 45%.</li>
   </ul>
-<div class="nbhead"><h4>The code, cell by cell</h4><p>Everything below is exactly what runs in <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/09_multi_agent.ipynb" target="_blank" rel="noopener">09_multi_agent.ipynb</a>, in the same order. The notebook starts with the shared setup cell (shown in Module 00), then these cells.</p></div>
+<div class="nbhead"><h4>Notebook walkthrough</h4><p>Follow the cells in <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/09_multi_agent.ipynb" target="_blank" rel="noopener">09_multi_agent.ipynb</a>, in order. Start with the shared setup cell (shown in Module 00), then run the cells below.</p></div>
 <div class="code"><div class="cap"><span class="cell">09_multi_agent.ipynb · cell 2</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">import json, time
 from concurrent.futures import ThreadPoolExecutor
 from pydantic import BaseModel

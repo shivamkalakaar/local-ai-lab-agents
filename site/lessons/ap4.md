@@ -1,12 +1,12 @@
 ---
-summary: How a Stanford team tested agents that design agents, and why you do the cost arithmetic before building one.
+summary: Compare agents designed by another agent with hand-written alternatives. Estimate how much use it takes to recover the design cost.
 minutes: 16
 source: CS329A past project · Towards Effective Meta-Agents
 slides: https://cs329a.stanford.edu/winter2025projects/batu.pdf
 ---
 
 ## Learning objective
-- Run a small meta-agent loop, measure how alike its designs are, and decide with break-even math whether a designed agent is worth its cost.
+- Run a small agent-design experiment, measure how much the candidates differ, and calculate the break-even number of queries.
 
 # The problem and why it matters
 
@@ -214,7 +214,7 @@ slides: https://cs329a.stanford.edu/winter2025projects/batu.pdf
 - x-intercept: the fixed cost C0 (0 for the initial agent). Slope: cost per attempt or solution.
 - Break-even where the red solid line (initial) crosses another solid line.
 - Result: about n = 15,000 queries, only for DROP and MMLU with parallel context.
-- All other datasets and strategies: gains never justify the cost, at any scale.
+- For the other dataset and strategy combinations, the estimated per-query savings did not cover the design cost.
 
 # The poster: an earlier version
 
@@ -379,7 +379,7 @@ A: Cumulative, showing all past agents. Its best agent scored 55.0 on train, bel
 A: C0 is the one-time cost of designing the agent. Cj is the cost per question once it is in use.
 
 **Q: When did a designed agent pay for itself?**
-A: Only after about 15,000 queries, and only on MMLU and DROP with parallel context. Elsewhere never.
+A: The study estimated break-even at about 15,000 queries on MMLU and DROP with parallel context. The other combinations did not break even under its cost assumptions.
 
 **Q: Which strategy made the least diverse agents?**
 A: Evolutionary. Its agents had the highest similarity; parallel had the highest coverage (95.9%).
