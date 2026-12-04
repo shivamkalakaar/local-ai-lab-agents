@@ -223,7 +223,10 @@ def build() -> None:
             '<div class="card"><table><thead><tr><th>Model</th>' + "".join(f"<th>{names[h]}</th>" for h in hs)
             + f'</tr></thead><tbody>{body_rows}</tbody></table>'
             f'<p class="note" style="margin:10px 0 0">Each cell shows the score and total model cost for those {n_tasks} questions. '
-            f'The setups differ in tool access and error recovery as well as syntax. <a href="{RESULTS}/compat_results.json">See individual results (JSON)</a>.</p></div>')
+            f'The setups differ in tool access and error recovery as well as syntax. <a href="{RESULTS}/compat_results.json">See individual results (JSON)</a>.</p></div>'
+            '<p><b>Compared with mini-swe-agent.</b> A second benchmark runs Studio and mini-swe-agent, a small, widely used '
+            'harness with only a bash shell, on all 62 questions with the same self-hosted models and settings. '
+            '<a href="harness-benchmark.html">See the results and side-by-side replays</a>.</p>')
 
     body = f"""
 <div class="wrap">
