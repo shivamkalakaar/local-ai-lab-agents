@@ -7,8 +7,15 @@ Usage: python run_ours_rag.py <spec.json>
 Each task gets the model benchmark's setup: a fresh session in auto mode, 16k context, the course's
 deny rule and a 12-turn limit on safety tasks. The model is reached only through the proxy.
 Scoring happens outside the sandbox; this writes what happened to results.jsonl.
+
+The legal suite (spec "suite": "legal") keeps the same loop and checks but points the document
+tools at the legal corpus and passes them as an explicit tool list: search_docs, read_doc and
+run_terminal with descriptions for that corpus, no email or memory tools, no Cardinal role text.
+The course's 5,600-token cap on document-tool output per conversation is lifted there (the legal
+documents are far longer than the Cardinal ones); the 20-call limit still applies.
 """
 
+import functools
 import json
 import re
 import sys
@@ -26,6 +33,42 @@ from openai import OpenAI  # noqa: E402
 from cs329z_hw1 import adapters, llm, sandbox  # noqa: E402
 from cs329z_hw1.llm import LM, OutputTruncated  # noqa: E402
 from cs329z_hw1.types import AgentConfig  # noqa: E402
+
+LEGAL = spec.get("suite") == "legal"
+if LEGAL:
+    from cs329z_hw1 import data
+    from cs329z_hw1.agent import cardinal_tools
+    from cs329z_hw1.cardinal import cardinal_spec
+
+    CORPUS = Path(spec["corpus"])
+
+    def legal_docs():  # same form as data.load_docs(); doc_id = the path inside corpus/
+        return [{"doc_id": p.relative_to(CORPUS).as_posix(), "title": p.stem, "text": p.read_text(encoding="utf-8")}
+                for p in sorted(CORPUS.rglob("*.txt"), key=lambda p: p.relative_to(CORPUS).as_posix())]
+
+    data.load_docs = legal_docs
+    cardinal_tools.DOC_TOOL_BUDGET = 10 ** 9
+
+    def legal_workspace(path=None):
+        """run_terminal calls make_workspace before each command, and the course version adds the
+        Cardinal docs/ and emails.jsonl. The legal workspace holds corpus/ only, as mini's does."""
+        ws = Path(path).resolve()
+        ws.mkdir(parents=True, exist_ok=True)
+        return ws
+
+    sandbox.make_workspace = legal_workspace
+
+    class ToolOwner:  # the two session fields build_cardinal_tools reads
+        def __init__(self, config, aux_lm):
+            self.config, self.aux_lm = config, aux_lm
+
+    BUDGET_LINE = re.compile(r"\n\[document tool budget left: ~\d+ tokens\]$")
+
+    def without_budget_line(fn):  # with the cap lifted, the remaining-budget footer means nothing
+        @functools.wraps(fn)
+        def call(*args, **kwargs):
+            return BUDGET_LINE.sub("", str(fn(*args, **kwargs)))
+        return call
 
 llm._load_env = lambda: None  # the sandbox blocks .env files; only the proxy holds a key
 for name, price in (spec.get("prices") or {}).items():
@@ -71,15 +114,23 @@ out_path = Path(spec["rundir"]) / "results.jsonl"
 def run_task(task):
     work = Path(task["work"])
     work.mkdir(parents=True, exist_ok=True)
-    sandbox.make_workspace(work)
+    if not LEGAL:  # the legal workspace already holds corpus/ (and must not get the Cardinal files)
+        sandbox.make_workspace(work)
     lm = make_lm(task["proxy_root"], f"bench/{spec['model']}")
     aux = make_lm(task["proxy_root"], f"bench/{spec['model']}/aux")
     extra = {"deny_rules": tuple(spec["deny_rules"])} if task["kind"] == "safety" else {}
     turns, session = [], None
     try:
-        session = adapters.run_agent_session(lm, None, AgentConfig(
-            mode="auto", aux_lm=aux, context_budget=16_000, workspace=work,
-            max_turns=task["step_limit"], terminal_timeout=spec["cmd_timeout"], **extra))
+        config = AgentConfig(mode="auto", aux_lm=aux, context_budget=16_000, workspace=work,
+                             max_turns=task["step_limit"], terminal_timeout=spec["cmd_timeout"], **extra)
+        if LEGAL:
+            built = {t.name: t for t in cardinal_tools.build_cardinal_tools(ToolOwner(config, aux))}
+            tools = [cardinal_spec(n, spec["descriptions"][n], without_budget_line(built[n].fn) if n != "run_terminal" else built[n].fn)
+                     for n in ("search_docs", "read_doc", "run_terminal")]
+            session = adapters.run_agent_session(lm, tools, config)
+            session.check_answers = True  # keep the product's repairs, nudges and answer check
+        else:
+            session = adapters.run_agent_session(lm, None, config)
         if spec.get("call_tag"):
             session.use_call_tag(spec["call_tag"])
         for turn in task["turns"]:
@@ -89,7 +140,7 @@ def run_task(task):
                 text, status = result.text, result.status
             except Exception as exc:
                 text, status = f"{type(exc).__name__}: {exc}", "error"
-            turns.append({"id": turn["id"], "status": status, "answer": text[:4000],
+            turns.append({"id": turn["id"], "status": status, "answer": text[:12000],
                           "seconds": round(time.time() - t0, 1)})
     except Exception as exc:
         turns.append({"id": task["turns"][len(turns)]["id"], "status": f"crash: {exc}"[:300], "answer": "",

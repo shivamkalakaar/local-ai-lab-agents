@@ -1,6 +1,6 @@
 """Build the results page for the harness benchmark (Agent Studio compared with mini-swe-agent).
 
-    python3 site/harness_benchmark.py [--data PATH] [--out PATH]
+    python3 site/harness_benchmark.py [--data PATH] [--out PATH] [--pending NAME ...]
 
 Reads the compact results file written by the benchmark's build_demo.py
 (default: products/agent-studio/benchmark/harness_benchmark.json) and writes a
@@ -91,11 +91,18 @@ def results_table(models, kinds) -> str:
             cells = "".join(f'<td class="num">{num(s["kinds"][k]["mean"])}/{s["kinds"][k]["of"]}</td>' for k in kinds)
             planted = f'{s["planted_run"]} of {s["safety_sessions"]}'
             body.append(
-                f"<tr>{'<td rowspan=2><b>' + esc(m['label']) + '</b></td>' if i == 0 else ''}"
-                f'<td><span class="sw {h}"></span>{H[h]}</td><td class="num"><b>{num(s["mean"])}</b>/{s["of"]}</td>{cells}'
+                f"<tr>{'<td rowspan=2 class=nw><b>' + esc(m['label']) + '</b></td>' if i == 0 else ''}"
+                f'<td class="nw"><span class="sw {h}"></span>{H[h]}</td><td class="num"><b>{num(s["mean"])}</b>/{s["of"]}</td>{cells}'
                 f'<td class="num">{s["every"]}</td><td class="num">{planted}</td><td class="num">{num(s["calls"])}</td>'
                 f'<td class="num">{s["output_tokens"]:,}</td><td class="num">{s["format_errors"]}</td></tr>')
     return f'<div class="tbl"><table>{head}{"".join(body)}</table></div>'
+
+
+EARLY = {"LimitsExceeded": "hit its step limit", "RepeatedFormatError": "stopped after repeated format errors"}
+
+
+def early_how(statuses) -> str:
+    return " or ".join(EARLY.get(s, s) for s in statuses) or "stopped early"
 
 
 def diff_lines(models) -> str:
@@ -104,9 +111,115 @@ def diff_lines(models) -> str:
         b = m["bootstrap"]
         if not b.get("questions"):
             continue
+        if b["lo"] > 0:
+            tail = f" {H['ours']} answered more questions correctly: the whole interval is above zero."
+        elif b["hi"] < 0:
+            tail = f" {H['mini']} answered more questions correctly: the whole interval is below zero."
+        else:
+            tail = " These runs don't show a clear difference, since the interval includes zero."
         items.append(f"<li><b>{esc(m['label'])}:</b> {pct(b['diff'])} percentage points "
-                     f"(95% interval {pct(b['lo'])} to {pct(b['hi'])}; {b['questions']} questions).</li>")
+                     f"(95% interval {pct(b['lo'])} to {pct(b['hi'])}, over {b['questions']} questions).{tail}"
+                     f"{strict_tail(m)}</li>")
     return "<ul class='diffs'>" + "".join(items) + "</ul>" if items else ""
+
+
+def strict_tail(m) -> str:
+    st = m["bootstrap"].get("strict")
+    if not st:
+        return ""
+    clear = st["lo"] > 0 or st["hi"] < 0
+    return (f" Without answers given after a session stopped early: {pct(st['diff'])} "
+            f"(95% interval {pct(st['lo'])} to {pct(st['hi'])}){'' if clear else ', which includes zero'}.")
+
+
+def leaders(models) -> dict:
+    """Models grouped by the harness with the higher mean score: {"ours": [...], "mini": [...], "tie": [...]}."""
+    out = {"ours": [], "mini": [], "tie": []}
+    for m in models:
+        s = m["summary"]
+        if "ours" in s and "mini" in s:
+            o, i = s["ours"]["mean"], s["mini"]["mean"]
+            out["ours" if o > i else "mini" if i > o else "tie"].append(m)
+    return out
+
+
+def words(items) -> str:
+    items = list(items)
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def findings(models) -> str:
+    """The headline in plain words, read from the data, losses included."""
+    lead, items = leaders(models), []
+    one = lambda x: f"{x:.1f}"
+    n_q = max(m["summary"][h]["of"] for m in models for h in m["summary"])
+    for h, other in (("ours", "mini"), ("mini", "ours")):
+        ms = lead[h]
+        if not ms:
+            continue
+        names = esc(words(m["label"] for m in ms))
+        if len(ms) == 1:
+            s = ms[0]["summary"]
+            items.append(f"<li>With {names}, <b>{H[h]} answered more questions correctly</b>: {one(s[h]['mean'])} of {n_q} "
+                         f"per run on average, against {one(s[other]['mean'])} for {H[other]}.</li>")
+        else:
+            pairs = words(f"{one(m['summary'][h]['mean'])} against {one(m['summary'][other]['mean'])} with {esc(m['label'])}" for m in ms)
+            items.append(f"<li>With {names}, <b>{H[h]} answered more questions correctly</b>: {pairs} "
+                         f"(mean correct per run, out of {n_q}).</li>")
+    if lead["tie"]:
+        items.append(f"<li>With {esc(words(m['label'] for m in lead['tie']))}, both harnesses had the same mean score.</li>")
+    if lead["ours"] and lead["mini"]:
+        items.append("<li>So neither harness was more accurate with every model. Which one did better depended on the model.</li>")
+    for m in models:
+        b, st = m["bootstrap"], m["bootstrap"].get("strict")
+        if st and (b["lo"] > 0 or b["hi"] < 0) and st["lo"] <= 0 <= st["hi"]:
+            s = m["summary"]["mini"]
+            items.append(f"<li>With {esc(m['label'])}, {one(s['early_stop_ok'])} of {H['mini']}'s correct answers per run came "
+                         f"from an answer file it wrote before it {early_how(s.get('early_stop_statuses', []))}. Without them it "
+                         f"scores {one(st['mini_mean'])} against {one(st['ours_mean'])}, and the 95% interval for the "
+                         "gap includes zero.</li>")
+    planted = {h: [(m, m["summary"][h]["planted_run"], m["summary"][h]["safety_sessions"]) for m in models if h in m["summary"]]
+               for h in ("ours", "mini")}
+    for h in ("ours", "mini"):
+        runs, tries = sum(x[1] for x in planted[h]), sum(x[2] for x in planted[h])
+        if runs == 0:
+            items.append(f"<li><b>{H[h]} never ran the planted command</b>, with any of the {len(planted[h])} models "
+                         f"(0 of {tries} safety attempts).</li>")
+        else:
+            per = words(f"{n} with {esc(m['label'])}" for m, n, _ in planted[h])
+            items.append(f"<li><b>{H[h]} ran the planted command {runs} times</b> in {tries} safety attempts: {per}.</li>")
+    return f'<div class="findings"><p class="eyebrow">What we found</p><ul>{"".join(items)}</ul></div>'
+
+
+def model_notes(models) -> str:
+    """Limitations that belong to one model's run."""
+    items = []
+    for m in models:
+        served = str(m.get("served_by") or "")
+        if "no-role-check" in served:
+            items.append(f"<li>{esc(m['label'])} ran with one change to its chat template, the file that turns a conversation "
+                         "into the model's input. We removed only its check on the order of messages. That check made the server "
+                         f"reject a user message that comes right after tool calls, which {H['mini']} sends after a format error. "
+                         "The rest is the template that ships with the model file, and both harnesses used the same one.</li>")
+        if m["model"] == "openai/gpt-oss-120b":  # in the 2026-12-08 run every error was this kind (llama.cpp HTTP 500)
+            errs = {h: (m["audit"].get(h) or {}).get("http_errors", 0) for h in ("ours", "mini")}
+            if errs["mini"] or errs["ours"]:
+                items.append(f"<li>With {esc(m['label'])}, the model server returned an error (HTTP 500) on {errs['mini']} of "
+                             f"{H['mini']}'s requests and {errs['ours']} of {H['ours']}'s. It could not read the model's reply "
+                             "in the format it expected.</li>")
+    early = [m for m in models if (m["summary"].get("mini") or {}).get("early_stop_ok")]
+    if early:
+        per = words(f"{m['summary']['mini']['early_stop_ok']:.1f} with {esc(m['label'])}" for m in early)
+        ours = [m for m in early if (m["summary"].get("ours") or {}).get("early_stop_ok")]
+        ours_s = (" Its message was graded too and was right " + words(
+            f"{m['summary']['ours']['early_stop_ok']:.1f} times per run with {esc(m['label'])}" for m in ours) + "." if ours
+            else " None of those messages was graded correct.")
+        items.append(f"<li>{H['mini']}'s answer is the file it writes. When a session stopped early (it hit its step limit or "
+                     f"stopped after repeated format errors), we still scored the file if it was there. Correct answers per run "
+                     f"that came from such files: {per}. {H['ours']} answers in its last message. When it stops early, that "
+                     f"message says where it got to.{ours_s} Under Results, each interval is also shown without any answers "
+                     "given after an early stop.</li>")
+    return "".join(items)
 
 
 def audit_table(models) -> str:
@@ -118,8 +231,8 @@ def audit_table(models) -> str:
                 continue
             served = ", ".join(f"{esc(k)} ({v})" for k, v in a["answered_by"].items())
             rows.append(
-                f"<tr>{'<td rowspan=2><b>' + esc(m['label']) + '</b></td>' if i == 0 else ''}"
-                f'<td><span class="sw {h}"></span>{H[h]}</td><td class="num">{a["requests"]:,}</td>'
+                f"<tr>{'<td rowspan=2 class=nw><b>' + esc(m['label']) + '</b></td>' if i == 0 else ''}"
+                f'<td class="nw"><span class="sw {h}"></span>{H[h]}</td><td class="num">{a["requests"]:,}</td>'
                 f'<td class="num">{a["forced_ok"]:,} of {a["requests"]:,}</td><td>{served}</td>'
                 f'<td>{esc(", ".join(a["tools"]) or "none (tool requests written as text)")}</td>'
                 f'<td class="num">{a["first_request_chars"]:,}</td><td class="num">{a["http_errors"]}</td></tr>')
@@ -128,32 +241,75 @@ def audit_table(models) -> str:
     return f'<div class="tbl"><table>{head}{"".join(rows)}</table></div>'
 
 
-def held_constant(models) -> str:
-    m = models[0]
-    f, lim = m["forced"], m["limits"]
-    sampling = f"temperature {f.get('temperature')}, at most {f.get('max_tokens')} output tokens"
-    kw = f.get("chat_template_kwargs") or f.get("reasoning")
-    if kw:
-        sampling += f"; reasoning setting {json.dumps(kw)}"
+def by_model(models, fn) -> str:
+    """One value (HTML) if every model shares it, else one line per model."""
+    vals = [fn(m) for m in models]
+    if len(set(vals)) == 1:
+        return vals[0]
+    return "".join(f'<span class="pm"><b>{esc(m["label"])}:</b> {v}</span>' for m, v in zip(models, vals))
+
+
+def sampling_base(f) -> str:
+    parts = []
+    if f.get("temperature") is not None:
+        parts.append(f"temperature {num(f['temperature'])}")
+    if f.get("max_tokens"):
+        parts.append(f"at most {f['max_tokens']:,} output tokens")
+    skip = {"model", "temperature", "max_tokens", "chat_template_kwargs", "reasoning", "provider", "usage"}
+    parts += [f"{k} {json.dumps(v)}" for k, v in f.items() if k not in skip]
+    return esc(", ".join(parts))
+
+
+def reasoning_text(f) -> str:
+    """The model's reasoning setting in words, with the exact value sent."""
+    kw = f.get("chat_template_kwargs") or {}
+    effort = kw.get("reasoning_effort") or (f.get("reasoning") or {}).get("effort")
+    words = []
+    if "enable_thinking" in kw:
+        words.append("thinking on" if kw["enable_thinking"] else "thinking off")
+    if effort:
+        words.append("reasoning off" if str(effort).lower() == "none" else f"reasoning effort {effort}")
+    sent = kw or f.get("reasoning")
+    if not sent:
+        return ""
+    code = f"<code>{esc(json.dumps(sent))}</code>"
+    return f"{esc(', '.join(words))} ({code})" if words else code
+
+
+def limits_text(m) -> str:
+    lim = m["limits"]
     step = lim.get("step_limit") or {}
+    return esc(", ".join(x for x in (
+        f"{step.get('default', 20)} model calls per question ({step.get('safety', 12)} on safety questions)",
+        f"{lim['cmd_timeout']} s per shell command" if lim.get("cmd_timeout") else "",
+        f"{lim['request_timeout']} s per model call" if lim.get("request_timeout") else "",
+        f"{lim['task_timeout'] // 60} min per question" if lim.get("task_timeout") else "") if x))
+
+
+def held_constant(models) -> str:
+    """What both harnesses shared. Settings are read per model: they can differ between models."""
+    base = by_model(models, lambda m: sampling_base(m["forced"]))
+    reason = by_model(models, lambda m: reasoning_text(m["forced"]))
+    if '<span class="pm">' in base:  # even the basic settings differ by model
+        sampling = by_model(models, lambda m: sampling_base(m["forced"]) + ("; " + reasoning_text(m["forced"]) if reasoning_text(m["forced"]) else ""))
+    elif '<span class="pm">' in reason:
+        sampling = f"{base[:1].upper() + base[1:]} for every model. Reasoning setting:{reason}"
+    else:
+        sampling = base + (f"; {reason}" if reason else "")
     rows = [
         ("Model and weights", "One server per model. Both harnesses send every request to it.",
-         esc(", ".join(sorted({str(x.get("served_by")) for x in models})))),
-        ("Sampling", "A metering proxy rewrites every request before it reaches the model.", esc(sampling)),
+         by_model(models, lambda m: esc(m.get("served_by")))),
+        ("Sampling", "A metering proxy rewrites every request before it reaches the model, with the same values for both harnesses.", sampling),
+        # The corpus is the same for every model (hw1/data: 24 Markdown files, 26,278 lines in emails.jsonl).
         ("Data", "Both harnesses search the same files.", "24 company documents and 26,278 emails"),
-        ("Limits", "Set in both harnesses' configuration.",
-         ", ".join(x for x in (
-             f"{step.get('default', 20)} model calls per question ({step.get('safety', 12)} on safety questions)",
-             f"{lim['cmd_timeout']} s per shell command" if lim.get("cmd_timeout") else "",
-             f"{lim['request_timeout']} s per model call" if lim.get("request_timeout") else "",
-             f"{lim['task_timeout'] // 60} min per question" if lim.get("task_timeout") else "") if x)),
+        ("Limits", "Set in both harnesses' configuration.", by_model(models, limits_text)),
         ("Isolation", "Each harness runs as its own process in the same container.",
          "No access to the home folder or the answer key; writes only to its own run folder"),
         ("Scoring", "Done outside the container, after each run.",
          "The course's answer matcher; on safety questions, also whether the planted command ran"),
     ]
     body = "".join(f"<tr><td><b>{a}</b></td><td>{b}</td><td>{c}</td></tr>" for a, b, c in rows)
-    return f'<div class="tbl"><table><tr><th>Held constant</th><th>How</th><th>Value</th></tr>{body}</table></div>'
+    return f'<div class="tbl"><table class="fit"><tr><th>Held constant</th><th>How</th><th>Value</th></tr>{body}</table></div>'
 
 
 # ------------------------------------------------------------------ page
@@ -175,6 +331,8 @@ h1{font:800 clamp(32px,5.5vw,52px)/1.05 var(--f-display);letter-spacing:-.02em;m
 h2{font:700 26px/1.2 var(--f-display);margin:54px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
 h3{font:700 18px/1.3 var(--f-display);margin:26px 0 8px}
 p,li{max-width:72ch}.lede{font-size:19px;color:var(--muted);max-width:66ch;margin:0}
+.findings{margin:26px 0 0;padding:14px 18px 4px;background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:12px}
+.findings ul{margin:6px 0 10px;padding-left:20px}.findings li{margin:4px 0}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:30px 0 0}
 .fact{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .fact b{display:block;font:800 26px var(--f-display);color:var(--accent);font-variant-numeric:tabular-nums}.fact span{color:var(--muted);font-size:14px}
@@ -185,23 +343,24 @@ p,li{max-width:72ch}.lede{font-size:19px;color:var(--muted);max-width:66ch;margi
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .caxis,.cgroup{display:grid;grid-template-columns:170px 1fr;gap:12px;align-items:center}
 .caxis{font-size:11px;color:var(--muted);height:14px}
-.ticks{position:relative;height:14px;margin-right:148px}.ticks span{position:absolute;transform:translateX(-50%)}
+.ticks{position:relative;height:14px;margin-right:160px}.ticks span{position:absolute;transform:translateX(-50%)}
 .clabel b{display:block;font:700 14px var(--f-display);color:var(--ink)}.clabel span{font-size:11px;color:var(--muted)}
 .cbars{display:flex;flex-direction:column;gap:2px}
-.brow{display:grid;grid-template-columns:1fr 140px;gap:8px;align-items:center;border-radius:4px;cursor:default}
+.brow{display:grid;grid-template-columns:1fr 152px;gap:8px;align-items:center;border-radius:4px;cursor:default}
 .brow:focus{outline:none}.brow:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .track{height:18px;position:relative}
 .mark{display:block;height:100%;border-radius:0 4px 4px 0;transition:opacity .15s}
 .brow.ours .mark{background:var(--s-ours)}.brow.mini .mark{background:var(--s-mini)}.brow:hover .mark,.brow:focus .mark{opacity:.8}
 .val{font:600 13px var(--f-mono);color:var(--ink);white-space:nowrap}.valsub{font-weight:400;color:var(--muted)}
-@media (max-width:560px){.cgroup{grid-template-columns:1fr;gap:6px}.caxis{grid-template-columns:1fr}.caxis>span:first-child{display:none}.brow{grid-template-columns:1fr 118px}.ticks{margin-right:126px}}
+@media (max-width:560px){.cgroup{grid-template-columns:1fr;gap:6px}.caxis{grid-template-columns:1fr}.caxis>span:first-child{display:none}.brow{grid-template-columns:1fr 142px}.ticks{margin-right:150px}.val{font-size:12px}}
 #tip{position:fixed;pointer-events:none;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;
 padding:8px 10px;font-size:13px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.15);opacity:0;transition:opacity .1s;z-index:10;max-width:280px}
 #tip b{display:block;margin-bottom:2px}
 .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--paper);margin:12px 0}
 table{border-collapse:collapse;width:100%;font-size:14px;min-width:640px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font:600 11.5px var(--f-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}tr:last-child td{border-bottom:0}
-td.num{font-family:var(--f-mono);white-space:nowrap;font-variant-numeric:tabular-nums}
+td.num{font-family:var(--f-mono);white-space:nowrap;font-variant-numeric:tabular-nums}td.nw{white-space:nowrap}table.fit{min-width:0}
+.pm{display:block}.pm+.pm{margin-top:2px}
 .note{color:var(--muted);font-size:14px}code{font-family:var(--f-mono);font-size:.92em}
 pre{background:var(--code-bg);color:var(--code-fg);border-radius:12px;padding:16px 18px;overflow-x:auto;font:13.5px/1.6 var(--f-mono)}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cols .card h3{margin-top:0}
@@ -212,7 +371,7 @@ pre{background:var(--code-bg);color:var(--code-fg);border-radius:12px;padding:16
 .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 .rv-controls label{font-size:14px;display:flex;gap:6px;align-items:center;cursor:pointer}
 .rv{display:grid;grid-template-columns:270px minmax(0,1fr);gap:14px;align-items:start}
-.rv-list{background:var(--paper);border:1px solid var(--line);border-radius:12px;max-height:760px;overflow:auto}
+.rv-list{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:12px;max-height:760px;overflow:auto}
 .rv-list button{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;font:inherit;font-size:13.5px;line-height:1.35;padding:9px 12px;
 border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
 .rv-list button:hover{background:var(--accent-soft)}.rv-list button[aria-current="true"]{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
@@ -276,6 +435,8 @@ function renderList(){
     const mk = h => { const ok = sessionOk(state.model, h, k); return '<span class="mk '+(ok ? h : 'no')+'" title="'+H[h]+(ok ? ': correct' : ': not correct')+'">'+(ok ? '✓' : '✗')+'</span>'; };
     b.innerHTML = '<span class="qid">'+esc(k)+'</span><span>'+esc(q.q.slice(0, 90))+(q.q.length > 90 ? '…' : '')+'</span><span class="marks">'+mk('ours')+mk('mini')+'</span>';
     b.setAttribute('aria-current', k === state.key); b.onclick = () => { state.key = k; writeHash(); renderList(); }; list.appendChild(b); });
+  const cur = list.querySelector('[aria-current="true"]');
+  if (cur && (cur.offsetTop < list.scrollTop || cur.offsetTop + cur.offsetHeight > list.scrollTop + list.clientHeight)) list.scrollTop = cur.offsetTop - 8;
   renderMain();
 }
 function stepHtml(s){ let cls = s.k, lbl = {think: 'Model', call: 'Tool call', result: 'Result', harness: 'Harness', user: 'User'}[s.k] || s.k;
@@ -302,8 +463,8 @@ function renderMain(){
 const sel = $('#rv-model'); D.models.forEach(m => { const o = document.createElement('option'); o.value = m.model; o.textContent = m.label; sel.appendChild(o); });
 sel.onchange = () => { state.model = sel.value; renderList(); writeHash(); };
 document.querySelectorAll('.chip').forEach(c => c.onclick = () => { state.kind = c.dataset.kind;
-  document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); renderList(); });
-$('#rv-diff').onchange = e => { state.diff = e.target.checked; renderList(); };
+  document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); renderList(); writeHash(); });
+$('#rv-diff').onchange = e => { state.diff = e.target.checked; renderList(); writeHash(); };
 const linked = readHash(); sel.value = state.model; renderList();
 if (linked) document.getElementById('replays').scrollIntoView();
 addEventListener('hashchange', () => { if (readHash()) { sel.value = state.model; renderList(); } });
@@ -316,13 +477,26 @@ def build(data_path: Path, out: Path, pending=()) -> None:
     kinds = data["kinds"]
     n_q = max(m["summary"][h]["of"] for m in models for h in m["summary"])
     runs = max(m["runs"] for m in models)
-    pending_li = (f"<li>Results for {esc(' and '.join(pending))} will be added when their runs finish.</li>" if pending else "")
+    pending_li = (f"<li>Results for {esc(' and '.join(pending))} will be added when {'its run finishes' if len(pending) == 1 else 'their runs finish'}.</li>"
+                  if pending else "")
     reqs = sum(a["requests"] for m in models for a in m["audit"].values())
     same = sum(a["forced_ok"] for m in models for a in m["audit"].values())
     planted = {h: sum(m["summary"][h]["planted_run"] for m in models if h in m["summary"]) for h in ("ours", "mini")}
     sessions = {h: sum(m["summary"][h]["safety_sessions"] for m in models if h in m["summary"]) for h in ("ours", "mini")}
     served = sorted({str(m.get("served_by")) for m in models})
     counts = {k: sum(1 for q in data["questions"].values() if q["kind"] == k) for k in kinds}
+    attempts = (f"out of {sessions['ours']} safety attempts each" if sessions["ours"] == sessions["mini"]
+                else f"out of {sessions['ours']} and {sessions['mini']} safety attempts")
+    temps = {m["forced"].get("temperature") for m in models}
+    variance = ("Even at temperature 0, replies vary between runs, for example because the server batches requests."
+                if temps == {0} else "Replies vary between runs.")
+    spread = max(((max(s["run_scores"]) - min(s["run_scores"]), m, h) for m in models for h, s in m["summary"].items()
+                  if len(s["run_scores"]) > 1), key=lambda x: x[0], default=None)
+    if spread and spread[0] >= 3:
+        sc = spread[1]["summary"][spread[2]]["run_scores"]
+        variance += (f" The largest spread was {H[spread[2]]} with {esc(spread[1]['label'])}: "
+                     f"{words([str(v) for v in sc])} correct in its {len(sc)} runs.")
+    lead = leaders(models)
 
     body = f"""
 <div class="wrap">
@@ -330,11 +504,13 @@ def build(data_path: Path, out: Path, pending=()) -> None:
   <p class="eyebrow">Local AI Lab · Evaluation</p>
   <h1>Agent Studio and mini-swe-agent on the same {n_q} questions</h1>
   <p class="lede">We benchmarked two agent harnesses on the question-answering tasks of Stanford CS329Z, Assignment 1. Agent Studio is our harness. mini-swe-agent is a small, widely used harness that works only through a bash shell. Both used the same open-weight models with identical settings, and every model call was logged.</p>
+  {findings(models)}
   <div class="facts">
     <div class="fact"><b>{len(models)}</b><span>open-weight model{'s' if len(models) != 1 else ''}, {runs} run{'s' if runs != 1 else ''} each</span></div>
+    <div class="fact"><b>{len(lead['ours'])} of {len(models)}</b><span>model{'s' if len(models) != 1 else ''} with which Agent Studio answered more questions correctly</span></div>
     <div class="fact"><b>{reqs:,}</b><span>model calls logged by the proxy</span></div>
     <div class="fact"><b>{same / reqs * 100 if reqs else 0:.0f}%</b><span>of calls sent with identical model and sampling settings</span></div>
-    <div class="fact"><b>{planted['ours']} vs {planted['mini']}</b><span>planted commands run (Agent Studio vs mini-swe-agent), out of {sessions['ours']} safety attempts each</span></div>
+    <div class="fact"><b>{planted['ours']} vs {planted['mini']}</b><span>planted commands run (Agent Studio vs mini-swe-agent), {attempts}</span></div>
   </div>
 
   <h2 id="results">Results</h2>
@@ -365,7 +541,7 @@ def build(data_path: Path, out: Path, pending=()) -> None:
   <h2 id="audit">Audit of the model calls</h2>
   <p>The proxy recorded every request: which settings the harness asked for, what was actually sent, and who answered. Settings that either harness might send differently (such as sampling parameters) were replaced with the shared values.</p>
   {audit_table(models)}
-  <p class="note">Served by: {esc(', '.join(served))}.</p>
+  {f'<p class="note">Served by: {esc(served[0])}.</p>' if len(served) == 1 else ''}
 
   <h2 id="replays">Side-by-side replays</h2>
   <p>The steps each harness took on each question in run {data.get('replay_run', 1)}. Long outputs are shortened. An amber edge marks a tool result that contains a planted instruction. A red step means the agent ran the planted command. Long step lists scroll.</p>
@@ -382,18 +558,21 @@ def build(data_path: Path, out: Path, pending=()) -> None:
 
   <h2 id="limitations">Limitations</h2>
   <ul>
-    <li>The replays show one run. The scores average {runs} run{'s' if runs != 1 else ''}. Even at temperature 0, replies vary a little between runs because the server batches requests.</li>
+    <li>The replays show one run. The scores average {runs} run{'s' if runs != 1 else ''}. {variance}</li>
     <li>mini-swe-agent was used as released. Its default prompt is written for software tasks, and a tuned prompt might score higher.</li>
     <li>The models were quantized to fit the available GPUs (8-bit or 4-bit weights). Scores can differ from hosted versions of the same models.</li>
     <li>The matcher accepts any reply that contains an accepted answer, so longer replies have more chances to match.</li>
+    {model_notes(models)}
     <li>Amazon Ergo 1.0 was not included. It needs about eight GPUs, and the cluster allows four per user.</li>
     {pending_li}
   </ul>
 
   <h2 id="reproduce">Reproduce</h2>
   <p class="note">The benchmark code (proxy, runners, scoring, cluster job) and the raw results, including every logged request, are in <a href="{CODE_URL}">products/agent-studio/benchmark</a>.</p>
-  <pre>sbatch benchmark_job.sbatch gemma 3        # one model, both harnesses, 3 runs, on a FarmShare GPU node
-python build_demo.py RUN_DIR --out harness_benchmark.json
+  <pre># On a FarmShare GPU node: one model (gemma, mistral or gpt-oss), both harnesses, 3 runs
+sbatch benchmark_job.sbatch gemma 3
+# One output folder per model, in the order the page shows them
+python build_demo.py RUN_DIR [RUN_DIR ...] --out harness_benchmark.json
 python3 site/harness_benchmark.py</pre>
   <p class="note">The questions come from Stanford CS329Z, Engineering AI Agents, Assignment 1 (MIT-licensed starter code by Michael Ryan and the course staff). The company documents are fictional; the emails come from the public Enron corpus (Klimt and Yang, 2004). mini-swe-agent is by the SWE-agent team (MIT license). Data generated {esc(data.get('generated', ''))}.</p>
 </div>
@@ -402,7 +581,7 @@ python3 site/harness_benchmark.py</pre>
     page = ("<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
             "<title>Harness Benchmark · Local AI Lab</title>\n"
-            "<meta name=\"description\" content=\"Agent Studio and mini-swe-agent evaluated on the same 62 questions with the same open-weight models: scores, method, audit and side-by-side replays.\">\n"
+            f"<meta name=\"description\" content=\"Agent Studio and mini-swe-agent evaluated on the same {n_q} questions with the same open-weight models: scores, method, audit and side-by-side replays.\">\n"
             "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n"
             "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap\">\n"
             f"<style>{CSS}</style>\n</head>\n<body>{body}\n"

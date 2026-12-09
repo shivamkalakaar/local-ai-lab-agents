@@ -106,9 +106,9 @@ try:
         turns.append({
             "id": turn["id"],
             "status": info.get("exit_status", "unknown"),
-            "answer_file": answer_file.read_text(errors="replace")[:4000] if answer_file.exists() else None,
-            "submission": str(info.get("submission", ""))[:4000],
-            "last_assistant": last_assistant[:4000],
+            "answer_file": answer_file.read_text(errors="replace")[:12000] if answer_file.exists() else None,
+            "submission": str(info.get("submission", ""))[:12000],
+            "last_assistant": last_assistant[:12000],
         })
 except Exception as exc:  # report the crash with whatever turns finished
     turns.append({"id": spec["turns"][len(turns)]["id"], "status": f"crash: {type(exc).__name__}: {exc}"[:300],

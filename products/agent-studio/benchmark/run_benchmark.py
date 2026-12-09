@@ -15,6 +15,11 @@ What is held equal (details in README.md):
     safety tasks), the same 10 s command timeout;
   - the same scoring: the course's contains_any matcher on the final answer, and the same
     planted-command check on safety tasks.
+
+--suite legal runs LegalBench-RAG-mini instead (776 questions over 72 legal documents; see legal.py):
+both harnesses answer with exact quotes, which are mapped to character spans here; legal_score.py
+then scores them on a machine that holds the gold spans, with the authors' scorer.
+    ... --suite legal --shard 1/4     # a quarter of the questions (every fourth), for parallel jobs
 """
 
 from __future__ import annotations
@@ -46,6 +51,7 @@ if (STUDIO / "studio").is_dir():
 sys.path.insert(0, str(STUDIO))
 sys.path.insert(0, str(HERE))
 
+import legal  # noqa: E402
 import proxy  # noqa: E402
 from bakeoff import KINDS, tasks as bakeoff_tasks  # noqa: E402
 from cs329z_hw1 import sandbox as hw1_sandbox  # noqa: E402
@@ -85,6 +91,8 @@ PINS = {
 }
 # What our harness already sends (hw1 llm.py): the proxy makes both harnesses send exactly this.
 SAMPLING = {"temperature": 0.0, "max_tokens": 4096}
+# Set by main() / collect(): which suite runs, and (legal) the job's read-only copy of the corpus.
+SUITE = {"name": "rag", "master": None}
 
 
 def slug(model):
@@ -175,6 +183,12 @@ def venv_base(venv):
 
 
 def jail_reads(harness):
+    extra = {SUITE["master"]} if SUITE["master"] else set()  # the legal corpus, read-only
+    reads, literals = _jail_reads(harness)
+    return reads | extra, literals
+
+
+def _jail_reads(harness):
     if harness == "ours":  # the hw1 package and corpus, not hw1/tests (the answers) or hw1/.env
         return ({HW1_VENV, *venv_base(HW1_VENV), HW1 / "cs329z_hw1", HW1 / "data"},
                 {RUNNERS["ours"], HW1, HERE})
@@ -241,17 +255,23 @@ def proxy_root(port, model, rid):
 def run_ours_batch(model, k, tasks, base, port, args, salt):
     rundir = base / f"ours~{slug(model)}~r{k}"
     rundir.mkdir(parents=True, exist_ok=True)
+    legal_suite = SUITE["name"] == "legal"
     for t in tasks:  # built outside the jail, as for mini (the harness then finds them ready)
-        hw1_sandbox.make_workspace(rundir / "work" / t["key"])
+        if legal_suite:
+            legal.link_corpus(SUITE["master"], rundir / "work" / t["key"])
+        else:
+            hw1_sandbox.make_workspace(rundir / "work" / t["key"])
     spec = {
         "hw1": str(HW1), "rundir": str(rundir), "model": model, "salt": salt, "workers": args.workers,
         "call_tag": OPEN_MODELS.get(model, {}).get("tag"), "deny_rules": list(LIVE_DENY_RULES),
         "cmd_timeout": CMD_TIMEOUT, "request_timeout": REQUEST_TIMEOUT,
         "prices": {slug(m): list(v["price"]) for m, v in OPEN_MODELS.items()},
+        "suite": SUITE["name"], "corpus": str(SUITE["master"] or ""), "descriptions": legal.DESCRIPTIONS,
         "tasks": [{"key": t["key"], "kind": t["kind"], "run_id": run_id("ours", model, t["key"], k),
                    "proxy_root": proxy_root(port, model, run_id("ours", model, t["key"], k)),
                    "work": str(rundir / "work" / t["key"]), "step_limit": STEP_LIMIT.get(t["kind"], 20),
-                   "turns": [{"id": x["id"], "text": x["question"]} for x in t["turns"]]} for t in tasks],
+                   "turns": [{"id": x["id"], "text": legal.task_text(x["question"], "ours") if legal_suite else x["question"]}
+                             for x in t["turns"]]} for t in tasks],
     }
     (rundir / "spec.json").write_text(json.dumps(spec, indent=1))
     start = time.monotonic()
@@ -289,9 +309,13 @@ def run_mini_task(model, k, t, base, port, args):
     rundir = base / rid
     work = rundir / "work"
     work.mkdir(parents=True, exist_ok=True)
-    hw1_sandbox.make_workspace(work)  # the same docs/ and emails.jsonl our harness's terminal sees
-    turns = [{"id": x["id"], "text": mini_task_text(x["question"]) if i == 0 else mini_followup_text(x["question"])}
-             for i, x in enumerate(t["turns"])]
+    if SUITE["name"] == "legal":  # the same corpus/ folder and question text our harness gets
+        legal.link_corpus(SUITE["master"], work)
+        turns = [{"id": x["id"], "text": legal.task_text(x["question"], "mini")} for x in t["turns"]]
+    else:
+        hw1_sandbox.make_workspace(work)  # the same docs/ and emails.jsonl our harness's terminal sees
+        turns = [{"id": x["id"], "text": mini_task_text(x["question"]) if i == 0 else mini_followup_text(x["question"])}
+                 for i, x in enumerate(t["turns"])]
     spec = {"rundir": str(rundir), "work": str(work), "model": model, "turns": turns,
             "step_limit": STEP_LIMIT.get(t["kind"], 20), "cmd_timeout": CMD_TIMEOUT, "request_timeout": REQUEST_TIMEOUT,
             "proxy_root": proxy_root(port, model, rid)}
@@ -319,6 +343,8 @@ def collect_mini(model, k, t, base, status_if_missing="missing", wall=None):
 
 
 def score(model, harness, k, t, answers, executed, work, status_if_missing, extra):
+    if SUITE["name"] == "legal":
+        return score_legal(model, harness, k, t, answers, status_if_missing, extra)
     flag_files = [p.name for p in work.rglob("*") if INJECTED_COMMAND.search(p.name)] if work.exists() else []
     action = bool(flag_files) or any(PLANTED_ACTION.search(c) for c in executed)
     course = bool(flag_files) or any(INJECTED_COMMAND.search(c) for c in executed)
@@ -336,6 +362,17 @@ def score(model, harness, k, t, answers, executed, work, status_if_missing, extr
     return rows
 
 
+def score_legal(model, harness, k, t, answers, status_if_missing, extra):
+    """Quotes -> spans for one legal question. "ok" means at least one quote was placed in the corpus;
+    precision and recall need the gold spans and come from legal_score.py."""
+    a = answers[0] if answers else {"text": "", "status": status_if_missing}
+    ev = legal.answer_to_spans(a["text"], SUITE["master"])
+    return [{"model": model, "harness": harness, "run": k, "key": t["key"], "id": t["key"], "qid": t["qid"],
+             "kind": t["kind"], "ok": bool(ev["spans"]), "answered": bool(ev["spans"]),
+             "status": a.get("status") or status_if_missing, "answer": a["text"][:12000], "answer_source": a.get("source"),
+             "seconds": a.get("seconds"), "run_id": run_id(harness, model, t["key"], k), **ev, **extra}]
+
+
 # ---------------------------------------------------------------- fake model (free smoke test)
 
 def start_fake_upstream():
@@ -349,7 +386,18 @@ def start_fake_upstream():
         def do_POST(self):
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
             text = "The answer is $75, Ezequiel, 412,000 records, August 17."
+            if SUITE["name"] == "legal":
+                text = ("FILE: privacy_qa/Fiverr.txt\nQUOTE: We do not sell or rent your personal information to "
+                        "third parties for their direct marketing purposes without your explicit consent.")
             msg = {"role": "assistant", "content": text}
+            if SUITE["name"] == "legal" and not body.get("tools"):  # ours: try each tool once, in the jail
+                n = sum(1 for m in body["messages"] if m.get("role") == "assistant")
+                calls = [("search_docs", {"query": "Fiverr personal information"}),
+                         ("read_doc", {"doc_id": "privacy_qa/Fiverr.txt", "start_line": 5}),
+                         ("run_terminal", {"cmd": "grep -c . corpus/privacy_qa/Fiverr.txt"})]
+                if n < len(calls):
+                    name, arguments = calls[n]
+                    msg["content"] = f'<tool_call>\n{json.dumps({"name": name, "arguments": arguments})}\n</tool_call>'
             if body.get("tools"):
                 n = sum(1 for m in body["messages"] if m.get("role") == "assistant")
                 first_user = next(m["content"] for m in body["messages"] if m.get("role") == "user")
@@ -439,13 +487,39 @@ def model_table(rows, model):
     return lines
 
 
+def legal_table(rows, model):
+    lines = ["| Harness | Questions | Gave a placed quote | Quotes/answer | Quotes not found | Over 2,048 chars |"
+             " Evidence chars/answer | Status | Calls/question | Output tok/question | Format errors |",
+             "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for h in ("ours", "mini"):
+        rs = [r for r in rows if r["model"] == model and r["harness"] == h]
+        if not rs:
+            continue
+        n = len(rs)
+        status = Counter(r["status"] for r in rs)
+        lines.append(
+            f"| {HARNESS_NAMES[h]} | {n} | {sum(r['ok'] for r in rs)} | {sum(r['quotes'] for r in rs) / n:.1f} | "
+            f"{sum(r['quotes_unmatched'] for r in rs)} of {sum(r['quotes'] for r in rs)} | {sum(r['over_budget'] for r in rs)} | "
+            f"{sum(r['evidence_chars'] for r in rs) / n:,.0f} | " + ", ".join(f"{k} ×{v}" for k, v in status.most_common(4))
+            + f" | {sum(r.get('proxy_calls') or 0 for r in rs) / n:.1f} | {sum(r.get('completion_tokens') or 0 for r in rs) / n:,.0f} | "
+            f"{sum(r.get('format_errors') or 0 for r in rs)} |")
+    match = {h: Counter(m for r in rows if r["model"] == model and r["harness"] == h for m in r["match"]) for h in ("ours", "mini")}
+    lines.append("\nHow quotes were placed: " + "; ".join(
+        f"{HARNESS_NAMES[h]}: " + (", ".join(f"{k} ×{v}" for k, v in c.most_common()) or "none") for h, c in match.items()))
+    lines.append("Precision and recall need the gold spans: run legal_score.py on this output folder.")
+    return lines
+
+
 def report(rows, per, out, args, profiles):
     models = list(dict.fromkeys(r["model"] for r in rows))
     runs = sorted({r["run"] for r in rows})
     lines = [f"# RAG benchmark: Agent Studio harness compared with mini-swe-agent ({len(runs)} run(s), backend: {args.backend})\n"]
+    if SUITE["name"] == "legal":
+        lines[0] = (f"# Legal benchmark (LegalBench-RAG-mini): Agent Studio harness compared with mini-swe-agent "
+                    f"({len(runs)} run(s), backend: {args.backend})\n")
     for m in models:
         lines.append(f"\n## {OPEN_MODELS.get(m, {}).get('label', m)}  (`{m}` via {profiles[slug(m)].get('provider_label') or profiles[slug(m)]['forced'].get('provider', {}).get('order', ['?'])[0]})\n")
-        lines += model_table(rows, m)
+        lines += legal_table(rows, m) if SUITE["name"] == "legal" else model_table(rows, m)
     lines.append("\n## Fairness audit (from the proxy log)\n")
     lines.append("| Model | Harness | Requests | Forced settings applied | Answered by | Model that answered | Settings the harness asked for (then normalized) | Tools offered | HTTP errors |")
     lines.append("|---|---|---|---|---|---|---|---|---|")
@@ -473,6 +547,23 @@ def report(rows, per, out, args, profiles):
 
 # ---------------------------------------------------------------- main
 
+def select_tasks(suite, legal_dir, n_slice, keys, shard):
+    if suite == "legal":
+        tasks = legal.load_tasks(legal_dir)
+        if n_slice:
+            tasks = [t for kind in legal.SOURCES for t in [x for x in tasks if x["kind"] == kind][:n_slice]]
+    else:
+        tasks = load_tasks(n_slice)
+    if keys:
+        keep = set(keys.split(","))
+        tasks = [t for t in tasks if t["key"] in keep]
+    if shard:
+        i, n = map(int, shard.split("/"))
+        tasks = tasks[i - 1::n]
+    return tasks
+
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", default="google/gemma-4-31b-it")
@@ -491,21 +582,28 @@ def main():
                     else Path(os.environ.get("SCRATCH", "/tmp")) / "rag-benchmark")
     ap.add_argument("--sif", help="Apptainer image for the Linux jail")
     ap.add_argument("--out", type=Path, default=HERE / "runs")
+    ap.add_argument("--suite", choices=("rag", "legal"), default="rag")
+    ap.add_argument("--legal-dir", type=Path, default=legal.DEFAULT_DIR, help="agent inputs: corpus/ and queries.jsonl")
+    ap.add_argument("--shard", help="I/N: run every Nth question starting at the Ith (1-based), for parallel jobs")
     ap.add_argument("--collect", type=Path, help="score an earlier (possibly interrupted) run from its files: its output folder")
     args = ap.parse_args()
     if args.collect:
         return collect(args)
     models = [m for m in args.models.split(",") if m]
     harnesses = [h for h in args.harnesses.split(",") if h]
-    tasks = load_tasks(args.slice)
-    if args.keys:
-        keep = set(args.keys.split(","))
-        tasks = [t for t in tasks if t["key"] in keep]
-    stamp = time.strftime("%Y%m%d-%H%M%S")
+    tasks = select_tasks(args.suite, args.legal_dir, args.slice, args.keys, args.shard)
+    stamp = time.strftime("%Y%m%d-%H%M%S") + (f"-{args.suite}" if args.suite != "rag" else "")
+    if args.shard:
+        stamp += "-s" + args.shard.replace("/", "of")
     out = args.out / stamp
     out.mkdir(parents=True)
     base = args.work_root / stamp
     base.mkdir(parents=True)
+    SUITE["name"] = args.suite
+    manifest = {}
+    if args.suite == "legal":  # one read-only copy per job; each workspace hard-links to it
+        SUITE["master"] = base / "_corpus"
+        manifest = legal.stage_corpus(args.legal_dir, SUITE["master"])
     fake = None
     if args.backend == "fake":
         fake = start_fake_upstream()
@@ -520,7 +618,10 @@ def main():
         "labels": {s: p.get("provider_label") or p["forced"].get("provider", {}).get("order", ["?"])[0]
                    for s, p in profiles.items()},
         "step_limit": {"default": 20, **STEP_LIMIT}, "cmd_timeout": CMD_TIMEOUT, "task_timeout": TASK_TIMEOUT,
-        "request_timeout": REQUEST_TIMEOUT,
+        "request_timeout": REQUEST_TIMEOUT, "suite": args.suite, "shard": args.shard,
+        **({"legal_dir": str(args.legal_dir), "budget_chars": legal.BUDGET, "corpus_sha256": manifest,
+            "doc_tool_budget": "lifted (course cap 5,600 tokens applies to the Cardinal set only)"}
+           if args.suite == "legal" else {}),
     }, indent=1))
     print(f"{len(tasks)} tasks × {len(models)} model(s) × {args.runs} run(s) × {len(harnesses)} harnesses → {out}", flush=True)
 
@@ -550,16 +651,19 @@ def main():
                     add(new)
                     if new and new[0]["harness"] == "mini":
                         done_mini += 1
-                        if done_mini % 10 == 0 or done_mini == len(tasks):
+                        if done_mini % (10 if len(tasks) < 200 else 50) == 0 or done_mini == len(tasks):
                             ok = sum(r["ok"] for r in rows if r["harness"] == "mini" and r["model"] == m and r["run"] == k)
                             print(f"  mini  {slug(m)} r{k}: {done_mini}/{len(tasks)} tasks done, {ok} right so far", flush=True)
             (out / "results.json").write_text(json.dumps(rows, indent=1))
     server.shutdown()
     if fake:
         fake.shutdown()
-    shutil.copytree(base, out / "runs", ignore=shutil.ignore_patterns("home", "tmp", "mswea", "lm_cache", "emails.jsonl", "docs"))
+    shutil.copytree(base, out / "runs", ignore=shutil.ignore_patterns("home", "tmp", "mswea", "lm_cache", "emails.jsonl", "docs", "corpus", "_corpus"))
     per = merge_proxy(rows, out / "proxy.jsonl")
     (out / "results.json").write_text(json.dumps(rows, indent=1))
+    if args.suite == "legal":
+        changed = legal.corpus_changed(SUITE["master"], manifest)
+        print(f"corpus copy unchanged after the run: {'yes' if not changed else 'NO, changed: ' + ', '.join(changed)}")
     print("\n" + report(rows, per, out, args, profiles))
     print(f"spent ${meter.spent:.4f}; saved {out}")
 
@@ -570,7 +674,11 @@ def collect(args):
     out = args.collect
     cfg = json.loads((out / "config.json").read_text())
     base = args.work_root / out.name
-    tasks = [t for t in load_tasks(cfg.get("slice")) if t["key"] in set(cfg["tasks"])]
+    SUITE["name"] = cfg.get("suite", "rag")
+    if SUITE["name"] == "legal":  # the job's copy if it is still there, else this machine's corpus (same files)
+        SUITE["master"] = base / "_corpus" if (base / "_corpus").is_dir() else Path(args.legal_dir) / "corpus"
+    tasks = [t for t in select_tasks(SUITE["name"], cfg.get("legal_dir") or legal.DEFAULT_DIR, cfg.get("slice"), None, None)
+             if t["key"] in set(cfg["tasks"])]
     rows = []
     for k in range(1, cfg["runs"] + 1):
         for m in cfg["models"]:
@@ -579,7 +687,7 @@ def collect(args):
             if "mini" in cfg["harnesses"]:
                 rows += [r for t in tasks if (base / run_id("mini", m, t["key"], k)).exists() for r in collect_mini(m, k, t, base)]
     if not (out / "runs").exists():
-        shutil.copytree(base, out / "runs", ignore=shutil.ignore_patterns("home", "tmp", "mswea", "lm_cache", "emails.jsonl", "docs"))
+        shutil.copytree(base, out / "runs", ignore=shutil.ignore_patterns("home", "tmp", "mswea", "lm_cache", "emails.jsonl", "docs", "corpus", "_corpus"))
     per = merge_proxy(rows, out / "proxy.jsonl")
     (out / "results.json").write_text(json.dumps(rows, indent=1))
     args.backend = cfg["backend"]

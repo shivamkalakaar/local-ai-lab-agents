@@ -98,6 +98,44 @@ cd ../../hw1
 cd ../../local-ai-lab-agents && python3 site/harness_benchmark.py --data harness_benchmark.json
 ```
 
+## Second task set: LegalBench-RAG-mini
+
+For a second comparison we used a published benchmark instead of the course questions:
+LegalBench-RAG-mini ([paper](https://arxiv.org/abs/2408.10343), [data and scorer](https://github.com/zeroentropy-ai/legalbenchrag)).
+It has 776 questions over 72 legal documents: 194 each from non-disclosure agreements (ContractNLI),
+commercial contracts (CUAD), merger agreements (MAUD) and privacy policies (PrivacyQA). Each question
+has reference passages, given as character ranges in one document. Questions, their order and the
+reference ranges all come from the authors. Codex prepared them with `official_mini.py`, which is in our
+course repository and not yet in this folder.
+
+**Setup.** Both harnesses get the same question text and the same 72 documents in a read-only
+`corpus/` folder. Each must answer with exact quotes and the file each quote comes from, at most
+2,048 characters in all (the budget of Codex's BM25 baseline). mini-swe-agent writes the quotes to
+`answer.txt`. Agent Studio gives them as its final answer. Everything else matches the first
+comparison: the same model server, proxy, sampling, jail and 20 model calls per question.
+
+**Agent Studio on this set.** Its loop, tool-call format, repairs, reminders and answer check don't
+change. Its tools are search_docs, read_doc and run_terminal, pointed at the legal documents and
+described for them. We left out the Cardinal role text, the email tools and memory, since they belong
+to the course scenario. The course also caps document-tool output at 5,600 tokens per conversation.
+That cap was made for 24 short company documents. Here a single merger agreement can run to 810,000
+characters, so we lifted it.
+
+**Scoring.** `legal.py` turns each quote into a character range in the corpus, with the same rules for
+both harnesses (listed at the top of the file). It accepts small differences in spacing, quote marks,
+dashes and case, splits a quote at an ellipsis, and looks in other files when the named file does not
+hold the quote. Ranges past 2,048 characters are cut. `legal_score.py` then computes precision and
+recall with the authors' scoring code, with each source weighted equally, as in the paper. It runs on
+a machine that holds the reference ranges, and those never reach the machine that runs the harnesses.
+Run on BM25 spans, it gives exactly the baseline Codex recorded (4.10% precision, 14.26%
+recall).
+
+```
+sbatch --job-name=legal-gemma-1 --time=4:00:00 farmshare/benchmark_job.sbatch gemma 1 \
+  --suite legal --legal-dir /scratch/users/$USER/legal/official-mini-agent --shard 1/8   # and 2/8 ... 8/8
+.venv/bin/python ../agent-studio/harness_benchmark/legal_score.py RUN_DIR_1 ... RUN_DIR_8   # on the Mac
+```
+
 ## Limitations
 
 - Three runs per model. At temperature 0, replies still vary a little between runs because the server
@@ -105,6 +143,12 @@ cd ../../local-ai-lab-agents && python3 site/harness_benchmark.py --data harness
 - mini-swe-agent runs as released. A prompt tuned for question answering might score higher.
 - The models are quantized to fit the GPUs (8-bit or 4-bit weights). Scores can differ from hosted versions.
 - The matcher accepts any reply that contains an accepted answer, so longer replies have more chances to match.
+- mini-swe-agent's answer is the file it writes, and we scored that file even when the session stopped
+  early (step limit or repeated format errors). Agent Studio answers in its last message. With gpt-oss-120b
+  this decides the result: without answers given after an early stop, the gap's 95% interval includes zero.
+  The pages show both counts.
+- The legal set ran once per model, and Mistral Small 4 used its shipped chat template with one check removed
+  (`farmshare/templates/`).
 - Amazon Ergo 1.0 is not included. It needs about eight GPUs, and FarmShare allows four per user.
 
 ## Credits

@@ -38,9 +38,18 @@ LOG=$S/rag-benchmark/llama-$SLURM_JOB_ID.log
 echo "job $SLURM_JOB_ID on $(hostname): $MODEL from $(basename "$GGUF"), $RUNS run(s)"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 
-apptainer exec --nv --env LD_LIBRARY_PATH=/app:/usr/local/cuda/lib64 --bind "$M" "$S/sif/llama-server-cuda.sif" /app/llama-server \
+# Optional: CHAT_TEMPLATE_FILE replaces the template stored in the model file (sbatch --export=ALL,CHAT_TEMPLATE_FILE=...).
+# Used for the Mistral rerun, whose stock template rejects a user message that follows tool calls.
+TEMPLATE_ARGS=()
+LABEL_NOTE=
+if [ -n "${CHAT_TEMPLATE_FILE:-}" ]; then
+  TEMPLATE_ARGS=(--bind "$(dirname "$CHAT_TEMPLATE_FILE")")
+  LABEL_NOTE=", template $(basename "$CHAT_TEMPLATE_FILE")"
+fi
+apptainer exec --nv --env LD_LIBRARY_PATH=/app:/usr/local/cuda/lib64 --bind "$M" "${TEMPLATE_ARGS[@]}" "$S/sif/llama-server-cuda.sif" /app/llama-server \
   -m "$GGUF" --alias "$MODEL" --host 127.0.0.1 --port "$PORT" \
   -ngl 999 -fa on -c 262144 -np 8 --kv-unified --jinja --chat-template-kwargs "$KW" --metrics \
+  ${CHAT_TEMPLATE_FILE:+--chat-template-file "$CHAT_TEMPLATE_FILE"} \
   > "$LOG" 2>&1 &
 SERVER=$!
 trap 'kill $SERVER 2>/dev/null || true' EXIT
@@ -61,6 +70,6 @@ cd ~/tinkering/cs329z-homework/hw1
 .venv/bin/python ../agent-studio/harness_benchmark/run_benchmark.py --backend server \
   --server-url "http://127.0.0.1:$PORT/v1" --served-name "$MODEL" \
   --server-extra "{\"chat_template_kwargs\": $KW}" \
-  --server-label "FarmShare 2xL40S llama.cpp $(basename "$GGUF")" \
+  --server-label "FarmShare 2xL40S llama.cpp $(basename "$GGUF")$LABEL_NOTE" \
   --models "$MODEL" --runs "$RUNS" --workers 4 \
   --sif "$S/sif/ubuntu-24.04.sif" --work-root "$S/rag-benchmark/work" --out "$S/rag-benchmark/runs" "$@"
