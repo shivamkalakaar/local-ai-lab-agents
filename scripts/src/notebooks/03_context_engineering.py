@@ -2,11 +2,13 @@
 # # 03 · Context engineering
 # **Local AI Lab** · CS329Z Lectures 2 and 6 · [Module 03](https://claude.ai/artifact/41sHaxGwFWf7SjJWDdtK5w#m3)
 #
-# The context window is a small, expensive desk. Local models have smaller effective windows and slow down as the prompt grows. We'll measure that, then use the course's techniques: an append-only event log, observation masking, compaction, and pinned rules.
+# **Objective.** The context window is limited and costly: local models have smaller effective windows and slow down as the prompt grows. We first measure this effect, then apply four context-management techniques from the course: an append-only event log, observation masking, compaction, and pinned rules.
 
 # %% [markdown]
-# ## 1. Measure it: longer prompts are slower
-# We ask the same question with 1, 5 and 10 contracts in the prompt.
+# ## 1. Measurement: prompt length and latency
+# We pose the same question with 1, 5 and 10 contracts in the prompt.
+#
+# **Expected observation.** Prompt tokens and seconds increase with the number of contracts.
 
 # %%
 import time
@@ -25,7 +27,7 @@ print("Truth:", labels()["msa_09"]["terms"]["governing_law"])
 
 # %% [markdown]
 # ## 2. An append-only event log
-# Store every step forever. Rebuild what the model sees from the log each turn. Then you can trim what the model sees without losing the record (which you need for audit and replay).
+# Every step is stored permanently, and the model's input is rebuilt from the log on each turn. The model's view can then be trimmed without loss of the record, which audit and replay require.
 
 # %%
 events = []   # the full truth, never edited
@@ -40,7 +42,7 @@ print(len(events), "events,", sum(len(e["content"]) for e in events), "character
 
 # %% [markdown]
 # ## 3. Observation masking and pinned rules
-# Old tool outputs are most of the tokens. Replace them with a one-line placeholder; keep the goal, the hard rules and the last few turns word for word. This needs no extra model call.
+# Old tool outputs account for most of the tokens. Observation masking replaces each with a one-line placeholder and retains the goal, the hard rules and the last few turns verbatim. It requires no additional model call.
 
 # %%
 PINNED = """You review contracts for a law firm.
@@ -62,8 +64,8 @@ trimmed = sum(len(m["content"]) for m in build_context(events))
 print(f"full: {full} chars -> trimmed: {trimmed} chars ({1 - trimmed/full:.0%} smaller)")
 
 # %% [markdown]
-# ## 4. Compaction: summarize the middle when you must
-# When masking isn't enough, summarize the middle of the history. Keep the pinned rules out of the summary so they can never be lost. (One real agent deleted a user's inbox after "confirm before acting" was summarized away.)
+# ## 4. Compaction: summarizing the middle of the history
+# When masking is insufficient, the middle of the history is summarized. The pinned rules are kept outside the summary so that they cannot be lost. (In one reported incident, an agent deleted a user's inbox after "confirm before acting" was summarized away.)
 
 # %%
 def compact(events, keep_recent=2):
@@ -78,7 +80,7 @@ print("\nPinned rules still present:", "never send" in ctx[0]["content"])
 
 # %% [markdown]
 # ## 5. Just-in-time loading
-# Instead of pasting all 10 contracts, keep a list of IDs and load the one you need. Compare with step 1.
+# Instead of pasting all 10 contracts, the agent keeps a list of IDs and loads only the contract it needs. Compare the time with step 1.
 
 # %%
 def answer_with_lookup(cid, q):
@@ -92,14 +94,14 @@ check("masking makes the context smaller", trimmed < full)
 check("pinned rules survive compaction", "never send" in ctx[0]["content"])
 
 # %% [markdown]
-# ## Your turn
-# 1. Put the important question at the very start of the 10-contract prompt instead of the end. Does accuracy change?
-# 2. Write a `notes.md` file the agent appends to after each section, and rebuild context from it.
+# ## Exercises
+# 1. Place the question at the start of the 10-contract prompt instead of the end, and report whether accuracy changes.
+# 2. Write a `notes.md` file to which the agent appends after each section, and rebuild the context from it.
 #
-# **Next:** 04 · Retrieval (RAG)
+# **Next module:** 04 · Retrieval (RAG)
 
 # %% [markdown]
-# ## Solutions
+# ## Reference solutions
 
 # %%
 # Solution 1: question at the START of a 10-contract prompt vs at the END

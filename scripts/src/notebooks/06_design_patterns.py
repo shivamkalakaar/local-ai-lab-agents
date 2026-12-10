@@ -2,7 +2,7 @@
 # # 06 · Design patterns: chaining, routing, parallel, checker loops, ReAct vs code actions
 # **Local AI Lab** · CS329Z Lecture 6 · [Module 06](https://claude.ai/artifact/41sHaxGwFWf7SjJWDdtK5w#m6)
 #
-# Five workflow patterns cover most needs. Start with the simplest one that works, and add complexity only when your eval says it helps.
+# **Objective.** We implement four workflow patterns (prompt chaining, routing, parallelization and a generator with a code checker) and one agent pattern (code as action) on the contract set. The working principle is to begin with the simplest pattern that solves the task and to add complexity only when the evaluation shows a gain.
 
 # %%
 import re, time
@@ -20,6 +20,9 @@ def section(cid, word):
 
 # %% [markdown]
 # ## 1. Chaining: fixed steps with checks between them
+# **Procedure.** The model extracts the liability cap and quotes its supporting sentence. A code gate verifies that the quote occurs in the contract (otherwise the result is HOLD), and the 12-month playbook rule is applied in code.
+#
+# **Expected observation.** Each result can be compared with the printed ground truth. `msa_07` (24 months) should receive ISSUE.
 
 # %%
 class Cap(BaseModel):
@@ -38,8 +41,8 @@ for cid in ["msa_01", "msa_07", "msa_16"]:
     print(cid, chain(cid), "| truth:", labels()[cid]["terms"]["liability_cap_months"])
 
 # %% [markdown]
-# ## 2. Routing: classify first, then send to the right handler
-# Easy inputs can go to a cheaper path. Here a cheap regex check handles most cases and the model handles the rest.
+# ## 2. Routing: classify first, then dispatch to the appropriate handler
+# Simple inputs can follow a cheaper path. Here an inexpensive regex check handles most cases, and the model handles the remainder. The second element of each output records which path answered.
 
 # %%
 def route_law(cid):
@@ -53,8 +56,8 @@ for cid in ["msa_03", "msa_09", "msa_15"]:
     print(cid, route_law(cid))
 
 # %% [markdown]
-# ## 3. Parallel: independent checks at the same time
-# Separate checks don't depend on each other, so run them together. Ollama runs them in parallel when `OLLAMA_NUM_PARALLEL` > 1 (our setup sets 2); otherwise they queue.
+# ## 3. Parallel: independent checks run concurrently
+# The four playbook checks do not depend on one another, so they are submitted together. Ollama runs them in parallel when `OLLAMA_NUM_PARALLEL` > 1 (our setup sets 2); otherwise they are queued. The cell prints each verdict, the elapsed time and the ground-truth issues for `msa_15`.
 
 # %%
 def check_rule(args):
@@ -72,8 +75,8 @@ print(results, f"{time.time()-t0:.1f}s")
 print("truth issues:", [i["rule"] for i in labels()[cid]["issues"]])
 
 # %% [markdown]
-# ## 4. Generator + checker: draft, check with real checks, revise
-# The checker is code first. Asking the same model "is this good?" without an outside signal doesn't help; the course showed it can make results worse.
+# ## 4. Generator + checker: draft, verify with real checks, revise
+# The checker is implemented in code. Asking the same model "is this good?" without an external signal does not help, and the course showed that it can lower results. The code checker reads the drafted text, not the model's own claim, and returns specific feedback for the next round.
 
 # %%
 class Redline(BaseModel):
@@ -100,7 +103,9 @@ print(f"after {n} round(s):", d.new_text)
 
 # %% [markdown]
 # ## 5. ReAct vs code-as-action (CodeAct)
-# Instead of one JSON tool call per turn, the model writes a small Python snippet that does several steps at once. Fewer turns when a task needs loops. We run the code in a restricted namespace (a toy sandbox; real systems use containers).
+# Instead of one JSON tool call per turn, the model writes a short Python snippet that performs several steps at once, which requires fewer turns when a task involves loops. We execute the code in a restricted namespace (a toy sandbox; production systems use containers).
+#
+# **Expected observation.** The printed result can be compared with the ground truth: `msa_09`, `msa_10` and `msa_15`.
 
 # %%
 def code_act(question):
@@ -128,14 +133,14 @@ check("chain flags the 24-month cap in msa_07", chain("msa_07")["status"] == "IS
 check("redline text meets the playbook", bool(re.findall(r"(\d+)\)? months", d.new_text)) and max(int(n) for n in re.findall(r"(\d+)\)? months", d.new_text)) <= PB["max_cap_months"])
 
 # %% [markdown]
-# ## Your turn
+# ## Exercises
 # 1. Add a sixth pattern, **plan then execute**: one call writes a list of checks, then code runs each check.
-# 2. Replace the code checker in step 4 with "ask the model if the draft is good". Compare how often it catches a 24-month cap.
+# 2. Replace the code checker in step 4 with "ask the model if the draft is good". Compare how often each checker catches a 24-month cap.
 #
-# **Next:** 07 · Frameworks (DSPy and LangGraph)
+# **Next module:** 07 · Frameworks (DSPy and LangGraph)
 
 # %% [markdown]
-# ## Solutions
+# ## Reference solutions
 
 # %%
 # Solution 1: plan then execute. One call writes the plan; code runs every step.

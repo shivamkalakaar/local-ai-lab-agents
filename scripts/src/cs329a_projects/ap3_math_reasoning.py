@@ -2,9 +2,10 @@
 # # ap3 · Better math reasoning, rebuilt small: distill, rerank by steps, and (optionally) GRPO
 # **Local AI Lab** · CS329A past project (Winter 2025) · the three-stage recipe behind many reasoning models
 #
-# A strong reasoning model is often built in three stages: copy good reasoning from a bigger model (**distillation**),
-# reward the model for right answers (**reinforcement learning**, here GRPO), then at test time sample several answers
-# and let a **verifier** pick the best. You will build each stage in miniature with checkable word problems.
+# **Objective.** Strong reasoning models are often trained in three stages: imitation of reasoning from a larger model
+# (**distillation**), reward for correct answers (**reinforcement learning**, here Group Relative Policy Optimization,
+# GRPO), and, at test time, sampling of several answers from which a **verifier** selects the best. We implement each
+# stage in miniature on word problems with checkable answers.
 
 # %% [markdown]
 # ## The original project
@@ -13,39 +14,40 @@
 # [Paper](https://cs329a.stanford.edu/winter2025projects/enhancing.pdf) · [Poster](https://cs329a.stanford.edu/winter2025projects/enhancingposter.pdf) ·
 # code: github.com/abhinav30219/math_reasoner
 #
-# **Problem.** Olympiad-level math (the AIMO prize) needs long, consistent reasoning, and today's models spend a lot of
-# tokens getting there.
+# **Problem.** Olympiad-level mathematics (the AIMO prize) requires long, consistent reasoning, and current models
+# consume many tokens to produce it.
 #
 # **Method.**
 # 1. **Data:** 387K problems: OpenR1-Math-220K (55%), 150K newly generated (37.5%), Bespoke-Stratos-17K (7.5%).
-#    A GPT-4o-mini judge plus format checks rejected about 15% of generated solutions.
-# 2. **Distillation:** DeepSeek R1 as teacher, Qwen2.5 as student, loss L = α·KL(teacher‖student) + (1−α)·CE, with
-#    a temperature that starts high and drops, and extra weight on reasoning tokens.
-# 3. **GRPO** (Shao et al. 2024, *DeepSeekMath*): sample a group of answers per problem and use the group's average reward
-#    as the baseline, so no separate value network is needed. Their key choice: **KL penalty β = 0**, so the reference
-#    model can be dropped from memory. Reward = 1.0 for a correct answer + 0.2 for the right format.
-# 4. **Multi-agent "PRM" reranking:** several solvers with different settings, self-verification, then a reward model
-#    ranks the candidates and the best one is kept. (In this paper PRM stands for *Preference* Reward Model.)
+#    A GPT-4o-mini judge combined with format checks rejected about 15% of generated solutions.
+# 2. **Distillation:** DeepSeek R1 as teacher and Qwen2.5 as student, with loss L = α·KL(teacher‖student) + (1−α)·CE
+#    (KL: Kullback–Leibler divergence; CE: cross-entropy), a temperature that starts high and decreases, and additional
+#    weight on reasoning tokens.
+# 3. **GRPO** (Shao et al. 2024, *DeepSeekMath*): a group of answers is sampled per problem and the group's mean reward
+#    serves as the baseline, so no separate value network is required. The key design choice is a **KL penalty β = 0**,
+#    which allows the reference model to be removed from memory. Reward = 1.0 for a correct answer + 0.2 for the correct format.
+# 4. **Multi-agent "PRM" reranking:** several solvers with different settings, followed by self-verification; a reward
+#    model then ranks the candidates and the highest-ranked one is kept. (In this paper PRM stands for *Preference* Reward Model.)
 #
 # **Key results (as reported, AIME'24).**
-# - 32B model after GRPO: **76.7%** with 5,048 tokens per problem, vs. 32K tokens for baselines (a "6.3× reduction").
+# - 32B model after GRPO: **76.7%** with 5,048 tokens per problem, compared with 32K tokens for the baselines (a "6.3× reduction").
 # - With multi-agent reranking over 4 inference passes: **79.9%**.
 # - Ablation: base model 50.0% → distillation only 72.1% (+22.1) → + GRPO 76.7% (+4.6) → + reranking 79.9% (+3.2).
 # - Baselines: Qwen2.5-32B Instruct 26.7%, Qwen2.5-Math-72B 30.0% (40.0% with tool-integrated reasoning), R1-Distill-Qwen-32B 73.3%.
 # - Scale: Qwen2.5-1.5B GRPO 10.0%, 7B GRPO 16.7%. Their 7B pipeline: 65.2% with 5,137 tokens vs. 58.7% baseline.
-# - 2.1× faster inference. After about 320 GRPO steps on 7B, truncated answers hurt accuracy until they raised the
-#   context window from 8,192 to 16,384 tokens.
-# - Reward-model selection beat majority voting at every size (for example Qwen2.5-Math-7B: 70.0% rm@64 vs. 43.3% maj@64).
+# - Inference was 2.1× faster. After about 320 GRPO steps on the 7B model, truncated answers reduced accuracy until the
+#   authors raised the context window from 8,192 to 16,384 tokens.
+# - Reward-model selection outperformed majority voting at every model size (for example, Qwen2.5-Math-7B: 70.0% rm@64 vs. 43.3% maj@64).
 #
-# **Read with care (our note).** AIME'24 has 30 problems, so scores move in steps of 3.3 points. 79.9% is not a
-# multiple of 1/30; it may be an average over runs, but the paper doesn't say. Also, some baselines (such as
-# R1-Distill) are known to be reasoning models given a 32K budget, so the token comparison mixes model types.
-# The poster adds a neat fact: with β = 0, one gradient step per batch and normalized advantages, the GRPO loss is
+# **Caveats (our note).** AIME'24 has 30 problems, so scores change in steps of 3.3 points. 79.9% is not a multiple
+# of 1/30; it may be an average over runs, but the paper does not state this. In addition, some baselines (such as
+# R1-Distill) are reasoning models evaluated with a 32K budget, so the token comparison mixes model types.
+# The poster adds one observation: with β = 0, one gradient step per batch and normalized advantages, the GRPO loss is
 # always 0 while the gradient is not.
 #
-# **Our mini version.** This repo does not use Qwen or DeepSeek models, so: `llama3.1:8b` is the teacher,
-# `llama3.2:3b` is the student at test time, and `SmolLM2-135M-Instruct` is the model we train with GRPO (optional).
-# Problems come from `lal.tasks` (generated with a seed), so every answer is exact.
+# **Our small-scale version.** This repository does not use Qwen or DeepSeek models. Instead, `llama3.1:8b` is the
+# teacher, `llama3.2:3b` is the student at test time, and `SmolLM2-135M-Instruct` is the model trained with GRPO
+# (optional). Problems come from `lal.tasks` (generated with a seed), so every answer is exact.
 
 # %%
 # EXTRA: trl datasets
@@ -64,8 +66,8 @@ TEACHER, STUDENT = MODEL, "llama3.2:3b"           # MODEL is llama3.1:8b on a GP
 
 # %% [markdown]
 # ## 1. Problems with exact answers
-# We reuse the repo's seeded word problems (`lal.tasks`): "easy" ones take 2 steps, "hard" ones 3–5 steps.
-# Training (for the teacher) and test (for the student) mix both.
+# We reuse the repository's seeded word problems (`lal.tasks`): "easy" problems take 2 steps and "hard" problems take
+# 3–5 steps. Both the training set (for the teacher) and the test set (for the student) mix the two.
 
 # %%
 from lal.tasks import math_problems, extract_int
@@ -76,8 +78,9 @@ for q, a in TRAIN[4:7]:
     print(a, "←", q)
 
 # %% [markdown]
-# A **step checker** made of code: it recomputes every `a op b = c` it finds in a step. We use it twice:
-# to filter teacher data, and later as a process reward for reranking.
+# A **step checker** implemented in code recomputes every `a op b = c` it finds in a step. It is used twice: to filter
+# teacher data, and later as a process reward (a reward assigned to individual reasoning steps rather than only to the
+# final answer) for reranking.
 
 # %%
 def safe_eval(expr):
@@ -115,11 +118,12 @@ print(step_scores("Step 1: 12 * 7 = 84\nStep 2: 84 - 9 = 76\nStep 3: 76 / 4 = 19
 
 # %% [markdown]
 # ## 2. Stage 1: reasoning distillation data
-# The real recipe trains the student on the teacher's *full reasoning*. The data step is what we can do here:
-# sample 2 rationales per problem from the teacher, **keep only the correct ones** (rejection sampling, like the
-# paper's ~15% reject rate). "Correct" means the right final answer *and* no wrong calculation in any step: a right
-# answer reached through a wrong step teaches the student bad habits. Among the correct ones keep the **shortest**. That last step pushes toward the token
-# efficiency the paper reports. The output is a ready-to-train SFT file (20 calls).
+# The full recipe trains the student on the teacher's *complete reasoning*. Here we implement the data step: sample 2
+# rationales per problem from the teacher and **keep only the correct ones** (rejection sampling, analogous to the
+# paper's ~15% rejection rate). "Correct" requires the right final answer *and* no incorrect calculation in any step,
+# because a right answer reached through a wrong step trains the student on faulty reasoning. Among the correct
+# rationales we keep the **shortest**, which favors the token efficiency the paper reports. The output is a
+# supervised fine-tuning (SFT) file ready for training (20 calls).
 
 # %%
 STEP_PROMPT = ("Solve the problem step by step. Put each step on its own line as 'Step k: ...' and write every "
@@ -159,14 +163,14 @@ print("wrote", DATA, "\n\nexample:\n", sft[0]["completion"][0]["content"][:400] 
 
 # %% [markdown]
 # ## 3. Stage 3: sample N answers, then rerank with step scores
-# The student (`llama3.2:3b`) writes N = 4 solutions per test problem (24 calls). We compare five ways to pick one:
-# - **first sample**: what a single call gives you;
+# The student (`llama3.2:3b`) writes N = 4 solutions per test problem (24 calls). We compare five selection methods:
+# - **first sample**: the output of a single call;
 # - **majority vote** (self-consistency, Wang et al. 2023);
-# - **code step-checker**: a process reward made by code. Every `a op b = c` in a step is recomputed; a step
-#   scores 1 if all its calculations are right. A solution's score is its **weakest step** (min), as in
+# - **code step-checker**: a process reward computed by code. Every `a op b = c` in a step is recomputed, and a step
+#   scores 1 if all its calculations are correct. A solution's score is the score of its **weakest step** (min), as in
 #   Lightman et al. 2023, *Let's Verify Step by Step*;
-# - **LLM judge**: the 8B model reads all 4 solutions and names the first wrong step in each (1 call per problem);
-# - **oracle** (pass@4): is any of the 4 right? This is the ceiling for any reranker.
+# - **LLM judge**: the 8B model reads all 4 solutions and identifies the first incorrect step in each (1 call per problem);
+# - **oracle** (pass@4): whether any of the 4 solutions is correct. This is the upper bound for any reranker.
 
 # %%
 N = 4
@@ -221,16 +225,18 @@ correct = [sum(extract_int(s) == g for s in sols) for (q, g), sols in zip(TEST, 
 print("unbiased pass@1 over all samples:", f"{sum(pass_at_k(N, c, 1) for c in correct) / len(TEST):.0%}")
 
 # %% [markdown]
-# **What to notice.** The gap between *first sample* and *oracle* is the room a reranker has. Majority vote needs the
-# right answer to be common; a step checker can rescue a right answer that appears only once. The paper's reranker
-# added +3.2 points on top of a much stronger model; on easy problems with a weak model, the gap here can be bigger.
+# **Expected observation.** The gap between *first sample* and *oracle* is the margin available to a reranker. Majority
+# voting requires the correct answer to be frequent; a step checker can recover a correct answer that appears only once.
+# The paper's reranker added +3.2 points on top of a much stronger model; with easy problems and a weak model, the gap
+# here can be larger.
 
 # %% [markdown]
 # ## 4. Stage 2 (optional, `RUN_LONG`): GRPO on a tiny model
-# GRPO samples a *group* of answers per prompt (here 8), scores them, and pushes up the ones above the group average.
-# We use the paper's reward weights (1.0 correct + 0.2 format) and its β = 0 (no KL penalty, no reference model).
-# The task is easy on purpose (two-number sums) so a 135M model can visibly learn in a few minutes. The T4 has no
-# bf16, so we train in fp32. TRL API checked against the current GRPOTrainer docs.
+# GRPO samples a *group* of answers per prompt (here 8), scores them, and increases the probability of the answers that
+# score above the group mean. We use the paper's reward weights (1.0 correct + 0.2 format) and its β = 0 (no KL penalty,
+# no reference model). The task is deliberately easy (two-number sums) so that a 135M model shows visible learning
+# within a few minutes. The T4 GPU has no bf16 (bfloat16) support, so training uses fp32. The TRL API calls were
+# checked against the current GRPOTrainer documentation.
 
 # %%
 SMALL = "HuggingFaceTB/SmolLM2-135M-Instruct"
@@ -302,14 +308,14 @@ if RUN_LONG:
     check("GRPO raised the mean reward", GRPO_LOG["after"] > GRPO_LOG["before"])
 
 # %% [markdown]
-# ## Your turn
-# 1. **Fewer samples.** Rerank using only the first 2 of the 4 candidates. How much of the gain is left? (No new calls.)
-# 2. **Min vs. mean.** Score each solution by the *average* step score instead of the weakest step. Which picks better here, and why might min be safer?
-# 3. **Close the loop (RUN_LONG).** Fine-tune `SmolLM2-135M-Instruct` on `ap3_distill.jsonl` with TRL's `SFTTrainer`,
-#    then ask it one test problem. With 10 examples it won't get good at math; the point is to see the full pipeline run.
+# ## Exercises
+# 1. **Fewer samples.** Rerank using only the first 2 of the 4 candidates and report how much of the gain remains. (No new calls.)
+# 2. **Minimum vs. mean.** Score each solution by the *mean* step score instead of the weakest step. Report which aggregation selects better here, and explain why the minimum may be the safer choice.
+# 3. **Closing the loop (RUN_LONG).** Fine-tune `SmolLM2-135M-Instruct` on `ap3_distill.jsonl` with TRL's `SFTTrainer`,
+#    then query it on one test problem. With 10 examples the model will not become proficient at arithmetic; the purpose is to run the full pipeline end to end.
 
 # %% [markdown]
-# ## Solutions
+# ## Reference solutions
 
 # %%
 # 1. N = 2. Notice the oracle drops too: reranking can only pick from what was sampled.

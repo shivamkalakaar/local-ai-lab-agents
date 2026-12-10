@@ -1,8 +1,8 @@
 # %% [markdown]
-# # a08 · Agents for software engineering: many fixes, test-based selection, and faster code
-# **Local AI Lab** · CS329A Lecture 13 (Nov 3) · CodeMonkeys-style sample-and-select for bug fixes, and KernelBench-style "make it faster" with a profiler interface
+# # a08 · Agents for software engineering: parallel fix sampling, test-based selection, and code optimization
+# **Local AI Lab** · CS329A Lecture 13 (Nov 3) · CodeMonkeys-style sampling and selection for bug fixes, and KernelBench-style "make it faster" with a profiler interface
 #
-# Software is a great place for self-improving agents because the computer can check the work: tests pass or fail, and code runs faster or slower. We build two small loops. **Part A:** sample several bug fixes in parallel, let the model write its own tests, and pick a fix by test votes plus a model judge (CodeMonkeys). **Part B:** ask the model to speed up slow NumPy code, check it on random inputs, and measure `fast_p` (KernelBench). Then we give the optimizer a profiler and see if better feedback helps (agent-system interfaces).
+# Software engineering suits self-improving agents because outcomes are machine-checkable: tests pass or fail, and code runs faster or slower. We build two small loops. **Part A:** sample several bug fixes in parallel, have the model write its own tests, and select a fix by test votes followed by a model judge (CodeMonkeys). **Part B:** prompt the model to accelerate slow NumPy code, verify the result on random inputs, and measure `fast_p` (KernelBench). We then give the optimizer a profiler and measure whether richer feedback helps (agent-system interfaces).
 
 # %%
 import cProfile, difflib, json, os, re, shutil, subprocess, sys, tempfile, textwrap
@@ -19,15 +19,15 @@ def extract_code(text):
 
 # %% [markdown]
 # ## Part A · CodeMonkeys at small scale
-# CodeMonkeys (Ehrlich, Brown, Juravsky et al. 2025, *CodeMonkeys: Scaling Test-Time Compute for Software Engineering*) solves real GitHub issues in three steps:
-# 1. **Context:** find the files that matter.
-# 2. **Generation:** run many attempts in parallel. Each attempt writes an edit **and** a test script.
-# 3. **Selection:** run every model-written test on every edit, keep the top 3 edits by votes, and let a model pick among them.
+# CodeMonkeys (Ehrlich, Brown, Juravsky et al. 2025, *CodeMonkeys: Scaling Test-Time Compute for Software Engineering*) resolves real GitHub issues in three stages:
+# 1. **Context:** identify the relevant files.
+# 2. **Generation:** run many attempts in parallel. Each attempt produces an edit **and** a test script.
+# 3. **Selection:** execute every model-written test on every edit, retain the top 3 edits by votes, and let a model choose among them.
 #
-# Two numbers matter. **Coverage:** did *any* attempt fix the bug? **Score:** did the one we *picked* fix it? The gap between them is the selection problem.
+# We report two metrics. **Coverage:** whether *any* attempt fixed the bug. **Score:** whether the attempt we *selected* fixed it. The gap between them measures the selection problem.
 #
-# ### A1. Four tiny buggy repos
-# Each has one file, an issue written like a bug report, and a **hidden** test (like SWE-bench's tests). The model never sees the hidden test. We also keep a reference fix, only to prove each task is sound.
+# ### A1. Four small buggy repositories
+# Each repository contains one file, an issue written as a bug report, and a **hidden** test (analogous to the tests in SWE-bench). The model never sees the hidden test. We also store a reference fix, used only to verify that each task is solvable.
 
 # %%
 REPOS = [
@@ -153,8 +153,8 @@ for r in REPOS:
 print(REPOS[0]["issue"])
 
 # %% [markdown]
-# ### A2. Run a test against a version of the file, safely
-# Every run gets a **fresh folder** with the file and one test script, in a separate process with a timeout. Exit code 0 means pass.
+# ### A2. Isolated test execution against a version of the file
+# Each run uses a **fresh folder** containing the file and one test script, and executes in a separate process with a timeout. Exit code 0 indicates a pass.
 
 # %%
 def run_test(repo, file_code, test_code, timeout=10):
@@ -174,8 +174,8 @@ sound = {r["name"]: (not run_test(r, r["code"], r["test"])[0], run_test(r, r["fi
 print("(fails on bug, passes on fix):", sound)
 
 # %% [markdown]
-# ### A3. Generation: 4 edits per repo, in parallel
-# Each attempt sees the issue and the file and returns the whole fixed file. 16 calls, 2 at a time.
+# ### A3. Generation: 4 edits per repository, in parallel
+# Each attempt receives the issue and the file and returns the complete fixed file. This requires 16 calls, with 2 running concurrently.
 
 # %%
 N_EDITS = 4
@@ -199,8 +199,8 @@ for ri, oks in HIDDEN.items():
     print(f"{REPOS[ri]['name']:11} edits passing the hidden test: {oks}")
 
 # %% [markdown]
-# ### A4. Coverage grows with the number of samples
-# Coverage@k is the chance that at least one of k attempts is correct. We estimate it with the unbiased pass@k formula. Large Language Monkeys (Brown et al. 2024) found coverage often grows roughly log-linearly with samples; CodeMonkeys reached 69.8% coverage on SWE-bench Verified.
+# ### A4. Coverage as a function of the number of samples
+# Coverage@k: the probability that at least one of k attempts is correct. We estimate it with the unbiased pass@k formula. Large Language Monkeys (Brown et al. 2024) found that coverage often grows roughly log-linearly with the number of samples; CodeMonkeys reached 69.8% coverage on SWE-bench Verified.
 
 # %%
 COVERAGE = {}
@@ -209,8 +209,8 @@ for k in range(1, N_EDITS + 1):
     print(f"coverage@{k}: {COVERAGE[k]:.0%}  " + "#" * round(40 * COVERAGE[k]))
 
 # %% [markdown]
-# ### A5. The model writes its own tests
-# We ask for 3 short test scripts per repo (12 calls). A useful test must **fail on the buggy code**; otherwise it doesn't reproduce the issue. We drop tests that pass on the original file (our own filter, in the spirit of CodeMonkeys running tests before and after an edit).
+# ### A5. Model-written tests
+# We request 3 short test scripts per repository (12 calls). A useful test must **fail on the buggy code**; otherwise it does not reproduce the issue. We discard tests that pass on the original file. This filter is our own, motivated by CodeMonkeys running tests before and after an edit.
 
 # %%
 N_TESTS = 3
@@ -233,8 +233,8 @@ for ri in range(len(REPOS)):
 
 # %% [markdown]
 # ### A6. Selection: test votes, then a model judge
-# - **Votes:** each edit scores one point per model test it passes.
-# - **Top-3 + judge:** keep the 3 best by votes and show their diffs to the model, which picks one. CodeMonkeys found that the model judge did worse than plain voting *without* the top-3 filter, and better *with* it.
+# - **Votes:** each edit receives one point per model-written test it passes.
+# - **Top-3 + judge:** retain the 3 highest-voted edits and present their diffs to the model, which selects one. CodeMonkeys found that the model judge performed worse than voting alone *without* the top-3 filter, and better *with* it.
 
 # %%
 def votes(ri):
@@ -271,13 +271,13 @@ for m, s in scores.items():
 
 # %% [markdown]
 # ## Part B · KernelBench at CPU scale
-# KernelBench (Ouyang, Guo et al. 2025, *KernelBench: Can LLMs Write Efficient GPU Kernels?*) asks a model to rewrite a PyTorch program as faster GPU code. It checks the output against the reference on 5 random inputs and times both. Its metric is
+# KernelBench (Ouyang, Guo et al. 2025, *KernelBench: Can LLMs Write Efficient GPU Kernels?*) asks a model to rewrite a PyTorch program as faster GPU code. It compares the output with the reference on 5 random inputs and times both programs. Its metric is
 #
 # $$\text{fast}_p = \frac{1}{N}\sum_i \mathbf{1}[\text{correct}_i \wedge \text{speedup}_i > p]$$
 #
-# so `fast_0` is just the correctness rate, and `fast_1` means "correct **and** faster than the reference".
+# so `fast_0` equals the correctness rate, and `fast_1` means "correct **and** faster than the reference".
 #
-# We have no GPU budget, so we do the same thing with slow Python/NumPy functions on the CPU.
+# This notebook has no GPU budget, so we apply the same procedure to slow Python/NumPy functions on the CPU.
 #
 # ### B1. Four slow functions
 
@@ -356,7 +356,7 @@ print([t["fn"] for t in KTASKS])
 
 # %% [markdown]
 # ### B2. The evaluator: correctness on 5 random inputs, then timing
-# All of this runs in a subprocess with a timeout. Correctness uses `np.allclose` (relative 1e-5, absolute 1e-6) and requires the same shape. Timing takes the best of 3 runs on one large input. The profiler mode runs `cProfile` on the large input and returns the functions that used the most time.
+# The evaluator runs in a subprocess with a timeout. Correctness uses `np.allclose` (relative tolerance 1e-5, absolute tolerance 1e-6) and requires identical shapes. Timing takes the best of 3 runs on one large input. The profiler mode runs `cProfile` on the large input and returns the functions that consumed the most time.
 
 # %%
 KB_RUNNER = r'''
@@ -446,11 +446,11 @@ print("bincount version of user_scores:", fast_check)
 
 # %% [markdown]
 # ### B3. The agent-system interface: scalar feedback vs. a profiler
-# Wei, Nie et al. (2024/2025, *Improving Parallel Program Performance with LLM Optimizers via Agent-System Interfaces*) found that what the optimizer **sees** matters as much as the model. Their interface had two parts: a small language that limits what the agent can write, and **AutoGuide**, which turns raw system output into plain advice. With it, an LLM optimizer beat OpenTuner (which only gets a number) within 10 iterations.
+# Wei, Nie et al. (2024/2025, *Improving Parallel Program Performance with LLM Optimizers via Agent-System Interfaces*) found that what the optimizer **observes** matters as much as the model. Their interface had two components: a domain-specific language (DSL) that restricts what the agent can write, and **AutoGuide**, which converts raw system output into actionable advice. With this interface, an LLM optimizer outperformed OpenTuner (which receives only a scalar) within 10 iterations.
 #
-# We compare two interfaces, 3 turns each (an attempt, then 2 rounds of feedback):
-# - **Scalar:** the agent sees only "correct? speedup?", like a classic autotuner.
-# - **Profiler + guide:** the agent also gets a `cProfile` table of the reference up front, and after each attempt a plain-language reading of the result: the error explained, which test case failed and how, and where its own code spends time.
+# We compare two interfaces, each with 3 turns (an initial attempt followed by 2 rounds of feedback):
+# - **Scalar:** the agent observes only "correct? speedup?", as a classical autotuner does.
+# - **Profiler + guide:** the agent additionally receives a `cProfile` table of the reference before its first attempt and, after each attempt, a natural-language interpretation of the result: an explanation of the error, which test case failed and how, and where its own code spends time.
 
 # %%
 def profile_text(task, code):
@@ -517,7 +517,7 @@ for interface, runs in RUNS.items():
         print(f"{interface:10} {n:>5} " + " ".join(f"{FAST[(interface, n)][p]:>7.0%}" for p in (0, 1, 2)) + f" {FAST[(interface, n)][10]:>8.0%}")
 
 # %% [markdown]
-# What to notice: `fast_p` drops as `p` rises, the same shape as in KernelBench. Feedback turns usually help most by **fixing wrong answers** (KernelBench saw the same: execution feedback mostly fixed errors). Whether the profiler beats scalar feedback on 4 tasks is noisy; on `user_scores` the profiler points straight at `per_user_totals`, which is where the paper's "interpret the raw output" idea pays off.
+# We expect `fast_p` to decrease as `p` increases, the same shape as in KernelBench. Feedback turns usually contribute most by **correcting wrong answers**; KernelBench reported the same effect, with execution feedback mainly fixing errors. With 4 tasks, the comparison between profiler and scalar feedback is noisy. On `user_scores`, the profiler points directly at `per_user_totals`, which illustrates the paper's "interpret the raw output" idea.
 
 # %%
 check("each repo task is sound (hidden test fails on the bug, passes on the fix)", all(a and b for a, b in sound.values()))
@@ -529,15 +529,15 @@ check("test-vote selection is at least as good as picking at random", scores["vo
 check("the optimizer produced at least one correct, faster function", max(FAST[(i, 3)][1] for i in RUNS) > 0)
 
 # %% [markdown]
-# ## Your turn
-# 1. **Serial compute.** CodeMonkeys let each attempt see test results and try again. Add one feedback round to `gen_edit`: run the attempt against its own model test, and if it fails, send the error back and ask for a new file. Does coverage@1 rise?
-# 2. **Sharper fast_p.** Rerun B4 with `p = 5`. Which tasks still count? Why is a 1.0x threshold too easy for NumPy rewrites of Python loops (but hard on KernelBench, where the baseline is already optimized PyTorch)?
-# 3. **A gaming check.** Write a "fast" `moving_average` that is only correct when `w == 25` (the size used for timing). Does our evaluator catch it? What does this say about checking on several random inputs?
+# ## Exercises
+# 1. **Serial compute.** In CodeMonkeys, each attempt observes test results and tries again. Add one feedback round to `gen_edit`: run the attempt against its own model-written test and, if it fails, return the error and request a new file. Report whether coverage@1 increases.
+# 2. **A stricter fast_p.** Rerun B4 with `p = 5` and list the tasks that still count. Explain why a 1.0x threshold is too lenient for NumPy rewrites of Python loops but demanding on KernelBench, where the baseline is already optimized PyTorch.
+# 3. **A check for evaluator gaming.** Write a "fast" `moving_average` that is correct only when `w == 25` (the size used for timing). Determine whether our evaluator detects it, and state what this implies about checking on several random inputs.
 #
-# **Next:** a09
+# **Next module:** a09
 
 # %% [markdown]
-# ## Solutions
+# ## Reference solutions
 
 # %%
 # Solution 1: one round of execution feedback per attempt (up to 4 more calls; we try the first edit of each repo)

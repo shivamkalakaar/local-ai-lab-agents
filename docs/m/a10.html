@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Agentic evaluations and long-horizon tasks · Agent Engineering School</title>
-<meta name="description" content="Evaluate agents using human task times, expert preferences and citation checks. Each measure answers a different question about performance.">
+<meta name="description" content="This lesson presents three agent evaluations: METR&#x27;s time horizon, GDPval&#x27;s blind expert comparisons, and DeepScholar-Bench&#x27;s separate retrieval, synthesis and citation metrics.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: lab-manual — sticky module rail on the left, one long reading column, code and "check yourself" blocks inline */
+/* Layout: lab-manual; sticky module rail on the left, one long reading column, code and "check your understanding" blocks inline */
 :root{
   --bg:#f3f5f7; --paper:#ffffff; --ink:#17202a; --muted:#56626f; --line:#d9dee4;
   --accent:#0d6e6a; --accent-soft:#e1f0ef; --mark:#f6dc6b; --warn:#a4421d; --warn-soft:#fbeae2;
@@ -91,7 +91,7 @@ code{font-family:var(--f-mono);font-size:.9em;background:var(--accent-soft);padd
 .hljs-number{color:var(--c-num)}
 .hljs-title,.hljs-title.function_,.hljs-title.class_{color:var(--c-fn)}
 .hljs-attr,.hljs-params,.hljs-meta{color:#c9d6e2}
-/* check yourself */
+/* check your understanding */
 .check{margin:22px 0 10px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 18px 10px;max-width:74ch}
 .check h4{font:600 12px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:12px 0 4px}
 details{border-top:1px solid var(--line);padding:8px 0}
@@ -214,16 +214,16 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <body data-total="34">
 <div class="wrap"><nav class="rail" aria-label="Modules">
   <p class="brand"><a href="../school/index.html" style="color:inherit;text-decoration:none">Agent Engineering School</a></p><p style="margin:-4px 0 10px;font-size:13px"><a href="../index.html" style="text-decoration:none">← The Local AI Lab</a></p>
-  <p class="brand-sub">From Stanford CS329Z, for the Local AI Lab team</p>
+  <p class="brand-sub">Based on Stanford CS329Z, for the Local AI Lab team</p>
   <div class="progress" id="progLabel"></div>
   <div class="bar"><i id="progBar"></i></div>
   <ol class="list" id="toc">
-    <li class="part">Basics</li>
-    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Start here</a></li>
+    <li class="part">Foundations</li>
+    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Introduction and setup</a></li>
     <li><a href="m1.html" data-mod-link="m1"><span class="n">01</span>What an agent is</a></li>
     <li><a href="m2.html" data-mod-link="m2"><span class="n">02</span>LLMs for builders</a></li>
     <li><a href="m3.html" data-mod-link="m3"><span class="n">03</span>Context engineering</a></li>
-    <li class="part">Building blocks</li>
+    <li class="part">Components</li>
     <li><a href="m4.html" data-mod-link="m4"><span class="n">04</span>Retrieval (RAG)</a></li>
     <li><a href="m5.html" data-mod-link="m5"><span class="n">05</span>Tools</a></li>
     <li><a href="m6.html" data-mod-link="m6"><span class="n">06</span>Design patterns</a></li>
@@ -236,7 +236,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="m12.html" data-mod-link="m12"><span class="n">12</span>Data and flywheels</a></li>
     <li><a href="m13.html" data-mod-link="m13"><span class="n">13</span>Safety</a></li>
     <li><a href="m14.html" data-mod-link="m14"><span class="n">14</span>Long-running agents</a></li>
-    <li class="part">Put it together</li>
+    <li class="part">Integration</li>
     <li><a href="m15.html" data-mod-link="m15"><span class="n">15</span>Capstone: contract review</a></li>
     <li class="part">Projects</li>
     <li><a href="p1.html" data-mod-link="p1"><span class="n">P1</span>Build your own harness</a></li>
@@ -262,67 +262,67 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="ap5.html" data-mod-link="ap5"><span class="n">AP5</span>ARCHON Augmented</a></li>
     <li><a href="glossary.html" data-mod-link="glossary"><span class="n">··</span>Glossary</a></li>
   </ol>
-</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Part 2 · A10</span></div><section class="mod" id="a10" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Part 2 · A10</div><h2>Agentic evaluations and long-horizon tasks</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a10_evals_long_horizon.ipynb">Open in Colab</a><button class="done-btn" data-done="a10" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>20 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">Evaluate agents using human task times, expert preferences and citation checks. Each measure answers a different question about performance.</p><article class="lesson"><p class="deck-src">Based on CS329A · Lecture 17 · Agentic evaluations and long-horizon tasks · <a href="https://arxiv.org/abs/2503.14499" target="_blank" rel="noopener">main paper</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (56 slides)</b><ol><li><a href="#sec-1">Why this lecture exists</a> <span>3 slides</span></li><li><a href="#sec-2">METR: measuring the time horizon</a> <span>15 slides</span></li><li><a href="#sec-3">Our toy version of METR</a> <span>2 slides</span></li><li><a href="#sec-4">GDPval: grading real deliverables</a> <span>15 slides</span></li><li><a href="#sec-5">Our toy version of GDPval</a> <span>3 slides</span></li><li><a href="#sec-6">DeepScholar-Bench: scoring research reports</a> <span>10 slides</span></li><li><a href="#sec-7">Our toy version of DeepScholar</a> <span>2 slides</span></li><li><a href="#sec-8">How this applies to us</a> <span>4 slides</span></li><li><a href="#sec-9">Wrap-up</a> <span>1 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/56</span></div><ul>
-<li>Interpret a 50% task horizon, compare paired expert judgments, and score a research report’s coverage, retrieval and citations separately.</li>
+</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Part 2 · A10</span></div><section class="mod" id="a10" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Part 2 · A10</div><h2>Agentic evaluations and long-horizon tasks</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a10_evals_long_horizon.ipynb">Open in Colab</a><button class="done-btn" data-done="a10" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>20 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">This lesson presents three agent evaluations: METR&#x27;s time horizon, GDPval&#x27;s blind expert comparisons, and DeepScholar-Bench&#x27;s separate retrieval, synthesis and citation metrics.</p><article class="lesson"><p class="deck-src">Based on CS329A · Lecture 17 · Agentic evaluations and long-horizon tasks · <a href="https://arxiv.org/abs/2503.14499" target="_blank" rel="noopener">main paper</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (56 slides)</b><ol><li><a href="#sec-1">Why this lecture exists</a> <span>3 slides</span></li><li><a href="#sec-2">METR: measuring the time horizon</a> <span>15 slides</span></li><li><a href="#sec-3">Our toy version of METR</a> <span>2 slides</span></li><li><a href="#sec-4">GDPval: grading real deliverables</a> <span>15 slides</span></li><li><a href="#sec-5">Our toy version of GDPval</a> <span>3 slides</span></li><li><a href="#sec-6">DeepScholar-Bench: scoring research reports</a> <span>10 slides</span></li><li><a href="#sec-7">Our toy version of DeepScholar</a> <span>2 slides</span></li><li><a href="#sec-8">How this applies to us</a> <span>4 slides</span></li><li><a href="#sec-9">Wrap-up</a> <span>1 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/56</span></div><ul>
+<li>Interpret a 50% time horizon, analyze blind pairwise expert judgments, and score a research report's coverage, retrieval quality and citations as separate quantities.</li>
 </ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>Why this lecture exists</div><div class="slide"><div class="slide-top"><h3>A benchmark score is not a product claim</h3><span class="slide-no">2/56</span></div><ul>
-<li>"78% on a benchmark" doesn't tell a customer what the agent can do.</li>
-<li>Old benchmarks have three problems (METR, Section 1):<ul>
-<li>Artificial tasks, not paid work</li>
-<li>Tasks picked because models fail them, which skews the human comparison</li>
-<li>They saturate fast, so GPT-2 and Claude 3.7 can't sit on one scale</li>
+<li>"78% on a benchmark" does not state what the agent can do for a customer.</li>
+<li>Three problems with earlier benchmarks (METR, Section 1):<ul>
+<li>Artificial tasks rather than paid work</li>
+<li>Tasks selected because models fail them, which biases the human comparison</li>
+<li>Rapid saturation, so GPT-2 and Claude 3.7 cannot be placed on one scale</li>
 </ul>
 </li>
-<li>This lecture: three ways to report results in human terms.</li>
+<li>This lecture: three methods that report results in human terms.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Three questions, three papers</h3><span class="slide-no">3/56</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Question</th>
 <th>Paper</th>
-<th>Number</th>
+<th>Reported metric</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>How long a task can it finish?</td>
+<td>What task length can an agent complete?</td>
 <td>METR (Kwa et al. 2025)</td>
 <td>50% time horizon, in human minutes</td>
 </tr>
 <tr>
-<td>Would an expert prefer its work?</td>
+<td>Does an expert prefer the agent's work?</td>
 <td>GDPval (Patwardhan et al. 2025)</td>
-<td>Win-or-tie rate vs an expert</td>
+<td>Win-or-tie rate against an expert</td>
 </tr>
 <tr>
-<td>Is its research report sound?</td>
+<td>Is a generated research report sound?</td>
 <td>DeepScholar-Bench (Patel et al. 2025)</td>
-<td>Separate coverage, retrieval, citation scores</td>
+<td>Separate coverage, retrieval and citation scores</td>
 </tr>
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>What the three share</h3><span class="slide-no">4/56</span></div><ul>
-<li>Ground truth comes from people: timed humans, expert deliverables, human-written sections.</li>
-<li>Each reports more than one number: 50% and 80% horizons; speed with and without review; 7 metrics.</li>
-<li>Each names its limits: tidy tasks, one-shot prompts, LLM judges.</li>
+<li>Ground truth from people: timed humans, expert deliverables, human-written sections.</li>
+<li>More than one reported number: 50% and 80% horizons; speed with and without review; 7 metrics.</li>
+<li>Stated limitations: tidy tasks, one-shot prompts, LLM judges.</li>
 </ul></div><div class="deck-sec" id="sec-2"><span>Part 2</span>METR: measuring the time horizon</div><div class="slide"><div class="slide-top"><h3>The metric</h3><span class="slide-no">5/56</span></div><ul>
-<li>X% time horizon: the length of tasks (in human time) a model finishes X% of the time.</li>
-<li>50% time horizon: the human time of tasks the model finishes half the time.</li>
-<li>Human time: how long a skilled person with domain knowledge, but no task-specific context, takes.</li>
-<li>Inspired by Item Response Theory (IRT): the psychometrics behind standardized tests.</li>
+<li>X% time horizon: the length of tasks, in human time, that a model completes with X% success.</li>
+<li>50% time horizon: the human completion time of tasks the model completes half the time.</li>
+<li>Human time: the time required by a skilled person with domain knowledge but no task-specific context.</li>
+<li>Inspired by Item Response Theory (IRT): the psychometric framework behind standardized tests.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The method in three steps (Figure 2)</h3><span class="slide-no">6/56</span></div><ul>
 <li>
 <ol>
-<li>Build a task suite: 170 tasks from seconds to hours.</li>
+<li>Construct a task suite: 170 tasks ranging from seconds to hours.</li>
 </ol>
 </li>
 <li>
 <ol>
-<li>Humans and agents both try the tasks.</li>
-<li>Record the time of successful humans.</li>
+<li>Humans and agents attempt the same tasks.</li>
+<li>Record the completion time of successful humans.</li>
 <li>Record the success rate of each agent (model + scaffold).</li>
 </ol>
 </li>
 <li>
 <ol>
-<li>Fit a logistic curve per agent; read the 50% point; plot it against release date.</li>
+<li>Fit a logistic curve per agent; read off the 50% point; plot it against release date.</li>
 </ol>
 </li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The task suite (Section 2.1)</h3><span class="slide-no">7/56</span></div><div class="tbl"><table>
@@ -342,7 +342,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <tr>
 <td>RE-Bench</td>
 <td>7 hard ML research-engineering tasks</td>
-<td>All 8 hours</td>
+<td>8 hours each</td>
 </tr>
 <tr>
 <td>SWAA (new)</td>
@@ -352,14 +352,14 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>SWAA: Software Atomic Actions; added so pre-2023 models (GPT-2, GPT-3) score above zero.</li>
+<li>SWAA: Software Atomic Actions; added so that pre-2023 models (GPT-2, GPT-3) score above zero.</li>
 <li>All tasks are scored automatically by code.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Example tasks by length (Table 1)</h3><span class="slide-no">8/56</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Task family</th>
 <th>Length</th>
-<th>What it asks</th>
+<th>Task description</th>
 </tr>
 </thead>
 <tbody>
@@ -386,7 +386,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <tr>
 <td>cuda backtesting</td>
 <td>8 hours</td>
-<td>Speed up a backtesting tool with custom CUDA kernels, aiming for 30x</td>
+<td>Speed up a backtesting tool with custom CUDA kernels, targeting 30x</td>
 </tr>
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>Human baselines (Section 2.2)</h3><span class="slide-no">9/56</span></div><ul>
@@ -396,30 +396,30 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </ul>
 </li>
 <li>148 of 169 tasks have human baselines; 21 HCAST tasks use researcher estimates.</li>
-<li>Baseliners: software, ML and cybersecurity professionals, about 5 years of experience on average.</li>
-<li>Task difficulty = geometric mean time of successful baselines.</li>
+<li>Baseliners: software, ML and cybersecurity professionals with about 5 years of experience on average.</li>
+<li>Task difficulty: geometric mean completion time of successful baselines.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Running the agents (Section 2.3)</h3><span class="slide-no">10/56</span></div><ul>
 <li>12 frontier (and 4 near-frontier) models, released 2019 to 2025.</li>
 <li>About 8 runs per agent and task.</li>
-<li>Each task weighted by 1 / √(tasks in its family), so big families don't dominate.</li>
-<li>Recent models finish about 50% of all tasks; earlier ones far fewer (Figure 3).</li>
-<li>Success falls as human time rises: y = −0.07x + 0.66, R² 0.83 (Figure 3, right).</li>
+<li>Task weight: 1 / √(tasks in its family), so that large families do not dominate.</li>
+<li>Recent models complete about 50% of all tasks; earlier models far fewer (Figure 3).</li>
+<li>Success decreases as human time increases: y = −0.07x + 0.66, R² 0.83 (Figure 3, right).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The formula (Section 3.1)</h3><span class="slide-no">11/56</span></div><ul>
 <li><code>p_success(agent, task) = σ((log h_agent − log t_task) · β_agent)</code></li>
-<li>σ: the logistic (S-shaped) function, from 0 to 1.</li>
+<li>σ: the logistic (S-shaped) function, with range 0 to 1.</li>
 <li>t_task: geometric mean time of successful humans on the task.</li>
-<li>h_agent: learned; the task length where success is 50%. This is the 50% time horizon.</li>
-<li>β_agent: learned slope; how fast success drops as tasks get longer.</li>
-<li>Continuous scores are turned into pass/fail with a threshold tied to human performance.</li>
+<li>h_agent: learned; the task length at which success is 50%, i.e. the 50% time horizon.</li>
+<li>β_agent: learned slope; the rate at which success declines as tasks become longer.</li>
+<li>Continuous scores are binarized with a threshold tied to human performance.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Results: doubling every 7 months (Section 3.2, Figure 1)</h3><span class="slide-no">12/56</span></div><ul>
-<li>Regress log(horizon) on release date.</li>
-<li>50% horizon doubled every 207 days; 95% CI 166–240 days.</li>
+<li>Regression of log(horizon) on release date.</li>
+<li>The 50% horizon doubled every 207 days; 95% CI 166–240 days.</li>
 <li>GPT-2: about 2 seconds. o3: about 110 minutes (v4 abstract).<ul>
-<li>The first version's abstract gave Claude 3.7 Sonnet about 50 minutes.</li>
+<li>The first version's abstract reported about 50 minutes for Claude 3.7 Sonnet.</li>
 </ul>
 </li>
-<li>o3 sits above the long-run trend (p = 0.006): 2024–2025 may be faster.</li>
-<li>More confident in the slope than in any one model's horizon.</li>
+<li>o3 lies above the long-run trend (p = 0.006), which suggests faster growth in 2024–2025.</li>
+<li>The authors are more confident in the slope than in any single model's horizon.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>50% vs 80% horizon (Section 3.2.1)</h3><span class="slide-no">13/56</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -429,22 +429,22 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </thead>
 <tbody>
 <tr>
-<td>Tasks the model finishes half the time</td>
-<td>Tasks it finishes 80% of the time</td>
+<td>Tasks the model completes half the time</td>
+<td>Tasks the model completes 80% of the time</td>
 </tr>
 <tr>
 <td>Doubling time 207 days</td>
 <td>Doubling time 204 days</td>
 </tr>
 <tr>
-<td>The headline number</td>
+<td>The headline metric</td>
 <td>4–6x shorter</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>Models that sometimes solve hard tasks can't reliably do medium ones.</li>
-<li>95% horizons can't be measured with this data set.</li>
+<li>Models that occasionally solve hard tasks do not reliably solve medium-length ones.</li>
+<li>95% horizons cannot be estimated from this data set.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Success by task source (Table 7)</h3><span class="slide-no">14/56</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -507,12 +507,12 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>6</td>
 </tr>
 <tr>
-<td>Wrong mental math / reasoning</td>
+<td>Incorrect mental arithmetic / reasoning</td>
 <td>6</td>
 <td>7</td>
 </tr>
 <tr>
-<td>Gives up early</td>
+<td>Abandons the task early</td>
 <td>8</td>
 <td>16</td>
 </tr>
@@ -529,17 +529,17 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Newer models adapt to mistakes instead of looping.</li>
-<li>Gains came from reliability, recovering from mistakes, logical reasoning and tool use.</li>
+<li>Newer models adapt to mistakes instead of repeating failed actions.</li>
+<li>Gains came from reliability, recovery from mistakes, logical reasoning and tool use.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Messy tasks (Appendix F.2)</h3><span class="slide-no">16/56</span></div><ul>
-<li>16 "messiness" factors: under-specified, no clear feedback, limited resources, real-time coordination...</li>
-<li>Mean score of HCAST and RE-Bench tasks: 3.2/16; none above 8/16.<ul>
+<li>16 "messiness" factors, e.g. under-specification, no clear feedback, limited resources, real-time coordination.</li>
+<li>Mean messiness of HCAST and RE-Bench tasks: 3.2/16; none above 8/16.<ul>
 <li>"Write a good research paper" would score 9–15/16.</li>
 </ul>
 </li>
-<li>Each extra point of messiness cuts success by roughly 8.1% (b = −0.081, R² 0.251).</li>
-<li>But the improvement trend is similar on messy and clean tasks: sub-hour tasks gained 40 percentage points from Jan 2023 to May 2025 in both splits.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Whose time? (Appendix C.2, Table 5)</h3><span class="slide-no">17/56</span></div><div class="tbl"><table>
+<li>Each additional messiness point reduces success by roughly 8.1% (b = −0.081, R² 0.251).</li>
+<li>The improvement trend is nevertheless similar on messy and clean tasks: sub-hour tasks gained 40 percentage points from Jan 2023 to May 2025 in both splits.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Dependence on the baseliner (Appendix C.2, Table 5)</h3><span class="slide-no">17/56</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Internal PR</th>
@@ -570,29 +570,29 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Maintainers were 5–18x faster: context matters.</li>
+<li>Maintainers were 5–18x faster, which indicates that context matters.</li>
 <li>Agent results matched contractor time, not maintainer time.</li>
-<li>The horizon depends on which humans you time.</li>
+<li>The horizon depends on which humans are timed.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>External checks (Section 4)</h3><span class="slide-no">18/56</span></div><ul>
 <li>SWE-bench Verified: same exponential trend, faster doubling (about 70 days vs 143 days for the 2024 models).<ul>
-<li>Likely because its time labels underestimate how long contractors take on easy tasks.</li>
+<li>Probable cause: its time labels underestimate contractor time on easy tasks.</li>
 </ul>
 </li>
-<li>Extrapolation: one-month (167 work hours) horizon between mid-2028 and mid-2031 (Figure 6); central estimate mid-2029.</li>
+<li>Extrapolation: a one-month (167 work hours) horizon between mid-2028 and mid-2031 (Figure 6); central estimate mid-2029.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>METR&#x27;s stated limits (Appendix B.2, Section 6)</h3><span class="slide-no">19/56</span></div><ul>
-<li>All tasks are scored by code: less open-ended than real work.</li>
-<li>No other agents to work with or against.</li>
-<li>Lax resource limits; few tasks punish a single mistake.</li>
+<li>All tasks are scored by code, so they are less open-ended than real work.</li>
+<li>No other agents to cooperate or compete with.</li>
+<li>Lax resource limits; few tasks penalize a single mistake.</li>
 <li>Static environments.</li>
-<li>The estimated horizon depends on the domain, the mix of tasks and the experience of the people who set the reference times.</li>
+<li>The estimated horizon depends on the domain, the task mix and the experience of the people who set the reference times.</li>
 </ul></div><div class="deck-sec" id="sec-3"><span>Part 3</span>Our toy version of METR</div><div class="slide"><div class="slide-top"><h3>Multi-step contract checks</h3><span class="slide-no">20/56</span></div><ul>
-<li>A task with N steps: walk through N facts from a contract fact sheet, keep a running total.<ul>
+<li>Task with N steps: traverse N facts from a contract fact sheet while maintaining a running total.<ul>
 <li>"Add the notice days of msa_..." / "Subtract the renewal years of msa_..."</li>
 </ul>
 </li>
-<li>15 tasks, 1 to 32 steps. Each run twice (METR: 8 times).</li>
+<li>15 tasks, 1 to 32 steps. Each task run twice (METR: 8 times).</li>
 <li>Assumed human time: 1 minute + 1.5 minutes per step (2.5 to 49 minutes).<ul>
-<li>Our guess. METR timed real people. The horizon is only as good as these times.</li>
+<li>These times are our assumption; METR timed real people. The horizon is only as valid as these times.</li>
 </ul>
 </li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Fitting the curve in code</h3><span class="slide-no">21/56</span></div><pre><code class="language-python">def horizon(w, level=0.5):
@@ -602,23 +602,23 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     return float(2 ** ((math.log(level / (1 - level)) - a) / b))
 </code></pre>
 <ul>
-<li>Model: P(success) = sigmoid(a + b · log2(minutes)), fit by Newton's method.</li>
+<li>Model: P(success) = sigmoid(a + b · log2(minutes)), fitted by Newton's method.</li>
 <li>Line 2: a is the intercept, b the slope.</li>
-<li>Lines 3–4: if success doesn't fall with length, there is no crossing point.</li>
+<li>Lines 3–4: if success does not decrease with length, no crossing point exists.</li>
 <li>Line 5: solve a + b·x = log(level / (1 − level)); 2^x is the horizon in minutes.</li>
-<li>level 0.8 gives the 80% horizon. A bootstrap over tasks gives a rough range.</li>
+<li>level 0.8 yields the 80% horizon. A bootstrap over tasks yields an approximate interval.</li>
 </ul></div><div class="deck-sec" id="sec-4"><span>Part 4</span>GDPval: grading real deliverables</div><div class="slide"><div class="slide-top"><h3>The idea</h3><span class="slide-no">22/56</span></div><ul>
-<li>Measure economic value directly: can a model do the work people are paid for?</li>
+<li>Objective: measure economic value directly, i.e. whether a model performs the work people are paid for.</li>
 <li>Usage and GDP statistics lag; capability tests lead.</li>
-<li>Task = a request (often with reference files) + a deliverable (the work product).</li>
+<li>Task: a request (often with reference files) + a deliverable (the work product).</li>
 <li>Score: head-to-head comparison with an expert's deliverable, judged by other experts.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Choosing occupations (Section 2.1)</h3><span class="slide-no">23/56</span></div><ul>
 <li>Sectors contributing over 5% of US GDP (Q2 2024): 9 sectors.</li>
-<li>In each, the 5 occupations with the most total wages that are "predominantly digital".<ul>
-<li>Digital: GPT-4o labeled each O*NET task; occupation counts if at least 60% of its weighted tasks are digital.</li>
+<li>Per sector, the 5 occupations with the highest total wages that are "predominantly digital".<ul>
+<li>Digital: GPT-4o labeled each O*NET task; an occupation qualifies if at least 60% of its weighted tasks are digital.</li>
 </ul>
 </li>
-<li>44 occupations, earning $3T a year together.</li>
+<li>44 occupations with combined earnings of $3T a year.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The 9 sectors (Table 1)</h3><span class="slide-no">24/56</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -676,37 +676,37 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>Who wrote the tasks (Section 2.2–2.4)</h3><span class="slide-no">25/56</span></div><ul>
 <li>Experts with at least 4 years in their occupation; 14 years on average.</li>
-<li>Passed a video interview, background check, training and quiz.</li>
+<li>Screening: video interview, background check, training and quiz.</li>
 <li>1,320 tasks in the full set (at least 30 per occupation); 220 in the public gold subset (5 per occupation).</li>
 <li>Each task: an average of 5 human reviews (minimum 3).</li>
-<li>Task value = estimated hours × median hourly wage for the occupation.</li>
+<li>Task value: estimated hours × median hourly wage for the occupation.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>What the tasks look like</h3><span class="slide-no">26/56</span></div><ul>
 <li>Real files: CAD, photos, video, audio, slide decks, spreadsheets, support chats.</li>
 <li>Up to 17 reference files per task in the gold subset, 38 in the full set.</li>
-<li>Average 7 hours of expert work; some span weeks.</li>
+<li>Average of 7 hours of expert work; some tasks span weeks.</li>
 <li>Gold subset (Table 3): mean 9.49 hours, mean value $398.46, max $4,114.20.</li>
-<li>67.7% of tasks need at least one reference file.</li>
+<li>67.7% of tasks require at least one reference file.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>How grading works (Section 2.5)</h3><span class="slide-no">27/56</span></div><ul>
 <li>Blind pairwise comparison: an occupation expert sees the request and two unlabeled deliverables, and ranks them.</li>
 <li>Each comparison took over an hour on average.</li>
 <li>Each model sampled 3 times per task, each sample graded by 3 experts: 9 comparisons per task per model.</li>
-<li>Win rate: share judged better than the expert. Win-or-tie: better or as good.</li>
-<li>Blinding isn't perfect: OpenAI outputs used em dashes; Claude used first person; Grok named itself.</li>
+<li>Win rate: share judged better than the expert deliverable. Win-or-tie: share judged better or equal.</li>
+<li>Blinding is imperfect: OpenAI outputs used em dashes; Claude used the first person; Grok named itself.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Headline results (Section 3.1, Figure 5, Table 2)</h3><span class="slide-no">28/56</span></div><ul>
-<li>Best on the gold subset: Claude Opus 4.1, 47.6% of deliverables win or tie vs the expert.<ul>
-<li>Strong on aesthetics: formatting, slide layout.</li>
+<li>Best on the gold subset: Claude Opus 4.1, with 47.6% of deliverables winning or tying against the expert.<ul>
+<li>Strongest on aesthetics: formatting, slide layout.</li>
 </ul>
 </li>
-<li>GPT-5 strongest on accuracy: following instructions, correct calculations.</li>
+<li>GPT-5 strongest on accuracy: instruction following, correct calculations.</li>
 <li>Strict win rates (Table 2): GPT-4o 12.5%, o4-mini 29.1%, o3 35.2%, GPT-5 39.0%.</li>
 <li>OpenAI models improved roughly linearly over time (Figure 6).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Why models lost (Section 3.3, Figure 8)</h3><span class="slide-no">29/56</span></div><ul>
 <li>Claude, Grok and Gemini: mostly instruction-following failures.</li>
 <li>GPT-5: mostly formatting errors; fewest instruction-following problems.</li>
-<li>Gemini and Grok often promised but didn't deliver files, ignored reference data, or used the wrong format.</li>
-<li>All models sometimes made up data or miscalculated.</li>
-<li>Win rates highest on 0–2 hour tasks; they fall as tasks get longer (Figure 13).</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>How bad were GPT-5&#x27;s losses? (Appendix A.2.6)</h3><span class="slide-no">30/56</span></div><div class="tbl"><table>
+<li>Gemini and Grok often announced files they did not deliver, ignored reference data, or used the wrong format.</li>
+<li>All models sometimes fabricated data or miscalculated.</li>
+<li>Win rates are highest on 0–2 hour tasks and decline as tasks become longer (Figure 13).</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Severity of GPT-5&#x27;s losses (Appendix A.2.6)</h3><span class="slide-no">30/56</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Rating</th>
@@ -724,7 +724,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 <tr>
 <td>Acceptable but subpar (most common)</td>
-<td>Usable, but the human's was better</td>
+<td>Usable, but the human deliverable was better</td>
 </tr>
 <tr>
 <td>Model better (23%)</td>
@@ -732,18 +732,18 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>Speed and cost: the definitions (Appendix A.2.1)</h3><span class="slide-no">31/56</span></div><ul>
-<li>HT, HC: expert time and cost to do the task. Gold average: 404 minutes, $361.</li>
+<li>HT, HC: expert time and cost to perform the task. Gold average: 404 minutes, $361.</li>
 <li>RT, RC: expert time and cost to review a model deliverable. Average: 109 minutes, $86.</li>
-<li>MT, MC: model time and cost (from API).</li>
+<li>MT, MC: model time and cost (from the API).</li>
 <li>w: model win rate.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Speed and cost: three scenarios</h3><span class="slide-no">32/56</span></div><ul>
 <li>Naive: <code>HT / MT</code> (ignores quality and review).</li>
 <li>Try once, then fix: <code>E[T] = MT + RT + (1 − w) · HT</code>.<ul>
-<li>Model tries; expert reviews; with chance (1 − w) the expert does it themselves.</li>
+<li>The model attempts the task; the expert reviews; with probability (1 − w) the expert performs the task.</li>
 </ul>
 </li>
-<li>Try n times, then fix: resample and review up to n times before doing it yourself.</li>
-<li>Same formulas for cost with MC, RC, HC.</li>
+<li>Try n times, then fix: resample and review up to n times before the expert performs the task.</li>
+<li>The cost formulas are identical, with MC, RC, HC.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Speed and cost: the numbers (Table 2)</h3><span class="slide-no">33/56</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -801,30 +801,30 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Below 1x: slower or costlier than the expert alone.</li>
-<li>Not counted: review of human work, and the cost of catastrophic mistakes.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>What helped (Section 3.4)</h3><span class="slide-no">34/56</span></div><ul>
-<li>More reasoning effort (low → medium → high) raised scores for o3 and GPT-5 (Figure 9a).</li>
-<li>A checking prompt for GPT-5: render files as images, check layout, avoid odd unicode.<ul>
-<li>Black-square artifacts in PDFs: gone (had hit over half of PDFs).</li>
-<li>Bad PowerPoint formatting: 86% → 64%.</li>
+<li>Below 1x: slower or more costly than the expert alone.</li>
+<li>Excluded: review of human work and the cost of catastrophic mistakes.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Effective interventions (Section 3.4)</h3><span class="slide-no">34/56</span></div><ul>
+<li>Higher reasoning effort (low → medium → high) raised scores for o3 and GPT-5 (Figure 9a).</li>
+<li>A checking prompt for GPT-5: render files as images, check layout, avoid unusual unicode.<ul>
+<li>Black-square artifacts in PDFs: eliminated (previously in over half of PDFs).</li>
+<li>Poor PowerPoint formatting: 86% → 64%.</li>
 <li>Agents inspecting their own output: 15% → 97%.</li>
 <li>Win rate: +5 percentage points (Figure 9b).</li>
 </ul>
 </li>
 <li>Best-of-4 sampling with a GPT-5 judge.</li>
-<li>Less context hurt: prompts cut to 42% length made GPT-5 worse (Appendix A.2.7).</li>
+<li>Reduced context hurt: prompts shortened to 42% length lowered GPT-5's performance (Appendix A.2.7).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The automated grader (Appendix A.6)</h3><span class="slide-no">35/56</span></div><ul>
 <li>Agreement: <code>A = E[1 − |H − A|]</code> with scores 0 (human wins), 0.5 (tie), 1 (model wins).</li>
 <li>Grader vs expert: 65.7%. Expert vs expert: 70.8%.</li>
-<li>Based on GPT-5-high; agrees less on outputs from strong OpenAI models (self-preference).</li>
-<li>12 of 220 gold tasks can't be auto-graded: need internet, non-Python code, missing fonts, or audio.</li>
+<li>Based on GPT-5-high; lower agreement on outputs from strong OpenAI models (self-preference).</li>
+<li>12 of 220 gold tasks cannot be graded automatically: they require internet access, non-Python code, missing fonts or audio.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>GDPval&#x27;s stated limits (Section 5)</h3><span class="slide-no">36/56</span></div><ul>
 <li>Only 44 occupations, 30 tasks each.</li>
-<li>Computer work only; no manual labor, tacit knowledge, PII or people-to-people communication.</li>
-<li>Tasks are fully specified and one-shot; real work means finding the context first.</li>
-<li>Grader is a proxy, not a replacement for experts.</li>
-<li>Expensive to build and run.</li>
+<li>Computer work only; no manual labor, tacit knowledge, PII or interpersonal communication.</li>
+<li>Tasks are fully specified and one-shot; real work requires gathering the context first.</li>
+<li>The grader is a proxy, not a replacement for experts.</li>
+<li>Costly to build and run.</li>
 </ul></div><div class="deck-sec" id="sec-5"><span>Part 5</span>Our toy version of GDPval</div><div class="slide"><div class="slide-top"><h3>Expert email vs wrong email (msa_17)</h3><span class="slide-no">37/56</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -849,7 +849,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div>
 <ul>
 <li>Contract 4.1: "...successive five (5) year periods unless either party gives at least 15 days' prior written notice..."</li>
-<li>Sanity check: the wrong email must not win against the expert.</li>
+<li>Sanity check: the wrong email must not win against the expert email.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The three tasks</h3><span class="slide-no">38/56</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -861,12 +861,12 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <tbody>
 <tr>
 <td>msa_08</td>
-<td>7.1 caps liability at 36 months of fees; playbook max is 12</td>
+<td>7.1 caps liability at 36 months of fees; playbook maximum is 12</td>
 <td>Cap at 12 months of fees</td>
 </tr>
 <tr>
 <td>msa_10</td>
-<td>10.1 picks Florida law; playbook needs California or Delaware</td>
+<td>10.1 selects Florida law; playbook requires California or Delaware</td>
 <td>Change to Delaware (or California)</td>
 </tr>
 <tr>
@@ -877,7 +877,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>The model writes a client email; an LLM grader compares it with the expert's.</li>
+<li>The model writes a client email; an LLM grader compares it with the expert's email.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Order swap in code</h3><span class="slide-no">39/56</span></div><pre><code class="language-python">first = grade_once(cid, model_text, expert_text)     # model is A
 second = grade_once(cid, expert_text, model_text)    # model is B
 if first == &quot;A&quot; and second == &quot;B&quot;: return &quot;win&quot;
@@ -885,24 +885,24 @@ if first == &quot;B&quot; and second == &quot;A&quot;: return &quot;loss&quot;
 return &quot;tie&quot;
 </code></pre>
 <ul>
-<li>Lines 1–2: grade the same pair twice, positions swapped.</li>
-<li>Line 3: model picked both times → win.</li>
-<li>Line 4: expert picked both times → loss.</li>
-<li>Line 5: any disagreement → tie. Small graders often pick the same position both times.</li>
+<li>Lines 1–2: grade the same pair twice with positions swapped.</li>
+<li>Line 3: model preferred both times → win.</li>
+<li>Line 4: expert preferred both times → loss.</li>
+<li>Line 5: any disagreement → tie. Small graders often select the same position both times.</li>
 </ul></div><div class="deck-sec" id="sec-6"><span>Part 6</span>DeepScholar-Bench: scoring research reports</div><div class="slide"><div class="slide-top"><h3>The problem</h3><span class="slide-no">40/56</span></div><ul>
-<li>Research-synthesis systems search the web and write long, cited reports.</li>
-<li>Existing tests fall short:<ul>
-<li>QA benchmarks want short, easy-to-check answers.</li>
-<li>Expert-written datasets go stale and leak into training data.</li>
+<li>Research-synthesis systems search the web and write long reports with citations.</li>
+<li>Limitations of existing tests:<ul>
+<li>QA benchmarks require short, easily verified answers.</li>
+<li>Expert-written datasets become stale and leak into training data.</li>
 </ul>
 </li>
-<li>Need a test that is realistic, fresh and scored on several axes.</li>
+<li>Requirement: a test that is realistic, current and scored on several axes.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The task and the data (Section 2)</h3><span class="slide-no">41/56</span></div><ul>
 <li>Task: given a paper's title and abstract, retrieve sources and write its related-work section.</li>
-<li>Data pipeline: scrape recent arXiv papers accepted at conferences; v1 only; must have a Related Work section and a .bib file.</li>
+<li>Data pipeline: scrape recent arXiv papers accepted at conferences; v1 only; each must contain a Related Work section and a .bib file.</li>
 <li>DeepScholar-June-2025: April–June 2025, 18 arXiv CS domains, related work under 1,000 words.</li>
 <li>63 papers. Each human section cites 23 unique references on average; over 63% are on arXiv.</li>
-<li>Live: new monthly sets planned. DeepScholar-Nov-2025: 200 queries, over 75 subject areas.</li>
+<li>Live benchmark: new monthly sets planned. DeepScholar-Nov-2025: 200 queries, over 75 subject areas.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Seven metrics, three axes (Table 1)</h3><span class="slide-no">42/56</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -920,7 +920,7 @@ return &quot;tie&quot;
 <tr>
 <td></td>
 <td>Nugget coverage</td>
-<td>Share of key facts (nuggets) from the human section present</td>
+<td>Share of key facts (nuggets) from the human section that appear</td>
 </tr>
 <tr>
 <td>Retrieval quality</td>
@@ -950,31 +950,31 @@ return &quot;tie&quot;
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>The retrieval formulas (Section 3.2)</h3><span class="slide-no">43/56</span></div><ul>
 <li>Relevance rate: <code>RR(S) = (1 / 2|S|) · Σ Rel(s)</code><ul>
-<li>Rel(s): LLM judge scores each source 0, 1 or 2; divide by 2 to get 0–1.</li>
+<li>Rel(s): an LLM judge scores each source 0, 1 or 2; division by 2 maps the score to 0–1.</li>
 </ul>
 </li>
 <li>Reference coverage: <code>RC(S, E) = (1 / |E|) · Σ 1[s ∈ E]</code><ul>
-<li>E: references in the human section labeled "important" (can't be swapped for another).</li>
+<li>E: references in the human section labeled "important" (not substitutable by another reference).</li>
 </ul>
 </li>
 <li>Document importance: <code>DI = min(median cites of S / median cites of human refs, 1)</code>.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Verifiability details (Section 3.3)</h3><span class="slide-no">44/56</span></div><ul>
 <li>Citation precision: a citation counts if its source supports at least one claim in the sentence.</li>
 <li>Claim coverage: a sentence scores 1 if its cited sources support every claim in it.<ul>
-<li>Relaxed: citations in a window of w sentences before or after count (w = 1 in the tables).</li>
+<li>Relaxed variant: citations within a window of w sentences before or after also count (w = 1 in the tables).</li>
 <li>The query paper's own abstract counts as an implicit citation.</li>
 </ul>
 </li>
-<li>Both use LLM entailment checks.</li>
+<li>Both metrics use LLM entailment checks.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>DeepScholar-ref: the open baseline (Section 4, Figure 2)</h3><span class="slide-no">45/56</span></div><ul>
 <li>
 <ol>
-<li>Write search queries, search, summarize results; repeat.</li>
+<li>Generate search queries, search, summarize results; repeat.</li>
 </ol>
 </li>
 <li>
 <ol>
-<li>Sem-filter: an LLM drops irrelevant sources.</li>
+<li>Sem-filter: an LLM removes irrelevant sources.</li>
 </ol>
 </li>
 <li>
@@ -984,7 +984,7 @@ return &quot;tie&quot;
 </li>
 <li>
 <ol>
-<li>Sem-agg: an LLM writes the section from what's left.</li>
+<li>Sem-agg: an LLM writes the section from the remaining sources.</li>
 </ol>
 </li>
 <li>Built on LOTUS, a library of LLM "semantic operators".</li>
@@ -1067,12 +1067,12 @@ return &quot;tie&quot;
 </tbody>
 </table></div>
 <ul>
-<li>Human verifiability scores are a manual estimate and left out of the human geometric mean.</li>
+<li>Human verifiability scores are a manual estimate and are excluded from the human geometric mean.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>What the results say (Section 5.1)</h3><span class="slide-no">47/56</span></div><ul>
-<li>No system above a geometric mean of .31.</li>
+<li>No system exceeds a geometric mean of .31.</li>
 <li>Nugget coverage, reference coverage, document importance: every system below .40.</li>
-<li>OpenAI DeepResearch: best organization (.857) and nugget coverage (.392), but claim coverage only .138.</li>
-<li>Systems write well-organized text but miss key facts and key sources.</li>
+<li>OpenAI DeepResearch: best organization (.857) and nugget coverage (.392), but claim coverage of only .138.</li>
+<li>Systems produce well-organized text but miss key facts and key sources.</li>
 <li>DeepScholar-ref: up to 6.3x higher verifiability than DeepResearch.<ul>
 <li>The (GPT-4.1, o3) version is 4.3x cheaper and 2.28x faster than DeepResearch.</li>
 </ul>
@@ -1120,9 +1120,9 @@ return &quot;tie&quot;
 </tbody>
 </table></div>
 <ul>
-<li>Perfect sources nearly max out retrieval and verifiability.</li>
-<li>Nugget coverage still far from 1: synthesis is hard even with the right sources.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Do the LLM judges match humans? (Section 5.3, Table 4)</h3><span class="slide-no">49/56</span></div><ul>
+<li>Oracle sources nearly saturate the retrieval and verifiability scores.</li>
+<li>Nugget coverage remains far below 1: synthesis is difficult even with the correct sources.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Agreement of LLM judges with humans (Section 5.3, Table 4)</h3><span class="slide-no">49/56</span></div><ul>
 <li>11 CS PhD students, over 300 annotations.</li>
 </ul>
 <div class="tbl"><table>
@@ -1148,13 +1148,13 @@ return &quot;tie&quot;
 </tbody>
 </table></div>
 <ul>
-<li>The LLM under-labels important references, so reference coverage is conservative.</li>
-</ul></div><div class="deck-sec" id="sec-7"><span>Part 7</span>Our toy version of DeepScholar</div><div class="slide"><div class="slide-top"><h3>Each metric catches a different failure</h3><span class="slide-no">50/56</span></div><div class="tbl"><table>
+<li>The LLM under-labels important references, so reference coverage is a conservative estimate.</li>
+</ul></div><div class="deck-sec" id="sec-7"><span>Part 7</span>Our toy version of DeepScholar</div><div class="slide"><div class="slide-top"><h3>Each metric detects a different failure</h3><span class="slide-no">50/56</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Metric</th>
 <th>What it checks</th>
-<th>Drops when...</th>
+<th>Decreases when</th>
 </tr>
 </thead>
 <tbody>
@@ -1171,7 +1171,7 @@ return &quot;tie&quot;
 <tr>
 <td>Citation precision</td>
 <td>Cited source supports its sentence</td>
-<td>a real source is cited for a claim it doesn't make</td>
+<td>a real source is cited for a claim it does not make</td>
 </tr>
 <tr>
 <td>Claim coverage</td>
@@ -1196,63 +1196,63 @@ return &quot;tie&quot;
 <td>"Memory systems page data between main context and archival storage [S1]."</td>
 </tr>
 <tr>
-<td>Each sentence cites the right source</td>
+<td>Each sentence cites the correct source</td>
 <td>Cites S1 for a MemGPT claim; cites a distractor (S5)</td>
 </tr>
 <tr>
-<td>Hits the nuggets: 7 months, 44 occupations, 31%</td>
+<td>Covers the nuggets: 7 months, 44 occupations, 31%</td>
 <td>"Benchmarks are important." No citation</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>The notebook checks the oracle beats the bad summary on every metric.</li>
+<li>The notebook checks that the oracle outperforms the bad summary on every metric.</li>
 </ul></div><div class="deck-sec" id="sec-8"><span>Part 8</span>How this applies to us</div><div class="slide"><div class="slide-top"><h3>A claim the firm can check</h3><span class="slide-no">52/56</span></div><ul>
-<li>Say "finishes X-minute contract checks Y% of the time", not "78% accurate".</li>
-<li>Time real lawyers and paralegals on real review tasks; don't guess.</li>
-<li>Time the right people: a partner who wrote the playbook is faster than a new associate (METR's 5–18x gap).</li>
+<li>State "finishes X-minute contract checks Y% of the time", not "78% accurate".</li>
+<li>Time real lawyers and paralegals on real review tasks rather than estimating the times.</li>
+<li>Time the appropriate people: a partner who wrote the playbook is faster than a new associate (METR's 5–18x gap).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Count the review</h3><span class="slide-no">53/56</span></div><ul>
-<li>Every agent output at a firm gets reviewed. That time counts.</li>
-<li>Use GDPval's formula: model time + review time + (1 − win rate) × lawyer time.</li>
-<li>If experts prefer the local model’s output in 30% of comparisons, try selecting among several drafts and measure again. A preference rate alone does not measure time saved.</li>
+<li>Every agent output at a firm is reviewed, and that review time counts.</li>
+<li>GDPval's formula: model time + review time + (1 − win rate) × lawyer time.</li>
+<li>If experts prefer the local model's output in 30% of comparisons, the next step is to select among several drafts and measure again. A preference rate alone does not measure time saved.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Grade the deliverable, pairwise</h3><span class="slide-no">54/56</span></div><ul>
-<li>Compare the agent's client email with a senior lawyer's, blind, both orders.</li>
-<li>Use the local LLM grader for fast iteration; keep a lawyer spot-check, since graders agree with experts less than experts agree with each other.</li>
+<li>Compare the agent's client email with a senior lawyer's email, blind, in both orders.</li>
+<li>A local LLM grader supports fast iteration; a lawyer spot-check remains necessary, because graders agree with experts less often than experts agree with each other.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Score citations separately</h3><span class="slide-no">55/56</span></div><ul>
-<li>Contract summaries cite clauses. Check each cited clause supports its sentence.</li>
-<li>Report coverage (did it find every risky clause?) apart from precision (are the cites right?).</li>
-<li>All of this runs on the firm's own machine: Ollama model, local contracts, code metrics.</li>
+<li>Contract summaries cite clauses. Check that each cited clause supports its sentence.</li>
+<li>Report coverage (share of risky clauses found) separately from precision (share of correct citations).</li>
+<li>All components run on the firm's own machine: an Ollama model, local contracts, code-based metrics.</li>
 </ul></div><div class="deck-sec" id="sec-9"><span>Part 9</span>Wrap-up</div><div class="slide"><div class="slide-top"><h3>Common mistakes</h3><span class="slide-no">56/56</span></div><ul>
-<li>Guessing human times → time real people; the horizon depends on them.</li>
-<li>Quoting the 50% horizon → quote 80% or more, and plan review around it.</li>
+<li>Estimating human times → time real people; the horizon depends on them.</li>
+<li>Quoting the 50% horizon → quote the 80% horizon or higher, and plan review around it.</li>
 <li>Claiming "90x faster" → count review and redo time; GDPval's GPT-5 gain fell to 1.12x.</li>
-<li>One-order LLM grader → swap positions; count disagreement as a tie.</li>
-<li>Rewarding copied text → word-overlap metrics can be gamed by pasting sources; keep a judge for synthesis.</li>
-<li>Fitting a curve when every run passed or failed → no crossing point; make longer or shorter tasks.</li>
-</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>How does METR turn success rates into a time horizon?</summary><p>For each model, fit a logistic curve of success against log human time, then find the task length where it crosses 50%.</p></details>
+<li>Single-order LLM grading → swap positions; count disagreement as a tie.</li>
+<li>Rewarding copied text → word-overlap metrics can be gamed by pasting sources; retain a judge for synthesis.</li>
+<li>Fitting a curve when every run passed or every run failed → no crossing point exists; add longer or shorter tasks.</li>
+</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>How does METR convert success rates into a time horizon?</summary><p>For each model, METR fits a logistic curve of success against log human time and finds the task length at which the curve crosses 50%.</p></details>
 
-<details><summary>Why is the 80% horizon shorter than the 50% horizon?</summary><p>Success falls as tasks get longer, so tasks must be shorter to succeed 80% of the time. METR found 4–6x shorter.</p></details>
+<details><summary>Why is the 80% horizon shorter than the 50% horizon?</summary><p>Success declines as tasks become longer, so tasks must be shorter to reach 80% success. METR found it to be 4–6x shorter.</p></details>
 
-<details><summary>Why did GDPval&#x27;s speed and cost advantage shrink?</summary><p>An expert must review the model&#x27;s output and fix or redo it when it is wrong. With that counted, GPT-5 went from 90x to 1.12x faster.</p></details>
+<details><summary>Why did GDPval&#x27;s speed and cost advantage shrink?</summary><p>An expert must review the model&#x27;s output and fix or redo it when it is wrong. With that time included, GPT-5&#x27;s speed advantage fell from 90x to 1.12x.</p></details>
 
-<details><summary>How well does GDPval&#x27;s automated grader agree with experts?</summary><p>65.7%, vs 70.8% between two experts. Useful for iteration, not a full replacement.</p></details>
+<details><summary>How well does GDPval&#x27;s automated grader agree with experts?</summary><p>65.7%, compared with 70.8% between two experts. It is suitable for iteration but does not replace experts.</p></details>
 
 <details><summary>Name DeepScholar-Bench&#x27;s three axes.</summary><p>Knowledge synthesis, retrieval quality and verifiability.</p></details>
 
-<details><summary>What did the oracle-retrieval ablation show?</summary><p>With perfect sources, retrieval and verifiability scores nearly max out, but nugget coverage stays near .5. Synthesis is still hard.</p></details>
+<details><summary>What did the oracle-retrieval ablation show?</summary><p>With oracle sources, retrieval and verifiability scores nearly saturate, but nugget coverage stays near .5. Synthesis remains difficult.</p></details>
 
-<details><summary>A summary cites a distractor source for a true sentence. Which of our metrics drops?</summary><p>Retrieval precision (a non-relevant source was cited), and probably citation precision (the source doesn&#x27;t support the sentence).</p></details></div><h2>Try it in Colab</h2><ul>
-<li>Fit the logistic curve on the toy tasks; read the 50% and 80% horizons and the bootstrap range.</li>
-<li>Run the GDPval-style comparison on msa_08, msa_10, msa_17; check the wrong email loses.</li>
-<li>Score the oracle, bad and model summaries; then try Solution 3, which games the metrics by copying sources.</li>
-</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Read the notebook one cell at a time and explore the references below.</p>
+<details><summary>A summary cites a distractor source for a true sentence. Which of our metrics drops?</summary><p>Retrieval precision (a non-relevant source was cited), and probably citation precision (the source does not support the sentence).</p></details></div><h2>Try it in Colab</h2><ul>
+<li>Fit the logistic curve on the toy tasks; read the 50% and 80% horizons and the bootstrap interval.</li>
+<li>Run the GDPval-style comparison on msa_08, msa_10, msa_17; verify that the wrong email loses.</li>
+<li>Score the oracle, bad and model summaries; then run Solution 3, which games the metrics by copying sources.</li>
+</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">This section presents the notebook cell by cell, together with the supporting references.</p>
   
   <p class="src">CS329A Lecture 17 (Nov 17)</p>
 
-  <p class="big">METR measures success against the time humans take on comparable tasks. GDPval uses expert preferences, and DeepScholar evaluates aspects of research reports separately. Choose a measure that corresponds to the job you want done.</p>
-<div class="terms"><h4>Key terms</h4><dl><div><dt>Time horizon (50%)</dt><dd>The human time length of tasks that a model completes with 50% success, read from a fitted logistic curve.<span class="from">Source: Kwa et al. 2025</span></dd></div><div><dt>80% time horizon</dt><dd>The same, at 80% success; much shorter, and closer to what business use needs.<span class="from">Source: Kwa et al. 2025</span></dd></div><div><dt>Logistic curve</dt><dd>An S-shaped curve from 0 to 1; here, chance of success against log of task length.<span class="from">Source: general</span></dd></div><div><dt>Human baseline</dt><dd>A timed attempt by a skilled person; the task&#x27;s difficulty is the geometric mean of successful times.<span class="from">Source: Kwa et al. 2025</span></dd></div><div><dt>Deliverable</dt><dd>The actual work product (memo, spreadsheet, slides) a task asks for, graded as a whole.<span class="from">Source: Patwardhan et al. 2025</span></dd></div><div><dt>Win-or-tie rate</dt><dd>Share of pairwise comparisons where the model&#x27;s deliverable was judged as good as or better than the expert&#x27;s.<span class="from">Source: Patwardhan et al. 2025</span></dd></div><div><dt>Order swap</dt><dd>Grading each pair twice with positions swapped, and treating a flip as a tie, to cancel position bias.<span class="from">Source: general</span></dd></div><div><dt>Nugget coverage</dt><dd>Share of key facts from the human-written reference that appear in the generated report.<span class="from">Source: Patel et al. 2025</span></dd></div><div><dt>Reference coverage</dt><dd>Share of the reference&#x27;s important citations that the system found.<span class="from">Source: Patel et al. 2025</span></dd></div><div><dt>Citation precision</dt><dd>Share of citations whose source actually supports the sentence they are attached to.<span class="from">Source: Patel et al. 2025</span></dd></div><div><dt>Claim coverage</dt><dd>Share of sentences whose claims are all backed by cited sources.<span class="from">Source: Patel et al. 2025</span></dd></div><div><dt>Live benchmark</dt><dd>A benchmark refreshed with new items over time, so models cannot have trained on it.<span class="from">Source: Patel et al. 2025</span></dd></div></dl></div>
-<h3>The papers</h3><div class="papers"><div class="paper"><h4><a href="https://arxiv.org/abs/2503.14499">Measuring AI Ability to Complete Long Tasks</a></h4><p class="by">Kwa, West, Becker, Deng, et al. (METR) · 2025</p><dl><dt>What</dt><dd>Timed skilled humans (over 800 baselines, 2,529 hours) on 170 tasks: 97 from HCAST, 7 from RE-Bench and 66 new short software tasks. For each model, fit a logistic curve of success against log human time (task difficulty = geometric mean of successful human times; tasks weighted by inverse square root of family size; 8 runs per agent and task) and read off the 50% time horizon.</dd><dt>Result</dt><dd>Frontier 50% horizons doubled about every 7 months since 2019 (207 days, 95% CI 166-240), possibly faster in 2024. Claude 3.7 Sonnet was about 50 minutes; GPT-2 about 2 seconds; a later revision reports o3 at about 110 minutes. 80% horizons were roughly 4-6x shorter than 50% horizons. Gains came mainly from reliability, recovering from mistakes, logical reasoning and tool use.</dd><dt>Takeaway</dt><dd>Describe your agent to customers as &#x27;finishes X-minute tasks Y% of the time&#x27;, and quote the high-reliability horizon (80% or more), not the 50% one. Build your task set across a range of lengths and time real people.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2510.04374">GDPval: Evaluating AI Model Performance on Real-World Economically Valuable Tasks</a></h4><p class="by">Patwardhan, Dias, Proehl, Kim, Wang, Watkins, et al. (OpenAI) · 2025</p><dl><dt>What</dt><dd>1,320 tasks across 44 occupations in the 9 sectors contributing most to US GDP, built from the work of professionals with 14 years of experience on average. Each task asks for a real deliverable (documents, slides, spreadsheets). Occupation experts compare model and human deliverables blind and pairwise; a 220-task gold subset and an automated grader are public.</dd><dt>Result</dt><dd>On the gold subset, Claude Opus 4.1 was best, with 47.6% of deliverables rated as wins or ties against the expert. Strict win rates: GPT-4o 12.5%, o4-mini 29.1%, o3 35.2%, GPT-5 39.0%. Naively GPT-5 was about 90x faster and 474x cheaper than experts, but with expert review and fixing (&#x27;try once, then fix&#x27;) the gain shrank to about 1.12x faster and 1.18x cheaper. The automated grader agreed with experts 65.7% of the time vs 70.8% human-human agreement. More reasoning effort, more task context and more scaffolding all helped.</dd><dt>Takeaway</dt><dd>Grade agents on the actual work product against an expert reference, pairwise and blind, and include review time when you claim savings. An LLM grader is useful for iteration but is not as reliable as an expert.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2508.20033">DeepScholar-Bench: A Live Benchmark and Automated Evaluation for Generative Research Synthesis</a></h4><p class="by">Patel, Arabzadeh, Gupta, Sundar, Stoica, Zaharia, Guestrin · 2025</p><dl><dt>What</dt><dd>A live benchmark: queries and human-written related-work sections are drawn from recent arXiv papers, so it stays fresh and hard to contaminate. Systems must research and write a cited related-work section. Automatic metrics on three axes: knowledge synthesis (organization via pairwise LLM judge; nugget coverage), retrieval quality (relevance rate; reference coverage; document importance) and verifiability (citation precision; claim coverage). Also releases DeepScholar-ref, an open reference pipeline on LOTUS.</dd><dt>Result</dt><dd>The first set has 63 papers from 18 arXiv domains. No system exceeded a geometric mean of 31% across metrics; OpenAI DeepResearch scored 0.309 but only 0.138 claim coverage and 0.187 reference coverage. A Claude-based search agent had the highest verifiability (citation precision 0.701, claim coverage 0.760). DeepScholar-ref reached 0.285 at lower cost.</dd><dt>Takeaway</dt><dd>Score research and summary agents with separate metrics for coverage, retrieval and citation support. One overall score hides which part failed, and the best system on one axis is often weak on another.</dd></dl></div></div>
-<div class="nbhead"><h4>Notebook walkthrough</h4><p>Follow the cells in <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a10_evals_long_horizon.ipynb" target="_blank" rel="noopener">a10_evals_long_horizon.ipynb</a>, in order. Start with the shared setup cell (shown in Module 00), then run the cells below.</p></div>
+  <p class="big">METR measures success as a function of the time humans take on comparable tasks. GDPval uses expert preferences, and DeepScholar evaluates aspects of research reports separately. The appropriate measure is the one that corresponds to the intended task.</p>
+<div class="terms"><h4>Key terms</h4><dl><div><dt>Time horizon (50%)</dt><dd>The human completion time of tasks that a model completes with 50% success, read from a fitted logistic curve.<span class="from">Source: Kwa et al. 2025</span></dd></div><div><dt>80% time horizon</dt><dd>The same quantity at 80% success; considerably shorter, and closer to the reliability that business use requires.<span class="from">Source: Kwa et al. 2025</span></dd></div><div><dt>Logistic curve</dt><dd>An S-shaped curve from 0 to 1; here, the probability of success as a function of log task length.<span class="from">Source: general</span></dd></div><div><dt>Human baseline</dt><dd>A timed attempt by a skilled person; a task&#x27;s difficulty is the geometric mean of the successful times.<span class="from">Source: Kwa et al. 2025</span></dd></div><div><dt>Deliverable</dt><dd>The actual work product (memo, spreadsheet, slides) that a task requires, graded as a whole.<span class="from">Source: Patwardhan et al. 2025</span></dd></div><div><dt>Win-or-tie rate</dt><dd>Fraction of pairwise comparisons in which the model&#x27;s deliverable was judged as good as or better than the expert&#x27;s.<span class="from">Source: Patwardhan et al. 2025</span></dd></div><div><dt>Order swap</dt><dd>Grading each pair twice with positions swapped and treating a reversal as a tie, to cancel position bias.<span class="from">Source: general</span></dd></div><div><dt>Nugget coverage</dt><dd>Fraction of key facts from the human-written reference that appear in the generated report.<span class="from">Source: Patel et al. 2025</span></dd></div><div><dt>Reference coverage</dt><dd>Fraction of the reference&#x27;s important citations that the system retrieved.<span class="from">Source: Patel et al. 2025</span></dd></div><div><dt>Citation precision</dt><dd>Fraction of citations whose source supports the sentence to which they are attached.<span class="from">Source: Patel et al. 2025</span></dd></div><div><dt>Claim coverage</dt><dd>Fraction of sentences whose claims are all supported by cited sources.<span class="from">Source: Patel et al. 2025</span></dd></div><div><dt>Live benchmark</dt><dd>A benchmark refreshed with new items over time, so that models cannot have been trained on it.<span class="from">Source: Patel et al. 2025</span></dd></div></dl></div>
+<h3>The papers</h3><div class="papers"><div class="paper"><h4><a href="https://arxiv.org/abs/2503.14499">Measuring AI Ability to Complete Long Tasks</a></h4><p class="by">Kwa, West, Becker, Deng, et al. (METR) · 2025</p><dl><dt>What</dt><dd>Skilled humans were timed (over 800 baselines, 2,529 hours) on 170 tasks: 97 from HCAST, 7 from RE-Bench and 66 new short software tasks. For each model, a logistic curve of success against log human time is fitted (task difficulty = geometric mean of successful human times; tasks weighted by inverse square root of family size; 8 runs per agent and task), and the 50% time horizon is read from the curve.</dd><dt>Result</dt><dd>Frontier 50% horizons doubled about every 7 months since 2019 (207 days, 95% confidence interval (CI) 166-240), possibly faster in 2024. Claude 3.7 Sonnet reached about 50 minutes and GPT-2 about 2 seconds; a later revision reports o3 at about 110 minutes. 80% horizons were roughly 4-6x shorter than 50% horizons. The gains came mainly from greater reliability, recovery from mistakes, logical reasoning and tool use.</dd><dt>Takeaway</dt><dd>Agent capability is best reported as &#x27;completes X-minute tasks Y% of the time&#x27;, using the high-reliability horizon (80% or more) rather than the 50% horizon. The task set should span a range of lengths, with human completion times measured rather than estimated.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2510.04374">GDPval: Evaluating AI Model Performance on Real-World Economically Valuable Tasks</a></h4><p class="by">Patwardhan, Dias, Proehl, Kim, Wang, Watkins, et al. (OpenAI) · 2025</p><dl><dt>What</dt><dd>1,320 tasks across 44 occupations in the 9 sectors that contribute most to US GDP, built from the work of professionals with 14 years of experience on average. Each task requires a real deliverable (documents, slides, spreadsheets). Occupation experts compare model and human deliverables in blind pairwise judgments; a 220-task gold subset and an automated grader are publicly released.</dd><dt>Result</dt><dd>On the gold subset, Claude Opus 4.1 performed best, with 47.6% of deliverables rated as wins or ties against the expert. Strict win rates: GPT-4o 12.5%, o4-mini 29.1%, o3 35.2%, GPT-5 39.0%. In a naive comparison GPT-5 was about 90x faster and 474x cheaper than experts, but with expert review and correction (&#x27;try once, then fix&#x27;) the gain fell to about 1.12x faster and 1.18x cheaper. The automated grader agreed with experts 65.7% of the time, compared with 70.8% human-human agreement. Increased reasoning effort, task context and scaffolding each improved performance.</dd><dt>Takeaway</dt><dd>Agents should be graded on the actual work product against an expert reference, in blind pairwise comparisons, and claimed savings should include review time. An LLM grader is useful for iteration but is less reliable than an expert.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2508.20033">DeepScholar-Bench: A Live Benchmark and Automated Evaluation for Generative Research Synthesis</a></h4><p class="by">Patel, Arabzadeh, Gupta, Sundar, Stoica, Zaharia, Guestrin · 2025</p><dl><dt>What</dt><dd>A live benchmark: queries and human-written related-work sections are drawn from recent arXiv papers, so the benchmark remains current and resistant to contamination. Systems must research and write a cited related-work section. Automatic metrics cover three axes: knowledge synthesis (organization via a pairwise LLM judge; nugget coverage), retrieval quality (relevance rate; reference coverage; document importance) and verifiability (citation precision; claim coverage). The authors also release DeepScholar-ref, an open reference pipeline built on LOTUS.</dd><dt>Result</dt><dd>The first set contains 63 papers from 18 arXiv domains. No system exceeded a geometric mean of 31% across metrics; OpenAI DeepResearch scored 0.309 overall but only 0.138 claim coverage and 0.187 reference coverage. A Claude-based search agent had the highest verifiability (citation precision 0.701, claim coverage 0.760). DeepScholar-ref reached 0.285 at lower cost.</dd><dt>Takeaway</dt><dd>Research and summarization agents require separate metrics for coverage, retrieval and citation support. A single overall score conceals which component failed, and the best system on one axis is often weak on another.</dd></dl></div></div>
+<div class="nbhead"><h4>Notebook walkthrough</h4><p>This walkthrough follows the cells of <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a10_evals_long_horizon.ipynb" target="_blank" rel="noopener">a10_evals_long_horizon.ipynb</a> in order. The shared setup cell (shown in Module 00) runs first, followed by the cells below.</p></div>
 <div class="code"><div class="cap"><span class="cell">a10_evals_long_horizon.ipynb · cell 2</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">import json, math, random, re, time
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
@@ -1262,9 +1262,9 @@ from lal.tasks import extract_int
 from lal.checks import check
 
 LAB, PB = labels(), playbook()</code></pre></div>
-<div class="nb-md"><h3>1. METR's time horizon, on a toy</h3>
-<p>METR (Kwa et al. 2025, <em>Measuring AI Ability to Complete Long Tasks</em>) timed skilled people on 170 software tasks, from seconds to many hours. For each model they fit a <strong>logistic curve</strong>: chance of success against the log of the human time. The <strong>50% time horizon</strong> is the human task length where that curve crosses 50%. They report it doubled about every 7 months since 2019 (Claude 3.7 Sonnet: about 50 minutes in the abstract).</p>
-<p>Our toy: multi-step contract checks. A task with N steps asks the agent to walk through N facts from a contract fact sheet, keeping a running total. Each extra step is one more lookup and one more chance to slip. We <strong>assume</strong> a person needs 1 minute to set up plus 1.5 minutes per step. That is our made-up estimate; METR timed real people.</p></div>
+<div class="nb-md"><h3>1. METR's time horizon on a toy task family</h3>
+<p>METR (Kwa et al. 2025, <em>Measuring AI Ability to Complete Long Tasks</em>) timed skilled people on 170 software tasks, ranging from seconds to many hours. For each model they fit a <strong>logistic curve</strong> of success probability against the logarithm of human completion time. <strong>50% time horizon:</strong> the human task length at which that curve crosses 50%. They report that it doubled about every 7 months since 2019 (Claude 3.7 Sonnet: about 50 minutes, per the abstract).</p>
+<p>Our toy task family consists of multi-step contract checks. A task with N steps requires the agent to process N facts from a contract fact sheet while keeping a running total. Each additional step adds one lookup and one opportunity for error. We <strong>assume</strong> that a person needs 1 minute of setup plus 1.5 minutes per step. This is our own estimate, not a measurement; METR timed real people.</p></div>
 <div class="code"><div class="cap"><span class="cell">a10_evals_long_horizon.ipynb · cell 3</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">FACTS = {c: LAB[c][&quot;terms&quot;] for c in ids()}
 SHEET = &quot;id | monthly fee ($) | notice days | renewal years | liability cap (months) | governing law\n&quot; + &quot;\n&quot;.join(
     f&quot;{c} | {t[&#x27;monthly_fee&#x27;]} | {t[&#x27;notice_days&#x27;]} | {t[&#x27;renewal_years&#x27;]} | {t[&#x27;liability_cap_months&#x27;] if t[&#x27;liability_cap_months&#x27;] else &#x27;none&#x27;} | {t[&#x27;governing_law&#x27;]}&quot;
@@ -1302,7 +1302,7 @@ def run_task(task, temperature=0.5):
     prompt = (f&quot;Contract fact sheet:\n{SHEET}\n\nDo these steps in order. Write the running total after each step, &quot;
               &quot;then end with &#x27;ANSWER: &lt;number&gt;&#x27;.\n&quot; + &quot;\n&quot;.join(f&quot;{i+1}. {s}&quot; for i, s in enumerate(task[&quot;steps&quot;])))
     return extract_int(ask(prompt, temperature=temperature, max_tokens=1500)) == task[&quot;answer&quot;]</code></pre></div>
-<div class="nb-md"><p>Run each task twice (30 calls). METR ran each agent 8 times per task; we keep it small.</p></div>
+<div class="nb-md"><p>Run each task twice (30 calls). METR ran each agent 8 times per task; we use fewer runs to limit cost.</p></div>
 <div class="code"><div class="cap"><span class="cell">a10_evals_long_horizon.ipynb · cell 4</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">N_RUNS = 2
 t0 = time.time()
 jobs = [t for t in TASKS for _ in range(N_RUNS)]
@@ -1314,8 +1314,8 @@ print(f&quot;{len(jobs)} runs in {time.time()-t0:.0f}s&quot;)
 for t in TASKS:
     s = [o for j, o in zip(jobs, outcomes) if j is t]
     print(f&quot;  {t[&#x27;n&#x27;]:2} steps ~{t[&#x27;minutes&#x27;]:4.1f} min: {sum(s)}/{len(s)}&quot;)</code></pre></div>
-<div class="nb-md"><h3>Fit the logistic curve</h3>
-<p>Model: P(success) = sigmoid(a + b · log2(minutes)). We fit a and b by maximum likelihood with Newton's method (a few exact steps instead of many small ones), plus a tiny penalty so the fit stays finite when the data separate perfectly. The 50% horizon is where a + b·x = 0, so x = -a/b and horizon = 2^x minutes. The 80% horizon solves a + b·x = log(0.8/0.2).</p></div>
+<div class="nb-md"><h3>Fitting the logistic curve</h3>
+<p>Model: P(success) = sigmoid(a + b · log2(minutes)). We fit a and b by maximum likelihood using Newton's method (a few exact steps instead of many small ones), with a small penalty that keeps the fit finite when the data are perfectly separable. The 50% horizon is where a + b·x = 0, so x = -a/b and horizon = 2^x minutes. The 80% horizon solves a + b·x = log(0.8/0.2).</p></div>
 <div class="code"><div class="cap"><span class="cell">a10_evals_long_horizon.ipynb · cell 5</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def fit_logistic(minutes, success, l2=1e-2, iters=50):
     x = np.log2(np.asarray(minutes, float)); y = np.asarray(success, float)
     X = np.stack([np.ones_like(x), x], 1)
@@ -1354,11 +1354,11 @@ for _ in range(500):
 finite = np.array([b for b in boots if np.isfinite(b)])
 if finite.size:
     print(f&quot;bootstrap 50% horizon: median {np.median(finite):.1f} min, 10th-90th percentile {np.percentile(finite, 10):.1f}-{np.percentile(finite, 90):.1f}&quot;)</code></pre></div>
-<div class="nb-md"><p><strong>How to read this.</strong> If the 50% horizon is, say, 12 minutes, the model finishes about half of tasks that would take a person 12 minutes, and fewer of the longer ones. The 80% horizon is always shorter: METR found 80% horizons about 4-6x shorter than 50% ones. For a business, the 80% (or higher) number is the one that matters, since a review step must catch every miss. Three caveats from the paper apply here too: the human times drive everything (ours are guesses); tasks within one family are related (METR down-weighted large families); and success on tidy tasks may not carry over to messy real work.</p>
-<p>If the horizon prints as <code>inf</code> or is beyond 49 minutes, the model never dropped below 50% in our range: make longer tasks. If every run failed, make shorter ones.</p></div>
-<div class="nb-md"><h3>2. GDPval: would an expert prefer this deliverable?</h3>
-<p>GDPval (Patwardhan et al. 2025, <em>GDPval: Evaluating AI Model Performance on Real-World Economically Valuable Tasks</em>) has 1,320 tasks across 44 occupations, written by professionals with about 14 years of experience on average. Each task asks for a real work product (a memo, a spreadsheet, a slide deck). Expert graders compare the model's deliverable against a human expert's, <strong>blind and pairwise</strong>, and the score is the <strong>win-or-tie rate</strong>. The best model on their gold set, Claude Opus 4.1, had 47.6% of deliverables rated as good as or better than the expert's. Their experimental automatic grader agreed with human experts 65.7% of the time, while human experts agreed with each other 70.8% of the time.</p>
-<p>Our version: three client emails about contracts that break the playbook. We write the expert reference from the labels. An LLM grader compares the model's email with the expert's, in both orders.</p></div>
+<div class="nb-md"><p><strong>Interpretation.</strong> A 50% horizon of, for example, 12 minutes means that the model completes about half of the tasks that would take a person 12 minutes, and fewer of the longer ones. The 80% horizon is always shorter: METR found 80% horizons about 4-6x shorter than 50% horizons. For a business deployment the 80% (or higher) figure is the relevant one, since a review step must catch every miss. Three caveats from the paper also apply here: the human times determine the result (ours are assumed); tasks within one family are correlated (METR down-weighted large families); and success on well-specified tasks may not transfer to less structured real work.</p>
+<p>If the horizon prints as <code>inf</code> or exceeds 49 minutes, the model never fell below 50% success in our range; add longer tasks. If every run failed, add shorter ones.</p></div>
+<div class="nb-md"><h3>2. GDPval: expert preference between deliverables</h3>
+<p>GDPval (Patwardhan et al. 2025, <em>GDPval: Evaluating AI Model Performance on Real-World Economically Valuable Tasks</em>) contains 1,320 tasks across 44 occupations, written by professionals with about 14 years of experience on average. Each task requires a real work product (a memo, a spreadsheet, a slide deck). Expert graders compare the model's deliverable with a human expert's in a <strong>blind, pairwise</strong> comparison. <strong>Win-or-tie rate:</strong> the fraction of comparisons in which the model's deliverable is rated as good as or better than the expert's. The best model on their gold set, Claude Opus 4.1, had 47.6% of deliverables rated as good as or better than the expert's. Their experimental automatic grader agreed with human experts 65.7% of the time, while human experts agreed with each other 70.8% of the time.</p>
+<p>Our version uses three client emails about contracts that violate the playbook. We construct the expert reference from the labels. An LLM grader compares the model's email with the expert's in both presentation orders.</p></div>
 <div class="code"><div class="cap"><span class="cell">a10_evals_long_horizon.ipynb · cell 6</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">RULE_TEXT = PB[&quot;rules&quot;]
 TASK_CIDS = [&quot;msa_08&quot;, &quot;msa_10&quot;, &quot;msa_17&quot;]
 EXPERT = {
@@ -1415,11 +1415,11 @@ print(f&quot;win-or-tie rate vs expert: {win_or_tie:.0%}  ({verdicts})&quot;)
 WRONG = &quot;Subject: msa_17 looks good\n\nI reviewed msa_17. It meets every playbook rule, so the client can sign it as is.&quot;
 sanity = pairwise(&quot;msa_17&quot;, WRONG, EXPERT[&quot;msa_17&quot;])                    # 2 calls
 print(&quot;wrong email vs expert:&quot;, sanity)</code></pre></div>
-<div class="nb-md"><p><strong>What to notice:</strong> the swap matters. Small graders often pick the same position both times, and we count that as a tie rather than trusting it. GDPval also found that review time eats most of the speed gain: for GPT-5, the raw ratio was about 90x faster than an expert, but once an expert reviews the output and redoes it when needed ("try once, then fix"), the gain was about 1.12x faster and 1.18x cheaper. Report both numbers to a customer.</p></div>
-<div class="nb-md"><h3>3. DeepScholar-Bench: score a research summary automatically</h3>
-<p>DeepScholar-Bench (Patel et al. 2025, <em>DeepScholar-Bench: A Live Benchmark and Automated Evaluation for Generative Research Synthesis</em>) asks systems to write the related-work section of a recent arXiv paper, and scores three things: <strong>knowledge synthesis</strong> (e.g. <em>nugget coverage</em>: how many key facts from the human-written section appear), <strong>retrieval quality</strong> (e.g. <em>reference coverage</em>: how many important references were found) and <strong>verifiability</strong> (<em>citation precision</em>: does each cited source support its sentence; <em>claim coverage</em>: is every sentence backed by a citation). No system passed a geometric mean of 31% across their metrics.</p>
-<p>Our version uses code only, so it is cheap and repeatable. We give the model six sources: three on agent evaluation (relevant) and three on memory and serving (distractors). It writes a short cited summary about evaluating agents.</p>
-<p>One simplification: the paper uses an LLM judge to decide whether a source supports a sentence. We use a word-overlap rule instead (a cited source "supports" a sentence if they share at least 3 content words). It is crude but deterministic.</p></div>
+<div class="nb-md"><p>The order swap matters. Small graders often choose the same position in both orders (position bias), and we count such cases as ties rather than as preferences. GDPval also found that review time consumes most of the speed gain: for GPT-5, the raw ratio was about 90x faster than an expert, but once an expert reviews the output and redoes it when needed ("try once, then fix"), the gain was about 1.12x faster and 1.18x cheaper. Both figures should be reported to a customer.</p></div>
+<div class="nb-md"><h3>3. DeepScholar-Bench: automatic scoring of a research summary</h3>
+<p>DeepScholar-Bench (Patel et al. 2025, <em>DeepScholar-Bench: A Live Benchmark and Automated Evaluation for Generative Research Synthesis</em>) asks systems to write the related-work section of a recent arXiv paper and scores three dimensions: <strong>knowledge synthesis</strong> (e.g. <em>nugget coverage</em>: how many key facts from the human-written section appear), <strong>retrieval quality</strong> (e.g. <em>reference coverage</em>: how many important references were found) and <strong>verifiability</strong> (<em>citation precision</em>: whether each cited source supports its sentence; <em>claim coverage</em>: whether every sentence is backed by a citation). No system exceeded a geometric mean of 31% across their metrics.</p>
+<p>Our version uses only code-based metrics, so it is inexpensive and reproducible. We give the model six sources: three on agent evaluation (relevant) and three on memory and serving (distractors). The model writes a short cited summary about evaluating agents.</p>
+<p>One simplification: the paper uses an LLM judge to decide whether a source supports a sentence. We instead use a word-overlap rule (a cited source "supports" a sentence if they share at least 3 content words). The rule is coarse but deterministic.</p></div>
 <div class="code"><div class="cap"><span class="cell">a10_evals_long_horizon.ipynb · cell 7</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">SOURCES = {
     &quot;S1&quot;: &quot;METR measures AI ability to complete long tasks with the 50% task-completion time horizon: the length of tasks, timed on skilled humans, that a model completes with 50% success. The horizon has doubled about every seven months since 2019.&quot;,
     &quot;S2&quot;: &quot;GDPval evaluates models on real-world economically valuable tasks from 44 occupations, written by industry experts. Experts compare model deliverables with expert deliverables in blind pairwise grading and report win or tie rates.&quot;,
@@ -1479,7 +1479,7 @@ summary = ask(f&quot;Sources:\n{SRC_BLOCK}\n\nWrite a 4-sentence related-work pa
 print(summary, &quot;\n&quot;)
 model_m = scholar_metrics(summary)
 print({k: round(v, 2) for k, v in model_m.items()})</code></pre></div>
-<div class="nb-md"><p><strong>What to notice:</strong> each metric catches a different failure. Citing a distractor (MemGPT, CacheBlend) lowers retrieval precision. A sentence with no citation lowers claim coverage. Citing a real source for a claim it does not make lowers citation precision. A single "quality" score would hide which one went wrong. DeepScholar-Bench's results show the same split: OpenAI DeepResearch led on the geometric mean (0.309), but a Claude-based search agent had much higher citation precision (0.701) and claim coverage (0.760).</p></div>
+<div class="nb-md"><p>Each metric detects a different failure. Citing a distractor (MemGPT, CacheBlend) lowers retrieval precision. A sentence without a citation lowers claim coverage. Citing a real source for a claim it does not make lowers citation precision. A single "quality" score would conceal which failure occurred. DeepScholar-Bench's results show the same separation: OpenAI DeepResearch led on the geometric mean (0.309), but a Claude-based search agent had much higher citation precision (0.701) and claim coverage (0.760).</p></div>
 <div class="code"><div class="cap"><span class="cell">a10_evals_long_horizon.ipynb · cell 9</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">check(&quot;logistic fit recovers a known horizon (within 30%)&quot;, abs(horizon(w_fake) - 16) / 16 &lt; 0.3)
 check(&quot;80% horizon is shorter than 50% horizon on fake data&quot;, horizon(w_fake, 0.8) &lt; horizon(w_fake))
 check(&quot;the agent solves the shortest task at least once&quot;, any(o for j, o in zip(jobs, outcomes) if j[&quot;n&quot;] &lt;= 2))
@@ -1488,13 +1488,13 @@ check(&quot;grader does not prefer the wrong email over the expert&quot;, sanity
 check(&quot;oracle summary beats bad summary on every metric&quot;,
       all(scholar_metrics(ORACLE)[k] &gt; scholar_metrics(BAD)[k] for k in scholar_metrics(ORACLE)))
 check(&quot;model summary cites at least 2 of the 3 relevant sources&quot;, model_m[&quot;reference_coverage&quot;] &gt;= 2 / 3)</code></pre></div>
-<div class="nb-md"><h3>Your turn</h3>
+<div class="nb-md"><h3>Exercises</h3>
 <ol>
-<li>Make the toy tasks harder per step (for example, ask for the fee in dollars instead of fee / 100, so the numbers are bigger). Refit. How much does the 50% horizon move? What does that say about how much the human-time estimates matter?</li>
-<li>Run the GDPval comparison with <code>llama3.2:3b</code> as the writer and <code>MODEL</code> as the grader. Is the win-or-tie rate lower?</li>
-<li>Write a summary that games our DeepScholar metrics (high scores, but useless to a reader). Which metric would the paper's LLM-judge version catch it with?</li>
+<li>Increase the per-step difficulty of the toy tasks (for example, ask for the fee in dollars instead of fee / 100, so the numbers are larger) and refit. Measure how far the 50% horizon moves, and state what this implies about the influence of the human-time estimates.</li>
+<li>Run the GDPval comparison with <code>llama3.2:3b</code> as the writer and <code>MODEL</code> as the grader. Report whether the win-or-tie rate is lower.</li>
+<li>Write a summary that games our DeepScholar metrics (high scores, but of no use to a reader). Identify the metric whose LLM-judge version in the paper would detect it.</li>
 </ol></div>
-<details class="solutions"><summary>Show worked solutions (try the exercises first)</summary><div class="code"><div class="cap"><span class="cell">a10_evals_long_horizon.ipynb · cell 10</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># Solution 1: bigger numbers per step (30 calls). We keep the same human-minute estimates.
+<details class="solutions"><summary>Show reference solutions (attempt the exercises first)</summary><div class="code"><div class="cap"><span class="cell">a10_evals_long_horizon.ipynb · cell 10</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># Solution 1: bigger numbers per step (30 calls). We keep the same human-minute estimates.
 def run_task_dollars(task, temperature=0.5):
     t = dict(task)
     first = t[&quot;steps&quot;][0].replace(&quot; divided by 100&quot;, &quot;&quot;)
@@ -1519,8 +1519,8 @@ GAMED = &quot; &quot;.join(f&quot;{s.rstrip(&#x27;.&#x27;)} [{k}].&quot; for k i
 print({k: round(v, 2) for k, v in scholar_metrics(GAMED).items()})
 # Notice: copying the sources scores near-perfect here. The paper&#x27;s organization metric (an LLM judge comparing
 # against the human-written section, pairwise) would catch that it is not a synthesis, just a list of abstracts.</code></pre></div></details>
-<div class="pit"><strong>Traps</strong><ul><li>Guessing human times. The time horizon is only as good as the human baselines; our toy&#x27;s made-up 1.5 minutes per step is exactly what METR avoided by timing people.</li><li>Quoting the 50% horizon to a customer. Half of tasks failing is not a product; quote the 80% or 95% horizon and design review around it.</li><li>Claiming &#x27;90x faster&#x27; without review time. GDPval&#x27;s speed-up nearly vanished once expert review and fixes were counted.</li><li>Trusting a single-order LLM grader. Small graders often pick the same position both times; swap and count disagreement as a tie.</li><li>Rewarding long or copied text. Word-overlap metrics can be gamed by pasting sources; keep an LLM or human judge for organization and synthesis.</li><li>Fitting a curve when every run succeeded or every run failed. There is no crossing point in your range; make longer or shorter tasks.</li></ul></div>
-<div class="check"><h4>Check yourself</h4><details><summary>How does METR turn success rates into a time horizon?</summary><p>Fit a logistic curve of success against log human time per model, then find the task length where the curve crosses 50%.</p></details><details><summary>Why is the 80% horizon shorter than the 50% horizon?</summary><p>Success falls as tasks get longer, so to succeed 80% of the time the tasks must be shorter; METR found 4-6x shorter.</p></details><details><summary>What does GDPval compare, and how?</summary><p>The model&#x27;s deliverable vs a human expert&#x27;s for the same task, judged blind and pairwise by occupation experts; the score is the win-or-tie rate.</p></details><details><summary>Why did GDPval&#x27;s speed and cost advantage shrink?</summary><p>Because an expert must review the model&#x27;s output and fix or redo it when it is wrong; that review time counts.</p></details><details><summary>Name the three axes DeepScholar-Bench scores.</summary><p>Knowledge synthesis, retrieval quality and verifiability.</p></details><details><summary>A summary cites a distractor source for a true sentence. Which of our metrics drops?</summary><p>Retrieval precision (a non-relevant source was cited) and probably citation precision (the source does not support the sentence).</p></details></div>
+<div class="pit"><strong>Common pitfalls</strong><ul><li>Estimating human times instead of measuring them. A time horizon is only as reliable as its human baselines; the assumed 1.5 minutes per step in our toy example is precisely what METR avoided by timing people.</li><li>Reporting the 50% horizon to a customer. A system that fails half of its tasks is not a product; the 80% or 95% horizon is the relevant figure, and review should be designed around it.</li><li>Claiming &#x27;90x faster&#x27; without review time. GDPval&#x27;s speed-up nearly disappeared once expert review and corrections were counted.</li><li>Trusting a single-order LLM grader. Small graders often select the same position both times; swapping positions and counting disagreement as a tie corrects for this.</li><li>Rewarding long or copied text. Word-overlap metrics can be gamed by pasting sources; an LLM or human judge remains necessary for organization and synthesis.</li><li>Fitting a curve when every run succeeded or every run failed. The curve then has no crossing point within the measured range; longer or shorter tasks are required.</li></ul></div>
+<div class="check"><h4>Check your understanding</h4><details><summary>How does METR turn success rates into a time horizon?</summary><p>For each model, a logistic curve of success against log human time is fitted, and the horizon is the task length at which the curve crosses 50%.</p></details><details><summary>Why is the 80% horizon shorter than the 50% horizon?</summary><p>Success decreases as tasks become longer, so succeeding 80% of the time requires shorter tasks; METR found the 80% horizon 4-6x shorter.</p></details><details><summary>What does GDPval compare, and how?</summary><p>The model&#x27;s deliverable against a human expert&#x27;s deliverable for the same task, judged blind and pairwise by occupation experts; the score is the win-or-tie rate.</p></details><details><summary>Why did GDPval&#x27;s speed and cost advantage shrink?</summary><p>An expert must review the model&#x27;s output and correct or redo it when it is wrong, and that review time is counted.</p></details><details><summary>Which three axes does DeepScholar-Bench score?</summary><p>Knowledge synthesis, retrieval quality and verifiability.</p></details><details><summary>A summary cites a distractor source for a true sentence. Which of our metrics decrease?</summary><p>Retrieval precision (a non-relevant source was cited) and likely citation precision (the source does not support the sentence).</p></details></div>
 </div></section><nav class="pager"><a class="prev" href="a09.html"><small>← Previous</small>Augmenting agents with memory</a><a class="next" href="a11.html"><small>Next →</small>Guest lectures and reasoning frontiers</a></nav></main></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>

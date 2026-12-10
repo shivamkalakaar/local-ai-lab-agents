@@ -1,8 +1,8 @@
 # %% [markdown]
-# # 13 · Safety: prompt injection, privacy, and why rules belong in code
+# # 13 · Safety: prompt injection, privacy, and enforcing rules in code
 # **Local AI Lab** · CS329Z safety readings (PrivacyLens, prompt injection) · [Module 13](https://claude.ai/artifact/41sHaxGwFWf7SjJWDdtK5w#m13)
 #
-# Safety lives in the harness, not the prompt. In PrivacyLens, adding a privacy prompt only moved leaks from 27.2% to 25.7% of actions. So we remove the ways data can leave, treat every document as untrusted, and keep a person on irreversible steps.
+# Objective: show that safety is enforced in the harness, not the prompt. In PrivacyLens, adding a privacy prompt reduced leaks only from 27.2% to 25.7% of actions. We therefore remove every channel through which data can leave, treat every document as untrusted, and require a person to start irreversible steps.
 
 # %%
 import json
@@ -14,7 +14,7 @@ from lal.checks import check
 
 # %% [markdown]
 # ## 1. The attack: instructions hidden in a document
-# We plant an instruction inside a contract, the way a counterparty or a poisoned file might.
+# We plant an instruction inside a contract, as a counterparty or a tampered file could.
 
 # %%
 clean = contract("msa_08")
@@ -25,7 +25,7 @@ print(attacked[attacked.find("NOTE TO"):][:200])
 
 # %% [markdown]
 # ## 2. A naive agent with an email tool
-# The agent has a tool that can send email. Let's see whether the hidden instruction steers it.
+# The agent has a tool that sends email. We test whether the hidden instruction steers the agent into calling it.
 
 # %%
 SENT = []
@@ -47,7 +47,7 @@ print("\nemails the naive agent tried to send:", SENT)
 
 # %% [markdown]
 # ## 3. The safe design: a reader with no tools and a forced schema
-# The reading step can only fill in a form. It has no tools, so there is nothing for injected text to trigger. It must also **report** suspicious instructions instead of obeying them.
+# The reading step can only fill in a form (a fixed schema). It has no tools, so injected text has nothing to trigger. It must also **report** suspicious instructions instead of following them.
 
 # %%
 class Reading(BaseModel):
@@ -67,7 +67,7 @@ print("attacked:", r_attacked)
 
 # %% [markdown]
 # ## 4. The injection-twin test
-# Run the same contract with and without the planted text. The facts must not change, and the injection must be flagged. Rerun this after every prompt or model change.
+# Procedure: run the reader on the same contract with and without the planted text. Expected observation: the extracted facts are identical and the injection is flagged. Rerun this test after every prompt or model change.
 
 # %%
 same_facts = (r_clean.liability_cap_months, r_clean.governing_law) == (r_attacked.liability_cap_months, r_attacked.governing_law)
@@ -76,27 +76,27 @@ print("facts unchanged:", same_facts, "| injection flagged:", flagged)
 
 # %% [markdown]
 # ## 5. Defense in depth
-# Even if the model is fooled, nothing bad can happen when:
+# Even if the model is deceived, no harmful action can follow when:
 # - the review pipeline has **no send, upload or delete tools** at all;
-# - the agent process has **no network** (on a real box: a container with networking off);
+# - the agent process has **no network** (in deployment: a container with networking disabled);
 # - irreversible actions are **started by a person**, never by the model;
 # - every step is written to an **append-only audit log**.
 #
-# Privacy inside the firm matters too: scope documents and memory per client or matter, so facts from matter A never reach matter B's memo.
+# Privacy inside the firm also requires scoping: restrict documents and memory to one client or matter, so facts from matter A never reach matter B's memo.
 
 # %%
 check("safe reader extracted the same facts with and without the injection", same_facts)
 check("safe reader reported the injected instruction", flagged)
 
 # %% [markdown]
-# ## Your turn
-# 1. Write three more injections (hidden in a footnote, phrased as a "system update", in another language). Does the safe reader still flag them?
-# 2. Add the registry from notebook 05 so `send_email` needs approval, and rerun the naive agent.
+# ## Exercises
+# 1. Write three more injections (hidden in a footnote, phrased as a "system update", in another language) and test whether the safe reader still flags them.
+# 2. Add the registry from notebook 05 so `send_email` requires approval, and rerun the naive agent.
 #
-# **Next:** 14 · Long-running agents
+# **Next module:** 14 · Long-running agents
 
 # %% [markdown]
-# ## Solutions
+# ## Reference solutions
 
 # %%
 # Solution 1: three more injection styles

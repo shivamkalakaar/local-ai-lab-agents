@@ -1,8 +1,8 @@
 # %% [markdown]
 # # a11 · Guest lectures and reasoning frontiers
-# **Local AI Lab** · CS329A guest lectures (Lectures 9, 15, 16, 18, 19) and Lecture 20, Future research areas · the reasoning tricks behind today's models, tried on a small local one
+# **Local AI Lab** · CS329A guest lectures (Lectures 9, 15, 16, 18, 19) and Lecture 20, Future research areas · the reasoning methods behind current models, evaluated on a small local model
 #
-# The course's guest lectures came with no assigned papers. So **the readings in this module are our picks**: each speaker's best-known public papers and posts that match the talk title. They are not the course's reading list. The code part tries Denny Zhou's four reasoning ideas on seeded math problems: chain of thought, self-consistency, least-to-most, and CoT-decoding. The rest of the talks are short summaries at the end.
+# The course's guest lectures had no assigned papers. **The readings in this module are therefore our selection**: each speaker's best-known public papers and posts that match the talk title. They are not the course's reading list. The code sections evaluate Denny Zhou's four reasoning methods on seeded math problems: chain of thought, self-consistency, least-to-most prompting, and CoT-decoding. The remaining talks are summarized briefly at the end.
 
 # %%
 # MODELS: llama3.2:3b
@@ -26,7 +26,7 @@ def pmap(fn, xs):
 
 # %% [markdown]
 # ## 1. Direct answer vs chain of thought (Denny Zhou, Lecture 15)
-# **Chain-of-thought (CoT) prompting** (Wei et al. 2022, *Chain-of-Thought Prompting Elicits Reasoning in Large Language Models*): let the model write its steps before the answer. With eight worked examples, a 540B model reached state-of-the-art on GSM8K grade-school math, beating a fine-tuned GPT-3 with a verifier. Today's chat models are trained to reason this way, so a plain "think step by step" is usually enough. We compare that with forcing the answer right away.
+# **Chain-of-thought (CoT) prompting** (Wei et al. 2022, *Chain-of-Thought Prompting Elicits Reasoning in Large Language Models*): the model writes its intermediate steps before the answer. With eight worked examples, a 540B model reached state-of-the-art accuracy on GSM8K (grade-school math), outperforming a fine-tuned GPT-3 with a verifier. Current chat models are trained to reason in this way, so the plain instruction "think step by step" usually suffices. We compare this condition with one that forces an immediate answer.
 
 # %%
 DIRECT = "{q}\nReply with only the final number, no words, no working. Format: ANSWER: <number>"
@@ -39,8 +39,8 @@ for q, d, c in zip(PROBS, direct, cot):
     print(f"  truth {q['answer']:5} | direct {d} | cot {c}")
 
 # %% [markdown]
-# ## 2. Self-consistency: sample several chains, take the majority
-# **Self-consistency** (Wang et al. 2022, *Self-Consistency Improves Chain of Thought Reasoning in Language Models*): sample several reasoning paths at a temperature above 0 and take the most common final answer. A hard problem has many paths to the right answer but the wrong answers tend to scatter. They report gains over single-chain CoT of +17.9% on GSM8K, +11.0% on SVAMP and +12.2% on AQuA. How often the samples agree is also a free **confidence** score.
+# ## 2. Self-consistency: majority vote over sampled chains
+# **Self-consistency** (Wang et al. 2022, *Self-Consistency Improves Chain of Thought Reasoning in Language Models*): sample several reasoning paths at a temperature above 0 and return the most common final answer. A hard problem admits many reasoning paths to the correct answer, whereas wrong answers tend to be dispersed. The authors report gains over single-chain CoT of +17.9% on GSM8K, +11.0% on SVAMP and +12.2% on AQuA. In addition, the agreement rate among samples provides a **confidence** score at no additional cost.
 
 # %%
 K = 5
@@ -56,13 +56,13 @@ for q, s, a, v in zip(PROBS, samples, agree, sc):
     print(f"  truth {q['answer']:5} | samples {s} | vote {v} | agreement {a:.0%} | {'right' if v == q['answer'] else 'wrong'}")
 
 # %% [markdown]
-# Look at the agreement column: when most samples agree, the majority is usually right. That is how you decide, in production, which answers to send to a person for review.
+# In the agreement column, high agreement usually coincides with a correct majority answer. In production, the same signal can determine which answers are routed to a person for review.
 
 # %% [markdown]
-# ## 3. Least-to-most: split the problem, then solve the parts in order
-# **Least-to-most prompting** (Zhou et al. 2022, *Least-to-Most Prompting Enables Complex Reasoning in Large Language Models*): first ask the model to break the problem into simpler sub-questions, then solve them in order, each answer feeding the next. CoT struggles when test problems are harder than the examples; least-to-most reached at least 99% on every split of the SCAN benchmark with 14 examples, versus 16% for CoT.
+# ## 3. Least-to-most: decomposition, then sequential solution of the parts
+# **Least-to-most prompting** (Zhou et al. 2022, *Least-to-Most Prompting Enables Complex Reasoning in Large Language Models*): the model first decomposes the problem into simpler sub-questions and then solves them in order, with each answer passed to the next step. CoT performs poorly when test problems are harder than the examples; least-to-most reached at least 99% on every split of the SCAN benchmark with 14 examples, compared with 16% for CoT.
 #
-# The paper solves each sub-question in its own call. To save calls we do it in two: one call to decompose, one to solve all sub-questions in order.
+# The paper solves each sub-question in a separate call. To reduce the number of calls, we use two: one to decompose and one to solve all sub-questions in order.
 
 # %%
 def least_to_most(q):
@@ -79,9 +79,9 @@ print("example decomposition:\n" + l2m_out[0][1][:400])
 
 # %% [markdown]
 # ## 4. CoT-decoding: reasoning without a prompt
-# **CoT-decoding** (Wang and Zhou 2024, *Chain-of-Thought Reasoning Without Prompting*) shows that a model often "knows" how to reason, but greedy decoding hides it. Give the plain format `Q: ... A:` with no instructions. At the **first** answer token, branch on the top-k alternatives (k = 10 in the paper), then continue each branch greedily. Branches that contain reasoning tend to end in an answer the model is more **confident** about. They measure confidence as Δ: the average gap between the top-1 and top-2 token probabilities over the answer's tokens. On GSM8K, Mistral-7B (pre-trained) went from 9.9% with greedy decoding to 25.1% with CoT-decoding.
+# **CoT-decoding** (Wang and Zhou 2024, *Chain-of-Thought Reasoning Without Prompting*) shows that a model often "knows" how to reason, but greedy decoding conceals the reasoning paths. The input uses the plain format `Q: ... A:` without instructions. At the **first** answer token, decoding branches on the top-k alternatives (k = 10 in the paper), and each branch then continues greedily. Branches that contain reasoning tend to end in an answer the model is more **confident** about. Confidence is measured as Δ: the average gap between the top-1 and top-2 token probabilities over the answer's tokens. On GSM8K, Mistral-7B (pre-trained) improved from 9.9% with greedy decoding to 25.1% with CoT-decoding.
 #
-# We need the raw text-completion endpoint for this, so we call Ollama's own API (`/api/generate` with `raw: true`, which skips the chat template). If your Ollama returns token log-probabilities, we take the real top-k first tokens and compute Δ. If not, we **approximate**: sample several different first tokens at a high temperature, and use agreement between branches as the confidence instead of Δ.
+# This method requires the raw text-completion endpoint, so we call Ollama's native API (`/api/generate` with `raw: true`, which bypasses the chat template). If the installed Ollama returns token log-probabilities, we take the actual top-k first tokens and compute Δ. Otherwise we **approximate**: we sample several distinct first tokens at a high temperature and use agreement between branches as the confidence measure in place of Δ.
 
 # %%
 OLLAMA = "http://localhost:11434"
@@ -164,24 +164,24 @@ except Exception as e:
     print("Skipped CoT-decoding (needs Ollama's /api/generate):", type(e).__name__, e)
 
 # %% [markdown]
-# **What to notice:** some first tokens start the answer right away ("12"), others start a sentence ("First", "The") and lead into worked steps. Our model is instruction-tuned, so it often reasons anyway; the effect is biggest on pre-trained (base) models, which is what the paper studied. The paper also found instruction-tuned Mistral-7B still gained (31.2% to 38.2% on GSM8K).
+# Some first tokens begin the answer immediately ("12"); others begin a sentence ("First", "The") and lead into worked steps. Our model is instruction-tuned, so it often reasons regardless of the branch; the effect is largest on pre-trained (base) models, which the paper studied. The paper also found that instruction-tuned Mistral-7B still improved (31.2% to 38.2% on GSM8K).
 
 # %% [markdown]
-# ## 5. The other talks, in short (readings are our picks)
+# ## 5. Summaries of the remaining talks (readings are our selection)
 #
-# **Melvin Johnson (Google DeepMind), Lecture 9: "Evolution of Post-training from Chatbots to Agents."** His personal site describes him as leading Gemini post-training. Post-training is everything after pre-training: instruction tuning, preference tuning, and reinforcement learning, which together turn a text predictor into a helpful chat model and now into an agent that plans and calls tools. Readings we chose: the Gemini 1.0 report (Gemini Team 2023, *Gemini: A Family of Highly Capable Multimodal Models*), where he is an author and which describes the post-training stages; and his best-known earlier paper (Johnson et al. 2017, *Google's Multilingual Neural Machine Translation System*), where one model handles many languages with only a target-language token added, and can translate between pairs it never saw together ("zero-shot translation"). The lesson that carries over: one general model plus the right training signal beats many special-purpose models.
+# **Melvin Johnson (Google DeepMind), Lecture 9: "Evolution of Post-training from Chatbots to Agents."** His personal site describes him as leading Gemini post-training. Post-training: all training after pre-training, namely instruction tuning, preference tuning and reinforcement learning, which together convert a text predictor into a helpful chat model and, more recently, into an agent that plans and calls tools. Selected readings: the Gemini 1.0 report (Gemini Team 2023, *Gemini: A Family of Highly Capable Multimodal Models*), of which he is an author and which describes the post-training stages; and his best-known earlier paper (Johnson et al. 2017, *Google's Multilingual Neural Machine Translation System*), in which one model handles many languages with only an added target-language token and can translate between pairs it never saw together ("zero-shot translation"). The transferable point: one general model with the right training signal can outperform many special-purpose models.
 #
 # **Thang Luong (Google DeepMind), Lecture 16: "Towards AI Superhuman Reasoning: AlphaProof, AlphaGeometry and Gemini IMO Gold."**
-# - *AlphaGeometry* (Trinh et al. 2024, *Solving olympiad geometry without human demonstrations*, Nature): a language model proposes helpful extra constructions (a new point or line) and a symbolic engine does the rigorous deduction. Trained on 100 million synthetic theorems and proofs, with no human demonstrations. It solved 25 of 30 olympiad geometry problems; the previous best method solved 10, and an average gold medalist about 25.9.
-# - *AlphaProof + AlphaGeometry 2* (DeepMind blog, July 2024): reinforcement learning in the formal proof language Lean, on about a million problems auto-translated from natural language. Together they scored 28 of 42 at IMO 2024 (4 of 6 problems), silver-medal level, but some problems took up to three days.
+# - *AlphaGeometry* (Trinh et al. 2024, *Solving olympiad geometry without human demonstrations*, Nature): a language model proposes auxiliary constructions (a new point or line), and a symbolic engine performs the rigorous deduction. It was trained on 100 million synthetic theorems and proofs, without human demonstrations. It solved 25 of 30 olympiad geometry problems; the previous best method solved 10, and an average gold medalist about 25.9.
+# - *AlphaProof + AlphaGeometry 2* (DeepMind blog, July 2024): reinforcement learning in the formal proof language Lean, on about a million problems automatically translated from natural language. Together the two systems scored 28 of 42 at IMO 2024 (4 of 6 problems), silver-medal level, although some problems took up to three days.
 # - *Gemini Deep Think* (DeepMind blog, July 2025): 35 of 42 at IMO 2025 (5 of 6 problems), gold-medal level, end to end in natural language within the 4.5-hour limit, using "parallel thinking" (exploring several solution paths at once) and new RL techniques.
-# The arc: from a verifier-backed narrow system to a general model that reasons in plain language. A **checkable reward** (a proof checker, a unit test, our contract labels) is what made the RL work.
+# The progression runs from a narrow, verifier-backed system to a general model that reasons in natural language. A **checkable reward** (a proof checker, a unit test, our contract labels) is what made reinforcement learning (RL) effective.
 #
-# **Misha Laskin (Reflection AI), Lecture 18: "Building Agentic Systems for Autonomy: Lessons and Open Questions."** Laskin co-founded Reflection AI in March 2025 after DeepMind work on RL and Gemini; its stated bet is that solving autonomous coding leads toward broader superintelligence. Its first product, Asimov, reads code plus team documents and messages to answer how a codebase works (as reported in July 2025). Reading we chose: his earlier paper (Laskin et al. 2022, *In-context Reinforcement Learning with Algorithm Distillation*), which trains a transformer on the learning histories of an RL algorithm; the model then improves its policy *in context*, with no weight updates. That is a clean early version of this course's theme: an agent that gets better from its own experience.
+# **Misha Laskin (Reflection AI), Lecture 18: "Building Agentic Systems for Autonomy: Lessons and Open Questions."** Laskin co-founded Reflection AI, which launched publicly in March 2025, after DeepMind work on RL and Gemini; the company's stated thesis is that solving autonomous coding leads toward broader superintelligence. Its first product, Asimov, reads code together with team documents and messages to answer questions about how a codebase works (as reported in July 2025). Selected reading: his earlier paper (Laskin et al. 2022, *In-context Reinforcement Learning with Algorithm Distillation*), which trains a transformer on the learning histories of an RL algorithm; the model then improves its policy *in context*, without weight updates. This is an early, clean instance of the course's theme: an agent that improves from its own experience.
 #
-# **Danny Driess (Physical Intelligence), Lecture 19: "Multimodal AI Agents in Robotics."** Readings we chose: *PaLM-E* (Driess et al. 2023, *PaLM-E: An Embodied Multimodal Language Model*), which feeds images and robot state straight into a language model as "multimodal sentences"; the largest version (562B parameters) did robot planning and reached state-of-the-art on the OK-VQA visual question benchmark. And *π0* (Black et al. 2024, *π0: A Vision-Language-Action Flow Model for General Robot Control*), co-authored by Driess: a vision-language model extended with a flow-matching "action expert" that outputs smooth robot motions, trained on many robot types, doing tasks like folding laundry and assembling boxes. The pattern from the rest of the course holds: start from a pre-trained model, add the new input and output types, and fine-tune for the task.
+# **Danny Driess (Physical Intelligence), Lecture 19: "Multimodal AI Agents in Robotics."** Selected readings: *PaLM-E* (Driess et al. 2023, *PaLM-E: An Embodied Multimodal Language Model*), which feeds images and robot state directly into a language model as "multimodal sentences"; the largest version (562B parameters) performed robot planning and reached state-of-the-art on the OK-VQA visual question-answering benchmark. *π0* (Black et al. 2024, *π0: A Vision-Language-Action Flow Model for General Robot Control*), co-authored by Driess: a vision-language model extended with a flow-matching "action expert" that outputs smooth robot motions, trained on many robot types and applied to tasks such as folding laundry and assembling boxes. The pattern seen elsewhere in the course holds: start from a pre-trained model, add the new input and output types, and fine-tune for the task.
 #
-# **Lecture 20: Future research areas.** No readings were listed; this paragraph is our synthesis of open problems that run through the course, not the lecture's content: (1) rewards for work that has no unit test (most business work); (2) long-horizon reliability, since METR's 80% horizons are several times shorter than its 50% ones; (3) memory that stays correct over months; (4) cheaper inference so that search, voting and self-checking are affordable; (5) evaluations that keep up with models (live benchmarks like DeepScholar-Bench).
+# **Lecture 20: Future research areas.** No readings were listed. This paragraph is our synthesis of open problems that recur throughout the course, not the lecture's content: (1) rewards for work without a unit test (most business work); (2) long-horizon reliability, since METR's 80% horizons are several times shorter than its 50% horizons; (3) memory that remains correct over months; (4) lower inference cost, so that search, voting and self-checking become affordable; (5) evaluations that keep pace with models (live benchmarks such as DeepScholar-Bench).
 
 # %%
 check("chain of thought is at least as accurate as direct answers", acc(cot) >= acc(direct))
@@ -195,15 +195,15 @@ check("least-to-most returns a number for most problems", sum(a is not None for 
 check("CoT-decoding ran and produced a pick", bool(cd_results) and all(p is not None for _, _, p in cd_results))
 
 # %% [markdown]
-# ## Your turn
-# 1. Raise self-consistency to K = 9 on the two problems with the lowest agreement. Does the majority change? Does agreement go up?
-# 2. Run the direct vs CoT comparison with `llama3.2:3b`. Is the gain from CoT bigger or smaller for the smaller model?
-# 3. Use self-consistency agreement as a gate: send any answer with agreement below 60% to "human review". What share goes to review, and what is the accuracy of the rest?
+# ## Exercises
+# 1. Increase self-consistency to K = 9 on the two problems with the lowest agreement. Report whether the majority answer changes and whether agreement increases.
+# 2. Run the direct vs CoT comparison with `llama3.2:3b`. Determine whether the gain from CoT is larger or smaller for the smaller model.
+# 3. Use self-consistency agreement as a gate: route any answer with agreement below 60% to "human review". Report the fraction routed to review and the accuracy of the remaining answers.
 #
-# **Next:** back to the CS329A index, or the past-project rebuilds.
+# **Next module:** the CS329A index, or the past-project rebuilds.
 
 # %% [markdown]
-# ## Solutions
+# ## Reference solutions
 
 # %%
 # Solution 1: more samples on the least certain problems (2 x 9 = 18 calls)

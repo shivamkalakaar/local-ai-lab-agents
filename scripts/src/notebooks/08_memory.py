@@ -1,8 +1,12 @@
 # %% [markdown]
-# # 08 · Memory that learns from corrections without drifting
+# # 08 · Memory that learns from reviewer corrections without drift
 # **Local AI Lab** · CS329Z Lecture 7 · [Module 08](https://claude.ai/artifact/41sHaxGwFWf7SjJWDdtK5w#m8)
 #
-# Keep memory simple, cited and approved. In the course's benchmarks, plain files and plain search beat dedicated memory products. For client work, an agent must never silently rewrite what it remembers.
+# Objective: we implement a client-scoped agent memory in which every lesson cites its evidence and requires human approval. In the benchmarks covered in the lecture, plain files and plain search outperformed dedicated memory products. For client work, an agent must never silently rewrite its memory.
+#
+# Procedure: the notebook builds, in order, an append-only log of partner corrections (episodic memory), a lesson proposed by the model that cites the log (semantic memory), a human approval step that writes a new memory version, and client-scoped use of the approved lessons. Table 1 lists the memory types and who may write each.
+#
+# Table 1. Memory types in this notebook.
 #
 # | Memory type | Example | Who may write |
 # |---|---|---|
@@ -57,7 +61,7 @@ prop = propose_lesson("client_northwind", draft.strip(), [c["id"] for c in corre
 print(prop)
 
 # %% [markdown]
-# ## 3. A person approves; memory is versioned, never overwritten
+# ## 3. Human approval: memory is versioned, never overwritten
 
 # %%
 def approve(client, proposal, approver):
@@ -75,8 +79,10 @@ v = approve("client_northwind", prop, "partner_a")
 print("approved, memory version", v, "->", load_lessons("client_northwind", v))
 
 # %% [markdown]
-# ## 4. Use the lessons, scoped to one client
-# The same contract, reviewed for two clients. Only Northwind's review uses Northwind's lesson. Each run records the memory version it used, so any decision can be replayed.
+# ## 4. Client-scoped use of the lessons
+# The same contract is reviewed for two clients. Only the Northwind review loads Northwind's lesson. Each run records the memory version it used, so any decision can be replayed.
+#
+# Expected observation: the checks after the reviews confirm that the corrections log holds three records, that a lesson without evidence is rejected, and that each run records its memory version. The verdicts themselves depend on the local model.
 
 # %%
 def review_law(cid, client=None, version=None):
@@ -102,14 +108,14 @@ check("lessons without evidence are rejected", rejected)
 check("each run records its memory version", review_law("msa_15", "client_northwind", v)["memory_version"] == v)
 
 # %% [markdown]
-# ## Your turn
+# ## Exercises
 # 1. Add a second lesson and approve it as version 2. Rerun a review with version 1 and version 2 and compare.
-# 2. What should happen if a lesson from Northwind is retrieved while reviewing for another client? Add a guard.
+# 2. Specify the required behavior when a Northwind lesson is retrieved during a review for another client, and implement a guard.
 #
-# **Next:** 09 · Multi-agent systems
+# **Next module:** 09 · Multi-agent systems
 
 # %% [markdown]
-# ## Solutions
+# ## Reference solutions
 
 # %%
 # Solution 1: a second lesson as version 2, then compare reviews with v1 and v2

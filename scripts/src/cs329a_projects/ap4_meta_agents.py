@@ -2,10 +2,10 @@
 # # ap4 · Meta-agents, rebuilt small: an agent that designs agents, and whether it pays off
 # **Local AI Lab** · CS329A past project (Winter 2025) · sample → evaluate → archive → repeat, then do the accounting
 #
-# A meta-agent writes new agent designs, tests each on a small training set, keeps them in an archive, and uses the
-# archive to write the next design. It sounds like free progress. This project asked three hard questions: does the
-# meta-agent really learn from its archive, are the designs different enough to combine, and does the design cost
-# ever pay for itself? You will build the loop and answer all three at small scale.
+# **Objective.** A meta-agent writes new agent designs, evaluates each on a small training set, stores them in an
+# archive, and conditions the next design on that archive. The original project tested three questions: whether the
+# meta-agent learns from its archive, whether the resulting designs are diverse enough to combine, and whether the
+# design cost is ever recovered. We implement the loop and address all three questions at small scale.
 
 # %% [markdown]
 # ## The original project
@@ -15,36 +15,37 @@
 # [Paper](https://cs329a.stanford.edu/winter2025projects/batu.pdf) · [Poster](https://cs329a.stanford.edu/winter2025projects/batuposter.pdf)
 #
 # **Problem.** Meta-agents such as ADAS (Hu et al. 2024, *Automated Design of Agentic Systems*) follow a
-# sample–evaluate–iterate loop. Is that loop efficient?
+# sample–evaluate–iterate loop. The project asks whether this loop is efficient.
 #
-# **Method.** An agent is code that takes a question and calls a model. The archive starts with 7 hand-written agents:
-# Chain-of-Thought, Majority Voting, Refinement from Feedback, LLM Debate, Quality-Diversity, Routing, and Step-back.
-# Each round, the meta-agent (gpt-4o) writes a new agent conditioned on a chosen part of the archive; agents run on
-# gpt-3.5. Three ways to choose that context:
-# - **Cumulative:** show all previous agents (what ADAS does).
-# - **Parallel:** show only the 7 starting agents, so every sample is independent.
-# - **Evolutionary:** show the 7 best agents so far (the "parents").
+# **Method.** An agent is code that takes a question and calls a model. The archive is initialized with 7 hand-written
+# agents: Chain-of-Thought, Majority Voting, Refinement from Feedback, LLM Debate, Quality-Diversity, Routing, and
+# Step-back. In each round the meta-agent (gpt-4o) writes a new agent conditioned on a selected part of the archive;
+# agents run on gpt-3.5. Three context-selection strategies are compared:
+# - **Cumulative:** all previous agents are shown (the ADAS setting).
+# - **Parallel:** only the 7 initial agents are shown, so every sample is independent.
+# - **Evolutionary:** the 7 best agents so far (the "parents") are shown.
 #
 # **Setup.** MGSM, DROP, MMLU (128 train / 200 test each) and GPQA (32 train / 160 test), 30 iterations, 3 runs.
 #
 # **Key results (as reported).**
-# - Best agent's train score, averaged over datasets: cumulative 55.0, parallel 60.0, evolutionary 60.3. "Cumulative
-#   context curation does not outperform parallel", that is, showing all past designs was worse than showing none.
-#   Evolutionary gave up to +10 points over cumulative on MGSM (41.4 → 56.5 train).
-# - Test score of the best-on-train agent, average: initial library 49.0, cumulative 52.2, parallel 55.9, evolutionary 55.2.
-# - Diversity: designed agents get many of the same questions right. Evolutionary agents are the most similar;
-#   parallel gives the most coverage (questions solved by at least one agent): 95.9% on average vs. 94.2 cumulative, 94.4 evolutionary.
-# - Cost: designed agents cost more per query than the starting agents (cumulative > evolutionary > parallel > initial).
-#   Counting the design cost, the designed agent is cheaper *per correct answer* only after about **15,000 queries**,
+# - Best agent's training score, averaged over datasets: cumulative 55.0, parallel 60.0, evolutionary 60.3. "Cumulative
+#   context curation does not outperform parallel": showing all past designs performed worse than showing none of them.
+#   For evolutionary context, the report states "up to a +10% gain" over cumulative context on MGSM (Table 1 training best: 41.4 → 56.5).
+# - Test score of the agent that was best on training, averaged: initial library 49.0, cumulative 52.2, parallel 55.9, evolutionary 55.2.
+# - Diversity: designed agents answer many of the same questions correctly. Evolutionary agents are the most similar;
+#   parallel context yields the highest coverage (questions solved by at least one agent): 95.9% on average vs. 94.2 cumulative, 94.4 evolutionary.
+# - Cost: designed agents cost more per query than the initial agents (cumulative > evolutionary > parallel > initial).
+#   Including the design cost, the designed agent becomes cheaper *per correct answer* only after about **15,000 queries**,
 #   and only on MMLU and DROP with parallel context. On the other datasets it never breaks even.
 #
-# **Limitations they state.** Only this one class of meta-agent; accuracy/F1 only; cost analysis fits tasks with
-# strong verifiers; cosine similarity favors high-scoring agents; only 3 runs because each run is expensive.
+# **Stated limitations.** Only one class of meta-agent is studied; only accuracy/F1 is measured; the cost analysis
+# applies to tasks with strong verifiers; cosine similarity favors high-scoring agents; only 3 runs were performed
+# because each run is expensive.
 #
-# **Our mini version.** Designs are *data* (a system prompt plus one of four fixed procedures), not free-form code, so
-# nothing the model writes is ever executed. `llama3.1:8b` plays the meta-agent and `llama3.2:3b` runs the agents,
-# mirroring their strong-designer / cheap-runner split. We use evolutionary context, measure diversity and coverage,
-# and compute the break-even point with the paper's formula: total cost = C0 + n·Cj.
+# **Our small-scale version.** Designs are *data* (a system prompt plus one of four fixed procedures), not free-form
+# code, so no model-written text is ever executed. `llama3.1:8b` acts as the meta-agent and `llama3.2:3b` runs the
+# agents, mirroring the original split between a strong designer and an inexpensive runner. We use evolutionary context,
+# measure diversity and coverage, and compute the break-even point with the paper's formula: total cost = C0 + n·Cj.
 
 # %%
 # MODELS: llama3.2:3b
@@ -61,8 +62,8 @@ T = 3                                # meta-agent iterations (the paper used 30)
 
 # %% [markdown]
 # ## 1. A small, mixed task set with exact checkers
-# Six kinds of questions where small models stumble in different ways: counting letters, reversing words, sorting,
-# weekday arithmetic, word problems, and comparing decimals. Mixed kinds give designs a chance to specialize.
+# Six question types on which small models fail in different ways: counting letters, reversing words, sorting, weekday
+# arithmetic, word problems and comparing decimals. Mixing types gives designs an opportunity to specialize.
 
 # %%
 WORDS = ["strawberry", "banana", "committee", "bookkeeper", "mississippi", "parallel", "assessment", "balloon", "occurrence"]
@@ -113,9 +114,9 @@ for t in TRAIN:
 print(correct(TRAIN[0], f"so... ANSWER: {TRAIN[0]['a']}"), correct(TRAIN[2], "ANSWER: 1, 2"))
 
 # %% [markdown]
-# ## 2. What an "agent design" is here, and the interpreter that runs it
-# A design is a name, a one-line idea, a system prompt, and a **procedure** from a fixed menu. The interpreter
-# counts calls and characters, so we can do cost accounting later (tokens ≈ characters / 4).
+# ## 2. Definition of an "agent design", and the interpreter that runs it
+# A design consists of a name, a one-line idea, a system prompt and a **procedure** from a fixed menu. The interpreter
+# counts calls and characters for the cost accounting in Section 7 (tokens ≈ characters / 4).
 
 # %%
 class Design(BaseModel):
@@ -160,7 +161,7 @@ def evaluate(d: Design, tasks):
 
 # %% [markdown]
 # ## 3. The starting library: three hand-written agents
-# Like the paper's initial library (Chain-of-Thought, self-refine, and so on), but only three, to save calls.
+# This mirrors the paper's initial library (Chain-of-Thought, self-refine and others), reduced to three agents to save calls.
 
 # %%
 LIBRARY = [
@@ -178,8 +179,9 @@ for d in LIBRARY:
 
 # %% [markdown]
 # ## 4. The meta-agent loop: sample → evaluate → add to archive
-# `select_context` is the paper's φ. **Evolutionary** shows the best 3 designs so far with their scores and a few of
-# their mistakes. **Parallel** shows only the starting library. **Cumulative** shows everything.
+# `select_context` corresponds to the paper's φ (the context-selection function). **Evolutionary** shows the best 3
+# designs so far with their scores and a few of their errors. **Parallel** shows only the starting library.
+# **Cumulative** shows the full archive.
 
 # %%
 def select_context(archive, phi):
@@ -219,8 +221,8 @@ def meta_search(archive, phi, T):
 ARCHIVE = meta_search(ARCHIVE, "evolutionary", T)
 
 # %% [markdown]
-# ## 5. Question 1: did search beat the starting library?
-# Pick the best design on the *training* set, then run it once on the held-out *test* set, next to the best starting agent.
+# ## 5. Question 1: does search outperform the starting library?
+# Select the best design on the *training* set, then run it once on the held-out *test* set alongside the best starting agent.
 
 # %%
 best_init = max([a for a in ARCHIVE if a["origin"] == "initial"], key=lambda a: a["score"])
@@ -233,9 +235,10 @@ print(f"best designed agent : {best_new['design'].name:30s} train {best_new['sco
 print("\nwinning design:\n", best_new["design"].model_dump_json(indent=2))
 
 # %% [markdown]
-# ## 6. Question 2: are the agents different enough to combine?
-# Each agent's row of right/wrong answers is its "embedding". Cosine similarity near 1 means two agents solve the same
-# questions. **Coverage** is the share of questions that at least one agent solves: the ceiling for a perfect router.
+# ## 6. Question 2: are the agents diverse enough to combine?
+# Each agent's vector of correct and incorrect answers serves as its "embedding". Cosine similarity near 1 indicates that
+# two agents solve the same questions. **Coverage** is the fraction of questions solved by at least one agent: the upper
+# bound for a perfect router.
 
 # %%
 def cosine(u, v):
@@ -251,9 +254,9 @@ for a in ARCHIVE:
 print(f"mean pairwise similarity {sum(pairs) / max(len(pairs), 1):.2f}   coverage {coverage:.0%}   best single agent {max(a['score'] for a in ARCHIVE):.0%}")
 
 # %% [markdown]
-# ## 7. Question 3: does the design cost ever pay off?
-# Cost in tokens (≈ characters / 4). **C0** = everything spent to find the new agent: meta-agent prompts plus
-# evaluating every designed agent on the training set. **Cj** = cost per query when deployed. After n queries:
+# ## 7. Question 3: is the design cost ever recovered?
+# Cost is measured in tokens (≈ characters / 4). **C0** = total expenditure to find the new agent: meta-agent prompts plus
+# evaluation of every designed agent on the training set. **Cj** = cost per query in deployment. After n queries:
 # cost per correct answer = (C0 + n·Cj) / (n·accuracy). The starting agent has C0 = 0. The break-even n solves
 # C0/(n·p_new) + C_new/p_new = C_init/p_init.
 
@@ -269,9 +272,10 @@ print(f"per query: starting agent {c_init:,.0f} tokens at {p_init:.0%}; designed
 print("break-even after", "never (the designed agent is not cheaper per correct answer)" if math.isinf(breakeven) else f"{breakeven:,.0f} queries")
 
 # %% [markdown]
-# **What to notice.** On a handful of tasks, a lucky design can look great on train and slip on test: that's the
-# paper's warning about noisy meta-evaluation, and why they averaged 3 runs. Two-call designs often win on accuracy but
-# double the per-query cost, so the break-even point can be "never". Before you build a meta-agent, do this arithmetic.
+# **Expected observation.** With few tasks, a design that scores well on training by chance can degrade on test. This
+# is the noisy meta-evaluation the paper warns about, and the reason it averaged 3 runs. Two-call designs often achieve
+# higher accuracy but double the per-query cost, so the break-even point may never be reached. This calculation should
+# precede any decision to build a meta-agent.
 
 # %%
 check("archive holds the 3 starting agents plus designed ones", len(ARCHIVE) >= 3 + 1)
@@ -279,15 +283,15 @@ check("the best designed agent is no worse than the best starting agent minus on
 check("the best starting agent solves at least 2 of 6 training tasks", best_init["score"] >= 2 / 6)
 
 # %% [markdown]
-# ## Your turn
+# ## Exercises
 # 1. **Parallel vs. evolutionary.** Set `RUN_LONG = True` and run `meta_search` with `phi="parallel"`. The paper found
-#    parallel about as good as evolutionary and more diverse. What do you see? (Three iterations is very noisy.)
-# 2. **A router from the archive.** Each task has a kind. For each kind, pick the agent that did best on that kind in
-#    training. What is this router's training score, compared with the best single agent and with coverage? (No new calls.)
-# 3. **Your own prices.** Redo the break-even with real numbers: a designer token costs 10× a runner token. Does that change the answer?
+#    parallel context about as effective as evolutionary context and more diverse. Compare this with the result here. (Three iterations give very noisy estimates.)
+# 2. **A router built from the archive.** Each task has a kind. For each kind, select the agent with the best training
+#    score on that kind. Report this router's training score relative to the best single agent and to coverage. (No new calls.)
+# 3. **Differentiated prices.** Recompute the break-even point with realistic prices: a designer token costs 10× a runner token. Determine whether this changes the conclusion.
 
 # %% [markdown]
-# ## Solutions
+# ## Reference solutions
 
 # %%
 # 1. Parallel context (RUN_LONG only, ~3 meta calls + up to 36 agent calls).

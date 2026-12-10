@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Robust verification · Agent Engineering School</title>
-<meta name="description" content="Compare verifiers that grade a final answer with those that check each step. Test whether combining several imperfect checks improves selection.">
+<meta name="description" content="Compares outcome and process verifiers, and tests whether combining several imperfect verifiers without labels improves answer selection.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: lab-manual — sticky module rail on the left, one long reading column, code and "check yourself" blocks inline */
+/* Layout: lab-manual; sticky module rail on the left, one long reading column, code and "check your understanding" blocks inline */
 :root{
   --bg:#f3f5f7; --paper:#ffffff; --ink:#17202a; --muted:#56626f; --line:#d9dee4;
   --accent:#0d6e6a; --accent-soft:#e1f0ef; --mark:#f6dc6b; --warn:#a4421d; --warn-soft:#fbeae2;
@@ -91,7 +91,7 @@ code{font-family:var(--f-mono);font-size:.9em;background:var(--accent-soft);padd
 .hljs-number{color:var(--c-num)}
 .hljs-title,.hljs-title.function_,.hljs-title.class_{color:var(--c-fn)}
 .hljs-attr,.hljs-params,.hljs-meta{color:#c9d6e2}
-/* check yourself */
+/* check your understanding */
 .check{margin:22px 0 10px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 18px 10px;max-width:74ch}
 .check h4{font:600 12px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:12px 0 4px}
 details{border-top:1px solid var(--line);padding:8px 0}
@@ -214,16 +214,16 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <body data-total="34">
 <div class="wrap"><nav class="rail" aria-label="Modules">
   <p class="brand"><a href="../school/index.html" style="color:inherit;text-decoration:none">Agent Engineering School</a></p><p style="margin:-4px 0 10px;font-size:13px"><a href="../index.html" style="text-decoration:none">← The Local AI Lab</a></p>
-  <p class="brand-sub">From Stanford CS329Z, for the Local AI Lab team</p>
+  <p class="brand-sub">Based on Stanford CS329Z, for the Local AI Lab team</p>
   <div class="progress" id="progLabel"></div>
   <div class="bar"><i id="progBar"></i></div>
   <ol class="list" id="toc">
-    <li class="part">Basics</li>
-    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Start here</a></li>
+    <li class="part">Foundations</li>
+    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Introduction and setup</a></li>
     <li><a href="m1.html" data-mod-link="m1"><span class="n">01</span>What an agent is</a></li>
     <li><a href="m2.html" data-mod-link="m2"><span class="n">02</span>LLMs for builders</a></li>
     <li><a href="m3.html" data-mod-link="m3"><span class="n">03</span>Context engineering</a></li>
-    <li class="part">Building blocks</li>
+    <li class="part">Components</li>
     <li><a href="m4.html" data-mod-link="m4"><span class="n">04</span>Retrieval (RAG)</a></li>
     <li><a href="m5.html" data-mod-link="m5"><span class="n">05</span>Tools</a></li>
     <li><a href="m6.html" data-mod-link="m6"><span class="n">06</span>Design patterns</a></li>
@@ -236,7 +236,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="m12.html" data-mod-link="m12"><span class="n">12</span>Data and flywheels</a></li>
     <li><a href="m13.html" data-mod-link="m13"><span class="n">13</span>Safety</a></li>
     <li><a href="m14.html" data-mod-link="m14"><span class="n">14</span>Long-running agents</a></li>
-    <li class="part">Put it together</li>
+    <li class="part">Integration</li>
     <li><a href="m15.html" data-mod-link="m15"><span class="n">15</span>Capstone: contract review</a></li>
     <li class="part">Projects</li>
     <li><a href="p1.html" data-mod-link="p1"><span class="n">P1</span>Build your own harness</a></li>
@@ -262,23 +262,23 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="ap5.html" data-mod-link="ap5"><span class="n">AP5</span>ARCHON Augmented</a></li>
     <li><a href="glossary.html" data-mod-link="glossary"><span class="n">··</span>Glossary</a></li>
   </ol>
-</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Part 2 · A02</span></div><section class="mod" id="a02" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Part 2 · A02</div><h2>Robust verification</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a02_verification.ipynb">Open in Colab</a><button class="done-btn" data-done="a02" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>22 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">Compare verifiers that grade a final answer with those that check each step. Test whether combining several imperfect checks improves selection.</p><article class="lesson"><p class="deck-src">Based on CS329A · Robust verification · <a href="https://arxiv.org/abs/2506.18203" target="_blank" rel="noopener">main paper</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (58 slides)</b><ol><li><a href="#sec-1">Why this lecture exists</a> <span>4 slides</span></li><li><a href="#sec-2">Training Verifiers to Solve Math Word Problems (Cobbe et al. 2021)</a> <span>9 slides</span></li><li><a href="#sec-3">Let&#x27;s Verify Step by Step (Lightman et al. 2023)</a> <span>11 slides</span></li><li><a href="#sec-4">Math-Shepherd (Wang et al. 2023)</a> <span>13 slides</span></li><li><a href="#sec-5">Weaver: combining weak verifiers (Saad-Falcon et al. 2025)</a> <span>12 slides</span></li><li><a href="#sec-6">The notebook in code</a> <span>3 slides</span></li><li><a href="#sec-7">How this applies to us</a> <span>4 slides</span></li><li><a href="#sec-8">Wrap-up</a> <span>1 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/58</span></div><ul>
-<li>Build and evaluate a verifier, compare step labels with final-answer labels, and measure what each additional check contributes.</li>
-</ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>Why this lecture exists</div><div class="slide"><div class="slide-top"><h3>Why verification?</h3><span class="slide-no">2/58</span></div><ul>
-<li>a01: coverage grew fast with more tries, but majority vote kept only part of the gain.</li>
-<li>Verifier: anything that scores a candidate answer.<ul>
+</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Part 2 · A02</span></div><section class="mod" id="a02" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Part 2 · A02</div><h2>Robust verification</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a02_verification.ipynb">Open in Colab</a><button class="done-btn" data-done="a02" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>22 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">Compares outcome and process verifiers, and tests whether combining several imperfect verifiers without labels improves answer selection.</p><article class="lesson"><p class="deck-src">Based on CS329A · Robust verification · <a href="https://arxiv.org/abs/2506.18203" target="_blank" rel="noopener">main paper</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (58 slides)</b><ol><li><a href="#sec-1">Why this lecture exists</a> <span>4 slides</span></li><li><a href="#sec-2">Training Verifiers to Solve Math Word Problems (Cobbe et al. 2021)</a> <span>9 slides</span></li><li><a href="#sec-3">Let&#x27;s Verify Step by Step (Lightman et al. 2023)</a> <span>11 slides</span></li><li><a href="#sec-4">Math-Shepherd (Wang et al. 2023)</a> <span>13 slides</span></li><li><a href="#sec-5">Weaver: combining weak verifiers (Saad-Falcon et al. 2025)</a> <span>12 slides</span></li><li><a href="#sec-6">The notebook in code</a> <span>3 slides</span></li><li><a href="#sec-7">How this applies to us</a> <span>4 slides</span></li><li><a href="#sec-8">Wrap-up</a> <span>1 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/58</span></div><ul>
+<li>Build and evaluate a verifier, compare step-level labels with final-answer labels, and measure the contribution of each additional check.</li>
+</ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>Why this lecture exists</div><div class="slide"><div class="slide-top"><h3>Motivation: verification</h3><span class="slide-no">2/58</span></div><ul>
+<li>a01: coverage grew rapidly with more attempts, but majority vote retained only part of the gain.</li>
+<li>Verifier: any function that scores a candidate answer.<ul>
 <li>Exact checker, unit tests, a trained model, an LLM judge, a rule</li>
 </ul>
 </li>
-<li>Generation-verification gap: coverage minus what your verifier actually picks.</li>
-<li>No verifier → more tries mostly add cost.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Scoring a verifier</h3><span class="slide-no">3/58</span></div><ul>
-<li>A verifier accepts or rejects each candidate. Score it like a classifier.</li>
-<li>Precision: of the accepted candidates, how many were right.</li>
-<li>Recall: of the right candidates, how many it accepted.</li>
-<li>Oracle: compares with the true answer. Perfect, but rare in business work.</li>
-<li>To pick one answer, precision matters more than recall.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Outcome vs process verifiers</h3><span class="slide-no">4/58</span></div><div class="tbl"><table>
+<li>Generation-verification gap: coverage minus the accuracy of the answers the verifier selects.</li>
+<li>Without a verifier, additional attempts mainly add cost.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Evaluating a verifier</h3><span class="slide-no">3/58</span></div><ul>
+<li>A verifier accepts or rejects each candidate and is evaluated as a binary classifier.</li>
+<li>Precision: fraction of accepted candidates that are correct.</li>
+<li>Recall: fraction of correct candidates that are accepted.</li>
+<li>Oracle: comparison with the ground-truth answer. Exact, but rarely available in business tasks.</li>
+<li>For selecting a single answer, precision matters more than recall.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Outcome versus process verifiers</h3><span class="slide-no">4/58</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Outcome reward model (ORM)</th>
@@ -295,53 +295,53 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>Solution score = product (or minimum) of step scores</td>
 </tr>
 <tr>
-<td>Says "wrong"</td>
-<td>Says where it went wrong</td>
+<td>Signals "wrong"</td>
+<td>Locates the erroneous step</td>
 </tr>
 </tbody>
-</table></div></div><div class="slide"><div class="slide-top"><h3>Four papers, one story</h3><span class="slide-no">5/58</span></div><div class="tbl"><table>
+</table></div></div><div class="slide"><div class="slide-top"><h3>Four papers, one argument</h3><span class="slide-no">5/58</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Paper</th>
-<th>What it adds</th>
+<th>Contribution</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Training Verifiers (Cobbe et al. 2021)</td>
-<td>GSM8K; a trained outcome verifier + best-of-100</td>
+<td>GSM8K; a trained outcome verifier with best-of-100 selection</td>
 </tr>
 <tr>
 <td>Let's Verify Step by Step (Lightman et al. 2023)</td>
-<td>Human step labels (PRM800K); PRM beats ORM</td>
+<td>Human step labels (PRM800K); PRM outperforms ORM</td>
 </tr>
 <tr>
 <td>Math-Shepherd (Wang et al. 2023)</td>
-<td>Step labels from rollouts, no people; PRM for reranking and RL</td>
+<td>Step labels from rollouts, without human annotation; PRM for reranking and RL</td>
 </tr>
 <tr>
 <td>Weaver (Saad-Falcon et al. 2025)</td>
-<td>Combine many weak verifiers without labels; distill to a small model</td>
+<td>Label-free combination of many weak verifiers; distillation into a small model</td>
 </tr>
 </tbody>
-</table></div></div><div class="deck-sec" id="sec-2"><span>Part 2</span>Training Verifiers to Solve Math Word Problems (Cobbe et al. 2021)</div><div class="slide"><div class="slide-top"><h3>The problem</h3><span class="slide-no">6/58</span></div><ul>
-<li>Large models still fail at multi-step math. One mistake ruins the solution.</li>
-<li>Autoregressive models (write one token at a time) can't go back and fix errors.</li>
-<li>Scaling alone looks too expensive:<ul>
+</table></div></div><div class="deck-sec" id="sec-2"><span>Part 2</span>Training Verifiers to Solve Math Word Problems (Cobbe et al. 2021)</div><div class="slide"><div class="slide-top"><h3>Problem</h3><span class="slide-no">6/58</span></div><ul>
+<li>Large models still fail at multi-step mathematics, and a single error invalidates the solution.</li>
+<li>Autoregressive models (which generate one token at a time) cannot revise earlier errors.</li>
+<li>Scaling alone appears too expensive:<ul>
 <li>Log-linear extrapolation: about 10^16 parameters to reach 80% on GSM8K with fine-tuning.</li>
-<li>175B model would need at least two more orders of magnitude of data.</li>
+<li>A 175B model would need at least two more orders of magnitude of data.</li>
 </ul>
 </li>
-<li>Idea: train a verifier to judge solutions, then pick the best of many samples.</li>
+<li>Proposal: train a verifier to judge solutions, then select the best of many samples.</li>
 <li>Verification is often easier than generation.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The GSM8K dataset</h3><span class="slide-no">7/58</span></div><ul>
-<li>8.5K grade-school math word problems written by people: 7.5K train, 1K test.</li>
-<li>2 to 8 steps each; only + − × ÷.</li>
+<li>8.5K grade-school math word problems written by human authors: 7.5K train, 1K test.</li>
+<li>2 to 8 steps each, using only + − × ÷.</li>
 <li>Design principles:<ul>
-<li>High quality: under 2 percent of problems have breaking errors (estimated).</li>
+<li>High quality: under 2 percent of problems contain breaking errors (estimated).</li>
 <li>High diversity: no shared templates.</li>
-<li>Moderate difficulty: hard for big models, not hopeless.</li>
-<li>Natural-language solutions, not just equations.</li>
+<li>Moderate difficulty: challenging for large models, but tractable.</li>
+<li>Natural-language solutions rather than equations alone.</li>
 </ul>
 </li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Two methods compared (Section 4)</h3><span class="slide-no">8/58</span></div><div class="tbl"><table>
@@ -354,7 +354,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <tbody>
 <tr>
 <td>Train the model on solutions</td>
-<td>Also train a separate verifier</td>
+<td>Additionally train a separate verifier</td>
 </tr>
 <tr>
 <td>Test: one sample at T = 0</td>
@@ -362,23 +362,23 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 <tr>
 <td>Check that one answer</td>
-<td>Verifier scores each; return the top one</td>
+<td>The verifier scores each sample; the top-ranked one is returned</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
 <li>Models: GPT-3 family, mostly 6B and 175B.</li>
-<li>Calculator: training data has calculation annotations; at test time a calculator overrides the model's arithmetic.</li>
+<li>Calculator: the training data contains calculation annotations, and at test time a calculator overrides the model's arithmetic.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Fine-tuning and coverage (Figure 3)</h3><span class="slide-no">9/58</span></div><ul>
-<li>test@N: share of problems solved at least once in N guesses (T = 0 for test@1, T = 0.7 for test@100).</li>
-<li>test@1 keeps improving with more epochs.</li>
-<li>test@100 peaks in the first few epochs, then drops sharply.<ul>
-<li>The model gets overconfident, so its samples stop covering different solutions.</li>
+<li>test@N: fraction of problems solved at least once in N guesses (T = 0 for test@1, T = 0.7 for test@100).</li>
+<li>test@1 continues to improve with more epochs.</li>
+<li>test@100 peaks in the first few epochs and then drops sharply.<ul>
+<li>The model becomes overconfident, and its samples cease to cover diverse solutions.</li>
 </ul>
 </li>
-<li>So the generator for verifier data is trained only 2 epochs.</li>
-<li>Writing out steps matters: answer-only 6B model drops from 20.6% to 5.2%.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>How the verifier is trained (Figure 4)</h3><span class="slide-no">10/58</span></div><ul>
+<li>The generator used for verifier data is therefore trained for only 2 epochs.</li>
+<li>Intermediate steps matter: an answer-only 6B model drops from 20.6% to 5.2%.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Verifier training (Figure 4)</h3><span class="slide-no">10/58</span></div><ul>
 <li>
 <ol>
 <li>Fine-tune a generator for 2 epochs.</li>
@@ -386,26 +386,26 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </li>
 <li>
 <ol>
-<li>Sample 100 solutions per training problem; label each right or wrong by its final answer.</li>
+<li>Sample 100 solutions per training problem; label each correct or incorrect by its final answer.</li>
 </ol>
 </li>
 <li>
 <ol>
-<li>Train a verifier for 1 epoch on these.</li>
+<li>Train a verifier for 1 epoch on these samples.</li>
 </ol>
 </li>
-<li>Verifier output: probability the solution is correct.</li>
-<li>Extra objective: the verifier also does language modeling (predict the next token).</li>
-<li>Weakness: right answer with wrong reasoning gets labeled "correct" (false positives).</li>
+<li>Verifier output: probability that the solution is correct.</li>
+<li>Auxiliary objective: the verifier is also trained on language modeling (next-token prediction).</li>
+<li>Weakness: a correct answer with flawed reasoning is labeled "correct" (false positives).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Results (Figure 5)</h3><span class="slide-no">11/58</span></div><ul>
-<li>Small training sets: verification does not help. It overfits to the right answer.</li>
-<li>Enough data: a strong boost over fine-tuning.</li>
-<li>Full dataset: 6B verification slightly beats a fine-tuned 175B model.<ul>
-<li>About the same as a 30x larger model.</li>
+<li>Small training sets: verification does not help, because the verifier overfits to the correct answers.</li>
+<li>Sufficient data: a substantial improvement over fine-tuning.</li>
+<li>Full dataset: 6B verification slightly outperforms a fine-tuned 175B model.<ul>
+<li>Comparable to a 30x larger model.</li>
 </ul>
 </li>
-<li>175B verifiers "take off" earlier: need fewer problems to pass the baseline.</li>
-<li>Verification scales better with more data than fine-tuning does.</li>
+<li>175B verifiers "take off" earlier, requiring fewer problems to surpass the baseline.</li>
+<li>Verification scales better with data than fine-tuning does.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Verifier ablations (Figure 6)</h3><span class="slide-no">12/58</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -416,7 +416,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <tbody>
 <tr>
 <td>Token-level vs solution-level</td>
-<td>Token-level (a score after every token) trains slower but wins and overfits less</td>
+<td>Token-level (a score after every token) trains more slowly but performs better and overfits less</td>
 </tr>
 <tr>
 <td>Verification only vs + language modeling</td>
@@ -424,65 +424,65 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 <tr>
 <td>Bigger generator vs bigger verifier</td>
-<td>Large generator + small verifier beats small generator + large verifier</td>
+<td>Large generator + small verifier outperforms small generator + large verifier</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>Token-level verifier: like a value function, judging the reasoning all the way through.</li>
-<li>A small verifier works well, so it may use coarse heuristics, not full checking.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>When more samples hurt selection (Figure 7)</h3><span class="slide-no">13/58</span></div><ul>
-<li>6B verifier: accuracy rises up to 400 completions per problem, then falls.<ul>
-<li>Search starts finding wrong answers that fool the verifier.</li>
+<li>Token-level verifier: analogous to a value function, judging the reasoning at every position.</li>
+<li>A small verifier performs well, which suggests that it may rely on coarse heuristics rather than full checking.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>When additional samples hurt selection (Figure 7)</h3><span class="slide-no">13/58</span></div><ul>
+<li>6B verifier: accuracy rises up to 400 completions per problem and then falls.<ul>
+<li>Search begins to find incorrect answers that deceive the verifier.</li>
 </ul>
 </li>
-<li>Default: 100 completions, most of the gain at modest cost.</li>
-<li>Vote among the top-ranked samples instead of taking only the top one:<ul>
-<li>100 samples: let the top 3–5 vote.</li>
-<li>3200 samples: let about the top 30 vote.</li>
+<li>Default: 100 completions, which captures most of the gain at modest cost.</li>
+<li>Voting among the top-ranked samples instead of taking only the top one:<ul>
+<li>100 samples: the top 3–5 vote.</li>
+<li>3200 samples: approximately the top 30 vote.</li>
 </ul>
 </li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Regularization (Section 5.2)</h3><span class="slide-no">14/58</span></div><ul>
 <li>Residual dropout: randomly zero 20% of each layer's residual path during training.</li>
-<li>Helps fine-tuning and verification a lot.</li>
-<li>Solution-level verifiers with dropout reach about the level of token-level verifiers.</li>
-<li>Token-level verifiers gain only slightly; they already overfit less.</li>
-<li>GPT-3 was not pretrained with dropout, so they pretrained a bit more with it first.</li>
-</ul></div><div class="deck-sec" id="sec-3"><span>Part 3</span>Let&#x27;s Verify Step by Step (Lightman et al. 2023)</div><div class="slide"><div class="slide-top"><h3>The problem</h3><span class="slide-no">15/58</span></div><ul>
-<li>Even the best models make logical mistakes; one error derails a long solution.</li>
+<li>Substantially improves both fine-tuning and verification.</li>
+<li>Solution-level verifiers with dropout approximately match token-level verifiers.</li>
+<li>Token-level verifiers gain only slightly, since they already overfit less.</li>
+<li>GPT-3 was not pretrained with dropout, so the authors first continued pretraining with it briefly.</li>
+</ul></div><div class="deck-sec" id="sec-3"><span>Part 3</span>Let&#x27;s Verify Step by Step (Lightman et al. 2023)</div><div class="slide"><div class="slide-top"><h3>Problem</h3><span class="slide-no">15/58</span></div><ul>
+<li>Even the strongest models make logical errors, and a single error derails a long solution.</li>
 <li>Outcome supervision: feedback on the final result only.</li>
 <li>Process supervision: feedback on every step.</li>
-<li>Earlier work (Uesato et al. 2022) found both similar on grade-school math.</li>
-<li>This paper: a stronger base model (GPT-4), far more human feedback, harder data (MATH).</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Why process supervision appeals</h3><span class="slide-no">16/58</span></div><ul>
-<li>More precise: it says exactly where the error is.</li>
-<li>Easier for people to read and check.</li>
-<li>Rewards a human-endorsed chain of thought, not just the answer.</li>
-<li>ORM-trained models often reach right answers with wrong reasoning.</li>
+<li>Earlier work (Uesato et al. 2022) found both comparable on grade-school math.</li>
+<li>This paper: a stronger base model (GPT-4), substantially more human feedback, harder data (MATH).</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Motivation for process supervision</h3><span class="slide-no">16/58</span></div><ul>
+<li>More precise: it identifies the exact location of the error.</li>
+<li>Easier for humans to interpret and verify.</li>
+<li>Rewards a human-endorsed chain of thought rather than only the answer.</li>
+<li>Models trained with an ORM often reach correct answers through incorrect reasoning.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Setup (Section 2)</h3><span class="slide-no">17/58</span></div><ul>
 <li>Large scale: all models fine-tuned from base GPT-4 (no RLHF).</li>
 <li>Small scale: similar models with roughly 200 times less pretraining compute.</li>
-<li>All models also trained on MathMix: about 1.5B math-related tokens.</li>
-<li>Generator: taught to write one step per line, so steps are easy to split.</li>
-<li>No RL on the generator. Reward models are judged by best-of-N search only.</li>
+<li>All models were additionally trained on MathMix: about 1.5B math-related tokens.</li>
+<li>Generator: trained to write one step per line so that steps are easy to segment.</li>
+<li>No RL on the generator. Reward models are evaluated by best-of-N search only.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Collecting step labels (Section 2.4)</h3><span class="slide-no">18/58</span></div><ul>
-<li>People label each step of GPT-4's solutions:<ul>
+<li>Human labelers rate each step of GPT-4's solutions:<ul>
 <li>Positive: correct and reasonable</li>
 <li>Negative: incorrect or unreasonable</li>
-<li>Neutral: ambiguous, e.g. subtly misleading</li>
+<li>Neutral: ambiguous, e.g., subtly misleading</li>
 </ul>
 </li>
 <li>PRM800K: 800K step labels across 75K solutions to 12K problems.</li>
-<li>4.5K MATH test problems went into training, so tests use the other 500.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Show people the convincing wrong answers</h3><span class="slide-no">19/58</span></div><ul>
-<li>Showing obviously wrong solutions wastes labels.</li>
-<li>Instead surface "convincing wrong-answer" solutions:<ul>
+<li>4.5K MATH test problems were included in training, so evaluation uses the remaining 500.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Labeling convincing wrong-answer solutions</h3><span class="slide-no">19/58</span></div><ul>
+<li>Labeling obviously wrong solutions wastes annotation effort.</li>
+<li>Instead, "convincing wrong-answer" solutions are surfaced:<ul>
 <li>Convincing: rated highly by the current best PRM</li>
-<li>Wrong-answer: final answer is wrong</li>
+<li>Wrong-answer: the final answer is incorrect</li>
 </ul>
 </li>
-<li>The PRM must be wrong about at least one step, so each label teaches something.</li>
-<li>Retrain the PRM on the latest data several times during collection.</li>
+<li>The PRM must then be wrong about at least one step, so each label is informative.</li>
+<li>The PRM is retrained on the latest data several times during collection.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Training ORM and PRM (Sections 2.5–2.6)</h3><span class="slide-no">20/58</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -501,17 +501,17 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 <tr>
 <td>100 samples per problem; no overlap with PRM800K</td>
-<td>Supervised only up to the first wrong step</td>
+<td>Supervised only up to the first incorrect step</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>PRM solution score = probability every step is correct = product of step probabilities.</li>
-<li>Labels stop at the first mistake, so ORM and PRM get about the same information on correct solutions.</li>
+<li>PRM solution score: probability that every step is correct, i.e., the product of step probabilities.</li>
+<li>Because labels stop at the first error, the ORM and PRM receive approximately the same information on correct solutions.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Large-scale results (Figure 3)</h3><span class="slide-no">21/58</span></div><div class="tbl"><table>
 <thead>
 <tr>
-<th>Picker (best of 1,860, MATH subset)</th>
+<th>Selection method (best of 1,860, MATH subset)</th>
 <th>Accuracy</th>
 </tr>
 </thead>
@@ -532,26 +532,26 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div>
 <ul>
 <li>The process reward model selected correct answers more often at every sample count tested. The gap widened as the candidate pool grew.</li>
-<li>ORM only slightly beats majority vote.</li>
-<li>RM-weighted voting (PRM + majority) did not noticeably help.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>A fair comparison at small scale (Section 4.1)</h3><span class="slide-no">22/58</span></div><ul>
-<li>Problem: large-scale ORM and PRM had different training sets.</li>
-<li>Fix: use the big PRM (PRM_large) as a cheap stand-in labeler for small models.</li>
-<li>Same data, three kinds of labels:<ul>
+<li>The ORM only slightly outperforms majority vote.</li>
+<li>RM-weighted voting (PRM + majority) yielded no noticeable improvement.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Controlled comparison at small scale (Section 4.1)</h3><span class="slide-no">22/58</span></div><ul>
+<li>Problem: the large-scale ORM and PRM were trained on different datasets.</li>
+<li>Remedy: the large PRM (PRM_large) serves as an inexpensive substitute labeler for small models.</li>
+<li>Same data, three label types:<ul>
 <li>Process labels from PRM_large</li>
 <li>Outcome labels from PRM_large</li>
 <li>Outcome labels from final-answer checking</li>
 </ul>
 </li>
-<li>Figure 4a (best-of-500): process supervision wins at every data size.</li>
-<li>Figure 4b: PRM_large outcome labels beat final-answer labels; they catch right answers with wrong reasoning.</li>
+<li>Figure 4a (best-of-500): process supervision performs best at every data size.</li>
+<li>Figure 4b: PRM_large outcome labels outperform final-answer labels, because they detect correct answers reached through incorrect reasoning.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Active learning (Section 4.2)</h3><span class="slide-no">23/58</span></div><ul>
-<li>PRM_selector: a small PRM trained on one sample per problem; scores 1000 samples per problem.</li>
-<li>Choose N per problem: 80% most convincing wrong-answer, 20% most convincing of the rest.</li>
+<li>PRM_selector: a small PRM trained on one sample per problem, which scores 1000 samples per problem.</li>
+<li>N samples are chosen per problem: 80% most convincing wrong-answer, 20% most convincing of the remainder.</li>
 <li>Result: about 2.6x more data-efficient than uniform labeling (from line-of-best-fit slopes).</li>
-<li>At 200 samples per problem it slightly underperforms the trend (200 is a big share of the 1000 pool).</li>
-<li>Retraining the selector during collection was unstable; no gain.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Out-of-distribution tests (Table 1)</h3><span class="slide-no">24/58</span></div><div class="tbl"><table>
+<li>At 200 samples per problem it slightly underperforms the trend (200 is a large share of the 1000-sample pool).</li>
+<li>Retraining the selector during collection was unstable and yielded no gain.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Out-of-distribution evaluation (Table 1)</h3><span class="slide-no">24/58</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Exam</th>
@@ -600,39 +600,39 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Best-of-100 on recent exams released after pretraining data was collected.</li>
-<li>(The text says 224 questions; the table sums to 234.)</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Why it works, and what it costs (Section 6)</h3><span class="slide-no">25/58</span></div><ul>
-<li>Credit assignment: an ORM must figure out where a wrong solution failed. Hard when most solutions have some error.</li>
-<li>A PRM is told how many steps were fine and which step broke.</li>
-<li>Negative alignment tax: the safer method (rewarding good reasoning) also performs better.</li>
-<li>Limits: possible MATH test contamination (they argue it affects all methods alike); math only.</li>
-</ul></div><div class="deck-sec" id="sec-4"><span>Part 4</span>Math-Shepherd (Wang et al. 2023)</div><div class="slide"><div class="slide-top"><h3>The problem</h3><span class="slide-no">26/58</span></div><ul>
-<li>PRMs beat ORMs (Lightman et al.), but human step labels are expensive.</li>
-<li>Labeling complex math steps needs skilled annotators.</li>
-<li>Goal: build PRM training data automatically.</li>
-<li>Use it two ways:<ul>
-<li>Verification: rerank many candidate answers</li>
-<li>Reinforcement learning: step-by-step PPO (Proximal Policy Optimization, a standard RL method)</li>
+<li>Best-of-100 on recent exams released after the pretraining data was collected.</li>
+<li>(The text reports 224 questions; the table sums to 234.)</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Explanation and costs (Section 6)</h3><span class="slide-no">25/58</span></div><ul>
+<li>Credit assignment: an ORM must infer where a wrong solution failed, which is difficult when most solutions contain some error.</li>
+<li>A PRM is told how many steps were correct and which step failed.</li>
+<li>Negative alignment tax: the safer method (rewarding sound reasoning) also performs better.</li>
+<li>Limitations: possible MATH test contamination (the authors argue it affects all methods equally); mathematics only.</li>
+</ul></div><div class="deck-sec" id="sec-4"><span>Part 4</span>Math-Shepherd (Wang et al. 2023)</div><div class="slide"><div class="slide-top"><h3>Problem</h3><span class="slide-no">26/58</span></div><ul>
+<li>PRMs outperform ORMs (Lightman et al.), but human step labels are expensive.</li>
+<li>Labeling complex mathematical steps requires skilled annotators.</li>
+<li>Goal: construct PRM training data automatically.</li>
+<li>Two uses:<ul>
+<li>Verification: reranking many candidate answers</li>
+<li>Reinforcement learning: step-by-step PPO (Proximal Policy Optimization, a standard RL algorithm)</li>
 </ul>
 </li>
 </ul></div><div class="slide"><div class="slide-top"><h3>ORM and PRM losses (Equations 1–2)</h3><span class="slide-no">27/58</span></div><ul>
 <li>ORM loss = y_s · log r_s + (1 − y_s) · log(1 − r_s)<ul>
-<li>y_s: 1 if the solution's answer is right, else 0</li>
+<li>y_s: 1 if the solution's answer is correct, else 0</li>
 <li>r_s: the ORM's score (0 to 1)</li>
-<li>Standard cross-entropy: push r_s toward y_s</li>
+<li>Standard cross-entropy, which pushes r_s toward y_s</li>
 </ul>
 </li>
-<li>PRM loss = the same, summed over steps i = 1..K, with step labels y_si and step scores r_si.</li>
-<li>Binary step labels worked about as well as Lightman's good/neutral/bad.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Label a step by finishing it (Section 3.3)</h3><span class="slide-no">28/58</span></div><ul>
-<li>Quality of a step: its potential to reach the correct answer.</li>
-<li>Completer: a model that finishes the solution from step i, N times.</li>
-<li>Check each finished answer against the golden answer.</li>
-<li>Hard estimate (HE): 1 if any finish is right, else 0.</li>
-<li>Soft estimate (SE): share of finishes that are right.</li>
+<li>PRM loss = the same expression, summed over steps i = 1..K, with step labels y_si and step scores r_si.</li>
+<li>Binary step labels performed about as well as Lightman's good/neutral/bad labels.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Labeling a step by completion (Section 3.3)</h3><span class="slide-no">28/58</span></div><ul>
+<li>Step quality: the step's potential to lead to the correct answer.</li>
+<li>Completer: a model that completes the solution from step i, N times.</li>
+<li>Each completed answer is compared with the golden answer.</li>
+<li>Hard estimate (HE): 1 if any completion is correct, else 0.</li>
+<li>Soft estimate (SE): fraction of completions that are correct.</li>
 <li>Inspired by Monte Carlo tree search.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>A worked example (Figure 2)</h3><span class="slide-no">29/58</span></div><div class="tbl"><table>
+</ul></div><div class="slide"><div class="slide-top"><h3>Worked example (Figure 2)</h3><span class="slide-no">29/58</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Outcome label</th>
@@ -642,7 +642,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <tbody>
 <tr>
 <td>Whole solution answers 20; golden answer 24</td>
-<td>Finish from step 1 three times: 24, 24, 20</td>
+<td>Three completions from step 1: 24, 24, 20</td>
 </tr>
 <tr>
 <td>y = 0 for the whole solution</td>
@@ -651,22 +651,22 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>The outcome label blames every step. The process label sees step 1 was on track.</li>
+<li>The outcome label assigns blame to every step. The process label recognizes that step 1 was on track.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Ranking and RL (Sections 3.4–3.5)</h3><span class="slide-no">30/58</span></div><ul>
 <li>Solution score = minimum step score (following Lightman et al.).</li>
-<li>Self-consistency + RM: group solutions by final answer, sum RM scores per group, pick the top group.<ul>
+<li>Self-consistency + RM: solutions are grouped by final answer, RM scores are summed per group, and the top group is selected.<ul>
 <li>answer = argmax over a of Σ_i 1{a_i = a} · RM(p, S_i) (Equation 5)</li>
 </ul>
 </li>
-<li>Step-by-step PPO: reward at the end of each step, not just at the end of the answer.</li>
+<li>Step-by-step PPO: reward at the end of each step rather than only at the end of the answer.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Setup (Section 4)</h3><span class="slide-no">31/58</span></div><ul>
 <li>Generators and completer trained on MetaMATH.</li>
-<li>Data: 7B and 13B models sample 15 solutions per problem; duplicates removed.</li>
-<li>Completer: LLemma-7B, N = 8 finishes per step.</li>
+<li>Data: 7B and 13B models sample 15 solutions per problem; duplicates are removed.</li>
+<li>Completer: LLemma-7B, N = 8 completions per step.</li>
 <li>About 170k labeled solutions for GSM8K and 270k for MATH.</li>
 <li>PRM trained on hard labels (two special tokens: "has potential" / "no potential").</li>
 <li>Verification: 256 candidates per problem; MATH500 = Lightman's 500-problem test set.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>As a verifier (Table 1)</h3><span class="slide-no">32/58</span></div><div class="tbl"><table>
+</ul></div><div class="slide"><div class="slide-top"><h3>Math-Shepherd as a verifier (Table 1)</h3><span class="slide-no">32/58</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Generator</th>
@@ -715,9 +715,9 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>PRM's lead over ORM is bigger on MATH (more steps) than GSM8K.</li>
-<li>Adding self-consistency hurt on GSM8K, helped on MATH.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>As an RL reward (Table 2)</h3><span class="slide-no">33/58</span></div><div class="tbl"><table>
+<li>The PRM's advantage over the ORM is larger on MATH (more steps) than on GSM8K.</li>
+<li>Adding self-consistency hurt on GSM8K and helped on MATH.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Math-Shepherd as an RL reward (Table 2)</h3><span class="slide-no">33/58</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Model (greedy decoding)</th>
@@ -732,7 +732,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>28.6</td>
 </tr>
 <tr>
-<td>+ RFT (fine-tune on own correct samples)</td>
+<td>+ RFT (fine-tuning on the model's own correct samples)</td>
 <td>79.0</td>
 <td>29.9</td>
 </tr>
@@ -755,24 +755,24 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>Self-consistency + Math-Shepherd: 89.1 (GSM8K), 43.5 (MATH500).</li>
 </ul>
 </li>
-<li>RL and verification add up: on MATH, PPO beats the SFT model by 7.2% with self-consistency, vs 4.4% with greedy.</li>
-<li>After RL, reward-model-only verification fell below self-consistency.<ul>
-<li>The old reward model is too weak to judge the stronger policy.</li>
+<li>RL and verification are complementary: on MATH, PPO improves over the SFT model by 7.2% with self-consistency, versus 4.4% with greedy decoding.</li>
+<li>After RL, verification with the reward model alone fell below self-consistency.<ul>
+<li>The original reward model is too weak to judge the stronger policy.</li>
 </ul>
 </li>
-</ul></div><div class="slide"><div class="slide-top"><h3>What the analysis found (Section 5)</h3><span class="slide-no">35/58</span></div><ul>
-<li>More candidates (1 to 256): PRM's lead over ORM and majority vote grows (Figure 3).</li>
-<li>On MATH, their automatic labels beat human PRM800K.<ul>
-<li>Reasons: PRM800K is on GPT-4 outputs (distribution gap); their data is four times larger.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Analysis (Section 5)</h3><span class="slide-no">35/58</span></div><ul>
+<li>More candidates (1 to 256): the PRM's advantage over the ORM and majority vote grows (Figure 3).</li>
+<li>On MATH, the automatic labels outperform the human PRM800K labels.<ul>
+<li>Reasons: PRM800K is built on GPT-4 outputs (a distribution gap), and the automatic dataset is four times larger.</li>
 </ul>
 </li>
-<li>PRM is more data-efficient: about 4% better than ORM at 10k training solutions (Figure 6a).</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>How good are automatic labels?</h3><span class="slide-no">36/58</span></div><ul>
-<li>160 GSM8K steps labeled by hand for comparison.</li>
+<li>The PRM is more data-efficient: about 4% better than the ORM at 10k training solutions (Figure 6a).</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Quality of automatic labels</h3><span class="slide-no">36/58</span></div><ul>
+<li>160 GSM8K steps were labeled manually for comparison.</li>
 <li>LLaMA2-70B completer, hard labels: 86% accurate at N = 4.</li>
-<li>Larger N lowered hard-label accuracy: more chances for a lucky right answer (false positives).</li>
-<li>Soft labels get closer to human labels as N grows.</li>
-<li>Bigger completers and better completer training data give better labels.</li>
+<li>Larger N reduced hard-label accuracy, because it gives more opportunities for a fortuitously correct answer (false positives).</li>
+<li>Soft labels approach human labels as N grows.</li>
+<li>Larger completers and better completer training data yield better labels.</li>
 </ul>
 <div class="tbl"><table>
 <thead>
@@ -804,48 +804,48 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>2.05</td>
 </tr>
 </tbody>
-</table></div></div><div class="slide"><div class="slide-top"><h3>Model size and new data</h3><span class="slide-no">37/58</span></div><ul>
-<li>Bigger reward models are more robust: 70B gains with more candidates; 7B declines.</li>
-<li>Large reward model on a small generator: big gain.</li>
+</table></div></div><div class="slide"><div class="slide-top"><h3>Model size and out-of-distribution data</h3><span class="slide-no">37/58</span></div><ul>
+<li>Larger reward models are more robust: the 70B model improves with more candidates, whereas the 7B model declines.</li>
+<li>Large reward model on a small generator: substantial gain.</li>
 <li>Small reward model on a large generator: worse than self-consistency.</li>
 <li>Out of distribution: Hungarian national exam (33 questions, 100 points), LLemma-34B, 256 candidates.<ul>
-<li>PRM beats ORM by 9 points (Figure 6b).</li>
+<li>The PRM outperforms the ORM by 9 points (Figure 6b).</li>
 </ul>
 </li>
-<li>Case study (Table 5): ORM picked a wrong solution (score 0.84); the PRM scored its bad steps 0.53 and 0.38.</li>
+<li>Case study (Table 5): the ORM selected an incorrect solution (score 0.84); the PRM scored its flawed steps 0.53 and 0.38.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Limitations (Section 6)</h3><span class="slide-no">38/58</span></div><ul>
-<li>Completion is expensive: N finishes for every step. Still cheaper than people.</li>
-<li>Labels are noisy, like outcome labels.</li>
-<li>Gap between PRM800K and open-model outputs makes a clean human-vs-automatic comparison hard.</li>
+<li>Completion is expensive: N completions for every step, although still cheaper than human annotation.</li>
+<li>Labels are noisy, as outcome labels are.</li>
+<li>The gap between PRM800K and open-model outputs complicates a clean comparison of human and automatic labels.</li>
 <li>Suggestion: combine human and automatic step labels.</li>
-</ul></div><div class="deck-sec" id="sec-5"><span>Part 5</span>Weaver: combining weak verifiers (Saad-Falcon et al. 2025)</div><div class="slide"><div class="slide-top"><h3>The problem</h3><span class="slide-no">39/58</span></div><ul>
-<li>Strong verifiers are rare: people don't scale; Lean only fits formal proofs.</li>
-<li>LLM judges and reward models are general but weak: noisy, poorly calibrated, many false positives.</li>
+</ul></div><div class="deck-sec" id="sec-5"><span>Part 5</span>Weaver: combining weak verifiers (Saad-Falcon et al. 2025)</div><div class="slide"><div class="slide-top"><h3>Problem</h3><span class="slide-no">39/58</span></div><ul>
+<li>Strong verifiers are rare: human review does not scale, and Lean applies only to formal proofs.</li>
+<li>LLM judges and reward models are general but weak: noisy, poorly calibrated, with many false positives.</li>
 <li>Three challenges:<ul>
-<li>Naive averaging lets bad verifiers drag the score down.</li>
-<li>Learning weights needs labels, which are expensive.</li>
-<li>Verification is costly: 10× to 128× the compute per query to beat majority vote.</li>
+<li>Naive averaging allows poor verifiers to degrade the combined score.</li>
+<li>Learning weights requires labels, which are expensive.</li>
+<li>Verification is costly: 10× to 128× the compute per query to outperform majority vote.</li>
 </ul>
 </li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Definitions (Section 3)</h3><span class="slide-no">40/58</span></div><ul>
-<li>K: responses sampled per query.</li>
-<li>Pass@K: share of queries where at least one response is right. Ignores the picker.</li>
-<li>Success rate: share of queries where the picked response is right.</li>
+<li>K: number of responses sampled per query.</li>
+<li>Pass@K: fraction of queries for which at least one response is correct, independent of the selection method.</li>
+<li>Success rate: fraction of queries for which the selected response is correct.</li>
 <li>Generation-verification gap = Pass@K − success rate.</li>
-<li>D_dev: a small labeled set, 1% of the data (e.g. 5 to 10 queries), used only for global statistics.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Weighted beats naive (Section 4.1)</h3><span class="slide-no">41/58</span></div><ul>
+<li>D_dev: a small labeled set, 1% of the data (e.g., 5 to 10 queries), used only for global statistics.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Weighted versus naive ensembles (Section 4.1)</h3><span class="slide-no">41/58</span></div><ul>
 <li>Setup: Llama 3.3 70B Instruct generates; 33 reward models and LLM judges (7B–72B) verify.</li>
-<li>Individual verifiers differ a lot: success rates span up to 37.5%.</li>
+<li>Individual verifiers vary widely: success rates span up to 37.5%.</li>
 <li>Weighted ensembles with all labels: up to 11.2 points over naive averaging.<ul>
 <li>Figure 2: top-K verifiers +3.6%, supervised weights +7.8% on average.</li>
 </ul>
 </li>
-<li>But with only 1% labels, the supervised weights lose 20.1% accuracy on average.</li>
-<li>So: how to weight without many labels?</li>
+<li>With only 1% labels, however, supervised weights lose 20.1% accuracy on average.</li>
+<li>Open problem: weighting verifiers without many labels.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Weaver step 1: normalize and binarize</h3><span class="slide-no">42/58</span></div><ul>
-<li>Normalize: min-max scale each verifier to [0, 1]: s′ = (s − min) / (max − min).</li>
-<li>Binarize: turn each score into a yes/no vote, with a threshold set from the small dev set.<ul>
-<li>Judges already say yes/no; reward models give continuous scores.</li>
+<li>Normalization: min-max scale each verifier to [0, 1]: s′ = (s − min) / (max − min).</li>
+<li>Binarization: convert each score into a yes/no vote, with a threshold set on the small dev set.<ul>
+<li>Judges already output yes/no; reward models output continuous scores.</li>
 </ul>
 </li>
 </ul>
@@ -870,14 +870,14 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>87.5%</td>
 </tr>
 </tbody>
-</table></div></div><div class="slide"><div class="slide-top"><h3>Weaver step 2: drop low-signal verifiers</h3><span class="slide-no">43/58</span></div><ul>
-<li>Drop verifiers whose yes-rate is extreme for the task:<ul>
-<li>Class balance 20–80%: drop verifiers with yes-rates outside 20–80%.</li>
-<li>Under 20% right answers: drop verifiers that say yes over 80% of the time.</li>
-<li>Over 80% right answers: drop verifiers that say yes under 20% of the time.</li>
+</table></div></div><div class="slide"><div class="slide-top"><h3>Weaver step 2: filter low-signal verifiers</h3><span class="slide-no">43/58</span></div><ul>
+<li>Verifiers whose yes-rate is extreme for the task are removed:<ul>
+<li>Class balance 20–80%: remove verifiers with yes-rates outside 20–80%.</li>
+<li>Under 20% correct answers: remove verifiers that say yes over 80% of the time.</li>
+<li>Over 80% correct answers: remove verifiers that say yes under 20% of the time.</li>
 </ul>
 </li>
-<li>Also helps the math: weak supervision assumes most verifiers beat chance.</li>
+<li>Filtering also supports the model's assumptions, since weak supervision assumes that most verifiers are better than chance.</li>
 </ul>
 <div class="tbl"><table>
 <thead>
@@ -897,22 +897,22 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>Weaver step 3: the weak supervision model (Equation 1)</h3><span class="slide-no">44/58</span></div><ul>
-<li>Assume verifiers are independent given the true label Y (each catches different aspects).</li>
+<li>Assumption: verifiers are conditionally independent given the true label Y (each captures different aspects).</li>
 <li>Pr(Y = 1 | votes) = Π_i Pr(S_i = s_i | Y = 1) · Pr(Y = 1) / Pr(votes)<ul>
-<li>Pr(Y = 1): share of right answers, from the dev set</li>
-<li>Pr(S_i = 1 | Y = 1): verifier i's accuracy, unknown</li>
-<li>Pr(votes): how often this vote pattern appears</li>
+<li>Pr(Y = 1): fraction of correct answers, estimated from the dev set</li>
+<li>Pr(S_i = 1 | Y = 1): accuracy of verifier i, unknown</li>
+<li>Pr(votes): frequency of this vote pattern</li>
 </ul>
 </li>
-<li>Pick the response with the highest posterior.</li>
+<li>The response with the highest posterior is selected.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Estimating accuracies without labels (Equations 2–5)</h3><span class="slide-no">45/58</span></div><ul>
-<li>Two verifiers' joint vote rates must equal a mix of their accuracies:<ul>
+<li>The joint vote rates of two verifiers must equal a mixture of their accuracies:<ul>
 <li>Pr(S_i, S_j) = Pr(S_i|Y=1)·Pr(S_j|Y=1)·Pr(Y=1) + Pr(S_i|Y=0)·Pr(S_j|Y=0)·Pr(Y=0)</li>
 </ul>
 </li>
-<li>Each verifier's yes-rate must too: Pr(S_i = 1) = Pr(S_i=1|Y=1)·Pr(Y=1) + Pr(S_i=1|Y=0)·Pr(Y=0).</li>
-<li>Left sides are counted from the votes; right sides contain the unknown accuracies.</li>
-<li>Minimize the mismatch with gradient descent → accuracy estimates → weights.</li>
+<li>Each verifier's yes-rate must satisfy the same constraint: Pr(S_i = 1) = Pr(S_i=1|Y=1)·Pr(Y=1) + Pr(S_i=1|Y=0)·Pr(Y=0).</li>
+<li>The left-hand sides are counted from the votes; the right-hand sides contain the unknown accuracies.</li>
+<li>Gradient descent minimizes the mismatch → accuracy estimates → weights.</li>
 <li>Optional: separate models per difficulty bucket (Appendix B.4).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Main results (Table 1)</h3><span class="slide-no">46/58</span></div><div class="tbl"><table>
 <thead>
@@ -1004,8 +1004,8 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <ul>
 <li>Weaver: 15.5% over majority vote, within 4.2% of the oracle.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Scaling generations and model size</h3><span class="slide-no">47/58</span></div><ul>
-<li>More generations (Figure 3): Weaver keeps narrowing the gap to Pass@K; other pickers plateau after a few generations.<ul>
-<li>Strongest on hard tasks like GPQA.</li>
+<li>More generations (Figure 3): Weaver continues to narrow the gap to Pass@K, whereas other selection methods plateau after a few generations.<ul>
+<li>Largest effect on hard tasks such as GPQA.</li>
 </ul>
 </li>
 </ul>
@@ -1036,84 +1036,84 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <ul>
 <li>Weaver at 8B comes within 1.6% of majority vote at 70B.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Scaling the number of verifiers (Figure 4)</h3><span class="slide-no">48/58</span></div><ul>
-<li>Add verifiers from most to least accurate, 1 to 15.</li>
+<li>Verifiers are added from most to least accurate, 1 to 15.</li>
 <li>Up to 8.5% over the single best verifier.</li>
-<li>Weaver beats naive averaging by +2.4% to +10.1% (GPQA Diamond +10.1%, MMLU Pro +5.1%).</li>
-<li>Gains shrink as more are added: later verifiers share the same blind spots on hard examples.</li>
-<li>More verifiers beat more scores from the same verifier (prompt or temperature variation).</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Distill into a small model (Section 6)</h3><span class="slide-no">49/58</span></div><ul>
-<li>Train a cross-encoder (reads query + response together, outputs one score) on Weaver's scores.</li>
+<li>Weaver outperforms naive averaging by +2.4% to +10.1% (GPQA Diamond +10.1%, MMLU Pro +5.1%).</li>
+<li>Gains diminish as more verifiers are added, because later verifiers share the same blind spots on hard examples.</li>
+<li>Additional verifiers outperform additional scores from the same verifier (prompt or temperature variation).</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Distillation into a small model (Section 6)</h3><span class="slide-no">49/58</span></div><ul>
+<li>A cross-encoder (which reads query and response jointly and outputs one score) is trained on Weaver's scores.</li>
 <li>Model: ModernBERT-Large, 396M parameters.</li>
 <li>Cost per query, 100 samples: full Weaver 35.35 exaFLOPs; cross-encoder 1.01 exaFLOPs.</li>
-<li>Keeps 98.2% of Weaver's performance (abstract: 98.7%), saving 99.97% of verifier FLOPs.</li>
-<li>Beats majority vote by 23.2% for 0.57% more compute than generation alone.</li>
+<li>Retains 98.2% of Weaver's performance (abstract: 98.7%) while saving 99.97% of verifier FLOPs.</li>
+<li>Outperforms majority vote by 23.2% for 0.57% more compute than generation alone.</li>
 <li>One A100 GPU instead of an 8-GPU node per 70B verifier.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Limitations (Section 7)</h3><span class="slide-no">50/58</span></div><ul>
-<li>Very hard datasets (e.g. AIMO 2024): so few right answers that Weaver struggles to pick one.<ul>
-<li>More generations help by raising the count of right answers.</li>
+<li>Very hard datasets (e.g., AIMO 2024): correct answers are so rare that Weaver struggles to select one.<ul>
+<li>More generations help by increasing the number of correct answers.</li>
 </ul>
 </li>
-<li>Independence assumption: verifiers that share blind spots look more accurate than they are.</li>
-<li>Full ensemble needs 30+ verifier calls per response before distillation.</li>
-<li>Future: specialized verifiers, Weaver labels for RLHF, multimodal verification.</li>
+<li>Independence assumption: verifiers that share blind spots appear more accurate than they are.</li>
+<li>The full ensemble requires 30+ verifier calls per response before distillation.</li>
+<li>Future work: specialized verifiers, Weaver labels for RLHF, multimodal verification.</li>
 </ul></div><div class="deck-sec" id="sec-6"><span>Part 6</span>The notebook in code</div><div class="slide"><div class="slide-top"><h3>Three weak verifiers in code</h3><span class="slide-no">51/58</span></div><pre><code class="language-python">VERIFIERS = {&quot;judge&quot;: lambda c: c[&quot;judge&quot;] &gt;= 0.7, &quot;agree&quot;: lambda c: c[&quot;agree&quot;] &gt;= 0.5, &quot;arith&quot;: lambda c: c[&quot;arith&quot;] &gt;= 0.75}
 VOTES = {c[&quot;key&quot;]: {v: int(f(c)) for v, f in VERIFIERS.items()} for c in CANDS}
 </code></pre>
 <ul>
 <li><code>judge</code>: yes if the LLM judge scored the answer 7 or more out of 10.</li>
-<li><code>agree</code>: yes if at least half of the other tries reached the same answer.</li>
+<li><code>agree</code>: yes if at least half of the other attempts reached the same answer.</li>
 <li><code>arith</code>: yes if at least 75% of the "a op b = c" lines recompute correctly in Python.</li>
-<li><code>VOTES</code>: one yes/no vote per verifier per candidate; weighted next without labels.</li>
+<li><code>VOTES</code>: one yes/no vote per verifier per candidate, weighted in the next step without labels.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Math-Shepherd labels in code</h3><span class="slide-no">52/58</span></div><pre><code class="language-python">        outs = pmap(lambda _: gen(CONTINUE.format(q=p[&quot;question&quot;], prefix=prefix)), range(ROLLOUTS))
         hits = sum(extract_int(o) == p[&quot;answer&quot;] for o in outs)
         rows.append({&quot;after_step&quot;: i, &quot;soft&quot;: hits / ROLLOUTS, &quot;hard&quot;: int(hits &gt; 0),
 </code></pre>
 <ul>
-<li><code>prefix</code>: the solution cut after step i.</li>
-<li><code>outs</code>: the model finishes it ROLLOUTS = 3 times, in parallel.</li>
-<li><code>hits</code>: how many finishes reach the true answer.</li>
-<li><code>soft</code>: share of right finishes; <code>hard</code>: 1 if any finish is right.</li>
+<li><code>prefix</code>: the solution truncated after step i.</li>
+<li><code>outs</code>: the model completes it ROLLOUTS = 3 times, in parallel.</li>
+<li><code>hits</code>: number of completions that reach the ground-truth answer.</li>
+<li><code>soft</code>: fraction of correct completions; <code>hard</code>: 1 if any completion is correct.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Label-free weights in code</h3><span class="slide-no">53/58</span></div><pre><code class="language-python">        a = min(0.95, max(0.05, acc_fn(v)))
         out[v] = math.log(a / (1 - a)) if a &gt;= min_acc else 0.0     # filter: weak-looking verifiers get no say
 </code></pre>
 <ul>
-<li><code>acc_fn(v)</code>: estimated accuracy; without labels, how well v agrees with the other verifiers.</li>
-<li>Clamp to 5–95% so no verifier gets infinite weight.</li>
-<li>Weight = log(a / (1 − a)): accurate verifiers count more; 50% counts zero.</li>
-<li>Below 55% estimated accuracy: weight 0 (Weaver's filter step, simplified).</li>
+<li><code>acc_fn(v)</code>: estimated accuracy; without labels, the agreement of v with the other verifiers.</li>
+<li>Clamping to 5–95% prevents any verifier from receiving infinite weight.</li>
+<li>Weight = log(a / (1 − a)): accurate verifiers receive more weight, and a verifier at 50% receives zero.</li>
+<li>Below 55% estimated accuracy: weight 0 (a simplified version of Weaver's filtering step).</li>
 </ul></div><div class="deck-sec" id="sec-7"><span>Part 7</span>How this applies to us</div><div class="slide"><div class="slide-top"><h3>How this applies to us</h3><span class="slide-no">54/58</span></div><ul>
-<li>All checkers run on the firm's machine: code rules, agreement, a local judge model.</li>
-<li>A step score shows a reviewer where an answer broke.</li>
-<li>Distill the combined checker into a small model so checking stays cheap.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Weak checkers on a contract answer</h3><span class="slide-no">55/58</span></div><div class="tbl"><table>
+<li>All verifiers run on the firm's machine: code rules, agreement, a local judge model.</li>
+<li>A step score shows a reviewer where an answer failed.</li>
+<li>Distilling the combined verifier into a small model keeps verification inexpensive.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Weak verifiers on a contract answer</h3><span class="slide-no">55/58</span></div><div class="tbl"><table>
 <thead>
 <tr>
-<th>Checker</th>
-<th>What it checks</th>
-<th>How it fails</th>
+<th>Verifier</th>
+<th>Criterion</th>
+<th>Failure mode</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Agreement</td>
-<td>Did other tries reach the same verdict?</td>
-<td>Wrong answers can cluster</td>
+<td>Whether other attempts reached the same verdict</td>
+<td>Incorrect answers can cluster</td>
 </tr>
 <tr>
 <td>LLM judge</td>
 <td>Rates the answer 0–10</td>
-<td>Small models say yes to almost everything</td>
+<td>Small models accept almost every answer</td>
 </tr>
 <tr>
 <td>Code check</td>
-<td>Does the quoted clause exist in the contract?</td>
-<td>Can't judge the reasoning</td>
+<td>Whether the quoted clause exists in the contract</td>
+<td>Cannot assess the reasoning</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>Different checkers fail in different ways. That is why combining helps.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Outcome vs step check on a renewal clause</h3><span class="slide-no">56/58</span></div><div class="tbl"><table>
+<li>Different verifiers fail in different ways, which is why combining them helps.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Outcome versus step check on a renewal clause</h3><span class="slide-no">56/58</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Outcome check</th>
@@ -1123,53 +1123,53 @@ VOTES = {c[&quot;key&quot;]: {v: int(f(c)) for v, f in VERIFIERS.items()} for c 
 <tbody>
 <tr>
 <td>"msa_20 renewal: compliant." Judge: 8/10</td>
-<td>Step 1 quote: "shall automatically renew for successive three (3) year periods" — found in 4.1 ✓</td>
+<td>Step 1 quote: "shall automatically renew for successive three (3) year periods", found in 4.1 ✓</td>
 </tr>
 <tr>
-<td>No idea where it went wrong</td>
-<td>Step 2: "3 years ≤ 1-year limit" ✗ — this step broke</td>
+<td>No indication of where the error lies</td>
+<td>Step 2: "3 years ≤ 1-year limit" ✗, the step that failed</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>The playbook says renewal terms must be one year or shorter.</li>
-<li>The step check tells the lawyer which line to read.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Making step labels from your own checks</h3><span class="slide-no">57/58</span></div><ul>
-<li>Math-Shepherd needs only a final-answer check. The playbook rules are that check.</li>
-<li>Cut a contract review after each step; let the local model finish it a few times; score the finishes with code.</li>
-<li>Run it overnight, offline: it costs many calls per step.</li>
-<li>Use the labels to train or tune a step judge, then check it against a few human-reviewed contracts.</li>
+<li>The playbook requires renewal terms of one year or shorter.</li>
+<li>The step check indicates which line the lawyer should read.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Step labels from existing checks</h3><span class="slide-no">57/58</span></div><ul>
+<li>Math-Shepherd requires only a final-answer check, and the playbook rules provide that check.</li>
+<li>Truncate a contract review after each step, let the local model complete it a few times, and score the completions with code.</li>
+<li>Run the procedure overnight and offline, since it requires many calls per step.</li>
+<li>Use the labels to train or tune a step judge, then validate it against a few human-reviewed contracts.</li>
 </ul></div><div class="deck-sec" id="sec-8"><span>Part 8</span>Wrap-up</div><div class="slide"><div class="slide-top"><h3>Common mistakes</h3><span class="slide-no">58/58</span></div><ul>
-<li>Trusting a judge that says yes to everything → measure its precision first.</li>
-<li>Searching too hard against one verifier → cap samples; wrong answers start to fool it.</li>
+<li>Trusting a judge that accepts nearly every answer → measure its precision first.</li>
+<li>Searching too hard against one verifier → cap the number of samples, since incorrect answers eventually deceive it.</li>
 <li>Combining verifiers with the same blind spot → they agree, so label-free weighting overrates them.</li>
-<li>Reading step scores from a prompted 8B model as if they were a trained PRM → measure them against an oracle first.</li>
-<li>Too few rollouts per step → each rollout moves a soft label by 1/N; use more or prefer hard labels.</li>
+<li>Treating step scores from a prompted 8B model as those of a trained PRM → validate them against an oracle first.</li>
+<li>Too few rollouts per step → each rollout shifts a soft label by 1/N; use more rollouts or prefer hard labels.</li>
 <li>Fitting weights on the test set → use a separate set or a label-free method.</li>
-</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>Why can majority vote fail even when the right answer was sampled?</summary><p>If the right answer is rare and wrong answers cluster, the vote picks the cluster.</p></details>
+</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>Why can majority vote fail even when the correct answer was sampled?</summary><p>If the correct answer is rare and incorrect answers cluster, the vote selects the cluster.</p></details>
 
-<details><summary>Why did Cobbe et al.&#x27;s accuracy fall past 400 samples?</summary><p>With more samples, search finds wrong answers that fool the verifier. The default became 100 samples.</p></details>
+<details><summary>Why did the accuracy of Cobbe et al.&#x27;s verifier decline beyond 400 samples?</summary><p>With more samples, search finds incorrect answers that deceive the verifier. The default was therefore set to 100 samples.</p></details>
 
-<details><summary>What does a process verifier give you that an outcome verifier doesn&#x27;t?</summary><p>A score per step, so you see where a solution broke. Lightman et al. found it also picked better: 78.2% vs 72.4%.</p></details>
+<details><summary>What does a process verifier provide that an outcome verifier does not?</summary><p>A score per step, which locates where a solution failed. Lightman et al. found that it also selected better answers: 78.2% vs 72.4%.</p></details>
 
-<details><summary>Why did Lightman et al. show labelers &quot;convincing wrong-answer&quot; solutions?</summary><p>The PRM rated them highly but they are wrong, so the PRM must be wrong about some step. That made labeling about 2.6x more data-efficient.</p></details>
+<details><summary>Why did Lightman et al. show labelers &quot;convincing wrong-answer&quot; solutions?</summary><p>The PRM rated them highly although they are wrong, so the PRM must be wrong about some step. This made labeling about 2.6x more data-efficient.</p></details>
 
-<details><summary>How does Math-Shepherd label a step without people?</summary><p>It finishes the solution from that step several times. The share of right final answers is the soft label; whether any is right is the hard label.</p></details>
+<details><summary>How does Math-Shepherd label a step without human annotation?</summary><p>It completes the solution from that step several times. The fraction of correct final answers is the soft label; whether any is correct is the hard label.</p></details>
 
-<details><summary>How does Weaver estimate a verifier&#x27;s accuracy without labels?</summary><p>From how verifiers agree with each other. Assuming they are independent given the truth, their joint vote rates pin down each one&#x27;s accuracy.</p></details>
+<details><summary>How does Weaver estimate a verifier&#x27;s accuracy without labels?</summary><p>From the agreement among verifiers. Under the assumption of conditional independence given the true label, their joint vote rates determine each verifier&#x27;s accuracy.</p></details>
 
-<details><summary>Why distill Weaver into a 400M model?</summary><p>The full ensemble costs 35.35 exaFLOPs per query; the cross-encoder costs 1.01 and keeps 98.2% of the performance.</p></details></div><h2>Try it in Colab</h2><ul>
+<details><summary>What motivates distilling Weaver into a 400M model?</summary><p>The full ensemble costs 35.35 exaFLOPs per query, whereas the cross-encoder costs 1.01 and retains 98.2% of the performance.</p></details></div><h2>Try it in Colab</h2><ul>
 <li>Run sections 3–4 and compare precision and recall for the judge, agreement and arithmetic checks.</li>
-<li>Run the Math-Shepherd rollouts: on the wrong solution, see where the soft label drops.</li>
-<li>Run section 8: compare the first try, majority vote, Weaver-lite and oracle. With 6 problems, one flip is 17 points.</li>
-</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Read the notebook one cell at a time and explore the references below.</p>
+<li>Run the Math-Shepherd rollouts and identify where the soft label drops on the incorrect solution.</li>
+<li>Run section 8 and compare the first attempt, majority vote, Weaver-lite and the oracle. With 6 problems, one changed answer moves accuracy by 17 points.</li>
+</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">This section presents the notebook cell by cell, together with the supporting references.</p>
   
   <p class="src">CS329A Lecture 3 (Sep 29)</p>
 
-  <p class="big">An outcome verifier grades a completed answer. A process verifier grades intermediate steps. Compare both on the same candidates and inspect cases where their signals disagree.</p>
-<div class="terms"><h4>Key terms</h4><dl><div><dt>Verifier</dt><dd>Anything that scores a candidate answer: an exact checker, unit tests, a trained model, an LLM judge, or a rule.<span class="from">Source: Cobbe et al. 2021</span></dd></div><div><dt>Generation-verification gap</dt><dd>The difference between coverage (some try is right) and what your verifier actually picks.<span class="from">Source: Saad-Falcon et al. 2025 (Weaver)</span></dd></div><div><dt>Outcome reward model (ORM)</dt><dd>A verifier that judges only the final answer of a solution.<span class="from">Source: Lightman et al. 2023</span></dd></div><div><dt>Process reward model (PRM)</dt><dd>A verifier that scores each reasoning step; the solution score multiplies the step scores.<span class="from">Source: Lightman et al. 2023</span></dd></div><div><dt>Soft / hard step label</dt><dd>From a step, finish the solution N times. Soft: share that reach the right answer. Hard: 1 if any do.<span class="from">Source: Wang et al. 2023 (Math-Shepherd)</span></dd></div><div><dt>Weak supervision</dt><dd>Estimating how accurate each noisy verifier is from how they agree with each other, without true labels.<span class="from">Source: Saad-Falcon et al. 2025 (Weaver)</span></dd></div><div><dt>Reward hacking (verifier exploitation)</dt><dd>Search finds answers that score high but are wrong. More samples make it more likely.<span class="from">Source: Cobbe et al. 2021</span></dd></div></dl></div>
-<h3>The papers</h3><div class="papers"><div class="paper"><h4><a href="https://arxiv.org/abs/2506.18203">Shrinking the Generation-Verification Gap with Weak Verifiers (Weaver)</a></h4><p class="by">Saad-Falcon, Buchanan, Chen, et al. · 2025</p><dl><dt>What</dt><dd>Combines many weak verifiers (33 open reward models and LLM judges, 7B-72B) into one score to pick among 100 samples from Llama 3.3 70B Instruct. Normalizes and binarizes scores, filters weak verifiers, and learns verifier weights with weak supervision (no ground-truth labels). Then distills the ensemble into a small cross-encoder.</dd><dt>Result</dt><dd>Average accuracy over MATH500, GPQA Diamond, MMLU College and MMLU Pro: 87.7% for Weaver vs 72.2% majority vote, 69.0% GPT-4o and 86.7% o3-mini; within 4.2% of the pass@100 oracle. Weighted ensembles with oracle labels beat naive averaging by up to 11.2 points. A 400M ModernBERT distillation kept 98.7% of the accuracy (98.2% in another section) while cutting verification compute by up to 99.97%. Struggles where correct answers are very rare.</dd><dt>Takeaway</dt><dd>Don&#x27;t hunt for one perfect judge. Stack cheap checks that fail in different ways (rules, agreement, a judge model, reward models), weight them by estimated accuracy, and distill the result into a small model for production.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2110.14168">Training Verifiers to Solve Math Word Problems</a></h4><p class="by">Cobbe, Kosaraju, Bavarian, Chen, Jun, Kaiser, Plappert, Tworek, Hilton, Nakano, Hesse, Schulman · 2021</p><dl><dt>What</dt><dd>Released GSM8K (8.5K grade-school word problems: 7.5K train, 1K test). Trained a verifier to judge whether a full solution is correct, then at test time sampled 100 solutions per problem and returned the one the verifier scored highest.</dd><dt>Result</dt><dd>Verification gave about the same boost as a 30x larger model over a fine-tuning baseline, and scaled better with more data (but did not help with small training sets). A large generator with a small verifier beat a small generator with a large verifier. For the 6B verifier, accuracy rose up to 400 completions per problem, then fell as search found wrong answers that fooled the verifier. A token-level verifier eventually beat a solution-level one.</dd><dt>Takeaway</dt><dd>A trained outcome verifier plus sampling is a cheap way to lift a small model, but cap the number of samples and watch for adversarial answers that game the verifier.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2305.20050">Let&#x27;s Verify Step by Step</a></h4><p class="by">Lightman, Kosaraju, Burda, Edwards, Baker, Lee, Leike, Schulman, Sutskever, Cobbe · 2023</p><dl><dt>What</dt><dd>Compared an outcome reward model (judges the final answer) with a process reward model (judges each step) for picking among GPT-4 solutions on MATH. Humans labeled steps positive, negative or neutral; a solution&#x27;s PRM score is the probability that every step is correct.</dd><dt>Result</dt><dd>Best-of-1,860 on a 500-problem MATH test subset: PRM 78.2%, ORM 72.4%, majority vote 69.6%. Released PRM800K: 800K step labels across 75K solutions to 12K problems. Active learning was about 2.6x more data-efficient than uniform labeling. On out-of-distribution AP and AMC problems (best-of-100) the PRM also led: aggregate 72.9% vs 63.8% ORM and 61.3% majority vote.</dd><dt>Takeaway</dt><dd>When you can, check steps, not just the result. Step scores also tell a reviewer where a solution broke. Spend labeling budget on convincing wrong answers (active learning).</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2312.08935">Math-Shepherd: Verify and Reinforce LLMs Step-by-step without Human Annotations</a></h4><p class="by">Wang, Li, Shao, Xu, Dai, Li, Chen, Wu, Sui · 2023</p><dl><dt>What</dt><dd>Labels steps automatically: from each step, a completer model finishes the solution N times (N=8 in their data) and the step is scored by how often it reaches the right answer (soft label) or whether it ever does (hard label). Trains a process reward model on these labels and uses it for reranking and for step-by-step PPO.</dd><dt>Result</dt><dd>Step-by-step PPO lifted Mistral-7B from 77.9% to 84.1% on GSM8K and 28.6% to 33.0% on MATH; adding verification reached 89.1% and 43.5%. DeepSeek-67B with best-of-256 went from 88.2% (self-consistency) to 93.3% on GSM8K, and 48.1% on MATH500 when combined with self-consistency.</dd><dt>Takeaway</dt><dd>If you have final-answer checks, you can turn them into step labels with rollouts, offline. That gives a process verifier and an RL signal without paying people to label steps.</dd></dl></div></div>
-<div class="nbhead"><h4>Notebook walkthrough</h4><p>Follow the cells in <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a02_verification.ipynb" target="_blank" rel="noopener">a02_verification.ipynb</a>, in order. Start with the shared setup cell (shown in Module 00), then run the cells below.</p></div>
+  <p class="big">An outcome verifier grades a completed answer, whereas a process verifier grades intermediate steps. The module compares both on the same candidates and examines the cases in which their signals disagree.</p>
+<div class="terms"><h4>Key terms</h4><dl><div><dt>Verifier</dt><dd>Any function that scores a candidate answer: an exact checker, unit tests, a trained model, an LLM judge or a rule.<span class="from">Source: Cobbe et al. 2021</span></dd></div><div><dt>Generation-verification gap</dt><dd>The difference between coverage (some attempt is correct) and the accuracy of the answers the verifier selects.<span class="from">Source: Saad-Falcon et al. 2025 (Weaver)</span></dd></div><div><dt>Outcome reward model (ORM)</dt><dd>A verifier that judges only the final answer of a solution.<span class="from">Source: Lightman et al. 2023</span></dd></div><div><dt>Process reward model (PRM)</dt><dd>A verifier that scores each reasoning step; the solution score is the product of the step scores.<span class="from">Source: Lightman et al. 2023</span></dd></div><div><dt>Soft / hard step label</dt><dd>Labels obtained by completing the solution N times from a step. Soft: fraction of completions that reach the correct answer. Hard: 1 if any does.<span class="from">Source: Wang et al. 2023 (Math-Shepherd)</span></dd></div><div><dt>Weak supervision</dt><dd>Estimation of each noisy verifier&#x27;s accuracy from the agreement among verifiers, without ground-truth labels.<span class="from">Source: Saad-Falcon et al. 2025 (Weaver)</span></dd></div><div><dt>Reward hacking (verifier exploitation)</dt><dd>Search finds answers that score highly but are wrong. The risk grows with the number of samples.<span class="from">Source: Cobbe et al. 2021</span></dd></div></dl></div>
+<h3>The papers</h3><div class="papers"><div class="paper"><h4><a href="https://arxiv.org/abs/2506.18203">Shrinking the Generation-Verification Gap with Weak Verifiers (Weaver)</a></h4><p class="by">Saad-Falcon, Buchanan, Chen, et al. · 2025</p><dl><dt>What</dt><dd>Combines many weak verifiers (33 open reward models and LLM judges, 7B-72B) into one score to select among 100 samples from Llama 3.3 70B Instruct. Scores are normalized and binarized, weak verifiers are filtered, and verifier weights are learned with weak supervision (no ground-truth labels). The ensemble is then distilled into a small cross-encoder.</dd><dt>Result</dt><dd>Average accuracy over MATH500, GPQA Diamond, MMLU College and MMLU Pro was 87.7% for Weaver, compared with 72.2% for majority vote, 69.0% for GPT-4o and 86.7% for o3-mini, and within 4.2% of the pass@100 oracle. Weighted ensembles with oracle labels outperformed naive averaging by up to 11.2 points. A 400M ModernBERT distillation retained 98.7% of the accuracy (98.2% in another section) while reducing verification compute by up to 99.97%. The method struggles when correct answers are very rare.</dd><dt>Takeaway</dt><dd>A single perfect judge is rarely available. Inexpensive checks with different failure modes (rules, agreement, a judge model, reward models) can be combined, weighted by estimated accuracy, and distilled into a small model for deployment.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2110.14168">Training Verifiers to Solve Math Word Problems</a></h4><p class="by">Cobbe, Kosaraju, Bavarian, Chen, Jun, Kaiser, Plappert, Tworek, Hilton, Nakano, Hesse, Schulman · 2021</p><dl><dt>What</dt><dd>Introduces GSM8K (8.5K grade-school word problems: 7.5K train, 1K test) and trains a verifier to judge whether a complete solution is correct. At test time, 100 solutions are sampled per problem and the one with the highest verifier score is returned.</dd><dt>Result</dt><dd>Relative to a fine-tuning baseline, verification yielded approximately the same improvement as a 30x larger model and scaled better with additional data, although it did not help with small training sets. A large generator with a small verifier outperformed a small generator with a large verifier. For the 6B verifier, accuracy rose up to 400 completions per problem and then declined as search found incorrect answers that deceived the verifier. A token-level verifier eventually outperformed a solution-level one.</dd><dt>Takeaway</dt><dd>A trained outcome verifier combined with sampling is an inexpensive way to improve a small model, provided that the number of samples is capped and adversarial answers that exploit the verifier are monitored.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2305.20050">Let&#x27;s Verify Step by Step</a></h4><p class="by">Lightman, Kosaraju, Burda, Edwards, Baker, Lee, Leike, Schulman, Sutskever, Cobbe · 2023</p><dl><dt>What</dt><dd>Compares an outcome reward model (which judges the final answer) with a process reward model (which judges each step) for selecting among GPT-4 solutions on MATH. Human annotators label steps as positive, negative or neutral, and a solution&#x27;s PRM score is the probability that every step is correct.</dd><dt>Result</dt><dd>With best-of-1,860 selection on a 500-problem MATH test subset, the PRM reached 78.2%, the ORM 72.4% and majority vote 69.6%. The authors released PRM800K: 800K step labels across 75K solutions to 12K problems. Active learning was about 2.6x more data-efficient than uniform labeling. On out-of-distribution AP and AMC problems (best-of-100), the PRM also led, with an aggregate of 72.9% versus 63.8% for the ORM and 61.3% for majority vote.</dd><dt>Takeaway</dt><dd>Where possible, steps should be verified in addition to the final result. Step scores also show a reviewer where a solution failed. Labeling budget is best spent on convincing wrong answers (active learning).</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2312.08935">Math-Shepherd: Verify and Reinforce LLMs Step-by-step without Human Annotations</a></h4><p class="by">Wang, Li, Shao, Xu, Dai, Li, Chen, Wu, Sui · 2023</p><dl><dt>What</dt><dd>Labels steps automatically: from each step, a completer model finishes the solution N times (N=8 in their data), and the step is scored by the fraction of completions that reach the correct answer (soft label) or by whether any does (hard label). A process reward model trained on these labels is used for reranking and for step-by-step PPO.</dd><dt>Result</dt><dd>Step-by-step PPO raised Mistral-7B from 77.9% to 84.1% on GSM8K and from 28.6% to 33.0% on MATH, and adding verification reached 89.1% and 43.5%. With best-of-256 selection, DeepSeek-67B improved from 88.2% (self-consistency) to 93.3% on GSM8K, and reached 48.1% on MATH500 when the reward model was combined with self-consistency.</dd><dt>Takeaway</dt><dd>Final-answer checks can be converted into step labels through offline rollouts. This yields a process verifier and an RL signal without human step annotation.</dd></dl></div></div>
+<div class="nbhead"><h4>Notebook walkthrough</h4><p>This walkthrough follows the cells of <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a02_verification.ipynb" target="_blank" rel="noopener">a02_verification.ipynb</a> in order. The shared setup cell (shown in Module 00) runs first, followed by the cells below.</p></div>
 <div class="code"><div class="cap"><span class="cell">a02_verification.ipynb · cell 2</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">import ast, math, re, operator as op
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -1195,7 +1195,7 @@ def pmap(fn, items):
     with ThreadPoolExecutor(2) as ex:
         return list(ex.map(fn, items))</code></pre></div>
 <div class="nb-md"><h3>1. Candidates to verify</h3>
-<p>6 problems (2 easy, 4 hard), 4 tries each at temperature 0.8: 24 calls. We want a mix of right and wrong tries, so most problems are hard.</p></div>
+<p>We sample 6 problems (2 easy, 4 hard), 4 attempts each at temperature 0.8, for 24 calls. Most problems are hard so that the candidate pool mixes correct and incorrect attempts.</p></div>
 <div class="code"><div class="cap"><span class="cell">a02_verification.ipynb · cell 3</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">PROBS = math_problems(2, seed=1, difficulty=&quot;easy&quot;) + math_problems(4, seed=1, difficulty=&quot;hard&quot;)
 BY_ID = {p[&quot;id&quot;]: p for p in PROBS}
 N = 4
@@ -1210,11 +1210,11 @@ for p in PROBS:
     cs = [c for c in CANDS if c[&quot;pid&quot;] == p[&quot;id&quot;]]
     print(f&quot;{p[&#x27;id&#x27;]}: answers {[c[&#x27;answer&#x27;] for c in cs]}  truth {p[&#x27;answer&#x27;]}&quot;)
 print(f&quot;\n{sum(c[&#x27;ok&#x27;] for c in CANDS)}/{len(CANDS)} candidates are right&quot;)</code></pre></div>
-<div class="nb-md"><h3>2. The oracle verifier, and how we score any verifier</h3>
-<p>A verifier <strong>accepts</strong> or <strong>rejects</strong> each candidate. We score it like a classifier:
-- <strong>precision:</strong> of the candidates it accepted, how many were really right;
-- <strong>recall:</strong> of the right candidates, how many it accepted.</p>
-<p>The <strong>oracle</strong> compares with the true answer. It is perfect by definition, and it is what Brown et al. had for code (unit tests) and proofs (Lean). For most business work you don't have one.</p></div>
+<div class="nb-md"><h3>2. The oracle verifier and the evaluation of verifiers</h3>
+<p>A verifier <strong>accepts</strong> or <strong>rejects</strong> each candidate. We evaluate it as a binary classifier:
+- <strong>precision:</strong> the fraction of accepted candidates that are correct;
+- <strong>recall:</strong> the fraction of correct candidates that are accepted.</p>
+<p>The <strong>oracle</strong> compares each candidate with the ground-truth answer. It is exact by definition, and it corresponds to what Brown et al. had for code (unit tests) and proofs (Lean). Most business tasks lack such an oracle.</p></div>
 <div class="code"><div class="cap"><span class="cell">a02_verification.ipynb · cell 4</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">GOLD = {c[&quot;key&quot;] for c in CANDS if c[&quot;ok&quot;]}
 
 def score_accepts(accepted: set, name: str):
@@ -1224,8 +1224,8 @@ def score_accepts(accepted: set, name: str):
 
 oracle = score_accepts({c[&quot;key&quot;] for c in CANDS if c[&quot;answer&quot;] == BY_ID[c[&quot;pid&quot;]][&quot;answer&quot;]}, &quot;oracle (exact answer)&quot;)</code></pre></div>
 <div class="nb-md"><h3>3. An outcome verifier: an LLM judges the final answer</h3>
-<p>Cobbe et al. 2021 (<em>Training Verifiers to Solve Math Word Problems</em>) trained a model to judge whole solutions, then picked the best of 100 samples. On their GSM8K dataset this gave about the same boost as a 30x bigger model. They also warn that with too many samples (beyond about 400 for their 6B verifier) accuracy dropped, because search starts finding wrong answers that fool the verifier.</p>
-<p>We can't train here, so we prompt the model to act as the judge. One call per candidate: 24 calls.</p></div>
+<p>Cobbe et al. 2021 (<em>Training Verifiers to Solve Math Word Problems</em>) trained a model to judge complete solutions and then selected the best of 100 samples. On their GSM8K dataset, this yielded approximately the same improvement as a 30x larger model. They also report that with too many samples (beyond about 400 for their 6B verifier) accuracy declined, because search begins to find incorrect answers that deceive the verifier.</p>
+<p>Training is outside the scope of this notebook, so we prompt the model to act as the judge, with one call per candidate (24 calls).</p></div>
 <div class="code"><div class="cap"><span class="cell">a02_verification.ipynb · cell 5</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">JUDGE = (&quot;Problem: {q}\n\nProposed solution:\n{s}\n\n&quot;
          &quot;Check the reasoning and arithmetic. How likely is the final answer correct, from 0 (surely wrong) to 10 (surely right)? &quot;
          &quot;Reply with one number only.&quot;)
@@ -1241,11 +1241,11 @@ judge_acc = score_accepts({c[&quot;key&quot;] for c in CANDS if c[&quot;judge&qu
 right_mean = sum(c[&quot;judge&quot;] for c in CANDS if c[&quot;ok&quot;]) / max(1, sum(c[&quot;ok&quot;] for c in CANDS))
 wrong_mean = sum(c[&quot;judge&quot;] for c in CANDS if not c[&quot;ok&quot;]) / max(1, sum(not c[&quot;ok&quot;] for c in CANDS))
 print(f&quot;average judge score: right candidates {right_mean:.2f}, wrong candidates {wrong_mean:.2f}&quot;)</code></pre></div>
-<div class="nb-md"><p><strong>How to read this:</strong> small models tend to say "yes" too often, which gives high recall and poor precision. A judge that gives every candidate 9/10 can't help you pick.</p></div>
-<div class="nb-md"><h3>4. Two cheap weak verifiers that need no model call</h3>
+<div class="nb-md"><p><strong>Interpretation.</strong> Small models tend to answer "yes" too often, which yields high recall and low precision. A judge that assigns every candidate 9/10 provides no basis for selection.</p></div>
+<div class="nb-md"><h3>4. Two inexpensive weak verifiers that require no model call</h3>
 <ul>
-<li><strong>Agreement</strong> (self-consistency): what share of the <em>other</em> tries reached the same answer. This is majority vote turned into a score.</li>
-<li><strong>Arithmetic check:</strong> find every "a op b = c" in the text and recompute it with Python. A plain rule, but it never gets tired.</li>
+<li><strong>Agreement</strong> (self-consistency): the fraction of the <em>other</em> attempts that reached the same answer, i.e., majority vote expressed as a score.</li>
+<li><strong>Arithmetic check:</strong> every "a op b = c" in the text is recomputed in Python. The rule is simple but applied consistently to every line.</li>
 </ul></div>
 <div class="code"><div class="cap"><span class="cell">a02_verification.ipynb · cell 6</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">OPS = {ast.Add: op.add, ast.Sub: op.sub, ast.Mult: op.mul, ast.Div: op.truediv}
 
@@ -1293,9 +1293,9 @@ for c in CANDS:
     c[&quot;arith&quot;] = arithmetic_score(c[&quot;text&quot;])
 agree_acc = score_accepts({c[&quot;key&quot;] for c in CANDS if c[&quot;agree&quot;] &gt;= 0.5}, &quot;agreement (&gt;= half agree)&quot;)
 arith_acc = score_accepts({c[&quot;key&quot;] for c in CANDS if c[&quot;arith&quot;] &gt;= 0.75}, &quot;arithmetic check (&gt;= 75%)&quot;)</code></pre></div>
-<div class="nb-md"><h3>5. A process verifier: score each step (PRM-style)</h3>
-<p>Lightman et al. 2023 (<em>Let's Verify Step by Step</em>) compared an <strong>outcome reward model</strong> (ORM: judges only the end result) with a <strong>process reward model</strong> (PRM: judges every step). People labeled 800K steps (the PRM800K dataset). Picking the best of 1,860 GPT-4 solutions on a 500-problem MATH test set, the PRM got 78.2%, the ORM 72.4%, and majority vote 69.6%. A solution's PRM score is the chance that <strong>every</strong> step is right: multiply the step scores.</p>
-<p>We prompt our model to score each numbered step, on 6 candidates (right and wrong mixed). That is 6 calls.</p></div>
+<div class="nb-md"><h3>5. A process verifier: step-level scoring (PRM-style)</h3>
+<p>Lightman et al. 2023 (<em>Let's Verify Step by Step</em>) compared an <strong>outcome reward model</strong> (ORM: judges only the final result) with a <strong>process reward model</strong> (PRM: judges every step). Human annotators labeled 800K steps (the PRM800K dataset). When selecting the best of 1,860 GPT-4 solutions on a 500-problem MATH test set, the PRM reached 78.2%, the ORM 72.4% and majority vote 69.6%. A solution's PRM score is the probability that <strong>every</strong> step is correct, i.e., the product of the step scores.</p>
+<p>We prompt our model to score each numbered step of 6 candidates (correct and incorrect mixed), for 6 calls.</p></div>
 <div class="code"><div class="cap"><span class="cell">a02_verification.ipynb · cell 7</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">class StepScores(BaseModel):
     scores: list[int]
 
@@ -1332,12 +1332,12 @@ for c, (st, sc) in zip(PRM_SET, pmap(prm, PRM_SET)):
     first_bad = next((i + 1 for i, s in enumerate(sc) if s &lt; 0.5), None)
     print(f&quot;{c[&#x27;key&#x27;]:16} right={c[&#x27;ok&#x27;]!s:5}  outcome judge {c[&#x27;judge&#x27;]:.1f}  PRM product {c[&#x27;prm_prod&#x27;]:.2f}  &quot;
           f&quot;min {c[&#x27;prm_min&#x27;]:.1f}  first flagged step: {first_bad}&quot;)</code></pre></div>
-<div class="nb-md"><p><strong>Why steps help:</strong> a wrong final answer usually comes from one bad step. A step score tells you <em>where</em> it broke, which is useful for a human reviewer, for retrying from that step, and as a training signal.</p></div>
-<div class="nb-md"><h3>6. Step labels without humans (Math-Shepherd)</h3>
-<p>People labeling 800K steps is expensive. Wang et al. 2023 (<em>Math-Shepherd</em>) label steps automatically: cut the solution after step i, let a model finish it N times, and check the final answers.
-- <strong>Soft label:</strong> share of finishes that reach the right answer.
-- <strong>Hard label:</strong> 1 if any finish reaches the right answer.</p>
-<p>They built their dataset with N = 8 finishes per step, and used it to train a PRM and to guide RL. We use N = 3 on 3 cut points of one right and one wrong candidate: 18 calls.</p></div>
+<div class="nb-md"><p><strong>Interpretation.</strong> An incorrect final answer usually originates in a single faulty step. A step score indicates <em>where</em> the solution failed, which is useful for a human reviewer, for retrying from that step, and as a training signal.</p></div>
+<div class="nb-md"><h3>6. Step labels without human annotation (Math-Shepherd)</h3>
+<p>Human annotation of 800K steps is expensive. Wang et al. 2023 (<em>Math-Shepherd</em>) label steps automatically: the solution is truncated after step i, a model completes it N times, and the final answers are checked.
+- <strong>Soft label:</strong> the fraction of completions that reach the correct answer.
+- <strong>Hard label:</strong> 1 if any completion reaches the correct answer.</p>
+<p>The authors built their dataset with N = 8 completions per step and used it to train a PRM and to guide RL. We use N = 3 on 3 truncation points of one correct and one incorrect candidate, for 18 calls.</p></div>
 <div class="code"><div class="cap"><span class="cell">a02_verification.ipynb · cell 8</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">CONTINUE = (&quot;Problem: {q}\n\nHere is the start of a solution:\n{prefix}\n\n&quot;
             &quot;Continue from exactly where it stops. Do not start over. &quot;
             &quot;On the last line write exactly: ANSWER: &lt;whole number&gt;&quot;)
@@ -1363,14 +1363,14 @@ for c in [x for x in PRM_SET if x[&quot;ok&quot;]][:1] + [x for x in PRM_SET if 
     print(f&quot;\n{c[&#x27;key&#x27;]} (candidate is {&#x27;right&#x27; if c[&#x27;ok&#x27;] else &#x27;wrong&#x27;})&quot;)
     for r in SHEP[c[&quot;key&quot;]][1]:
         print(f&quot;  after step {r[&#x27;after_step&#x27;]}: soft {r[&#x27;soft&#x27;]:.2f}  hard {r[&#x27;hard&#x27;]}  | prompted PRM said {r[&#x27;prm&#x27;]}&quot;)</code></pre></div>
-<div class="nb-md"><p><strong>How to read this:</strong> on a wrong solution, the soft label should drop after the step where it went wrong. Compare that with the step the prompted PRM flagged. Math-Shepherd reports that training on these labels lifted Mistral-7B from 77.9% to 84.1% on GSM8K with step-by-step RL, and to 89.1% when also used as a verifier. The catch: rollouts cost many calls per step, so this is an offline, data-making tool.</p></div>
-<div class="nb-md"><h3>7. Combine weak verifiers (Weaver)</h3>
-<p>Saad-Falcon et al. 2025 (<em>Shrinking the Generation-Verification Gap with Weak Verifiers</em>, "Weaver") start from many imperfect verifiers: reward models and LLM judges. Each one alone is weak. Their recipe:
-1. turn each verifier's score into a yes/no vote (they normalize and binarize);
-2. estimate how accurate each verifier is <strong>without labels</strong>, from how its votes agree with the others (weak supervision);
-3. drop verifiers that look no better than chance, and weight the rest by accuracy.</p>
-<p>With Llama 3.3 70B as the generator and 100 samples per question, Weaver averaged 87.7% across MATH500, GPQA Diamond, MMLU College and MMLU Pro, against 72.2% for majority vote and 86.7% for o3-mini.</p>
-<p>Our tiny version uses 3 verifiers we already have: judge, agreement, arithmetic. No new calls.</p></div>
+<div class="nb-md"><p><strong>Interpretation.</strong> On an incorrect solution, the soft label is expected to drop after the erroneous step. Compare that step with the step flagged by the prompted PRM. Math-Shepherd reports that training on these labels raised Mistral-7B from 77.9% to 84.1% on GSM8K with step-by-step RL, and to 89.1% when the reward model was also used as a verifier. The limitation is cost: rollouts require many calls per step, so the method suits offline data generation.</p></div>
+<div class="nb-md"><h3>7. Combining weak verifiers (Weaver)</h3>
+<p>Saad-Falcon et al. 2025 (<em>Shrinking the Generation-Verification Gap with Weak Verifiers</em>, "Weaver") start from many imperfect verifiers, namely reward models and LLM judges, each of which is weak in isolation. The procedure is:
+1. convert each verifier's score into a yes/no vote (normalization and binarization);
+2. estimate the accuracy of each verifier <strong>without labels</strong>, from the agreement of its votes with those of the other verifiers (weak supervision);
+3. remove verifiers that appear no better than chance, and weight the remainder by estimated accuracy.</p>
+<p>With Llama 3.3 70B as the generator and 100 samples per question, Weaver averaged 87.7% across MATH500, GPQA Diamond, MMLU College and MMLU Pro, compared with 72.2% for majority vote and 86.7% for o3-mini.</p>
+<p>Our reduced version combines the 3 existing verifiers (judge, agreement, arithmetic) and requires no new calls.</p></div>
 <div class="code"><div class="cap"><span class="cell">a02_verification.ipynb · cell 9</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">VERIFIERS = {&quot;judge&quot;: lambda c: c[&quot;judge&quot;] &gt;= 0.7, &quot;agree&quot;: lambda c: c[&quot;agree&quot;] &gt;= 0.5, &quot;arith&quot;: lambda c: c[&quot;arith&quot;] &gt;= 0.75}
 VOTES = {c[&quot;key&quot;]: {v: int(f(c)) for v, f in VERIFIERS.items()} for c in CANDS}
 
@@ -1412,8 +1412,8 @@ def combined(c, w):
 # shown only to see how close the label-free weights get.
 weaver_acc = score_accepts({c[&quot;key&quot;] for c in CANDS if combined(c, W_FREE) &gt; 0}, &quot;Weaver-lite (no labels)&quot;)
 naive_acc = score_accepts({c[&quot;key&quot;] for c in CANDS if sum(VOTES[c[&quot;key&quot;]].values()) &gt;= 2}, &quot;naive vote (2 of 3)&quot;)</code></pre></div>
-<div class="nb-md"><h3>8. What matters in the end: did we pick the right answer?</h3>
-<p>For each problem, keep the candidate with the highest score (ties go to the earlier try). Compare pickers. "Oracle" is the share of problems where <em>some</em> try was right: the ceiling.</p></div>
+<div class="nb-md"><h3>8. End-to-end evaluation: selection accuracy</h3>
+<p>For each problem, the candidate with the highest score is kept (ties go to the earlier attempt), and the selection methods are compared. "Oracle" is the fraction of problems for which <em>some</em> attempt was correct, i.e., the upper bound.</p></div>
 <div class="code"><div class="cap"><span class="cell">a02_verification.ipynb · cell 10</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def pick_accuracy(score_fn):
     right = 0
     for p in PROBS:
@@ -1434,7 +1434,7 @@ PICKERS = {
 RESULTS = {name: pick_accuracy(fn) for name, fn in PICKERS.items()}
 for name, acc in RESULTS.items():
     print(f&quot;{name:26} {acc:.0%}&quot;)</code></pre></div>
-<div class="nb-md"><p><strong>How to read this:</strong> with 6 problems one flip is 17 points, so treat this as a demo of the method, not a result. The lessons from the papers are: (1) a verifier's precision matters more than its recall when you pick one answer, (2) several weak, <em>different</em> verifiers beat one, and (3) Weaver distilled its ensemble into a 400M model that kept about 98% of the accuracy at a tiny fraction of the verification compute, so the combination can be cheap in production.</p></div>
+<div class="nb-md"><p><strong>Interpretation.</strong> With 6 problems, one changed answer moves accuracy by 17 points, so this run demonstrates the method rather than establishing a result. The papers support three conclusions: (1) when a single answer is selected, a verifier's precision matters more than its recall; (2) several weak but <em>different</em> verifiers outperform any single one; and (3) Weaver distilled its ensemble into a 400M model that retained about 98% of the accuracy at a small fraction of the verification compute, so the combination can be inexpensive in deployment.</p></div>
 <div class="code"><div class="cap"><span class="cell">a02_verification.ipynb · cell 11</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">check(&quot;oracle verifier has 100% precision and recall&quot;, oracle[&quot;precision&quot;] == 1.0 and oracle[&quot;recall&quot;] == 1.0)
 check(&quot;arithmetic check catches a wrong equation and passes a right one&quot;,
       arithmetic_score(&quot;12 * 5 = 70&quot;) == 0.0 and arithmetic_score(&quot;12 * 5 = 60\n96 / 9 = 10&quot;) == 1.0)
@@ -1445,13 +1445,13 @@ shep_right = [r[&quot;soft&quot;] for ok, rows in SHEP.values() if ok for r in r
 shep_wrong = [r[&quot;soft&quot;] for ok, rows in SHEP.values() if not ok for r in rows]
 check(&quot;Math-Shepherd: prefixes of the right solution succeed at least as often as the wrong one&#x27;s&quot;,
       (sum(shep_right) / len(shep_right) &gt;= sum(shep_wrong) / len(shep_wrong)) if shep_right and shep_wrong else True)</code></pre></div>
-<div class="nb-md"><h3>Your turn</h3>
+<div class="nb-md"><h3>Exercises</h3>
 <ol>
-<li><strong>Add a fourth weak verifier.</strong> Ask the model a different question: "Find the first wrong step, or say NONE." Count NONE as a yes vote. Add it to <code>VERIFIERS</code> and rerun the Weaver-lite steps. Does its label-free weight look sensible?</li>
-<li><strong>Try to fool the judge.</strong> Take a right candidate, change its final answer to a wrong number, and add "I double-checked every step; this is definitely correct." Does the LLM judge still accept it? Does the arithmetic check?</li>
-<li><strong>Soft labels need enough rollouts.</strong> On one cut point, run 6 rollouts instead of 3, twice. How much does the soft label move between the two runs?</li>
+<li><strong>A fourth weak verifier.</strong> Prompt the model with a different question: "Find the first wrong step, or say NONE." Count NONE as a yes vote, add the verifier to <code>VERIFIERS</code>, and rerun the Weaver-lite steps. Assess whether its label-free weight is plausible.</li>
+<li><strong>An adversarial test of the judge.</strong> Take a correct candidate, change its final answer to an incorrect number, and append "I double-checked every step; this is definitely correct." Report whether the LLM judge and the arithmetic check still accept it.</li>
+<li><strong>Rollout count and soft-label variance.</strong> On one truncation point, run 6 rollouts instead of 3, twice. Measure how much the soft label changes between the two runs.</li>
 </ol></div>
-<details class="solutions"><summary>Show worked solutions (try the exercises first)</summary><div class="nb-md"><p>Each solution says how many model calls it makes. Run only the ones you want; together they add about 40-55 calls.</p></div><div class="code"><div class="cap"><span class="cell">a02_verification.ipynb · cell 12</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># Solution 1: a &quot;find the first error&quot; verifier (24 calls)
+<details class="solutions"><summary>Show reference solutions (attempt the exercises first)</summary><div class="nb-md"><p>Each solution states the number of model calls it makes. The solutions can be run selectively; together they add about 40-55 calls.</p></div><div class="code"><div class="cap"><span class="cell">a02_verification.ipynb · cell 12</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># Solution 1: a &quot;find the first error&quot; verifier (24 calls)
 FIRST_ERR = (&quot;Problem: {q}\n\nSolution:\n{s}\n\nFind the first step that is wrong. &quot;
              &quot;Reply with the step text, or reply NONE if every step is correct.&quot;)
 replies = pmap(lambda c: gen(FIRST_ERR.format(q=BY_ID[c[&quot;pid&quot;]][&quot;question&quot;], s=c[&quot;text&quot;][:1500]), temperature=0, max_tokens=60), CANDS)
@@ -1482,8 +1482,8 @@ for run in range(2):
     print(f&quot;run {run + 1}: soft label {sum(extract_int(o) == p[&#x27;answer&#x27;] for o in outs) / 6:.2f}&quot;)
 # With few rollouts the soft label is noisy (each rollout moves it by 1/6). Math-Shepherd used 8 per step;
 # more rollouts give steadier labels but cost more calls. Hard labels (any success) are steadier but cruder.</code></pre></div></details>
-<div class="pit"><strong>Traps</strong><ul><li>Trusting an LLM judge that says yes to almost everything. High recall with low precision can&#x27;t help you pick one answer.</li><li>Searching too hard against one verifier. Cobbe et al. saw accuracy fall past 400 samples as wrong answers started fooling the verifier.</li><li>Combining verifiers that share the same blind spot (two prompts to the same model). They agree with each other, so label-free weighting overrates them.</li><li>Reading step scores from a prompted 8B model as if they were a trained PRM. They are a weak signal; measure them against an oracle first.</li><li>Using rollout-based step labels with too few rollouts. Each rollout moves a soft label by 1/N, so small N gives noisy labels.</li><li>Fitting verifier weights on your test set and reporting the result. Use a separate set, or a label-free method.</li></ul></div>
-<div class="check"><h4>Check yourself</h4><details><summary>Why can majority vote fail even when the right answer was sampled?</summary><p>If the right answer is rare (sampled once in many tries) and wrong answers cluster, the vote picks the cluster. Brown et al. note correct answers can have 1% or lower probability.</p></details><details><summary>What does a process verifier give you that an outcome verifier doesn&#x27;t?</summary><p>A score per step, so you see where a solution broke. Lightman et al. found it also picked better: 78.2% vs 72.4% for outcome supervision on their MATH subset.</p></details><details><summary>How does Math-Shepherd label a step without people?</summary><p>It finishes the solution from that step several times and checks the final answers: the share that are right is the soft label; whether any is right is the hard label.</p></details></div>
+<div class="pit"><strong>Common pitfalls</strong><ul><li>Trusting an LLM judge that accepts almost every answer. High recall with low precision provides no basis for selecting one answer.</li><li>Over-optimizing against a single verifier. Cobbe et al. observed that accuracy declined beyond 400 samples as incorrect answers began to deceive the verifier.</li><li>Combining verifiers that share a blind spot (two prompts to the same model). Because they agree with each other, label-free weighting overrates them.</li><li>Treating step scores from a prompted 8B model as those of a trained PRM. They are a weak signal and should be validated against an oracle first.</li><li>Using rollout-based step labels with too few rollouts. Each rollout shifts a soft label by 1/N, so a small N yields noisy labels.</li><li>Fitting verifier weights on the test set and reporting the result. A separate set or a label-free method is required.</li></ul></div>
+<div class="check"><h4>Check your understanding</h4><details><summary>Why can majority vote fail even when the correct answer was sampled?</summary><p>If the correct answer is rare (sampled once in many attempts) and incorrect answers cluster, the vote selects the cluster. Brown et al. note that correct answers can have a probability of 1% or lower.</p></details><details><summary>What does a process verifier provide that an outcome verifier does not?</summary><p>A score per step, which locates where a solution failed. Lightman et al. found that it also selected better answers: 78.2% vs 72.4% for outcome supervision on their MATH subset.</p></details><details><summary>How does Math-Shepherd label a step without human annotation?</summary><p>It completes the solution from that step several times and checks the final answers. The fraction that is correct is the soft label; whether any is correct is the hard label.</p></details></div>
 </div></section><nav class="pager"><a class="prev" href="a01.html"><small>← Previous</small>Test-time compute scaling</a><a class="next" href="a03.html"><small>Next →</small>Learning from feedback with tools and code</a></nav></main></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>

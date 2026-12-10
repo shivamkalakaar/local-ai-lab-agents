@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Towards Effective Meta-Agents: Designing Agents that Design Agents (paper: Inefficiencies of Meta Agents for Agent Design) · Agent Engineering School</title>
-<meta name="description" content="Compare agents designed by another agent with hand-written alternatives. Estimate how much use it takes to recover the design cost.">
+<meta name="description" content="This project compares agents designed by meta-agents under three context strategies with hand-written agents and estimates the query volume needed to recover the design cost.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: lab-manual — sticky module rail on the left, one long reading column, code and "check yourself" blocks inline */
+/* Layout: lab-manual; sticky module rail on the left, one long reading column, code and "check your understanding" blocks inline */
 :root{
   --bg:#f3f5f7; --paper:#ffffff; --ink:#17202a; --muted:#56626f; --line:#d9dee4;
   --accent:#0d6e6a; --accent-soft:#e1f0ef; --mark:#f6dc6b; --warn:#a4421d; --warn-soft:#fbeae2;
@@ -91,7 +91,7 @@ code{font-family:var(--f-mono);font-size:.9em;background:var(--accent-soft);padd
 .hljs-number{color:var(--c-num)}
 .hljs-title,.hljs-title.function_,.hljs-title.class_{color:var(--c-fn)}
 .hljs-attr,.hljs-params,.hljs-meta{color:#c9d6e2}
-/* check yourself */
+/* check your understanding */
 .check{margin:22px 0 10px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 18px 10px;max-width:74ch}
 .check h4{font:600 12px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:12px 0 4px}
 details{border-top:1px solid var(--line);padding:8px 0}
@@ -214,16 +214,16 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <body data-total="34">
 <div class="wrap"><nav class="rail" aria-label="Modules">
   <p class="brand"><a href="../school/index.html" style="color:inherit;text-decoration:none">Agent Engineering School</a></p><p style="margin:-4px 0 10px;font-size:13px"><a href="../index.html" style="text-decoration:none">← The Local AI Lab</a></p>
-  <p class="brand-sub">From Stanford CS329Z, for the Local AI Lab team</p>
+  <p class="brand-sub">Based on Stanford CS329Z, for the Local AI Lab team</p>
   <div class="progress" id="progLabel"></div>
   <div class="bar"><i id="progBar"></i></div>
   <ol class="list" id="toc">
-    <li class="part">Basics</li>
-    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Start here</a></li>
+    <li class="part">Foundations</li>
+    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Introduction and setup</a></li>
     <li><a href="m1.html" data-mod-link="m1"><span class="n">01</span>What an agent is</a></li>
     <li><a href="m2.html" data-mod-link="m2"><span class="n">02</span>LLMs for builders</a></li>
     <li><a href="m3.html" data-mod-link="m3"><span class="n">03</span>Context engineering</a></li>
-    <li class="part">Building blocks</li>
+    <li class="part">Components</li>
     <li><a href="m4.html" data-mod-link="m4"><span class="n">04</span>Retrieval (RAG)</a></li>
     <li><a href="m5.html" data-mod-link="m5"><span class="n">05</span>Tools</a></li>
     <li><a href="m6.html" data-mod-link="m6"><span class="n">06</span>Design patterns</a></li>
@@ -236,7 +236,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="m12.html" data-mod-link="m12"><span class="n">12</span>Data and flywheels</a></li>
     <li><a href="m13.html" data-mod-link="m13"><span class="n">13</span>Safety</a></li>
     <li><a href="m14.html" data-mod-link="m14"><span class="n">14</span>Long-running agents</a></li>
-    <li class="part">Put it together</li>
+    <li class="part">Integration</li>
     <li><a href="m15.html" data-mod-link="m15"><span class="n">15</span>Capstone: contract review</a></li>
     <li class="part">Projects</li>
     <li><a href="p1.html" data-mod-link="p1"><span class="n">P1</span>Build your own harness</a></li>
@@ -262,27 +262,27 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="ap5.html" data-mod-link="ap5"><span class="n">AP5</span>ARCHON Augmented</a></li>
     <li><a href="glossary.html" data-mod-link="glossary"><span class="n">··</span>Glossary</a></li>
   </ol>
-</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Past project · AP4</span></div><section class="mod" id="ap4" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Past project · AP4</div><h2>Towards Effective Meta-Agents: Designing Agents that Design Agents (paper: Inefficiencies of Meta Agents for Agent Design)</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a_projects/ap4_meta_agents.ipynb">Open in Colab</a><button class="done-btn" data-done="ap4" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>16 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">Compare agents designed by another agent with hand-written alternatives. Estimate how much use it takes to recover the design cost.</p><article class="lesson"><p class="deck-src">Based on CS329A past project · Towards Effective Meta-Agents · <a href="https://cs329a.stanford.edu/winter2025projects/batu.pdf" target="_blank" rel="noopener">main paper</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (42 slides)</b><ol><li><a href="#sec-1">The problem and why it matters</a> <span>5 slides</span></li><li><a href="#sec-2">Background they build on</a> <span>4 slides</span></li><li><a href="#sec-3">The method, step by step</a> <span>5 slides</span></li><li><a href="#sec-4">Results</a> <span>10 slides</span></li><li><a href="#sec-5">The poster: an earlier version</a> <span>5 slides</span></li><li><a href="#sec-6">Limitations and future work</a> <span>3 slides</span></li><li><a href="#sec-7">Our smaller Colab rebuild</a> <span>5 slides</span></li><li><a href="#sec-8">How this applies to us</a> <span>4 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/42</span></div><ul>
-<li>Run a small agent-design experiment, measure how much the candidates differ, and calculate the break-even number of queries.</li>
+</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Past project · AP4</span></div><section class="mod" id="ap4" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Past project · AP4</div><h2>Towards Effective Meta-Agents: Designing Agents that Design Agents (paper: Inefficiencies of Meta Agents for Agent Design)</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a_projects/ap4_meta_agents.ipynb">Open in Colab</a><button class="done-btn" data-done="ap4" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>16 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">This project compares agents designed by meta-agents under three context strategies with hand-written agents and estimates the query volume needed to recover the design cost.</p><article class="lesson"><p class="deck-src">Based on CS329A past project · Towards Effective Meta-Agents · <a href="https://cs329a.stanford.edu/winter2025projects/batu.pdf" target="_blank" rel="noopener">main paper</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (42 slides)</b><ol><li><a href="#sec-1">The problem and why it matters</a> <span>5 slides</span></li><li><a href="#sec-2">Background they build on</a> <span>4 slides</span></li><li><a href="#sec-3">The method, step by step</a> <span>5 slides</span></li><li><a href="#sec-4">Results</a> <span>10 slides</span></li><li><a href="#sec-5">The poster: an earlier version</a> <span>5 slides</span></li><li><a href="#sec-6">Limitations and future work</a> <span>3 slides</span></li><li><a href="#sec-7">Our smaller Colab rebuild</a> <span>5 slides</span></li><li><a href="#sec-8">How this applies to us</a> <span>4 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/42</span></div><ul>
+<li>Conduct a small agent-design experiment, quantify the behavioral similarity of the candidate agents, and compute the break-even number of queries.</li>
 </ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>The problem and why it matters</div><div class="slide"><div class="slide-top"><h3>The project at a glance</h3><span class="slide-no">2/42</span></div><ul>
 <li>Course title: "Towards Effective Meta-Agents: Designing Agents that Design Agents".</li>
 <li>Report title: "Inefficiencies of Meta Agents for Agent Design".</li>
 <li>Poster title: "Exploring Two Open Questions in Meta-Agent Design" (an earlier stage of the project).</li>
 <li>Authors: Batu El, Mert Yuksekgonul, James Zou (Stanford).</li>
 <li>Sources: the 10-page report and the poster.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Why automate agent design?</h3><span class="slide-no">3/42</span></div><ul>
-<li>Agentic systems now do research, finance work and task automation.</li>
-<li>Until recently, researchers hand-built them with domain knowledge.</li>
-<li>The Bitter Lesson (Sutton, 2019): hand-made designs lose to methods that scale with search and learning.</li>
-<li>So recent work lets a meta-agent design agents.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Motivation for automated agent design</h3><span class="slide-no">3/42</span></div><ul>
+<li>Agentic systems are now applied to research, financial services and task automation.</li>
+<li>Until recently, researchers designed them by hand, encoding their domain knowledge.</li>
+<li>The Bitter Lesson (Sutton, 2019): hand-designed solutions are eventually replaced by methods that scale with search and learning.</li>
+<li>Recent work therefore assigns agent design to a meta-agent.</li>
 <li>Meta-agent: an agent that writes new agents.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The sample–evaluate–iterate loop (Figure 1)</h3><span class="slide-no">4/42</span></div><ul>
 <li>The meta-agent samples a new agent.</li>
-<li>It is evaluated on training questions.</li>
-<li>It is added to an archive.</li>
+<li>The agent is evaluated on training questions.</li>
+<li>The agent is added to an archive.</li>
 <li>The next sample is conditioned on (part of) the archive.</li>
-<li>Archive: every design so far, with its scores.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Three questions they ask</h3><span class="slide-no">5/42</span></div><div class="tbl"><table>
+<li>Archive: all designs produced so far, with their scores.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Three research questions</h3><span class="slide-no">5/42</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Question</th>
@@ -295,31 +295,31 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>Meta-learning</td>
 </tr>
 <tr>
-<td>Are the designs different enough to combine per question?</td>
+<td>Are the designs sufficiently different to combine per question?</td>
 <td>Diversity and complementarity</td>
 </tr>
 <tr>
-<td>Does design cost ever pay back?</td>
+<td>Is the design cost ever recovered?</td>
 <td>Economic viability</td>
 </tr>
 </tbody>
-</table></div></div><div class="slide"><div class="slide-top"><h3>Their three findings in one slide</h3><span class="slide-no">6/42</span></div><ul>
-<li>Showing all past agents (as ADAS does) is worse than showing none of them.<ul>
-<li>An evolutionary context (best designs as "parents") does better.</li>
+</table></div></div><div class="slide"><div class="slide-top"><h3>Summary of the three findings</h3><span class="slide-no">6/42</span></div><ul>
+<li>Showing all past agents (the ADAS setting) performs worse than showing none of them.<ul>
+<li>An evolutionary context (the best designs as "parents") performs better.</li>
 </ul>
 </li>
-<li>Designed agents behave alike, which limits combining them; most alike with evolutionary context.</li>
-<li>Only on two datasets, past about 15,000 queries, is designing cheaper than using a hand-made agent.</li>
+<li>Designed agents behave similarly, which limits combining them; similarity is highest with evolutionary context.</li>
+<li>Designing is cheaper than using a hand-made agent only on two datasets, and only beyond about 15,000 queries.</li>
 </ul></div><div class="deck-sec" id="sec-2"><span>Part 2</span>Background they build on</div><div class="slide"><div class="slide-top"><h3>ADAS: the main reference (Hu et al., 2024)</h3><span class="slide-no">7/42</span></div><ul>
 <li>ADAS: Automated Design of Agentic Systems.</li>
 <li>Searches for agents in code space: each agent is a Python program.</li>
-<li>A meta-agent writes the next agent after seeing all earlier ones.</li>
-<li>This report tests ADAS's assumption that the meta-agent learns from that history.</li>
+<li>A meta-agent writes the next agent after observing all earlier ones.</li>
+<li>The report tests ADAS's assumption that the meta-agent learns from this history.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Other meta-agent work</h3><span class="slide-no">8/42</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Approach</th>
-<th>How it designs agents</th>
+<th>Design mechanism</th>
 </tr>
 </thead>
 <tbody>
@@ -342,21 +342,21 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Recursive self-improvement: STOP, Promptbreeder, Gödel Agent refine their own prompts or code.</li>
-<li>Cost-of-pass (Erol et al., 2025): cost of producing one correct answer; the basis of their cost analysis.</li>
+<li>Recursive self-improvement: STOP, Promptbreeder and Gödel Agent refine their own prompts or code.</li>
+<li>Cost-of-pass (Erol et al., 2025): the cost of producing one correct answer; the basis of the report's cost analysis.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Setup definitions (Section 3)</h3><span class="slide-no">9/42</span></div><ul>
-<li>Agent f_i: a program that takes a question and calls a language model to answer.</li>
+<li>Agent f_i: a program that takes a question and calls a language model to answer it.</li>
 <li>Score vector s_i = eval(f_i, D_train): one score per training question.</li>
-<li>Archive A: designed agents and their score vectors; starts with the initial library F.</li>
+<li>Archive A: designed agents and their score vectors; initialized with the initial library F.</li>
 <li>Π: the language model that samples a new design.</li>
-<li>φ: the curation step; picks which part of the archive the meta-agent sees.</li>
+<li>φ: the curation step; selects the part of the archive the meta-agent sees.</li>
 <li>Each new design is revised for format and debugged with execution feedback.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Algorithm 1 in words</h3><span class="slide-no">10/42</span></div><ul>
-<li>Start: A = the initial agents and their scores.</li>
+<li>Initialization: A = the initial agents and their scores.</li>
 <li>For t = 1 … T:<ul>
-<li>Â = φ(A): choose the context.</li>
-<li>f_t ~ Π(· | Â): sample a new agent, then revise and debug.</li>
-<li>s_t = eval(f_t): score it on training questions.</li>
+<li>Â = φ(A): select the context.</li>
+<li>f_t ~ Π(· | Â): sample a new agent, then revise and debug it.</li>
+<li>s_t = eval(f_t): score it on the training questions.</li>
 <li>Add (f_t, s_t) to A.</li>
 </ul>
 </li>
@@ -364,7 +364,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <thead>
 <tr>
 <th>Strategy</th>
-<th>What the meta-agent sees</th>
+<th>Context shown to the meta-agent</th>
 </tr>
 </thead>
 <tbody>
@@ -378,44 +378,44 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 <tr>
 <td>Evolutionary (φ_E)</td>
-<td>The 7 best-scoring agents so far ("parents", top-k)</td>
+<td>The 7 highest-scoring agents so far ("parents", top-k)</td>
 </tr>
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>The initial library (A.1)</h3><span class="slide-no">12/42</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Agent</th>
-<th>What it does</th>
+<th>Function</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Chain-of-Thought</td>
-<td>Reason before answering</td>
+<td>Reasons before answering</td>
 </tr>
 <tr>
 <td>Majority Voting</td>
-<td>Pick the most common of several answers</td>
+<td>Selects the most common of several answers</td>
 </tr>
 <tr>
 <td>Refinement from Feedback</td>
-<td>Improve the answer from self-feedback</td>
+<td>Revises the answer using self-feedback</td>
 </tr>
 <tr>
 <td>LLM Debate</td>
-<td>Several model copies argue</td>
+<td>Several model instances argue</td>
 </tr>
 <tr>
 <td>Quality-Diversity</td>
-<td>Generate diverse answers and combine them</td>
+<td>Generates diverse answers and combines them</td>
 </tr>
 <tr>
 <td>Routing</td>
-<td>Send the task to a model prompted as the right expert</td>
+<td>Routes the task to a model prompted as the relevant expert</td>
 </tr>
 <tr>
 <td>Step-back</td>
-<td>First recall the relevant principles, then answer</td>
+<td>Recalls the relevant principles first, then answers</td>
 </tr>
 </tbody>
 </table></div>
@@ -463,24 +463,24 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Meta-agent: gpt-4o. Agents run on gpt-3.5. Same as ADAS.</li>
-<li>T = 30 iterations. Every result averaged over 3 runs.</li>
+<li>Meta-agent: gpt-4o. Agents run on gpt-3.5, as in ADAS.</li>
+<li>T = 30 iterations. All results are averaged over 3 runs.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Measuring diversity</h3><span class="slide-no">14/42</span></div><ul>
-<li>Stack every agent's score vector as a row: matrix S (Figure 6).<ul>
-<li>White cell = right, black = wrong, gray = partial (DROP F1, GPQA repeats).</li>
+<li>Score matrix S (Figure 6): one row per agent, containing its score vector.<ul>
+<li>White cell = correct, black = incorrect, gray = partial credit (DROP F1, GPQA repeats).</li>
 </ul>
 </li>
-<li>Each row is the agent's "embedding" from the questions' point of view.</li>
+<li>Each row serves as the agent's "embedding" with respect to the questions.</li>
 <li>Cosine similarity matrix C: entry (i, j) = cosine(s_i, s_j).</li>
-<li>Near 1: the two agents solve the same questions.</li>
-<li>Coverage: share of questions at least one designed agent gets right.</li>
+<li>Values near 1: the two agents solve the same questions.</li>
+<li>Coverage: share of questions answered correctly by at least one designed agent.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Measuring cost</h3><span class="slide-no">15/42</span></div><ul>
 <li>Total cost of a designed agent: <code>C0 + n · Cj</code>.</li>
-<li>C0: fixed design cost; all sampling (line 6) plus evaluating each design on training (line 7).</li>
-<li>Cj: inference cost per query once deployed.</li>
+<li>C0: fixed design cost; all sampling (line 6) plus evaluation of each design on the training set (line 7).</li>
+<li>Cj: inference cost per query after deployment.</li>
 <li>n: number of queries served.</li>
 <li>Hand-made agents have C0 = 0.</li>
-<li>Break-even: the n where cost per correct answer drops below the best initial agent's.</li>
+<li>Break-even: the n at which cost per correct answer falls below that of the best initial agent.</li>
 </ul></div><div class="deck-sec" id="sec-4"><span>Part 4</span>Results</div><div class="slide"><div class="slide-top"><h3>Table 1: best agent&#x27;s training score</h3><span class="slide-no">16/42</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -524,7 +524,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>In brackets: standard deviation over 3 runs.</li>
+<li>Parentheses: standard deviation over 3 runs.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Table 1: average of the top 5, 10, 15 agents (train)</h3><span class="slide-no">17/42</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -557,7 +557,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div>
 <ul>
 <li>Averages over the four datasets.</li>
-<li>Evolutionary leads more as k grows: its whole top set is stronger.</li>
+<li>The evolutionary advantage grows with k: its entire top set is stronger.</li>
 <li>MGSM Best-15: 22.4 (cumulative) vs. 39.8 (parallel) vs. 42.7 (evolutionary).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Table 1: test score of the best-on-train agent</h3><span class="slide-no">18/42</span></div><div class="tbl"><table>
 <thead>
@@ -608,25 +608,25 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Initial: best initial agent, chosen by training score.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Finding 1: history doesn&#x27;t help (Section 4.1)</h3><span class="slide-no">19/42</span></div><ul>
-<li>Cumulative did not beat parallel.</li>
-<li>So ADAS-style meta-agents gain little from past designs.</li>
-<li>They do worse than ignoring past designs entirely.</li>
-<li>Evolutionary helps: up to +10 points over cumulative on MGSM (training best 41.4 → 56.5).</li>
-<li>Lesson: include only high-quality past designs in context.</li>
+<li>Initial: the best initial agent, selected by training score.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Finding 1: no benefit from design history (Section 4.1)</h3><span class="slide-no">19/42</span></div><ul>
+<li>Cumulative context did not outperform parallel context.</li>
+<li>ADAS-style meta-agents therefore derive limited benefit from past designs.</li>
+<li>They perform worse than a baseline that ignores past designs entirely.</li>
+<li>Evolutionary context improves performance: the report states "up to a +10% gain" over cumulative on MGSM (Table 1 training best: 41.4 → 56.5).</li>
+<li>Implication: include only high-quality past designs in the context.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Training curves (Figure 11)</h3><span class="slide-no">20/42</span></div><ul>
 <li>Training score of each designed agent over the 30 iterations.</li>
 <li>A dotted red line marks the best initial agent.</li>
-<li>Most designed agents hover around that line, rarely far above it.</li>
+<li>Most designed agents lie near that line and rarely far above it.</li>
 <li>Frequent drops to near 0: designs that failed outright.</li>
-<li>No strategy shows a clear upward trend over iterations.</li>
+<li>No strategy shows a clear upward trend across iterations.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Finding 2: diversity (Figure 2)</h3><span class="slide-no">21/42</span></div><ul>
 <li>Histograms of each agent's average similarity to all other agents, per dataset.</li>
 <li>Evolutionary: generally the highest similarity (least diverse).</li>
 <li>Cumulative: the lowest similarity overall.</li>
-<li>Parallel: similar scores to evolutionary, but slightly more diverse.</li>
-<li>GPQA: parallel gives both better and more diverse agents.</li>
+<li>Parallel: scores comparable to evolutionary, with slightly higher diversity.</li>
+<li>GPQA: parallel yields agents that are both stronger and more diverse.</li>
 <li>Trade-off: exploitation (evolutionary) vs. exploration (parallel).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Coverage (Table 2)</h3><span class="slide-no">22/42</span></div><div class="tbl"><table>
 <thead>
@@ -667,40 +667,40 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Over all 90 agents designed across 3 runs.</li>
-<li>Parallel: highest coverage, so it explores best.</li>
-<li>Coverage is the ceiling for a perfect per-question picker; best single agents sit far below it.</li>
+<li>Computed over all 90 agents designed across 3 runs.</li>
+<li>Parallel: highest coverage, i.e., the most effective exploration.</li>
+<li>Coverage is the upper bound for a perfect per-question selector; the best single agents score well below it.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Finding 3: cost per query (Figure 3)</h3><span class="slide-no">23/42</span></div><ul>
 <li>Average inference cost per test query: Cumulative &gt; Evolutionary &gt; Parallel &gt; Initial.</li>
-<li>Same order on all four datasets in the bars.</li>
-<li>Best agents only (Figure 5): parallel again the cheapest designed agent.</li>
-<li>Every designed group still costs more than the initial library.</li>
+<li>The same order holds on all four datasets.</li>
+<li>Best agents only (Figure 5): parallel again yields the cheapest designed agent.</li>
+<li>Every designed group remains more costly than the initial library.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Design cost over time (Figure 12)</h3><span class="slide-no">24/42</span></div><ul>
 <li>Cost of designing the next agent, per iteration.</li>
 <li>Parallel and evolutionary: stable.</li>
-<li>Cumulative: grows linearly, because the context keeps getting longer.</li>
-<li>Each bar splits into sampling, reflection and debugging; reflection is the largest part.</li>
-<li>Debugging adds spikes when a design fails to run.</li>
+<li>Cumulative: grows linearly, because the context lengthens with every iteration.</li>
+<li>Each bar is divided into sampling, reflection and debugging; reflection is the largest component.</li>
+<li>Debugging produces spikes when a design fails to execute.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Break-even (Figure 4)</h3><span class="slide-no">25/42</span></div><ul>
-<li>Plots questions solved (solid) and attempted (dashed) against dollars spent.</li>
-<li>x-intercept: the fixed cost C0 (0 for the initial agent). Slope: cost per attempt or solution.</li>
-<li>Break-even where the red solid line (initial) crosses another solid line.</li>
+<li>Questions solved (solid) and attempted (dashed), plotted against dollars spent.</li>
+<li>x-intercept: the fixed cost C0 (0 for the initial agent). Slope: cost per attempt or per solution.</li>
+<li>Break-even: the point where the red solid line (initial) crosses another solid line.</li>
 <li>Result: about n = 15,000 queries, only for DROP and MMLU with parallel context.</li>
-<li>For the other dataset and strategy combinations, the estimated per-query savings did not cover the design cost.</li>
-</ul></div><div class="deck-sec" id="sec-5"><span>Part 5</span>The poster: an earlier version</div><div class="slide"><div class="slide-top"><h3>Different questions on the poster</h3><span class="slide-no">26/42</span></div><ul>
+<li>For all other dataset and strategy combinations, the estimated per-query savings did not cover the design cost.</li>
+</ul></div><div class="deck-sec" id="sec-5"><span>Part 5</span>The poster: an earlier version</div><div class="slide"><div class="slide-top"><h3>Research questions on the poster</h3><span class="slide-no">26/42</span></div><ul>
 <li>
 <ol>
-<li>Cut error and cost build-up while still learning from past attempts → Dynamic Context Management (DCM).</li>
+<li>Reduce the accumulation of errors and cost while still learning from past attempts → Dynamic Context Management (DCM).</li>
 </ol>
 </li>
 <li>
 <ol>
-<li>Agent selection, like model selection in ML → Retrieval Augmented Routing (RADAR).</li>
+<li>Agent selection, analogous to model selection in ML → Retrieval Augmented Routing (RADAR).</li>
 </ol>
 </li>
-<li>Also: Simple Abstractions (SA), a 17-line agent interface instead of ADAS's 172 lines.</li>
+<li>Also: Simple Abstractions (SA), a 17-line agent interface in place of ADAS's 172 lines.</li>
 <li>Seed agents: Chain-of-Thought, Majority Voting, Feedback and Revision, Routing, Task Decomposition.</li>
-<li>A bar chart shows design cost per iteration (sampling, reflection, debugging) rising over 30 iterations.</li>
+<li>A bar chart shows design cost per iteration (sampling, reflection, debugging) increasing over 30 iterations.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Poster: simpler abstractions help</h3><span class="slide-no">27/42</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -728,7 +728,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Best initial agent's test accuracy ± std (poster Table 2).</li>
+<li>Test accuracy (± std) of the best initial agent (poster Table 2).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Poster: dynamic context management</h3><span class="slide-no">28/42</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -764,9 +764,9 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Curves: with cumulative context, fitness spikes once then collapses (DROP) or trends down (MMLU).</li>
-<li>With DCM, fitness stays higher and trends up.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Poster: chosen on train vs. chosen on test</h3><span class="slide-no">29/42</span></div><div class="tbl"><table>
+<li>Curves: with cumulative context, fitness peaks once and then collapses (DROP) or declines (MMLU).</li>
+<li>With DCM, fitness remains higher and trends upward.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Poster: selected on train vs. selected on test</h3><span class="slide-no">29/42</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Dataset</th>
@@ -797,7 +797,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>"Selected on training" vs. "selected on test": picking the agent by test score flatters results.</li>
+<li>"Selected on training" vs. "selected on test": selecting the agent by test score inflates the results.</li>
 <li>CoT baseline: 35.9 / 64.8 / 63.5.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Poster: routing (RADAR)</h3><span class="slide-no">30/42</span></div><div class="tbl"><table>
 <thead>
@@ -827,31 +827,31 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Routing helped on MGSM, hurt slightly on DROP.</li>
-<li>Pie charts: on DROP the router used mostly one agent; on MGSM it spread across several debate variants.</li>
+<li>Routing improved MGSM and slightly reduced DROP.</li>
+<li>Pie charts: on DROP the router selected mostly one agent; on MGSM it distributed queries across several debate variants.</li>
 <li>The final report dropped DCM and RADAR and focused on the three inefficiencies.</li>
-</ul></div><div class="deck-sec" id="sec-6"><span>Part 6</span>Limitations and future work</div><div class="slide"><div class="slide-top"><h3>Limitations they state</h3><span class="slide-no">31/42</span></div><ul>
-<li>Scope: only sample–evaluate–iterate meta-agents.</li>
-<li>Metrics: accuracy and F1; may not fit domains that need consistency.</li>
-<li>Cost analysis fits domains with strong verifiers.</li>
+</ul></div><div class="deck-sec" id="sec-6"><span>Part 6</span>Limitations and future work</div><div class="slide"><div class="slide-top"><h3>Stated limitations</h3><span class="slide-no">31/42</span></div><ul>
+<li>Scope: sample–evaluate–iterate meta-agents only.</li>
+<li>Metrics: accuracy and F1; these may not suit domains that require consistency.</li>
+<li>The cost analysis applies to domains with strong verifiers.</li>
 <li>Cosine similarity favors agents that succeed on the same questions.<ul>
-<li>Strong agents look alike; always-failing agents look unrelated.</li>
-<li>Checked with Hamming distance; similar trends (Figures 9, 10).</li>
+<li>Strong agents appear similar; agents that always fail appear unrelated.</li>
+<li>Robustness check with Hamming distance: similar trends (Figures 9, 10).</li>
 </ul>
 </li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Noise in meta-evaluation</h3><span class="slide-no">32/42</span></div><ul>
 <li>Five sources of randomness:<ul>
-<li>LM output randomness.</li>
-<li>Errors compounding inside an agent's chain.</li>
+<li>Randomness in LM outputs.</li>
+<li>Errors compounding within an agent's chain.</li>
 <li>The meta-agent's own sampling.</li>
 <li>Noisy scores for designed agents, which steer later choices.</li>
-<li>Whole trajectories diverging.</li>
+<li>Divergence of entire trajectories.</li>
 </ul>
 </li>
-<li>Reliable conclusions need many runs; they could afford 3.</li>
+<li>Reliable conclusions require many runs; the budget allowed 3.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Safety</h3><span class="slide-no">33/42</span></div><ul>
-<li>Meta-agents generate and run complex code with no human check.</li>
-<li>Such systems are hard to audit or control before deployment.</li>
+<li>Meta-agents generate and execute complex code without human review.</li>
+<li>Such systems are difficult to audit or control before deployment.</li>
 </ul></div><div class="deck-sec" id="sec-7"><span>Part 7</span>Our smaller Colab rebuild</div><div class="slide"><div class="slide-top"><h3>What we change</h3><span class="slide-no">34/42</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -862,7 +862,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <tbody>
 <tr>
 <td>Model writes agent code</td>
-<td>Design = data: system prompt + 1 of 4 fixed procedures; no model code runs</td>
+<td>Design = data: system prompt + 1 of 4 fixed procedures; no model-written code runs</td>
 </tr>
 <tr>
 <td>gpt-4o designs, gpt-3.5 runs</td>
@@ -884,7 +884,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div>
 <ul>
 <li>Procedures: direct, think_step_by_step, solve_then_check, plan_then_solve.</li>
-<li>Starting library: Direct, Chain-of-Thought, Self-Refine.</li>
+<li>Initial library: Direct, Chain-of-Thought, Self-Refine.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Our six puzzle kinds</h3><span class="slide-no">35/42</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -920,7 +920,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Mixed kinds give designs a chance to specialize.</li>
+<li>Mixed puzzle kinds allow designs to specialize.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Break-even in code</h3><span class="slide-no">36/42</span></div><pre><code class="language-python">C0 = sum(tok(a[&quot;chars&quot;] + a.get(&quot;meta_chars&quot;, 0)) for a in designed)
 c_init, c_new = tok(test_init[&quot;chars&quot;]) / len(TEST), tok(test_new[&quot;chars&quot;]) / len(TEST)
 p_init, p_new = max(test_init[&quot;score&quot;], 1e-9), max(test_new[&quot;score&quot;], 1e-9)
@@ -928,11 +928,11 @@ gap = c_init / p_init - c_new / p_new
 breakeven = C0 / (p_new * gap) if gap &gt; 0 and best_new is not best_init else float(&quot;inf&quot;)
 </code></pre>
 <ul>
-<li>Line 1: C0 = designer prompts + testing every new design; <code>tok</code> ≈ characters / 4.</li>
-<li>Line 2: tokens per question, old agent vs. new.</li>
-<li>Line 3: test accuracy; the tiny number avoids dividing by zero.</li>
+<li>Line 1: C0 = designer prompts + evaluation of every new design; <code>tok</code> ≈ characters / 4.</li>
+<li>Line 2: tokens per question, initial agent vs. designed agent.</li>
+<li>Line 3: test accuracy; the small constant prevents division by zero.</li>
 <li>Line 4: difference in cost per correct answer.</li>
-<li>Line 5: questions needed to earn back C0; no gap → never.</li>
+<li>Line 5: queries required to recover C0; no gap → never.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>One call vs. two calls</h3><span class="slide-no">37/42</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -956,19 +956,19 @@ breakeven = C0 / (p_new * gap) if gap &gt; 0 and best_new is not best_init else 
 </tbody>
 </table></div>
 <ul>
-<li>Two calls double the per-query cost, so break-even can be "never".</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Solutions: three experiments</h3><span class="slide-no">38/42</span></div><ul>
-<li>Parallel context (RUN_LONG): compare best score and mean similarity with evolutionary.</li>
-<li>Per-kind router: pick the best agent per puzzle kind; compare with best single agent and coverage.<ul>
-<li>With one task per kind, this is "choosing on the test set", the poster's warning.</li>
+<li>Two calls double the per-query cost, so break-even may be "never".</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Reference solutions: three experiments</h3><span class="slide-no">38/42</span></div><ul>
+<li>Parallel context (RUN_LONG): best score and mean similarity, compared with evolutionary context.</li>
+<li>Per-kind router: selects the best agent per puzzle kind; compared with the best single agent and with coverage.<ul>
+<li>With one task per kind, this amounts to "choosing on the test set", the poster's warning.</li>
 </ul>
 </li>
-<li>10× designer price: only the meta-agent part of C0 grows.</li>
-</ul></div><div class="deck-sec" id="sec-8"><span>Part 8</span>How this applies to us</div><div class="slide"><div class="slide-top"><h3>Should a firm build an agent designer?</h3><span class="slide-no">39/42</span></div><ul>
-<li>Idea: a system that keeps inventing better contract-review agents.</li>
-<li>Local models lower the price per call, not the number of calls.</li>
-<li>Do the arithmetic first: break-even = C0 / (accuracy × gap in cost per correct answer).</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Plug in real numbers</h3><span class="slide-no">40/42</span></div><div class="tbl"><table>
+<li>10× designer price: only the meta-agent component of C0 increases.</li>
+</ul></div><div class="deck-sec" id="sec-8"><span>Part 8</span>How this applies to us</div><div class="slide"><div class="slide-top"><h3>Whether a firm should build an agent designer</h3><span class="slide-no">39/42</span></div><ul>
+<li>Proposal: a system that continually designs better contract-review agents.</li>
+<li>Local models reduce the price per call, not the number of calls.</li>
+<li>Compute break-even first: break-even = C0 / (accuracy × gap in cost per correct answer).</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>A worked break-even estimate</h3><span class="slide-no">40/42</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Input</th>
@@ -985,78 +985,79 @@ breakeven = C0 / (p_new * gap) if gap &gt; 0 and best_new is not best_init else 
 <td>500 clauses a month</td>
 </tr>
 <tr>
-<td>Time to pay back</td>
+<td>Payback period</td>
 <td>30 months</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>And that's the best case; on two of four datasets it was "never".</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>If you do build one</h3><span class="slide-no">41/42</span></div><ul>
-<li>Show the designer the best few designs, not everything.</li>
-<li>Hold out test clauses; pick the agent on train only.</li>
-<li>Run it several times before trusting a winner.</li>
-<li>Keep designs as data (prompt + fixed procedure) so no model-written code runs on the firm's machine.</li>
+<li>This is the best case; on two of four datasets, break-even was "never".</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Recommendations if a designer is built</h3><span class="slide-no">41/42</span></div><ul>
+<li>Show the designer the best few designs, not the full archive.</li>
+<li>Hold out test clauses; select the agent on training data only.</li>
+<li>Repeat runs before accepting a winning design.</li>
+<li>Represent designs as data (prompt + fixed procedure) so that no model-written code runs on the firm's machine.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Common mistakes</h3><span class="slide-no">42/42</span></div><ul>
-<li>Skipping the cost math → compute break-even first.</li>
-<li>Showing the designer everything → show the best few designs.</li>
-<li>Expecting a big "best agent per question" boost → designs overlap; push for variety.</li>
-<li>Picking the winner by test score → choose on train, report test.</li>
-<li>Trusting one run → meta-evaluation is noisy; use several runs.</li>
-</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>Which context strategy did ADAS use, and how did it compare?</summary><p>Cumulative, showing all past agents. Its best agent scored 55.0 on train, below parallel (60.0) and evolutionary (60.3), Table 1.</p></details>
+<li>Omitting the cost analysis → compute break-even first.</li>
+<li>Showing the designer the full archive → show only the best few designs.</li>
+<li>Expecting a large "best agent per question" gain → designs overlap; increase diversity.</li>
+<li>Selecting the winner by test score → select on train, report test.</li>
+<li>Relying on a single run → meta-evaluation is noisy; average several runs.</li>
+</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>Which context strategy did ADAS use, and how did it compare?</summary><p>Cumulative context, which shows all past agents. Its best agent scored 55.0 on train, below parallel (60.0) and evolutionary (60.3) (Table 1).</p></details>
 
-<details><summary>What do C0 and Cj stand for in the cost formula?</summary><p>C0 is the one-time cost of designing the agent. Cj is the cost per question once it is in use.</p></details>
+<details><summary>What do C0 and Cj denote in the cost formula?</summary><p>C0 is the one-time cost of designing the agent. Cj is the cost per query after deployment.</p></details>
 
-<details><summary>When did a designed agent pay for itself?</summary><p>The study estimated break-even at about 15,000 queries on MMLU and DROP with parallel context. The other combinations did not break even under its cost assumptions.</p></details>
+<details><summary>When did a designed agent recover its design cost?</summary><p>The study estimated break-even at about 15,000 queries on MMLU and DROP with parallel context. The other combinations did not break even under its cost assumptions.</p></details>
 
-<details><summary>Which strategy made the least diverse agents?</summary><p>Evolutionary. Its agents had the highest similarity; parallel had the highest coverage (95.9%).</p></details>
+<details><summary>Which strategy produced the least diverse agents?</summary><p>Evolutionary context: its agents had the highest similarity. Parallel context had the highest coverage (95.9%).</p></details>
 
-<details><summary>What does coverage tell you?</summary><p>The share of questions at least one agent solves. It is the ceiling for a perfect per-question router.</p></details>
+<details><summary>What does coverage measure?</summary><p>The share of questions solved by at least one agent. It is the upper bound for a perfect per-question router.</p></details>
 
 <details><summary>Why does cumulative design cost grow over time?</summary><p>Its context holds every past agent, so each new prompt is longer (Figure 12).</p></details>
 
-<details><summary>Why can&#x27;t we trust a single meta-agent run?</summary><p>Randomness enters at five levels, from model outputs to whole design trajectories. The paper averaged 3 runs.</p></details></div><h2>Try it in Colab</h2><ul>
-<li>Test the 3 starting agents, then let the meta-agent design 3 more; compare train and test.</li>
-<li>Read the right/wrong table, mean similarity and coverage.</li>
-<li>Read the break-even line; then try the 10x designer price in the solutions.</li>
-</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Read the notebook one cell at a time and explore the references below.</p>
+<details><summary>Why is a single meta-agent run insufficient evidence?</summary><p>Randomness enters at five levels, from model outputs to entire design trajectories. The paper averaged 3 runs.</p></details></div><h2>Try it in Colab</h2><ul>
+<li>Evaluate the 3 starting agents, then let the meta-agent design 3 more; compare train and test scores.</li>
+<li>Inspect the correct/incorrect table, mean similarity and coverage.</li>
+<li>Inspect the break-even line; then apply the 10x designer price in the reference solutions.</li>
+</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">This section presents the notebook cell by cell, together with the supporting references.</p>
   
   <p class="src">CS329A Winter 2025 · Batu El, Mert Yuksekgonul, James Zou</p>
 
   <p class="src"><a href="https://cs329a.stanford.edu/winter2025projects/batu.pdf">Paper</a> · <a href="https://cs329a.stanford.edu/winter2025projects/batuposter.pdf">Poster</a></p>
-<div class="paper"><dl><dt>Problem</dt><dd>Meta-agents such as ADAS write new agents in a sample-evaluate-iterate loop. Do they learn from past designs, are the designs diverse enough to combine, and is the design cost ever worth it?</dd><dt>Method</dt><dd>Archive starts with 7 hand-written agents (Chain-of-Thought, Majority Voting, Refinement from Feedback, LLM Debate, Quality-Diversity, Routing, Step-back). A gpt-4o meta-agent writes agent code run on gpt-3.5, for 30 iterations, with three context strategies: cumulative (all past agents, as in ADAS), parallel (only the initial library), evolutionary (top 7 so far). MGSM, DROP, MMLU (128 train / 200 test) and GPQA (32 / 160), 3 runs. Diversity via cosine similarity of per-question score vectors and coverage; economics via total cost C0 + n*Cj.</dd><dt>Results</dt><dd>Best agent&#x27;s train score, averaged over datasets: cumulative 55.0, parallel 60.0, evolutionary 60.3 (cumulative did not beat parallel). Evolutionary up to +10 points over cumulative on MGSM (41.4 vs. 56.5 train). Test score of the best-on-train agent, average: initial library 49.0, cumulative 52.2, parallel 55.9, evolutionary 55.2. Coverage average: cumulative 94.2%, parallel 95.9%, evolutionary 94.4%; evolutionary agents were the least diverse. Designed agents cost more per query than the initial ones (cumulative &gt; evolutionary &gt; parallel &gt; initial). The designed agent becomes cheaper per correct answer only after about 15,000 queries, and only on MMLU and DROP with parallel context; elsewhere never.</dd><dt>Lessons</dt><dd>Add the upfront design cost to the cost of serving each query. Some designs never recover that investment under the study’s assumptions. Track distinct designs, select which earlier candidates enter the prompt, and repeat evaluations to estimate variability.</dd><dt>Our rebuild</dt><dd>Six kinds of checkable puzzles (letter counts, reversing, sorting, weekdays, word problems, decimal comparison). Designs are data (system prompt + one of four fixed procedures), so no model-written code runs. llama3.1:8b is the meta-agent, llama3.2:3b runs agents. Starting library of 3, evolutionary context for 3 iterations, archive with score vectors, train/test comparison, cosine similarity and coverage, a break-even calculation with C0 + n*Cj, and in the solutions a parallel-context run (RUN_LONG), a per-kind router and a pricing what-if.</dd></dl></div>
-<div class="nbhead"><h4>Notebook walkthrough</h4><p>Follow the cells in <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a_projects/ap4_meta_agents.ipynb" target="_blank" rel="noopener">ap4_meta_agents.ipynb</a>, in order. Start with the shared setup cell (shown in Module 00), then run the cells below.</p></div>
+<div class="paper"><dl><dt>Problem</dt><dd>Meta-agents such as ADAS write new agents in a sample-evaluate-iterate loop. The project asks whether they learn from past designs, whether the designs are diverse enough to combine, and whether the design cost is ever recovered.</dd><dt>Method</dt><dd>The archive starts with 7 hand-written agents (Chain-of-Thought, Majority Voting, Refinement from Feedback, LLM Debate, Quality-Diversity, Routing, Step-back). A gpt-4o meta-agent writes agent code that runs on gpt-3.5, for 30 iterations, under three context strategies: cumulative (all past agents, as in ADAS), parallel (only the initial library) and evolutionary (top 7 so far). Datasets: MGSM, DROP, MMLU (128 train / 200 test) and GPQA (32 / 160), with 3 runs. Diversity is measured by cosine similarity of per-question score vectors and by coverage; economic viability by the total cost C0 + n*Cj.</dd><dt>Results</dt><dd>Best agent&#x27;s train score, averaged over datasets: cumulative 55.0, parallel 60.0, evolutionary 60.3 (cumulative did not outperform parallel). The report states a gain of up to +10% for evolutionary over cumulative context on MGSM (Table 1 training best: 41.4 vs. 56.5). Test score of the best-on-train agent, average: initial library 49.0, cumulative 52.2, parallel 55.9, evolutionary 55.2. Average coverage: cumulative 94.2%, parallel 95.9%, evolutionary 94.4%; evolutionary agents were the least diverse. Designed agents cost more per query than the initial ones (cumulative &gt; evolutionary &gt; parallel &gt; initial). The designed agent becomes cheaper per correct answer only after about 15,000 queries, and only on MMLU and DROP with parallel context; for the other combinations, at no scale.</dd><dt>Lessons</dt><dd>The upfront design cost must be added to the per-query serving cost. Under the study&#x27;s assumptions, some designs never recover it. The results support three practices: track distinct designs, curate which earlier candidates enter the prompt, and repeat evaluations to estimate variability.</dd><dt>Our reimplementation</dt><dd>Task: six kinds of checkable puzzles (letter counts, reversing, sorting, weekdays, word problems, decimal comparison). Designs are represented as data (system prompt + one of four fixed procedures), so no model-written code runs. llama3.1:8b serves as the meta-agent and llama3.2:3b runs the agents. We implement a starting library of 3, evolutionary context for 3 iterations, an archive with score vectors, a train/test comparison, cosine similarity and coverage, a break-even calculation with C0 + n*Cj, and, in the solutions, a parallel-context run (RUN_LONG), a per-kind router and a pricing what-if analysis.</dd></dl></div>
+<div class="nbhead"><h4>Notebook walkthrough</h4><p>This walkthrough follows the cells of <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a_projects/ap4_meta_agents.ipynb" target="_blank" rel="noopener">ap4_meta_agents.ipynb</a> in order. The shared setup cell (shown in Module 00) runs first, followed by the cells below.</p></div>
 <div class="nb-md"><h3>The original project</h3>
 <p>Listed on the course page as <strong>Towards Effective Meta-Agents: Designing Agents that Design Agents</strong>. The linked paper
 is titled <strong>Inefficiencies of Meta Agents for Agent Design</strong>, by Batu El, Mert Yuksekgonul and James Zou (Stanford);
 the poster is titled <em>Exploring Two Open Questions in Meta-Agent Design</em>. Stanford CS329A, Winter 2025.
 <a href="https://cs329a.stanford.edu/winter2025projects/batu.pdf">Paper</a> · <a href="https://cs329a.stanford.edu/winter2025projects/batuposter.pdf">Poster</a></p>
 <p><strong>Problem.</strong> Meta-agents such as ADAS (Hu et al. 2024, <em>Automated Design of Agentic Systems</em>) follow a
-sample–evaluate–iterate loop. Is that loop efficient?</p>
-<p><strong>Method.</strong> An agent is code that takes a question and calls a model. The archive starts with 7 hand-written agents:
-Chain-of-Thought, Majority Voting, Refinement from Feedback, LLM Debate, Quality-Diversity, Routing, and Step-back.
-Each round, the meta-agent (gpt-4o) writes a new agent conditioned on a chosen part of the archive; agents run on
-gpt-3.5. Three ways to choose that context:
-- <strong>Cumulative:</strong> show all previous agents (what ADAS does).
-- <strong>Parallel:</strong> show only the 7 starting agents, so every sample is independent.
-- <strong>Evolutionary:</strong> show the 7 best agents so far (the "parents").</p>
+sample–evaluate–iterate loop. The project asks whether this loop is efficient.</p>
+<p><strong>Method.</strong> An agent is code that takes a question and calls a model. The archive is initialized with 7 hand-written
+agents: Chain-of-Thought, Majority Voting, Refinement from Feedback, LLM Debate, Quality-Diversity, Routing, and
+Step-back. In each round the meta-agent (gpt-4o) writes a new agent conditioned on a selected part of the archive;
+agents run on gpt-3.5. Three context-selection strategies are compared:
+- <strong>Cumulative:</strong> all previous agents are shown (the ADAS setting).
+- <strong>Parallel:</strong> only the 7 initial agents are shown, so every sample is independent.
+- <strong>Evolutionary:</strong> the 7 best agents so far (the "parents") are shown.</p>
 <p><strong>Setup.</strong> MGSM, DROP, MMLU (128 train / 200 test each) and GPQA (32 train / 160 test), 30 iterations, 3 runs.</p>
 <p><strong>Key results (as reported).</strong>
-- Best agent's train score, averaged over datasets: cumulative 55.0, parallel 60.0, evolutionary 60.3. "Cumulative
-  context curation does not outperform parallel", that is, showing all past designs was worse than showing none.
-  Evolutionary gave up to +10 points over cumulative on MGSM (41.4 → 56.5 train).
-- Test score of the best-on-train agent, average: initial library 49.0, cumulative 52.2, parallel 55.9, evolutionary 55.2.
-- Diversity: designed agents get many of the same questions right. Evolutionary agents are the most similar;
-  parallel gives the most coverage (questions solved by at least one agent): 95.9% on average vs. 94.2 cumulative, 94.4 evolutionary.
-- Cost: designed agents cost more per query than the starting agents (cumulative &gt; evolutionary &gt; parallel &gt; initial).
-  Counting the design cost, the designed agent is cheaper <em>per correct answer</em> only after about <strong>15,000 queries</strong>,
+- Best agent's training score, averaged over datasets: cumulative 55.0, parallel 60.0, evolutionary 60.3. "Cumulative
+  context curation does not outperform parallel": showing all past designs performed worse than showing none of them.
+  For evolutionary context, the report states "up to a +10% gain" over cumulative context on MGSM (Table 1 training best: 41.4 → 56.5).
+- Test score of the agent that was best on training, averaged: initial library 49.0, cumulative 52.2, parallel 55.9, evolutionary 55.2.
+- Diversity: designed agents answer many of the same questions correctly. Evolutionary agents are the most similar;
+  parallel context yields the highest coverage (questions solved by at least one agent): 95.9% on average vs. 94.2 cumulative, 94.4 evolutionary.
+- Cost: designed agents cost more per query than the initial agents (cumulative &gt; evolutionary &gt; parallel &gt; initial).
+  Including the design cost, the designed agent becomes cheaper <em>per correct answer</em> only after about <strong>15,000 queries</strong>,
   and only on MMLU and DROP with parallel context. On the other datasets it never breaks even.</p>
-<p><strong>Limitations they state.</strong> Only this one class of meta-agent; accuracy/F1 only; cost analysis fits tasks with
-strong verifiers; cosine similarity favors high-scoring agents; only 3 runs because each run is expensive.</p>
-<p><strong>Our mini version.</strong> Designs are <em>data</em> (a system prompt plus one of four fixed procedures), not free-form code, so
-nothing the model writes is ever executed. <code>llama3.1:8b</code> plays the meta-agent and <code>llama3.2:3b</code> runs the agents,
-mirroring their strong-designer / cheap-runner split. We use evolutionary context, measure diversity and coverage,
-and compute the break-even point with the paper's formula: total cost = C0 + n·Cj.</p></div>
+<p><strong>Stated limitations.</strong> Only one class of meta-agent is studied; only accuracy/F1 is measured; the cost analysis
+applies to tasks with strong verifiers; cosine similarity favors high-scoring agents; only 3 runs were performed
+because each run is expensive.</p>
+<p><strong>Our small-scale version.</strong> Designs are <em>data</em> (a system prompt plus one of four fixed procedures), not free-form
+code, so no model-written text is ever executed. <code>llama3.1:8b</code> acts as the meta-agent and <code>llama3.2:3b</code> runs the
+agents, mirroring the original split between a strong designer and an inexpensive runner. We use evolutionary context,
+measure diversity and coverage, and compute the break-even point with the paper's formula: total cost = C0 + n·Cj.</p></div>
 <div class="code"><div class="cap"><span class="cell">ap4_meta_agents.ipynb · cell 2</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">import json, math, random, re
 from concurrent.futures import ThreadPoolExecutor
 from typing import Literal
@@ -1068,8 +1069,8 @@ RUN_LONG = False                     # True: also run the &quot;parallel&quot; c
 DESIGNER, RUNNER = MODEL, &quot;llama3.2:3b&quot;          # MODEL is llama3.1:8b on a GPU runtime
 T = 3                                # meta-agent iterations (the paper used 30)</code></pre></div>
 <div class="nb-md"><h3>1. A small, mixed task set with exact checkers</h3>
-<p>Six kinds of questions where small models stumble in different ways: counting letters, reversing words, sorting,
-weekday arithmetic, word problems, and comparing decimals. Mixed kinds give designs a chance to specialize.</p></div>
+<p>Six question types on which small models fail in different ways: counting letters, reversing words, sorting, weekday
+arithmetic, word problems and comparing decimals. Mixing types gives designs an opportunity to specialize.</p></div>
 <div class="code"><div class="cap"><span class="cell">ap4_meta_agents.ipynb · cell 3</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">WORDS = [&quot;strawberry&quot;, &quot;banana&quot;, &quot;committee&quot;, &quot;bookkeeper&quot;, &quot;mississippi&quot;, &quot;parallel&quot;, &quot;assessment&quot;, &quot;balloon&quot;, &quot;occurrence&quot;]
 DAYS = [&quot;Monday&quot;, &quot;Tuesday&quot;, &quot;Wednesday&quot;, &quot;Thursday&quot;, &quot;Friday&quot;, &quot;Saturday&quot;, &quot;Sunday&quot;]
 KINDS = [&quot;count&quot;, &quot;reverse&quot;, &quot;sort&quot;, &quot;weekday&quot;, &quot;math&quot;, &quot;compare&quot;]
@@ -1116,9 +1117,9 @@ def correct(task, text):
 for t in TRAIN:
     print(f&quot;{t[&#x27;kind&#x27;]:8s} {t[&#x27;a&#x27;]:&gt;20s}  ← {t[&#x27;q&#x27;]}&quot;)
 print(correct(TRAIN[0], f&quot;so... ANSWER: {TRAIN[0][&#x27;a&#x27;]}&quot;), correct(TRAIN[2], &quot;ANSWER: 1, 2&quot;))</code></pre></div>
-<div class="nb-md"><h3>2. What an "agent design" is here, and the interpreter that runs it</h3>
-<p>A design is a name, a one-line idea, a system prompt, and a <strong>procedure</strong> from a fixed menu. The interpreter
-counts calls and characters, so we can do cost accounting later (tokens ≈ characters / 4).</p></div>
+<div class="nb-md"><h3>2. Definition of an "agent design", and the interpreter that runs it</h3>
+<p>A design consists of a name, a one-line idea, a system prompt and a <strong>procedure</strong> from a fixed menu. The interpreter
+counts calls and characters for the cost accounting in Section 7 (tokens ≈ characters / 4).</p></div>
 <div class="code"><div class="cap"><span class="cell">ap4_meta_agents.ipynb · cell 4</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">class Design(BaseModel):
     name: str
     idea: str = Field(description=&quot;one or two sentences: why this design should work&quot;)
@@ -1159,7 +1160,7 @@ def evaluate(d: Design, tasks):
     return {&quot;vec&quot;: vec, &quot;score&quot;: sum(vec) / len(vec), &quot;calls&quot;: sum(r[1] for r in runs), &quot;chars&quot;: sum(r[2] for r in runs),
             &quot;fails&quot;: [(t[&quot;q&quot;], final_answer(out)[:60], t[&quot;a&quot;]) for t, (out, _, _), v in zip(tasks, runs, vec) if not v]}</code></pre></div>
 <div class="nb-md"><h3>3. The starting library: three hand-written agents</h3>
-<p>Like the paper's initial library (Chain-of-Thought, self-refine, and so on), but only three, to save calls.</p></div>
+<p>This mirrors the paper's initial library (Chain-of-Thought, self-refine and others), reduced to three agents to save calls.</p></div>
 <div class="code"><div class="cap"><span class="cell">ap4_meta_agents.ipynb · cell 5</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">LIBRARY = [
     Design(name=&quot;Direct&quot;, idea=&quot;Just answer.&quot;, system_prompt=&quot;You are a careful assistant.&quot;, procedure=&quot;direct&quot;),
     Design(name=&quot;Chain-of-Thought&quot;, idea=&quot;Reason before answering (Wei et al. 2022).&quot;,
@@ -1173,8 +1174,9 @@ for d in LIBRARY:
     ARCHIVE.append({&quot;design&quot;: d, &quot;origin&quot;: &quot;initial&quot;, **r})
     print(f&quot;{d.name:18s} train {r[&#x27;score&#x27;]:.0%}  calls {r[&#x27;calls&#x27;]}&quot;)</code></pre></div>
 <div class="nb-md"><h3>4. The meta-agent loop: sample → evaluate → add to archive</h3>
-<p><code>select_context</code> is the paper's φ. <strong>Evolutionary</strong> shows the best 3 designs so far with their scores and a few of
-their mistakes. <strong>Parallel</strong> shows only the starting library. <strong>Cumulative</strong> shows everything.</p></div>
+<p><code>select_context</code> corresponds to the paper's φ (the context-selection function). <strong>Evolutionary</strong> shows the best 3
+designs so far with their scores and a few of their errors. <strong>Parallel</strong> shows only the starting library.
+<strong>Cumulative</strong> shows the full archive.</p></div>
 <div class="code"><div class="cap"><span class="cell">ap4_meta_agents.ipynb · cell 6</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def select_context(archive, phi):
     if phi == &quot;parallel&quot;:
         return [a for a in archive if a[&quot;origin&quot;] == &quot;initial&quot;]
@@ -1210,8 +1212,8 @@ def meta_search(archive, phi, T):
     return archive
 
 ARCHIVE = meta_search(ARCHIVE, &quot;evolutionary&quot;, T)</code></pre></div>
-<div class="nb-md"><h3>5. Question 1: did search beat the starting library?</h3>
-<p>Pick the best design on the <em>training</em> set, then run it once on the held-out <em>test</em> set, next to the best starting agent.</p></div>
+<div class="nb-md"><h3>5. Question 1: does search outperform the starting library?</h3>
+<p>Select the best design on the <em>training</em> set, then run it once on the held-out <em>test</em> set alongside the best starting agent.</p></div>
 <div class="code"><div class="cap"><span class="cell">ap4_meta_agents.ipynb · cell 7</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">best_init = max([a for a in ARCHIVE if a[&quot;origin&quot;] == &quot;initial&quot;], key=lambda a: a[&quot;score&quot;])
 designed = [a for a in ARCHIVE if a[&quot;origin&quot;] != &quot;initial&quot;]
 best_new = max(designed, key=lambda a: a[&quot;score&quot;]) if designed else best_init
@@ -1220,9 +1222,10 @@ test_new = evaluate(best_new[&quot;design&quot;], TEST) if best_new is not best_
 print(f&quot;best starting agent : {best_init[&#x27;design&#x27;].name:30s} train {best_init[&#x27;score&#x27;]:.0%}  test {test_init[&#x27;score&#x27;]:.0%}&quot;)
 print(f&quot;best designed agent : {best_new[&#x27;design&#x27;].name:30s} train {best_new[&#x27;score&#x27;]:.0%}  test {test_new[&#x27;score&#x27;]:.0%}&quot;)
 print(&quot;\nwinning design:\n&quot;, best_new[&quot;design&quot;].model_dump_json(indent=2))</code></pre></div>
-<div class="nb-md"><h3>6. Question 2: are the agents different enough to combine?</h3>
-<p>Each agent's row of right/wrong answers is its "embedding". Cosine similarity near 1 means two agents solve the same
-questions. <strong>Coverage</strong> is the share of questions that at least one agent solves: the ceiling for a perfect router.</p></div>
+<div class="nb-md"><h3>6. Question 2: are the agents diverse enough to combine?</h3>
+<p>Each agent's vector of correct and incorrect answers serves as its "embedding". Cosine similarity near 1 indicates that
+two agents solve the same questions. <strong>Coverage</strong> is the fraction of questions solved by at least one agent: the upper
+bound for a perfect router.</p></div>
 <div class="code"><div class="cap"><span class="cell">ap4_meta_agents.ipynb · cell 8</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def cosine(u, v):
     nu, nv = math.sqrt(sum(x * x for x in u)), math.sqrt(sum(x * x for x in v))
     return sum(x * y for x, y in zip(u, v)) / (nu * nv) if nu and nv else 0.0
@@ -1234,9 +1237,9 @@ print(&quot;agent  &quot; + &quot;  &quot;.join(t[&quot;kind&quot;][:5] for t in
 for a in ARCHIVE:
     print(f&quot;{a[&#x27;design&#x27;].name[:22]:22s} &quot; + &quot;  &quot;.join(&quot;  ✓  &quot; if x else &quot;  ·  &quot; for x in a[&quot;vec&quot;]))
 print(f&quot;mean pairwise similarity {sum(pairs) / max(len(pairs), 1):.2f}   coverage {coverage:.0%}   best single agent {max(a[&#x27;score&#x27;] for a in ARCHIVE):.0%}&quot;)</code></pre></div>
-<div class="nb-md"><h3>7. Question 3: does the design cost ever pay off?</h3>
-<p>Cost in tokens (≈ characters / 4). <strong>C0</strong> = everything spent to find the new agent: meta-agent prompts plus
-evaluating every designed agent on the training set. <strong>Cj</strong> = cost per query when deployed. After n queries:
+<div class="nb-md"><h3>7. Question 3: is the design cost ever recovered?</h3>
+<p>Cost is measured in tokens (≈ characters / 4). <strong>C0</strong> = total expenditure to find the new agent: meta-agent prompts plus
+evaluation of every designed agent on the training set. <strong>Cj</strong> = cost per query in deployment. After n queries:
 cost per correct answer = (C0 + n·Cj) / (n·accuracy). The starting agent has C0 = 0. The break-even n solves
 C0/(n·p_new) + C_new/p_new = C_init/p_init.</p></div>
 <div class="code"><div class="cap"><span class="cell">ap4_meta_agents.ipynb · cell 9</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">tok = lambda chars: chars / 4
@@ -1248,21 +1251,22 @@ breakeven = C0 / (p_new * gap) if gap &gt; 0 and best_new is not best_init else 
 print(f&quot;design cost C0 ≈ {C0:,.0f} tokens&quot;)
 print(f&quot;per query: starting agent {c_init:,.0f} tokens at {p_init:.0%}; designed agent {c_new:,.0f} tokens at {p_new:.0%}&quot;)
 print(&quot;break-even after&quot;, &quot;never (the designed agent is not cheaper per correct answer)&quot; if math.isinf(breakeven) else f&quot;{breakeven:,.0f} queries&quot;)</code></pre></div>
-<div class="nb-md"><p><strong>What to notice.</strong> On a handful of tasks, a lucky design can look great on train and slip on test: that's the
-paper's warning about noisy meta-evaluation, and why they averaged 3 runs. Two-call designs often win on accuracy but
-double the per-query cost, so the break-even point can be "never". Before you build a meta-agent, do this arithmetic.</p></div>
+<div class="nb-md"><p><strong>Expected observation.</strong> With few tasks, a design that scores well on training by chance can degrade on test. This
+is the noisy meta-evaluation the paper warns about, and the reason it averaged 3 runs. Two-call designs often achieve
+higher accuracy but double the per-query cost, so the break-even point may never be reached. This calculation should
+precede any decision to build a meta-agent.</p></div>
 <div class="code"><div class="cap"><span class="cell">ap4_meta_agents.ipynb · cell 10</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">check(&quot;archive holds the 3 starting agents plus designed ones&quot;, len(ARCHIVE) &gt;= 3 + 1)
 check(&quot;the best designed agent is no worse than the best starting agent minus one task&quot;, best_new[&quot;score&quot;] &gt;= best_init[&quot;score&quot;] - 1 / len(TRAIN))
 check(&quot;the best starting agent solves at least 2 of 6 training tasks&quot;, best_init[&quot;score&quot;] &gt;= 2 / 6)</code></pre></div>
-<div class="nb-md"><h3>Your turn</h3>
+<div class="nb-md"><h3>Exercises</h3>
 <ol>
 <li><strong>Parallel vs. evolutionary.</strong> Set <code>RUN_LONG = True</code> and run <code>meta_search</code> with <code>phi="parallel"</code>. The paper found
-   parallel about as good as evolutionary and more diverse. What do you see? (Three iterations is very noisy.)</li>
-<li><strong>A router from the archive.</strong> Each task has a kind. For each kind, pick the agent that did best on that kind in
-   training. What is this router's training score, compared with the best single agent and with coverage? (No new calls.)</li>
-<li><strong>Your own prices.</strong> Redo the break-even with real numbers: a designer token costs 10× a runner token. Does that change the answer?</li>
+   parallel context about as effective as evolutionary context and more diverse. Compare this with the result here. (Three iterations give very noisy estimates.)</li>
+<li><strong>A router built from the archive.</strong> Each task has a kind. For each kind, select the agent with the best training
+   score on that kind. Report this router's training score relative to the best single agent and to coverage. (No new calls.)</li>
+<li><strong>Differentiated prices.</strong> Recompute the break-even point with realistic prices: a designer token costs 10× a runner token. Determine whether this changes the conclusion.</li>
 </ol></div>
-<details class="solutions"><summary>Show worked solutions (try the exercises first)</summary><div class="code"><div class="cap"><span class="cell">ap4_meta_agents.ipynb · cell 11</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># 1. Parallel context (RUN_LONG only, ~3 meta calls + up to 36 agent calls).
+<details class="solutions"><summary>Show reference solutions (attempt the exercises first)</summary><div class="code"><div class="cap"><span class="cell">ap4_meta_agents.ipynb · cell 11</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># 1. Parallel context (RUN_LONG only, ~3 meta calls + up to 36 agent calls).
 if RUN_LONG:
     par = meta_search([a for a in ARCHIVE if a[&quot;origin&quot;] == &quot;initial&quot;], &quot;parallel&quot;, T)
     par_new = [a for a in par if a[&quot;origin&quot;] != &quot;initial&quot;]

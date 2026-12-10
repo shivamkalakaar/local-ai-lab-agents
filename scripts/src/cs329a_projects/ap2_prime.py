@@ -2,9 +2,9 @@
 # # ap2 · PRIME, rebuilt small: plan, pick a strategy, execute, reflect, re-plan
 # **Local AI Lab** · CS329A past project (Winter 2025) · a tree search over subgoals *and* reasoning strategies
 #
-# Most agent tricks (reflection, debate, retries) get applied the same way to every problem. PRIME asks a better
-# question: for *this* subgoal, which trick should I use? You will build a small version on the Game of 24 and
-# compare it, at the same call budget, with a single shot and with plain retry-with-feedback.
+# **Objective.** Most agent techniques (reflection, debate, retries) are applied in the same way to every problem. PRIME
+# instead treats the choice of technique as a decision made separately for each subgoal. We implement a small version
+# on the Game of 24 and compare it, at an equal budget of model calls, with a single attempt and with retry-with-feedback.
 
 # %% [markdown]
 # ## The original project
@@ -12,20 +12,21 @@
 # (the poster lists Chelsea Zou, Jui Khankari and Miriam Cheng). Stanford CS329A, Winter 2025.
 # [Paper](https://cs329a.stanford.edu/winter2025projects/prime.pdf) · [Poster](https://cs329a.stanford.edu/winter2025projects/primeposter.pdf)
 #
-# **Problem.** Top-down planning with LLMs is unsolved. Reflection, debate and voting are used "ad hoc", with no
-# principled way to pick the right one for a given step.
+# **Problem.** Top-down planning with LLMs remains an open problem. Reflection, debate and voting are applied "ad hoc",
+# with no principled method for selecting the appropriate one for a given step.
 #
-# **Method.** Treat each reasoning technique as an *option* (a reusable sub-policy, from reinforcement learning) and
-# search with Monte Carlo Tree Search (MCTS). A planner splits the problem into N subgoals (tree children). At each
-# node it chooses **Drill down** (split further), **Solve** (call the best-suited self-improvement tool: self-reflection,
-# self-refinement or debate) or **Backtrack** (drop a useless subgoal). Results flow back up the tree with a running
-# mean, V(s) ← (V·N + r)/(N+1), and the next node is chosen with UCT = w/n + C·√(ln N / n). Leaves are judged by
-# ground truth when it exists, otherwise by V(s) = λ·LM(s) + (1−λ)·SC(s), a mix of a model's score and self-consistency.
-# It builds on LATS (Zhou et al. 2024, *Language Agent Tree Search*).
+# **Method.** Each reasoning technique is treated as an *option* (a reusable sub-policy, in the reinforcement-learning
+# sense), and the search uses Monte Carlo Tree Search (MCTS). A planner decomposes the problem into N subgoals (the
+# children of a tree node). At each node it chooses **Drill down** (decompose further), **Solve** (call the most suitable
+# self-improvement tool: self-reflection, self-refinement or debate) or **Backtrack** (discard an unproductive subgoal).
+# Rewards propagate up the tree as a running mean, V(s) ← (V·N + r)/(N+1), and the next node is selected with the upper
+# confidence bound for trees, UCT = w/n + C·√(ln N / n). Leaves are scored by ground truth when it exists, and otherwise
+# by V(s) = λ·LM(s) + (1−λ)·SC(s), a weighted combination of a model's score and self-consistency.
+# The method extends LATS (Zhou et al. 2024, *Language Agent Tree Search*).
 #
-# **Setup.** GPT-4o-mini inside PRIME vs. LATS (4o-mini), plain 4o-mini, and one-shot GPT-o1, on 60 sampled
-# questions each from PlanBench, WebShop and Game of 24. Plus a "reverse ablation": upgrade only the planner, or only
-# the executor, to a stronger model.
+# **Setup.** GPT-4o-mini inside PRIME is compared with LATS (4o-mini), plain 4o-mini and one-shot GPT-o1 on 60 sampled
+# questions each from PlanBench, WebShop and Game of 24. A "reverse ablation" additionally upgrades only the planner, or
+# only the executor, to a stronger model.
 #
 # **Key results (as reported, Table 1, success rate).**
 #
@@ -38,17 +39,17 @@
 # | PRIME, upgraded planner | 95% | 94% | 100% |
 # | PRIME, upgraded executor | 96% | 92% | 100% |
 #
-# The text gives some different numbers for the same comparisons: PRIME is "a 2.2% improvement over LATS" on
-# PlanBench, and o1 scores 37.3% on PlanBench and 80% on WebShop. We report both and can't tell which is right.
-# The authors estimate PRIME costs about 4× less than o1, despite more API calls.
+# The text reports different numbers for some of the same comparisons: PRIME is "a 2.2% improvement over LATS" on
+# PlanBench, and o1 scores 37.3% on PlanBench and 80% on WebShop. We report both versions, because we cannot determine
+# which is correct. The authors estimate that PRIME costs about 4× less than o1, despite making more API calls.
 #
-# **Limitations they state.** PRIME wanders when the value of an action is unclear (obfuscated PlanBench);
-# on WebShop, reflections were generic and the agent got stuck in local minima, so subgoals helped little.
+# **Stated limitations.** PRIME explores without direction when the value of an action is unclear (obfuscated PlanBench).
+# On WebShop, reflections were generic and the agent became trapped in local minima, so subgoals provided little benefit.
 #
-# **Our mini version.** Game of 24 only, because a checker can grade it exactly. The planner proposes first steps
-# with a confidence (the LM value). Code rejects impossible steps (backtrack). A small bandit-style MCTS picks a
-# (subgoal, tool) pair with UCT, where the tools are *solve*, *reflect* and *drill down*. The checker is the reward.
-# Tool statistics carry over from puzzle to puzzle, a tiny version of "learning which option works".
+# **Our small-scale version.** We use only the Game of 24, because a checker grades it exactly. The planner proposes
+# first steps with a confidence (the LM value). Code rejects impossible steps (backtracking). A small bandit-style MCTS
+# selects a (subgoal, tool) pair by UCT, where the tools are *solve*, *reflect* and *drill down*. The checker supplies
+# the reward. Tool statistics carry over from puzzle to puzzle, a minimal form of "learning which option works".
 
 # %%
 # MODELS: llama3.2:3b
@@ -62,8 +63,8 @@ from lal.checks import check
 
 # %% [markdown]
 # ## 1. The task and an exact checker
-# Use each of four numbers once with + − × ÷ to make 24. The checker parses the expression with Python's `ast`
-# module (no `eval`), checks the numbers used, and computes with exact fractions.
+# Task: use each of four numbers once with + − × ÷ to obtain 24. The checker parses the expression with Python's `ast`
+# module (no `eval`), verifies the numbers used and computes the result with exact fractions.
 
 # %%
 OPS = {ast.Add: lambda a, b: a + b, ast.Sub: lambda a, b: a - b, ast.Mult: lambda a, b: a * b, ast.Div: lambda a, b: a / b}
@@ -131,8 +132,8 @@ print(check24("(8-2)*(3+1)", [1, 2, 3, 8]), check24("8*3", [1, 2, 3, 8]), extrac
 
 # %% [markdown]
 # ## 2. Baselines: one shot, and retry with feedback (same budget as PRIME)
-# The retry baseline is a plain reflection loop: try, get the checker's message, try again. If PRIME only wins
-# because it makes more calls, this baseline will catch it.
+# The retry baseline is a plain reflection loop: attempt, receive the checker's message, attempt again. It controls for
+# the number of calls: if PRIME outperforms the single shot only because it makes more calls, this baseline matches it.
 
 # %%
 BUDGET = 5            # model calls per puzzle for the two search methods
@@ -158,13 +159,13 @@ def retry_with_feedback(nums, budget=BUDGET):
 
 # %% [markdown]
 # ## 3. PRIME-lite
-# - **Plan** (1 call): propose up to 4 first steps like `8 - 2 = 6`, each with a confidence 1–10.
-# - **Backtrack** for free: code drops steps that use numbers we don't have or have wrong arithmetic.
-# - **Options** for each surviving subgoal: `solve` (1 call), `reflect` (solve, and if the checker says no, fix once: up to 2 calls),
-#   `drill` (propose the next step, code checks it, then solve with both steps fixed: 2 calls).
-# - **Select** the (subgoal, option) arm with the highest UCT score, run it, get reward 1 or 0 from the checker,
-#   update the arm with the running mean from the paper. Stop on success or when the budget is used up.
-# - **Learn across puzzles:** each option keeps a global success rate that becomes the starting value of new arms.
+# - **Plan** (1 call): propose up to 4 first steps such as `8 - 2 = 6`, each with a confidence from 1–10.
+# - **Backtrack** at no cost: code discards steps that use unavailable numbers or contain arithmetic errors.
+# - **Options** for each remaining subgoal: `solve` (1 call), `reflect` (solve and, if the checker rejects the result, revise once: up to 2 calls),
+#   `drill` (propose the next step, verify it in code, then solve with both steps fixed: 2 calls).
+# - **Select** the (subgoal, option) arm with the highest UCT score, run it, obtain reward 1 or 0 from the checker,
+#   and update the arm with the paper's running mean. Stop on success or when the budget is exhausted.
+# - **Learn across puzzles:** each option keeps a global success rate, which becomes the initial value of new arms.
 
 # %%
 class Subgoal(BaseModel):
@@ -270,8 +271,8 @@ def prime(nums, budget=BUDGET, C=1.0, log=False):
 print(apply_step("8 - 2 = 6", [Fraction(n) for n in (1, 2, 3, 8)]), apply_step("9 - 2", [Fraction(n) for n in (1, 2, 3, 8)]))
 
 # %% [markdown]
-# ## 4. Run all three methods
-# Puzzles run two at a time. Total model calls: at most 6 + 30 + 30.
+# ## 4. Running all three methods
+# Puzzles run two at a time. The total number of model calls is at most 6 + 30 + 30.
 
 # %%
 def run(method):
@@ -292,10 +293,11 @@ for name, rs in results.items():
 print("option statistics (successes+1, tries+2):", TOOL_STATS)
 
 # %% [markdown]
-# **What to notice.** With an 8B model the single shot is often weak, like 4o-mini's 0% in the paper. Compare PRIME-lite
-# with *retry + feedback*, not just with the single shot: both spend up to 5 calls. If PRIME-lite wins, the
-# plan + strategy choice is doing work. If they tie, the gain came from more tries, which is the honest result the
-# paper's WebShop row also shows. Also look at the option statistics: which tool did the search learn to prefer?
+# **Expected observation.** With an 8B model the single shot is often weak, comparable to 4o-mini's 0% in the paper. The
+# informative comparison is PRIME-lite against *retry + feedback*, not against the single shot alone: both spend up to
+# 5 calls. If PRIME-lite scores higher, the plan and the strategy choice contribute to the gain. If the two tie, the gain
+# came from additional attempts, a pattern the paper's WebShop row also shows. The option statistics indicate which tool
+# the search learned to prefer.
 
 # %%
 acc = {k: sum(r["ok"] for r in v) / len(v) for k, v in results.items()}
@@ -305,14 +307,14 @@ check("checker rejects a wrong answer", not check24("8*3", [1, 2, 3, 8])[0] and 
 check("PRIME-lite solves at least one puzzle", acc["PRIME-lite"] > 0)
 
 # %% [markdown]
-# ## Your turn
-# 1. **Reverse ablation.** PRIME upgraded one part at a time to see where a better model helps. Use `llama3.2:3b`
-#    for the executor tools but keep `llama3.1:8b` as the planner. Does accuracy drop more than you expected?
-# 2. **Turn off learning.** Reset `TOOL_STATS` before every puzzle. Does carrying option statistics across puzzles help?
-# 3. **Exploration constant.** Try `C=0.2` and `C=2.0`. What happens to the number of different arms tried?
+# ## Exercises
+# 1. **Reverse ablation.** PRIME upgraded one component at a time to locate where a stronger model helps. Use `llama3.2:3b`
+#    for the executor tools and keep `llama3.1:8b` as the planner. Determine whether accuracy drops more than expected.
+# 2. **Disable learning.** Reset `TOOL_STATS` before every puzzle. Determine whether carrying option statistics across puzzles helps.
+# 3. **Exploration constant.** Run with `C=0.2` and `C=2.0`, and report the effect on the number of distinct arms tried.
 
 # %% [markdown]
-# ## Solutions
+# ## Reference solutions
 
 # %%
 # 1. Reverse ablation on 2 puzzles (up to 10 calls). We swap the model used by the executor tools only.

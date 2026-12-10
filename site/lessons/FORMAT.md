@@ -1,16 +1,17 @@
 # How to write a lesson (slide style)
 
-Each module gets one file: `site/lessons/<id>.md`. The site shows it as a stack of **slide cards**, like a lecture deck. The user finds the CS329Z lecture slides easy to read and wants the same language. **Copy the slide style exactly.**
+Each module gets one file: `site/lessons/<id>.md`. The site shows it as a stack of **slide cards**, like a lecture deck. Lessons adopt the register of the CS329Z lecture slides: terse, precise lecture-slide language as in a university course deck. **Copy the slide style exactly.**
 
 ## What the slide style is
 Read 2–3 of the lecture text files before writing (`scratchpad/slides/z/lectureNN.txt`). Notice:
 - Every slide has a **short title** ("Why Retrieval?", "Chunking: Basic Unit in Retrieval").
 - The body is **3–5 short bullets**, often fragments, not full paragraphs. Sub-bullets for detail ("Too small: the vector has no context").
 - Ideas are taught by **concrete side-by-side examples**: "LLMs Alone" vs "LLMs + Retrieval"; "Chunk" vs "Contextualized Chunk"; "Same Text, Three Splits".
-- **Definitions are one line**, written as `Term: what it does` ("Overlap: 10–20%; no sentence lost at chunk boundary").
+- **Definitions are formal and one line**, written as `Term: what it does` ("Overlap: 10–20%; no sentence lost at chunk boundary").
 - Small **tables** compare options (Type | Examples | What it covers).
 - A **Learning Objective** in one sentence near the start.
-- No stories, no analogies stretched over paragraphs, no "Think of it like...". No filler.
+- No stories, no analogies stretched over paragraphs, no "Think of it like...". No filler and no casual asides.
+- **Register:** formal and impersonal, as in a research paper or university lecture deck. Use the authorial "we" for the lab's own work and avoid "you" outside procedural steps (the imperative is acceptable there, e.g. "Run the setup cell."). Present tense for general facts; past tense for experiments that were run. No marketing or conversational tone, no exclamation marks, no rhetorical questions, no emoji and no em dashes.
 
 Reuse the lecture's own wording, definitions and examples where they fit (credit is given by the source link). Do not paste whole slides; rewrite to fit the module. Skip the math formulas; say in one line what the formula does.
 
@@ -18,14 +19,14 @@ Reuse the lecture's own wording, definitions and examples where they fit (credit
 
 ```markdown
 ---
-summary: One plain sentence for the home-page card (max 25 words).
+summary: One formal, precise sentence for the home-page card (max 25 words).
 minutes: 8
 source: CS329Z Lecture 3 · RAG + Agents
 slides: https://web.stanford.edu/class/cs329z/slides/lecture03.pdf
 ---
 
 ## Learning objective
-- One sentence: what you will be able to do after this lesson.
+- One sentence: what the reader will be able to do after this lesson.
 
 ## Slide title
 - bullet
@@ -48,8 +49,8 @@ A: answer in 1–2 short sentences.
 Rules:
 - 8–14 content slides between "Learning objective" and "Check your understanding". Each slide under ~60 words.
 - Each `##` heading becomes one slide card. Use `###` never.
-- Explain each technical term the first time, in a few words on the same bullet ("BM25: keyword search; scores chunks by shared words").
-- At least 2 slides with a side-by-side example. Use the slide's own example (campus, office hours, ACME) or our contract example (a law firm checking contracts against its playbook, e.g. "liability cap at most 12 months of fees") — whichever is clearer.
+- Define each technical term and abbreviation at first use with a formal one-line definition on the same bullet ("BM25: keyword search; scores chunks by shared words").
+- At least 2 slides with a side-by-side example. Use the slide's own example (campus, office hours, ACME) or our contract example (a law firm checking contracts against its playbook, e.g. "liability cap at most 12 months of fees"), whichever is clearer.
 - One slide "How this applies to us": 3 bullets on running this on the firm's own machine with a local model.
 - One slide "Common mistakes": 3–4 bullets, `Mistake → fix`.
 - Code: at most one slide with ≤8 lines from the notebook, each line explained in a bullet below it.
@@ -74,7 +75,7 @@ m0 → 01 (and 02) · m1 → 01 · m2 → 02 · m3 → 02 · m4 → 03 · m5 →
 The user wants **every component of the lecture** woven in: maximum detail from the CS329Z slides. The lesson should let a reader skip the lecture PDF and still learn everything on it.
 
 - **Coverage:** walk the lecture's own "Lecture Overview" topics in order. Each overview topic becomes a section, written as a line `# Section name` (one `#`). Under it, one `##` slide per real lecture slide or idea. Cover every concept, method, paper, example, table, figure result and number on the lecture slides. Skip only logistics (announcements, waitlist, project admin, office hours).
-- **No length cap.** Expect 30–80 slides for a big lecture. Same slide style: short title, short bullets, one-line definitions, side-by-side tables.
+- **No length cap.** Expect 30–80 slides for a big lecture. Same slide style and register: short title, short bullets, formal one-line definitions, side-by-side tables.
 - **Figures and images:** `lectureNN.txt` has the text only; pages are separated by form-feed characters (`\f`), so page N is the Nth chunk. When a page has a title but little text (charts, diagrams, result tables, screenshots), look at the slide itself with the Read tool on the PDF, e.g. Read(file_path=".../slides/z/lectureNN.pdf", pages="20-29"), max 20 pages per call. Put the content of each figure into words or a table: what the axes show, which line wins, the numbers you can read. Never guess a number you can't read.
 - **Formulas:** give the formula in plain text (e.g. `score = IDF(q) × tf·(k1+1) / (tf + k1·(1−b+b·len/avglen))`) and explain each part in one bullet. Keep the slide's own explanation.
 - **Papers:** each paper on the slides gets a slide or a row: name (authors, year), what it does, what it found.

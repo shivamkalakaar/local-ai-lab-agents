@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>How agents learn from feedback · Agent Engineering School</title>
-<meta name="description" content="How can you tell which of a model’s answers to keep? The CS329A readings compare tests, learned verifiers and expert judgments, then use that feedback to guide search or training.">
+<meta name="description" content="The CS329A readings address how to decide which of a model’s answers to keep. They compare tests, learned verifiers and expert judgments, then use that feedback to guide search or training.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: lab-manual — sticky module rail on the left, one long reading column, code and "check yourself" blocks inline */
+/* Layout: lab-manual; sticky module rail on the left, one long reading column, code and "check your understanding" blocks inline */
 :root{
   --bg:#f3f5f7; --paper:#ffffff; --ink:#17202a; --muted:#56626f; --line:#d9dee4;
   --accent:#0d6e6a; --accent-soft:#e1f0ef; --mark:#f6dc6b; --warn:#a4421d; --warn-soft:#fbeae2;
@@ -91,7 +91,7 @@ code{font-family:var(--f-mono);font-size:.9em;background:var(--accent-soft);padd
 .hljs-number{color:var(--c-num)}
 .hljs-title,.hljs-title.function_,.hljs-title.class_{color:var(--c-fn)}
 .hljs-attr,.hljs-params,.hljs-meta{color:#c9d6e2}
-/* check yourself */
+/* check your understanding */
 .check{margin:22px 0 10px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 18px 10px;max-width:74ch}
 .check h4{font:600 12px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:12px 0 4px}
 details{border-top:1px solid var(--line);padding:8px 0}
@@ -214,16 +214,16 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <body data-total="34">
 <div class="wrap"><nav class="rail" aria-label="Modules">
   <p class="brand"><a href="../school/index.html" style="color:inherit;text-decoration:none">Agent Engineering School</a></p><p style="margin:-4px 0 10px;font-size:13px"><a href="../index.html" style="text-decoration:none">← The Local AI Lab</a></p>
-  <p class="brand-sub">From Stanford CS329Z, for the Local AI Lab team</p>
+  <p class="brand-sub">Based on Stanford CS329Z, for the Local AI Lab team</p>
   <div class="progress" id="progLabel"></div>
   <div class="bar"><i id="progBar"></i></div>
   <ol class="list" id="toc">
-    <li class="part">Basics</li>
-    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Start here</a></li>
+    <li class="part">Foundations</li>
+    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Introduction and setup</a></li>
     <li><a href="m1.html" data-mod-link="m1"><span class="n">01</span>What an agent is</a></li>
     <li><a href="m2.html" data-mod-link="m2"><span class="n">02</span>LLMs for builders</a></li>
     <li><a href="m3.html" data-mod-link="m3"><span class="n">03</span>Context engineering</a></li>
-    <li class="part">Building blocks</li>
+    <li class="part">Components</li>
     <li><a href="m4.html" data-mod-link="m4"><span class="n">04</span>Retrieval (RAG)</a></li>
     <li><a href="m5.html" data-mod-link="m5"><span class="n">05</span>Tools</a></li>
     <li><a href="m6.html" data-mod-link="m6"><span class="n">06</span>Design patterns</a></li>
@@ -236,7 +236,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="m12.html" data-mod-link="m12"><span class="n">12</span>Data and flywheels</a></li>
     <li><a href="m13.html" data-mod-link="m13"><span class="n">13</span>Safety</a></li>
     <li><a href="m14.html" data-mod-link="m14"><span class="n">14</span>Long-running agents</a></li>
-    <li class="part">Put it together</li>
+    <li class="part">Integration</li>
     <li><a href="m15.html" data-mod-link="m15"><span class="n">15</span>Capstone: contract review</a></li>
     <li class="part">Projects</li>
     <li><a href="p1.html" data-mod-link="p1"><span class="n">P1</span>Build your own harness</a></li>
@@ -262,18 +262,18 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="ap5.html" data-mod-link="ap5"><span class="n">AP5</span>ARCHON Augmented</a></li>
     <li><a href="glossary.html" data-mod-link="glossary"><span class="n">··</span>Glossary</a></li>
   </ol>
-</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Part 2 · Start here</span></div><section class="mod" id="part2-lessons" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Part 2 · Start here</div><h2>How agents learn from feedback</h2></div></div>
+</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Part 2 · Overview</span></div><section class="mod" id="part2-lessons" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Part 2 · Overview</div><h2>How agents learn from feedback</h2></div></div>
   
-  <p class="big">How can you tell which of a model’s answers to keep? The CS329A readings compare tests, learned verifiers and expert judgments, then use that feedback to guide search or training.</p>
+  <p class="big">The CS329A readings address how to decide which of a model’s answers to keep. They compare tests, learned verifiers and expert judgments, then use that feedback to guide search or training.</p>
   <ol>
     <li><b>Generating a correct answer and finding it are separate problems.</b> Sampling more candidates increases the chance of finding a solution. The selected answer improves only if the selection method can recognize it. In <i>Large Language Monkeys</i>, majority voting leveled off while correct solutions continued to appear (A01).</li>
-    <li><b>Check different kinds of mistakes separately.</b> Weaver combines imperfect signals into a verifier (A02). For a contract review, code can check whether a quote exists and a rule was applied correctly. A reviewer can judge whether the quote supports the finding.</li>
-    <li><b>Run the proposed fix.</b> A test failure gives the model specific feedback for its next attempt. Tests can also help select among competing patches (<i>RLEF</i> and <i>CodeMonkeys</i>, A03 and A08).</li>
-    <li><b>Test what the score rewards.</b> AlphaEvolve, ADAS and the AI Scientist evaluate proposed changes and retain promising ones. In the A06 notebook, removing a validity check lets an invalid candidate win.</li>
-    <li><b>Try reinforcement learning on a task you can grade.</b> A05 compares GRPO and DAPO and includes a small GRPO experiment with a 360-million-parameter model.</li>
-    <li><b>Give the score a human reference point.</b> METR’s 50% time horizon estimates the time a human expert takes on tasks an agent completes with 50% probability. GDPval asks experts to compare AI and human work on professional tasks (A10).</li>
+    <li><b>Different kinds of mistakes require separate checks.</b> Weaver combines imperfect signals into a verifier (A02). In a contract review, code can check whether a quotation exists and whether a rule was applied correctly, while a reviewer judges whether the quotation supports the finding.</li>
+    <li><b>Executing a proposed fix produces feedback.</b> A test failure gives the model specific feedback for its next attempt. Tests can also help select among competing patches (<i>RLEF</i> and <i>CodeMonkeys</i>, A03 and A08).</li>
+    <li><b>The scoring function must itself be tested.</b> AlphaEvolve, ADAS and the AI Scientist evaluate proposed changes and retain promising ones. In the A06 notebook, removing a validity check allows an invalid candidate to win.</li>
+    <li><b>Reinforcement learning requires a task that can be graded.</b> A05 compares GRPO and DAPO and includes a small GRPO experiment with a 360-million-parameter model.</li>
+    <li><b>Scores require a human reference point.</b> METR’s 50% time horizon estimates the time a human expert takes on tasks that an agent completes with 50% probability. GDPval asks experts to compare AI and human work on professional tasks (A10).</li>
   </ol>
-  <div class="thesis">In the contract notebooks, start with a known issue, its clause and the expected finding. That gives you a way to compare a new prompt, a different model or another round of training on the same review task.</div>
+  <div class="thesis">In the contract notebooks, each experiment starts from a known issue, its clause and the expected finding. This fixed reference allows a new prompt, a different model or another round of training to be compared on the same review task.</div>
 </section><nav class="pager"><a class="prev" href="p2.html"><small>← Previous</small>Build an eval task, then test agents on it</a><a class="next" href="a01.html"><small>Next →</small>Test-time compute scaling</a></nav></main></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>

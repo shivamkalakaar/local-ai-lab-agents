@@ -2,7 +2,9 @@
 # # Project 2 · Build an eval task, then test agents on it
 # **Local AI Lab** · Homework-style project based on the skills of CS329Z Homework 2 and the Terminal-Bench guest lecture · [Module 10](https://claude.ai/artifact/41sHaxGwFWf7SjJWDdtK5w#m10)
 #
-# A good eval task has four parts, the same structure Terminal-Bench and Harbor use:
+# This project constructs an evaluation task, validates it, and measures a local agent on it. A well-formed evaluation task has four parts, the same structure that Terminal-Bench and Harbor use (Listing 1).
+#
+# Listing 1. Layout of the task folder.
 #
 # ```
 # contract-flags/
@@ -12,13 +14,15 @@
 #   solution/solve.py     reference (oracle) solution: must score 1.0
 # ```
 #
-# Harbor runs each task in a Docker container. Colab can't run Docker, so we use a **fresh temporary folder per attempt** and run the verifier as a separate step the agent never sees. The ideas are the same.
+# Harbor runs each task in a Docker container. Colab cannot run Docker, so we use a **fresh temporary folder per attempt** and run the verifier as a separate step that the agent never sees. The design principles are unchanged.
 #
-# You will:
+# Deliverables and procedure:
 # 1. inspect the task;
-# 2. **test the task itself**: the oracle scores 1, doing nothing scores 0, a different correct solution passes, a shortcut fails;
+# 2. **validate the task itself**: the oracle scores 1, an empty attempt scores 0, a different correct solution passes, a shortcut fails;
 # 3. run our local agent 5 times and report pass@k and pass^k;
-# 4. build your own task.
+# 4. construct a new task with the same structure.
+#
+# Evaluation criteria: a task is sound only if it passes the four validation checks above. Agent results are reported as mean reward, pass@k and pass^k.
 
 # %%
 import json, shutil, subprocess, sys, tempfile
@@ -50,8 +54,8 @@ def run_attempt(task: Path, attempt_fn) -> float:
     return reward
 
 # %% [markdown]
-# ## 2. Test the task before testing any agent
-# A broken task gives meaningless scores. These four checks come straight from the course's benchmark checklist.
+# ## 2. Validation of the task before any agent is tested
+# A defective task yields meaningless scores. The four checks below are taken from the course's benchmark checklist. Expected observation: the oracle and the alternative correct solution receive full reward, the empty attempt receives none, and the flag-everything shortcut scores low.
 
 # %%
 def oracle(ws, instruction):
@@ -93,8 +97,8 @@ check("a different correct solution also scores 1.0", scores["alternative correc
 check("the flag-everything shortcut scores low", scores["flag everything"] < 0.5)
 
 # %% [markdown]
-# ## 3. Run our local agent on the task, 5 times
-# The agent uses the harness from Project 1 with three tools limited to its workspace: list files, read a file, write a file. It never sees the tests.
+# ## 3. Local agent evaluation: 5 runs on the task
+# The agent uses the harness from Project 1 with three tools restricted to its workspace: list files, read a file and write a file. Tests remain hidden from the agent.
 
 # %%
 from lal import harness_solution as S
@@ -127,10 +131,10 @@ for i in range(K):
     rewards.append(run_attempt(TASK, agent_attempt))
 
 # %% [markdown]
-# ## 4. Report it like a benchmark
-# - **Mean reward:** partial credit across contracts.
-# - **pass@k:** at least one of k attempts fully solved it.
-# - **pass^k:** every attempt fully solved it. For repeated business work, this is the number that matters.
+# ## 4. Reporting in benchmark format
+# - **Mean reward:** the average reward over attempts, where each reward gives partial credit across contracts.
+# - **pass@k:** at least one of k attempts fully solves the task.
+# - **pass^k:** all k attempts fully solve the task. For repeated business work, this is the relevant metric.
 
 # %%
 solved = sum(r == 1.0 for r in rewards)
@@ -142,19 +146,19 @@ print(f"mean reward {sum(rewards)/K:.2f} | pass@1 {pass_at_k(K, solved, 1):.0%} 
 check("agent ran 5 attempts through the hidden verifier", len(rewards) == K)
 
 # %% [markdown]
-# ## 5. Your turn: build your own task
-# Make a folder `projects/p2_tasks/my-task/` with the same four parts. Ideas:
-# - **NDA check:** is the confidentiality period at least 3 years? Is there a non-solicit clause?
-# - **Invoice vs. contract:** do the monthly fees on 3 invoices match clause 2.1?
-# - **Redline:** rewrite clause 7.1 so the cap is 12 months; the verifier checks the new text with code.
+# ## 5. Exercise: construct a new task
+# Create a folder `projects/p2_tasks/my-task/` with the same four parts. Candidate tasks:
+# - **NDA check:** for a non-disclosure agreement (NDA), whether the confidentiality period is at least 3 years and whether a non-solicit clause is present.
+# - **Invoice vs. contract:** whether the monthly fees on 3 invoices match clause 2.1.
+# - **Redline:** rewrite clause 7.1 so that the cap is 12 months. The verifier checks the new text with code.
 #
-# Then prove your task is sound with the same four checks (oracle 1.0, do-nothing 0, alternative correct solution 1.0, shortcut low), and run the agent 5 times.
+# Then demonstrate that the task is sound with the same four checks (oracle 1.0, do-nothing 0, alternative correct solution 1.0, shortcut low), and run the agent 5 times.
 #
-# **Writing tips from the Terminal-Bench lecture:** keep the instruction short and complete; each test should match one requirement in the instruction; test the final result, not the steps; keep the tests where the agent can't read or edit them.
+# **Task-writing guidelines from the Terminal-Bench lecture:** keep the instruction short and complete; each test should correspond to one requirement in the instruction; test the final result, not the steps; store the tests where the agent cannot read or edit them.
 
 # %% [markdown]
-# ## Solution: a complete second task, "fee-check"
-# The agent gets one contract and three invoices. It must list the invoices whose monthly amount doesn't match the fee in clause 2.1. We build all four parts, prove the task is sound, then run the agent.
+# ## Reference solution: a complete second task, "fee-check"
+# The agent receives one contract and three invoices. It must list the invoices whose monthly amount does not match the fee in clause 2.1. We build all four parts, validate the task, and then run the agent.
 
 # %%
 from lal.data import contract, labels

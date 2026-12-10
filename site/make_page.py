@@ -1,9 +1,9 @@
-"""Build the course page from the notebook sources, so page code == Colab code.
+"""Build the single-page course from the notebook sources, so that the code on the page matches the Colab code.
 
     uv run --no-project --with markdown --with nbformat python site/make_page.py
 
-Writes docs/index.html (GitHub Pages) and site/artifact.html (claude.ai copy).
-"""
+Writes site/artifact.html (the claude.ai copy) and docs/index.html (a single-page version, which site/multipage.py
+later replaces with the Local AI Lab home page via site/lab_home.py)."""
 import html
 import re
 import sys
@@ -25,7 +25,7 @@ for _p in sorted((ROOT / "scripts/src/cs329a").glob("a*.py")):
 for _p in sorted((ROOT / "scripts/src/cs329a_projects").glob("ap*.py")):
     SOURCES[_p.stem.split("_")[0]] = _p                 # ap1, ap2, ...
 FOLDER = {"m": "notebooks", "p": "projects", "a": "cs329a"}
-SOLUTION_HEAD = re.compile(r"^#+\s*(Solutions?|Stretch goal solutions|Solution:)", re.I)
+SOLUTION_HEAD = re.compile(r"^#+\s*(Reference solutions?|Solutions?|Stretch goal solutions|Solution:)", re.I)
 
 EXTRA_CSS = """
 .terms{margin:6px 0 22px;padding:14px 18px;background:var(--paper);border:1px solid var(--line);border-radius:10px;max-width:76ch}
@@ -48,7 +48,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 
 
 def md_to_html(text: str) -> str:
-    text = "\n".join(l for l in text.splitlines() if not l.strip().startswith("**Next:**"))
+    text = "\n".join(l for l in text.splitlines() if not l.strip().startswith(("**Next:**", "**Next module:**")))
     out = markdown.markdown(text, extensions=["tables", "fenced_code"])
     out = out.replace("<h2>", "<h3>").replace("</h2>", "</h3>").replace("<h1>", "<h3>").replace("</h1>", "</h3>")
     out = re.sub(r"<table>", '<div class="tbl"><table>', out).replace("</table>", "</table></div>")
@@ -70,9 +70,9 @@ def render_notebook(mod: str) -> str:
     src = SOURCES[mod].read_text()
     cells = parse(src)[1:]                      # skip the title cell; the page has its own heading
     name = SOURCES[mod].stem + ".ipynb"
-    parts = [f'<div class="nbhead"><h4>Notebook walkthrough</h4><p>Follow the cells in '
-             f'<a href="{colab_url(mod)}">{name}</a>, in order. Start with the shared setup cell '
-             f'(shown in Module 00), then run the cells below.</p></div>']
+    parts = [f'<div class="nbhead"><h4>Notebook walkthrough</h4><p>This walkthrough follows the cells of '
+             f'<a href="{colab_url(mod)}">{name}</a> in order. The shared setup cell (shown in Module 00) '
+             f'runs first, followed by the cells below.</p></div>']
     lesson, solutions, n = [], [], 1
     target = lesson
     for kind, text in cells:
@@ -89,7 +89,7 @@ def render_notebook(mod: str) -> str:
             target.append(code_block(text, f"{name} · cell {n}"))
     parts += lesson
     if solutions:
-        parts.append('<details class="solutions"><summary>Show worked solutions (try the exercises first)</summary>'
+        parts.append('<details class="solutions"><summary>Show reference solutions (attempt the exercises first)</summary>'
                      + "".join(solutions) + "</details>")
     return "\n".join(parts)
 
@@ -107,12 +107,12 @@ def render_setup() -> str:
     setup = SETUP.format(repo=REPO, extra="[]", models="")
     llm = (ROOT / "lal/llm.py").read_text()
     return ("<h3>The setup cell (first cell of every notebook)</h3>"
-            "<p>On Colab it clones the course repo, installs the packages, installs Ollama, starts it, and downloads the model. "
-            "On a laptop with Ollama it just connects. Notebooks that need extra packages add them to <code>EXTRA</code>.</p>"
+            "<p>On Colab, the cell clones the course repository, installs the packages, installs and starts Ollama, and downloads the model. "
+            "On a laptop with Ollama installed, it connects to the local server. Notebooks that need additional packages list them in <code>EXTRA</code>.</p>"
             + code_block(setup, "every notebook · cell 1")
-            + "<h3>The helper every notebook uses: <code>lal/llm.py</code></h3>"
-            "<p>A thin wrapper around the OpenAI-compatible API that Ollama and vLLM expose. Point <code>LAL_BASE_URL</code> "
-            "somewhere else and the same notebooks run on another server.</p>"
+            + "<h3>The shared helper module: <code>lal/llm.py</code></h3>"
+            "<p>A thin wrapper around the OpenAI-compatible API that Ollama and vLLM expose. Setting <code>LAL_BASE_URL</code> "
+            "to another address runs the same notebooks against a different server.</p>"
             + code_block(llm, "lal/llm.py")
             + render_notebook("m0"))
 
@@ -155,17 +155,17 @@ def render_papers(papers, heading="The papers"):
 
 
 LESSONS = """<section class="mod" id="part2-lessons">
-  <div class="mod-head"><div><div class="mod-num">Part 2 · Start here</div><h2>How agents learn from feedback</h2></div></div>
-  <p class="big">How can you tell which of a model’s answers to keep? The CS329A readings compare tests, learned verifiers and expert judgments, then use that feedback to guide search or training.</p>
+  <div class="mod-head"><div><div class="mod-num">Part 2 · Overview</div><h2>How agents learn from feedback</h2></div></div>
+  <p class="big">The CS329A readings address how to decide which of a model’s answers to keep. They compare tests, learned verifiers and expert judgments, then use that feedback to guide search or training.</p>
   <ol>
     <li><b>Generating a correct answer and finding it are separate problems.</b> Sampling more candidates increases the chance of finding a solution. The selected answer improves only if the selection method can recognize it. In <i>Large Language Monkeys</i>, majority voting leveled off while correct solutions continued to appear (A01).</li>
-    <li><b>Check different kinds of mistakes separately.</b> Weaver combines imperfect signals into a verifier (A02). For a contract review, code can check whether a quote exists and a rule was applied correctly. A reviewer can judge whether the quote supports the finding.</li>
-    <li><b>Run the proposed fix.</b> A test failure gives the model specific feedback for its next attempt. Tests can also help select among competing patches (<i>RLEF</i> and <i>CodeMonkeys</i>, A03 and A08).</li>
-    <li><b>Test what the score rewards.</b> AlphaEvolve, ADAS and the AI Scientist evaluate proposed changes and retain promising ones. In the A06 notebook, removing a validity check lets an invalid candidate win.</li>
-    <li><b>Try reinforcement learning on a task you can grade.</b> A05 compares GRPO and DAPO and includes a small GRPO experiment with a 360-million-parameter model.</li>
-    <li><b>Give the score a human reference point.</b> METR’s 50% time horizon estimates the time a human expert takes on tasks an agent completes with 50% probability. GDPval asks experts to compare AI and human work on professional tasks (A10).</li>
+    <li><b>Different kinds of mistakes require separate checks.</b> Weaver combines imperfect signals into a verifier (A02). In a contract review, code can check whether a quotation exists and whether a rule was applied correctly, while a reviewer judges whether the quotation supports the finding.</li>
+    <li><b>Executing a proposed fix produces feedback.</b> A test failure gives the model specific feedback for its next attempt. Tests can also help select among competing patches (<i>RLEF</i> and <i>CodeMonkeys</i>, A03 and A08).</li>
+    <li><b>The scoring function must itself be tested.</b> AlphaEvolve, ADAS and the AI Scientist evaluate proposed changes and retain promising ones. In the A06 notebook, removing a validity check allows an invalid candidate to win.</li>
+    <li><b>Reinforcement learning requires a task that can be graded.</b> A05 compares GRPO and DAPO and includes a small GRPO experiment with a 360-million-parameter model.</li>
+    <li><b>Scores require a human reference point.</b> METR’s 50% time horizon estimates the time a human expert takes on tasks that an agent completes with 50% probability. GDPval asks experts to compare AI and human work on professional tasks (A10).</li>
   </ol>
-  <div class="thesis">In the contract notebooks, start with a known issue, its clause and the expected finding. That gives you a way to compare a new prompt, a different model or another round of training on the same review task.</div>
+  <div class="thesis">In the contract notebooks, each experiment starts from a known issue, its clause and the expected finding. This fixed reference allows a new prompt, a different model or another round of training to be compared on the same review task.</div>
 </section>"""
 
 
@@ -177,8 +177,8 @@ def render_part2():
         return "", ""
     out = ['<div class="part-banner" id="part2"><p class="eyebrow" style="color:var(--paper)">Part 2</p>'
            '<h2>Self-improving AI agents</h2>'
-           '<p>Everything from Stanford CS329A "Self-Improving AI Agents" (Autumn 2025, Azalia Mirhoseini and Aakanksha Chowdhery): '
-           'every assigned paper summarized, a runnable Colab notebook per lecture, and small rebuilds of the past student projects. '
+           '<p>Part 2 is based on Stanford CS329A, "Self-Improving AI Agents" (Autumn 2025, Azalia Mirhoseini and Aakanksha Chowdhery). '
+           'It summarizes every assigned paper, provides a runnable Colab notebook for each lecture, and includes small reimplementations of past student projects. '
            'Course site: <a href="https://cs329a.stanford.edu/">cs329a.stanford.edu</a>.</p></div>',
            LESSONS]
     nav = ['    <li class="part">Part 2 · Self-improving agents</li>',
@@ -198,9 +198,9 @@ def render_part2():
             sec.append(render_papers(d["papers"]))
         sec.append(render_notebook(mod))
         if d.get("traps"):
-            sec.append('<div class="pit"><strong>Traps</strong><ul>' + "".join(f"<li>{esc(t)}</li>" for t in d["traps"]) + "</ul></div>")
+            sec.append('<div class="pit"><strong>Common pitfalls</strong><ul>' + "".join(f"<li>{esc(t)}</li>" for t in d["traps"]) + "</ul></div>")
         if d.get("check"):
-            sec.append('<div class="check"><h4>Check yourself</h4>' + "".join(
+            sec.append('<div class="check"><h4>Check your understanding</h4>' + "".join(
                 f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in d["check"]) + "</div>")
         sec.append("</section>")
         out.append("\n".join(sec))
@@ -215,7 +215,7 @@ def render_part2():
             sec = [section_head(mod, f"Past project · {mod.upper()}", pr["title"], f"CS329A Winter 2025 · {pr.get('authors', '')}"),
                    f'  <p class="src">{links}</p>',
                    '<div class="paper"><dl>' + "".join(f"<dt>{lab}</dt><dd>{esc(pr.get(k))}</dd>" for lab, k in
-                       (("Problem", "problem"), ("Method", "method"), ("Results", "results"), ("Lessons", "lessons"), ("Our rebuild", "rebuild")) if pr.get(k)) + "</dl></div>",
+                       (("Problem", "problem"), ("Method", "method"), ("Results", "results"), ("Lessons", "lessons"), ("Our reimplementation", "rebuild")) if pr.get(k)) + "</dl></div>",
                    render_notebook(mod), "</section>"]
             out.append("\n".join(sec))
     return "\n\n".join(out), "\n".join(nav)
@@ -244,7 +244,7 @@ def build():
     head, body = p.split("</style>", 1)
     page = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
-            '<meta name="description" content="Local AI Lab: a hands-on course on building AI agents that run on a local model, with Colab notebooks.">\n'
+            '<meta name="description" content="Local AI Lab: a practical course on building AI agents that run on a local model, with Colab notebooks.">\n'
             + head + "</style>\n</head>\n<body>\n" + body.rstrip()
             + '\n<script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs"; '
               'mermaid.initialize({startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default"});</script>\n'

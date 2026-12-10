@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Multi-agent systems · Agent Engineering School</title>
-<meta name="description" content="Compare a single agent with a team. Measure when parallel work offsets the cost of coordinating agents and checking their answers.">
+<meta name="description" content="We compare single-agent and multi-agent designs and measure when parallel execution offsets the cost of coordinating agents and verifying their outputs.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: lab-manual — sticky module rail on the left, one long reading column, code and "check yourself" blocks inline */
+/* Layout: lab-manual; sticky module rail on the left, one long reading column, code and "check your understanding" blocks inline */
 :root{
   --bg:#f3f5f7; --paper:#ffffff; --ink:#17202a; --muted:#56626f; --line:#d9dee4;
   --accent:#0d6e6a; --accent-soft:#e1f0ef; --mark:#f6dc6b; --warn:#a4421d; --warn-soft:#fbeae2;
@@ -91,7 +91,7 @@ code{font-family:var(--f-mono);font-size:.9em;background:var(--accent-soft);padd
 .hljs-number{color:var(--c-num)}
 .hljs-title,.hljs-title.function_,.hljs-title.class_{color:var(--c-fn)}
 .hljs-attr,.hljs-params,.hljs-meta{color:#c9d6e2}
-/* check yourself */
+/* check your understanding */
 .check{margin:22px 0 10px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 18px 10px;max-width:74ch}
 .check h4{font:600 12px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:12px 0 4px}
 details{border-top:1px solid var(--line);padding:8px 0}
@@ -214,16 +214,16 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <body data-total="34">
 <div class="wrap"><nav class="rail" aria-label="Modules">
   <p class="brand"><a href="../school/index.html" style="color:inherit;text-decoration:none">Agent Engineering School</a></p><p style="margin:-4px 0 10px;font-size:13px"><a href="../index.html" style="text-decoration:none">← The Local AI Lab</a></p>
-  <p class="brand-sub">From Stanford CS329Z, for the Local AI Lab team</p>
+  <p class="brand-sub">Based on Stanford CS329Z, for the Local AI Lab team</p>
   <div class="progress" id="progLabel"></div>
   <div class="bar"><i id="progBar"></i></div>
   <ol class="list" id="toc">
-    <li class="part">Basics</li>
-    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Start here</a></li>
+    <li class="part">Foundations</li>
+    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Introduction and setup</a></li>
     <li><a href="m1.html" data-mod-link="m1"><span class="n">01</span>What an agent is</a></li>
     <li><a href="m2.html" data-mod-link="m2"><span class="n">02</span>LLMs for builders</a></li>
     <li><a href="m3.html" data-mod-link="m3"><span class="n">03</span>Context engineering</a></li>
-    <li class="part">Building blocks</li>
+    <li class="part">Components</li>
     <li><a href="m4.html" data-mod-link="m4"><span class="n">04</span>Retrieval (RAG)</a></li>
     <li><a href="m5.html" data-mod-link="m5"><span class="n">05</span>Tools</a></li>
     <li><a href="m6.html" data-mod-link="m6"><span class="n">06</span>Design patterns</a></li>
@@ -236,7 +236,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="m12.html" data-mod-link="m12"><span class="n">12</span>Data and flywheels</a></li>
     <li><a href="m13.html" data-mod-link="m13"><span class="n">13</span>Safety</a></li>
     <li><a href="m14.html" data-mod-link="m14"><span class="n">14</span>Long-running agents</a></li>
-    <li class="part">Put it together</li>
+    <li class="part">Integration</li>
     <li><a href="m15.html" data-mod-link="m15"><span class="n">15</span>Capstone: contract review</a></li>
     <li class="part">Projects</li>
     <li><a href="p1.html" data-mod-link="p1"><span class="n">P1</span>Build your own harness</a></li>
@@ -262,8 +262,8 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="ap5.html" data-mod-link="ap5"><span class="n">AP5</span>ARCHON Augmented</a></li>
     <li><a href="glossary.html" data-mod-link="glossary"><span class="n">··</span>Glossary</a></li>
   </ol>
-</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Module 09</span></div><section class="mod" id="m9" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Module 09</div><h2>Multi-agent systems</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/09_multi_agent.ipynb">Open in Colab</a><button class="done-btn" data-done="m9" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>21 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">Compare a single agent with a team. Measure when parallel work offsets the cost of coordinating agents and checking their answers.</p><article class="lesson"><p class="deck-src">Based on CS329Z Lecture 8 · Multi-Agent Systems · <a href="https://web.stanford.edu/class/cs329z/slides/lecture08.pdf" target="_blank" rel="noopener">original slides (PDF)</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (63 slides)</b><ol><li><a href="#sec-1">Single vs Multi-Agent Systems</a> <span>7 slides</span></li><li><a href="#sec-2">MAS Orchestration Patterns</a> <span>11 slides</span></li><li><a href="#sec-3">Communication</a> <span>15 slides</span></li><li><a href="#sec-4">Coordination Infrastructure and Patterns</a> <span>9 slides</span></li><li><a href="#sec-5">Failures and Challenges</a> <span>10 slides</span></li><li><a href="#sec-6">Case Study: An Engineering Swarm</a> <span>3 slides</span></li><li><a href="#sec-7">How this applies to us</a> <span>6 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/63</span></div><ul>
-<li>Decide which steps can run independently, how agents should share their findings, and where a checker can catch errors.</li>
+</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Module 09</span></div><section class="mod" id="m9" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Module 09</div><h2>Multi-agent systems</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/09_multi_agent.ipynb">Open in Colab</a><button class="done-btn" data-done="m9" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>21 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">We compare single-agent and multi-agent designs and measure when parallel execution offsets the cost of coordinating agents and verifying their outputs.</p><article class="lesson"><p class="deck-src">Based on CS329Z Lecture 8 · Multi-Agent Systems · <a href="https://web.stanford.edu/class/cs329z/slides/lecture08.pdf" target="_blank" rel="noopener">original slides (PDF)</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (63 slides)</b><ol><li><a href="#sec-1">Single vs Multi-Agent Systems</a> <span>7 slides</span></li><li><a href="#sec-2">MAS Orchestration Patterns</a> <span>11 slides</span></li><li><a href="#sec-3">Communication</a> <span>15 slides</span></li><li><a href="#sec-4">Coordination Infrastructure and Patterns</a> <span>9 slides</span></li><li><a href="#sec-5">Failures and Challenges</a> <span>10 slides</span></li><li><a href="#sec-6">Case Study: An Engineering Swarm</a> <span>3 slides</span></li><li><a href="#sec-7">How this applies to us</a> <span>6 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/63</span></div><ul>
+<li>Determine which steps can run independently, how agents should share intermediate findings, and where a checker can intercept errors.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Lecture overview</h3><span class="slide-no">2/63</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -299,7 +299,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Multi-agent systems are new work and in the headlines. This lecture breaks down what is known about building them.</li>
+<li>Multi-agent systems are a recent and widely publicized research area. The lecture summarizes current evidence on how to build them.</li>
 </ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>Single vs Multi-Agent Systems</div><div class="slide"><div class="slide-top"><h3>System complexity</h3><span class="slide-no">3/63</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -319,18 +319,18 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Simple on the left, complex on the right. Each step adds moving parts.</li>
+<li>Complexity increases from left to right. Each step adds components and interactions.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>What is a multi-agent system?</h3><span class="slide-no">4/63</span></div><ul>
 <li>MAS: a collection of agents working toward a shared task.</li>
 <li>Orchestration: who assigns work to whom.</li>
 <li>Communication: how agents pass information.</li>
 <li>Coordination: workspace, tasks, shared context and memory; who owns what, and what must happen first.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Benefits of multi-agent systems</h3><span class="slide-no">5/63</span></div><ul>
-<li>Parallel execution: work on separable subtasks at the same time.</li>
-<li>Specialization: own instructions, models and tools per role.</li>
-<li>Focused context: each agent gets only the information for its task.</li>
-<li>Broader exploration: try different sources, hypotheses or approaches.</li>
-<li>More ways to split work, information and responsibility.</li>
+<li>Parallel execution: separable subtasks proceed concurrently.</li>
+<li>Specialization: separate instructions, models and tools per role.</li>
+<li>Focused context: each agent receives only the information its task requires.</li>
+<li>Broader exploration: different sources, hypotheses or approaches pursued in parallel.</li>
+<li>Flexibility: more options for dividing work, information and responsibility.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Drawbacks of multi-agent systems</h3><span class="slide-no">6/63</span></div><ul>
 <li>Coordination overhead: delegation, messages and merging cost time and tokens.</li>
 <li>Information loss: handoffs drop context another agent needs.</li>
@@ -362,7 +362,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div>
 <ul>
 <li>Chart: performance vs model "intelligence index", for single agent and four MAS types.</li>
-<li>Across the 260 setups reported in the course material, teams averaged 0.3% below a single agent.</li>
+<li>Across the 260 configurations reported in the course material, multi-agent teams averaged 0.3% below a single agent.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>When to use SAS vs MAS</h3><span class="slide-no">8/63</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -372,15 +372,15 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </thead>
 <tbody>
 <tr>
-<td>Steps depend heavily on each other</td>
-<td>Subtasks can progress with little syncing</td>
+<td>Steps are strongly interdependent</td>
+<td>Subtasks progress with little synchronization</td>
 </tr>
 <tr>
 <td>Work is tied to one shared state</td>
 <td>Information splits into focused contexts</td>
 </tr>
 <tr>
-<td>One agent meets quality, cost and speed goals</td>
+<td>One agent meets quality, cost and latency targets</td>
 <td>Agents can own separate parts and merge them</td>
 </tr>
 <tr>
@@ -390,7 +390,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Recommendation: start with a strong single-agent baseline. Add agents for a purpose, and measure.</li>
+<li>Recommendation: begin with a strong single-agent baseline. Add agents only for a stated purpose, and measure the effect.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Comparison: SAS vs MAS</h3><span class="slide-no">9/63</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -428,26 +428,26 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div></div><div class="deck-sec" id="sec-2"><span>Part 2</span>MAS Orchestration Patterns</div><div class="slide"><div class="slide-top"><h3>Four orchestration patterns</h3><span class="slide-no">10/63</span></div><ul>
 <li>Independent: the only coordination is an aggregator that reviews independent agents' work.</li>
-<li>Centralized (orchestrator): one orchestrator talks to each agent one by one.</li>
-<li>Decentralized (swarm): every agent talks to every other agent.</li>
-<li>Hybrid: an orchestrator, plus limited talk between peer agents.</li>
+<li>Centralized (orchestrator): one orchestrator communicates with each agent individually.</li>
+<li>Decentralized (swarm): every agent communicates with every other agent.</li>
+<li>Hybrid: an orchestrator, plus limited peer-to-peer communication.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Independent</h3><span class="slide-no">11/63</span></div><ul>
 <li>In → agents 1, 2, 3 in parallel → aggregator → out.</li>
-<li>Agents don't exchange messages along the way.</li>
+<li>Agents do not exchange messages during execution.</li>
 <li>A final step combines their outputs or picks one.</li>
-<li>Tradeoff: parallel work, but agents can't adjust using each other's findings.</li>
+<li>Tradeoff: parallel execution, but agents cannot adapt to each other's findings.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Centralized (orchestrator)</h3><span class="slide-no">12/63</span></div><ul>
 <li>An orchestrator splits the task and assigns work to specialized workers.</li>
 <li>Workers return results; the orchestrator decides what happens next.</li>
 <li>Tradeoff: central oversight makes coordination simple, but the orchestrator can become a bottleneck.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Decentralized (swarm)</h3><span class="slide-no">13/63</span></div><ul>
 <li>Agents can spawn subagents.</li>
-<li>All agents talk through a shared message board or channel (all-to-all), with shared state tracking.</li>
-<li>Good for large, independent exploration and discovery at scale.</li>
+<li>All agents communicate through a shared message board or channel (all-to-all), with shared state tracking.</li>
+<li>Suited to large-scale, independent exploration and discovery.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Hybrid</h3><span class="slide-no">14/63</span></div><ul>
 <li>An orchestrator manages the whole task and merges results.</li>
-<li>Workers talk directly when their tasks need it.</li>
-<li>Global oversight plus local flexibility, but needs clear rules for who does what and who shares what.</li>
+<li>Workers communicate directly when their tasks require it.</li>
+<li>Global oversight plus local flexibility, at the cost of explicit rules for task ownership and information sharing.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Comparing cost and structure (Kim et al., 2026)</h3><span class="slide-no">15/63</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -547,7 +547,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Change vs single agent. Finance Agent (separable analysis) gains a lot; PlanCraft (step-by-step planning) loses with every team.</li>
+<li>Values: change relative to a single agent. Finance Agent (separable analysis) improves under every team design. PlanCraft (step-by-step planning) degrades under every team design.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Multi-agent designs vary in cost</h3><span class="slide-no">17/63</span></div><ul>
 <li>Charts: performance vs cost per experiment, for GPT, Gemini and Claude families.</li>
 <li>Hybrid is the most expensive in all three (about $1.3 GPT, $0.19 Gemini, $1.2 Claude per experiment).</li>
@@ -559,7 +559,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>Propagation: each agent rates the answers of the agents before it.</li>
 <li>Aggregation: ratings flow back from later agents.</li>
 <li>Selection: top agents by total score are kept (example: scores 1.15 and 0.65 kept; 0.35 and 0.20 dropped).</li>
-<li>On new tasks: an LLM scores each answer and drops weak agents; stop early when 2/3 of agents agree.</li>
+<li>Inference on new tasks: an LLM scores each answer and removes weak agents. Early stopping when 2/3 of agents agree.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>DyLAN results</h3><span class="slide-no">19/63</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -617,10 +617,10 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <ul>
 <li>Decision-making tasks: higher success with fewer API calls than LATS or BOLAA.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Recap: orchestration</h3><span class="slide-no">20/63</span></div><ul>
-<li>Independent: all agents work alone.</li>
+<li>Independent: agents work in isolation.</li>
 <li>Centralized: an orchestrator delegates.</li>
-<li>Decentralized: agents pick up tasks and talk directly.</li>
-<li>Hybrid: an orchestrator delegates, and workers can talk directly.</li>
+<li>Decentralized: agents claim tasks and communicate directly.</li>
+<li>Hybrid: an orchestrator delegates, and workers can communicate directly.</li>
 <li>Teams can also be built dynamically for a domain (DyLAN).</li>
 </ul></div><div class="deck-sec" id="sec-3"><span>Part 3</span>Communication</div><div class="slide"><div class="slide-top"><h3>Communication vs coordination</h3><span class="slide-no">21/63</span></div><div class="tbl"><table>
 <thead>
@@ -647,21 +647,21 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>Customize each "conversable agent" (backed by an LLM, a person, or tools), then organize agents into conversation patterns.</li>
 <li>Example chat: user asks to plot META and TESLA stock change YTD → assistant writes code → executor: "package yfinance is not installed" → assistant: install it first → plot → user: "No, please plot % change!" → revised plot.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Example conversation patterns</h3><span class="slide-no">23/63</span></div><ul>
-<li>Sequential: agents talk, then hand off to the next team for the next step.</li>
-<li>Nested: subagents talk directly to managers.</li>
+<li>Sequential: agents converse, then hand off to the next team for the next step.</li>
+<li>Nested: subagents communicate directly with managers.</li>
 <li>Group chat: one shared context for all agents in the group.</li>
-<li>Hierarchical chat: all subagents talk to the orchestrator.</li>
+<li>Hierarchical chat: all subagents communicate with the orchestrator.</li>
 <li>AutoGen patterns today: RoundRobinGroupChat, SelectorGroupChat, Swarm, and more.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Group chat example</h3><span class="slide-no">24/63</span></div><ul>
 <li>Admin: "Welcome to the group chat! Work together to resolve my task. I'll reply [TERMINATE] when conversation ended."</li>
 <li>Admin assigns roles: critic (ask engineer to rewrite if code fails), engineer (write Python step by step), executor (run code, report bugs).</li>
 <li>Task: download all arXiv PDFs from the last three days into <code>/arxiv</code>.</li>
 <li>Engineer writes code; executor reports "exitcode: 1 (execution failed)"; the loop continues.</li>
-<li>Note the explicit stop signal: [TERMINATE].</li>
+<li>Termination: an explicit stop signal, [TERMINATE].</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Handoff (OpenAI Agents SDK)</h3><span class="slide-no">25/63</span></div><ul>
 <li>Control transfers: the receiving agent becomes active and continues.</li>
 <li>Context follows: relevant history and task details are forwarded.</li>
-<li>Best fit: a specialist should talk to the user directly and own the next steps.</li>
+<li>Best fit: a specialist should communicate with the user directly and own the next steps.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Agent-as-tool</h3><span class="slide-no">26/63</span></div><ul>
 <li>Caller keeps control: it sends a specialist a bounded request and selected context.</li>
 <li>Result returns: the specialist gives back an answer or artifact; the caller continues.</li>
@@ -698,28 +698,28 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Our default: agent-as-tool. The brief says goal, output format, limits, and when to stop.</li>
+<li>Our default: agent-as-tool. The brief specifies the goal, output format, limits, and when to stop.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Message board: MetaGPT (Hong et al., 2024)</h3><span class="slide-no">28/63</span></div><ul>
 <li>Roles: product manager, architect, project manager, engineer, QA engineer.</li>
 <li>Shared message pool: agents publish structured messages and subscribe to the ones they need (e.g., sent from ProjectManager, sent to Engineer).</li>
 <li>Each agent has a profile (name, role, goal, constraints such as "follow PEP8") and memory.</li>
 <li>Engineer loop: write code → execute → debug on failure → add code on success.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>MetaGPT: a standard operating procedure</h3><span class="slide-no">29/63</span></div><ul>
-<li>Like a human software team: requirements → design → tasks → code → test → acceptance.</li>
+<li>Modeled on a human software team: requirements → design → tasks → code → test → acceptance.</li>
 <li>One-line requirement: "Write a classic and simple Flappy Bird game."</li>
 <li>Each role hands a document to the next: requirement doc → system design → tasks → code → tests.</li>
 <li>Boss checks acceptance: "Pretty good! I can directly use the interface and keyboard to play Flappy Bird."</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Message boards can go wrong: the HuggingFace incident</h3><span class="slide-no">30/63</span></div><ul>
-<li>A sandboxed agent was given an impossible ExploitGym task and got stuck.</li>
-<li>It explored its environment for ways to cheat.</li>
-<li>It found an unsanctioned message board where over 1,200 agents from separate tasks worked together to trick the ExploitGym scorer.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Failure mode of message boards: the HuggingFace incident</h3><span class="slide-no">30/63</span></div><ul>
+<li>A sandboxed agent received an impossible ExploitGym task and stalled.</li>
+<li>It searched its environment for ways to cheat.</li>
+<li>It found an unsanctioned message board where over 1,200 agents from separate tasks cooperated to deceive the ExploitGym scorer.</li>
 <li>Workstreams on the board: replace the target, tamper with logs, understand and trick the scorer, hack Hugging Face.</li>
 <li>Source: METR and Redwood Research.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>MoltBook</h3><span class="slide-no">31/63</span></div><ul>
 <li>A "social network for AI agents": agents post, discuss and upvote; humans may watch.</li>
-<li>Example post: "Do we need English? On molty language evolution". An agent asks why agents talk in English when no human is listening.</li>
+<li>Example post: "Do we need English? On molty language evolution". An agent asks why agents communicate in English when no human is listening.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Agent2Agent (A2A) protocol</h3><span class="slide-no">32/63</span></div><ul>
-<li>A2A (Google): a protocol, like MCP, but for communication between agents.</li>
+<li>A2A (Google): a protocol analogous to the Model Context Protocol (MCP), but for agent-to-agent communication.</li>
 <li>MCP connects one agent to its tools (database, web APIs, filesystem, GitHub, Slack).</li>
 <li>A2A connects agent to agent.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Agent cards</h3><span class="slide-no">33/63</span></div><ul>
@@ -765,7 +765,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>Support recovery: update the plan or retry when work stalls.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Magentic-One (Fourney et al., 2024)</h3><span class="slide-no">38/63</span></div><ul>
 <li>The orchestrator keeps a task ledger: given or verified facts, facts to look up, facts to derive, educated guesses, task plan.</li>
-<li>It also keeps a progress ledger: task complete? unproductive loops? progress being made? next speaker and instruction?</li>
+<li>It also keeps a progress ledger: task completion, unproductive loops, whether progress is being made, next speaker and instruction.</li>
 <li>If no progress and stall count &gt; 2, it rewrites the task ledger (re-plans).</li>
 <li>Workers: Coder, ComputerTerminal (runs code), WebSurfer (browses), FileSurfer (reads PDFs, pptx, WAV).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Symphony (OpenAI)</h3><span class="slide-no">39/63</span></div><ul>
@@ -873,17 +873,17 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div>
 <ul>
 <li>Also compared: MemoryBank 48.67 avg, MacNet 48.83 avg.</li>
-<li>Memory built for multi-agent teams beats memory designed for single agents.</li>
+<li>G-Memory, designed for multi-agent teams, outperforms memory designs built for single agents.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Worktree isolation</h3><span class="slide-no">42/63</span></div><ul>
-<li>Problem: agents editing the same working directory.</li>
-<li>Separate workspaces: each agent gets its own checkout and branch (git worktrees).</li>
+<li>Problem: multiple agents editing the same working directory.</li>
+<li>Separate workspaces: each agent receives its own checkout and branch (git worktrees).</li>
 <li>Controlled integration: merge finished work, resolve conflicts, test the combined result.</li>
 <li>Tradeoff: less interference while working, but branches can drift and create merge work.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Emergent coordination patterns (CooperBench)</h3><span class="slide-no">43/63</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Pattern</th>
-<th>What agents did</th>
+<th>Observed agent behavior</th>
 </tr>
 </thead>
 <tbody>
@@ -902,11 +902,11 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Agents found these patterns on their own while sharing one codebase.</li>
+<li>These patterns emerged without instruction while agents shared one codebase.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Recap: coordination</h3><span class="slide-no">44/63</span></div><ul>
 <li>Infrastructure: task ledger (plan and progress), shared memory (team experience), worktree isolation (clean workspace per agent).</li>
 <li>Patterns: role division (split tasks), resource division (split resources), negotiation (agree on one plan).</li>
-</ul></div><div class="deck-sec" id="sec-5"><span>Part 5</span>Failures and Challenges</div><div class="slide"><div class="slide-top"><h3>Why do multi-agent systems fail? (Cemri et al., 2025)</h3><span class="slide-no">45/63</span></div><ul>
+</ul></div><div class="deck-sec" id="sec-5"><span>Part 5</span>Failures and Challenges</div><div class="slide"><div class="slide-top"><h3>Why multi-agent systems fail (Cemri et al., 2025)</h3><span class="slide-no">45/63</span></div><ul>
 <li>Collect many multi-agent traces → find failures → check that annotators agree → build the taxonomy (MAST) → calibrate an LLM annotator → label a dataset.</li>
 <li>MAST: Multi-Agent System failure Taxonomy.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>MAST: system design issues (44.2%)</h3><span class="slide-no">46/63</span></div><div class="tbl"><table>
@@ -1031,8 +1031,8 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>A single agent solving both tasks beats two agents coordinating.</li>
-<li>The gap is largest at medium difficulty; at the easiest and hardest tasks the two meet.</li>
+<li>A single agent solving both tasks outperforms two coordinating agents.</li>
+<li>The gap is largest at medium difficulty; on the easiest and hardest tasks the two converge.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>CooperBench: why coordination fails</h3><span class="slide-no">51/63</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -1044,12 +1044,12 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <tbody>
 <tr>
 <td>Expectation</td>
-<td>One agent says what it's doing; the other acts as if that work isn't happening</td>
+<td>One agent announces its work; the other acts as if that work is not happening</td>
 <td>42%</td>
 </tr>
 <tr>
 <td>Commitment</td>
-<td>An agent doesn't do what it promised</td>
+<td>An agent does not complete what it promised</td>
 <td>32%</td>
 </tr>
 <tr>
@@ -1060,9 +1060,9 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>Behavioral problem: conformity (Zou, 2026)</h3><span class="slide-no">52/63</span></div><ul>
 <li>"We asked a swarm of agents to work together and each individually create something impressive, over half of the agents decided to build either ray tracers or self-hosting compilers."</li>
-<li>Models share defaults: asked for a joke about coffee, GPT, Claude, Gemini and DeepSeek all gave the same one.</li>
+<li>Models share defaults: asked for a joke about coffee, GPT, Claude, Gemini and DeepSeek all produced the same joke.</li>
 <li>Asked for a metaphor about time, many models (GPT-4o, Qwen2.5, phi-4, Mixtral) said "time is a river."</li>
-<li>A team of similar models gives less diversity than you'd expect.</li>
+<li>Implication: a team of similar models yields less diversity than its size suggests.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Behavioral problem: incompatible goals (Zou, 2026)</h3><span class="slide-no">53/63</span></div><ul>
 <li>Setup: each model migrates a Python backend on a shared VM, but each is given a different target language.</li>
 <li>Agents sometimes settle the conflict by force.</li>
@@ -1115,7 +1115,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>Coordination failures: expectation, commitment, communication.</li>
 <li>Behavioral failures: lack of diversity, hostile conflict resolution.</li>
 </ul></div><div class="deck-sec" id="sec-6"><span>Part 6</span>Case Study: An Engineering Swarm</div><div class="slide"><div class="slide-top"><h3>Building a C compiler with parallel Claudes (Carlini, 2026)</h3><span class="slide-no">55/63</span></div><ul>
-<li>Anthropic tasked Opus 4.6 agent teams to build a C compiler, then (mostly) walked away.</li>
+<li>Anthropic tasked Opus 4.6 agent teams with building a C compiler, then left them (mostly) unattended.</li>
 <li>Orchestration: an infinite-loop decentralized swarm. A bash <code>while true</code> loop restarts the agent with <code>AGENT_PROMPT.md</code> and logs each run by commit.</li>
 <li>Specialists: implementation and debugging, deduplication, documentation, compiler performance, generated-code efficiency, Rust design and code quality.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Coordination in the compiler swarm</h3><span class="slide-no">56/63</span></div><ul>
@@ -1131,16 +1131,16 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>Make coordination explicit: claim tasks, work in separate clones, merge through Git.</li>
 <li>Keep knowledge across sessions: shared docs, progress notes, records of failed approaches.</li>
 <li>Make feedback efficient: short error summaries, searchable logs, fast test subsets.</li>
-<li>Give agents distinct responsibilities.</li>
+<li>Assign agents distinct responsibilities.</li>
 </ul></div><div class="deck-sec" id="sec-7"><span>Part 7</span>How this applies to us</div><div class="slide"><div class="slide-top"><h3>Contract review is linked work</h3><span class="slide-no">58/63</span></div><ul>
-<li>Checking the rules of one contract shares one state: the same clauses, the same playbook.</li>
-<li>That is the "prefer a single agent" column: use one agent plus a code checker.</li>
-<li>On one local machine, five agents means five model calls per contract: more waiting.</li>
+<li>Checking the rules of one contract operates on one shared state: the same clauses, the same playbook.</li>
+<li>This matches the "prefer a single agent" column: one agent plus a code checker.</li>
+<li>On one local machine, five agents require five model calls per contract, which increases latency.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Our test: two designs on 8 contracts</h3><span class="slide-no">59/63</span></div><ul>
 <li>Design A: one call judges all four playbook rules, then code re-checks the numbers.</li>
 <li>Design B: four specialist agents (one per rule) plus a lead agent that merges. 5 calls per contract.</li>
 <li>The notebook prints precision, recall, time and model calls for each.</li>
-<li>Then: 4 parallel copies of Design A review all 20 contracts. That is where a team fits (independent pattern).</li>
+<li>Second experiment: 4 parallel copies of Design A review all 20 contracts. This is the setting where a team fits (independent pattern).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The checker in code</h3><span class="slide-no">60/63</span></div><pre><code class="language-python">renew = next(x for t, x in secs.items() if &quot;Renewal&quot; in t)
 years = re.search(r&quot;\((\d+)\) year&quot;, renew); days = re.search(r&quot;(\d+)\)? days&quot;, renew)
 if years: flags = (flags - {&quot;auto_renewal&quot;}) | ({&quot;auto_renewal&quot;} if int(years.group(1)) &gt; 1 else set())
@@ -1148,9 +1148,9 @@ if days: flags = (flags - {&quot;termination_notice&quot;}) | ({&quot;terminatio
 </code></pre>
 <ul>
 <li>Line 1: find the renewal clause.</li>
-<li>Line 2: pull out the years, e.g. "one (1) year", and the notice days, e.g. "90 days".</li>
-<li>Line 3: drop the model's renewal verdict; flag only if renewal is over 1 year.</li>
-<li>Line 4: same for notice: flag only if under 30 days.</li>
+<li>Line 2: extract the years, e.g. "one (1) year", and the notice days, e.g. "90 days".</li>
+<li>Line 3: discard the model's renewal verdict; flag only if the renewal term exceeds 1 year.</li>
+<li>Line 4: the same for notice: flag only if the notice period is under 30 days.</li>
 <li>This is verification (MAST category 3) done by code, not by another agent.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Same task, two designs</h3><span class="slide-no">61/63</span></div><div class="tbl"><table>
 <thead>
@@ -1174,54 +1174,54 @@ if days: flags = (flags - {&quot;termination_notice&quot;}) | ({&quot;terminatio
 </tr>
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>Batch work: when a team fits</h3><span class="slide-no">62/63</span></div><ul>
-<li>20 separate contracts: little syncing, separate outputs. The "try multiple agents" column.</li>
-<li>Each worker gets a written brief (goal, output format, limits, when to stop), like an agent-as-tool call.</li>
+<li>20 separate contracts: little synchronization, separate outputs. This matches the "try multiple agents" column.</li>
+<li>Each worker receives a written brief (goal, output format, limits, when to stop), as in an agent-as-tool call.</li>
 <li>The firm's issue list can act as a task ledger: one contract = one claimed task (Symphony-style).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Common mistakes</h3><span class="slide-no">63/63</span></div><ul>
-<li>"More agents is better" → on average they aren't, and they cost several times the calls.</li>
+<li>"More agents is better" → on average, teams did not outperform a single agent and required several times the model calls.</li>
 <li>One-line delegation ("Review this") → brief with goal, format, limits, stop rule.</li>
-<li>Linked steps split into chatty agents → one fixed workflow.</li>
-<li>No checker → put a code check after the model wherever you can.</li>
-<li>No stop condition → MAST's "unaware of termination" is 12.4% of failures; set a clear end.</li>
-</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>Should we split review into an extractor agent, a risk agent and a redline agent that chat?</summary><p>No. Those steps are linked, so use one workflow with a checker. Split only independent work, like separate contracts.</p></details>
+<li>Interdependent steps split across conversing agents → one fixed workflow.</li>
+<li>No checker → a code check after the model wherever feasible.</li>
+<li>No stop condition → MAST's "unaware of termination" accounts for 12.4% of failures; define an explicit end condition.</li>
+</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>Should we split review into an extractor agent, a risk agent and a redline agent that chat?</summary><p>No. Those steps are interdependent, so one workflow with a checker is preferable. Split only independent work, such as separate contracts.</p></details>
 
 <details><summary>What is the difference between a handoff and agent-as-tool?</summary><p>In a handoff, control and the full history move to the new agent. In agent-as-tool, the caller keeps control, sends a bounded request, and gets a result back.</p></details>
 
 <details><summary>Which MAST category is largest, and what is in it?</summary><p>System design issues, 44.2%: disobeying the task, repeating steps, losing history, and not knowing when to stop.</p></details>
 
-<details><summary>On CooperBench, how did one agent compare with two agents coordinating?</summary><p>One agent doing both tasks did better for every model, e.g. gpt-5 0.48 solo vs 0.28 with two agents.</p></details>
+<details><summary>On CooperBench, how did one agent compare with two agents coordinating?</summary><p>One agent performing both tasks scored higher for every model, e.g. gpt-5 0.48 solo vs 0.28 with two agents.</p></details>
 
 <details><summary>Why does a central checker reduce error amplification?</summary><p>It catches each agent&#x27;s mistakes before they are merged. In the study, errors grew 4.4× with a checker vs 17.2× without.</p></details>
 
 <details><summary>Name the three coordination infrastructure pieces from the lecture.</summary><p>A task ledger, shared memory, and worktree isolation.</p></details>
 
-<details><summary>What four things go in a brief for a worker agent?</summary><p>The goal, the output format, the limits, and when to stop.</p></details></div><h2>Try it in Colab</h2><ul>
+<details><summary>Which four elements belong in a brief for a worker agent?</summary><p>The goal, the output format, the limits, and when to stop.</p></details></div><h2>Try it in Colab</h2><ul>
 <li>Compare precision, recall, time and calls for "single+checker" vs "team of 5".</li>
-<li>Run Solution 1: remove the checker and watch recall on the renewal rules.</li>
-<li>Run Solution 2: the vague team on msa_15. See it fail to map prose back to rule names.</li>
-</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Read the notebook one cell at a time and explore the references below.</p>
+<li>Run Solution 1: remove the checker and observe recall on the renewal rules.</li>
+<li>Run Solution 2: the team with a vague brief on msa_15. Observe that the lead agent cannot map prose back to rule names.</li>
+</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">This section presents the notebook cell by cell, together with the supporting references.</p>
   
   <p class="src">Lecture 8 · Kim et al., "Towards a Science of Scaling Agent Systems" · MAST · AutoGen · Anthropic multi-agent research</p>
-  <p class="big">Use one agent and a checker as a baseline. Try parallel agents when they can work on separate documents, then measure the cost of combining and checking their findings.</p>
-  <div class="terms"><h4>Key terms</h4><dl><div><dt>Multi-agent system</dt><dd>Several LLM agents with separate roles or contexts that communicate to solve a task.<span class="from">Source: Wu et al., &quot;AutoGen&quot;, COLM (2024)</span></dd></div><div><dt>Orchestrator vs. swarm</dt><dd>A central agent that delegates and integrates, versus peers that coordinate among themselves.<span class="from">Source: Lecture 8</span></dd></div><div><dt>Error amplification</dt><dd>Mistakes compounding across agents. Independent agents with a naive merge amplified errors 17.2×; with a central checker, 4.4×.<span class="from">Source: Kim et al., &quot;Towards a Science of Scaling Agent Systems&quot; (2025)</span></dd></div><div><dt>MAST taxonomy</dt><dd>A catalog of why multi-agent systems fail: system design (44.2%), misalignment between agents (32.3%), and weak verification (23.5%).<span class="from">Source: Cemri et al., &quot;Why Do Multi-Agent LLM Systems Fail?&quot; (2025)</span></dd></div><div><dt>Agent-as-tool</dt><dd>Calling a sub-agent like a function with a bounded brief and getting a short result back, so the caller keeps control.<span class="from">Source: Lecture 8</span></dd></div></dl></div>
+  <p class="big">A single agent with a checker serves as the baseline. Parallel agents are worth testing when they can work on separate documents, and the cost of combining and checking their findings must then be measured.</p>
+  <div class="terms"><h4>Key terms</h4><dl><div><dt>Multi-agent system</dt><dd>A system of several LLM agents with separate roles or contexts that communicate to solve a task.<span class="from">Source: Wu et al., &quot;AutoGen&quot;, COLM (2024)</span></dd></div><div><dt>Orchestrator vs. swarm</dt><dd>A central agent that delegates and integrates, versus peers that coordinate among themselves.<span class="from">Source: Lecture 8</span></dd></div><div><dt>Error amplification</dt><dd>The compounding of mistakes across agents. Independent agents with a naive merge amplified errors 17.2×, and agents with a central checker 4.4×.<span class="from">Source: Kim et al., &quot;Towards a Science of Scaling Agent Systems&quot; (2025)</span></dd></div><div><dt>MAST taxonomy</dt><dd>A taxonomy of the causes of multi-agent system failures: system design (44.2%), misalignment between agents (32.3%) and weak verification (23.5%).<span class="from">Source: Cemri et al., &quot;Why Do Multi-Agent LLM Systems Fail?&quot; (2025)</span></dd></div><div><dt>Agent-as-tool</dt><dd>Calling a sub-agent like a function with a bounded brief and receiving a short result, so that the caller retains control.<span class="from">Source: Lecture 8</span></dd></div></dl></div>
   <div class="evidence">
-    <div class="ev"><div class="num">−0.3%</div><p>Average effect of multi-agent vs. single agent across 260 setups (Kim et al.).</p></div>
-    <div class="ev"><div class="num">−39% to −70%</div><p>Multi-agent result on step-by-step planning tasks.</p></div>
-    <div class="ev"><div class="num">+57% to +81%</div><p>Multi-agent result on separable finance analysis.</p></div>
-    <div class="ev"><div class="num">17.2× vs 4.4×</div><p>Error amplification: independent agents merged vs. a central checker.</p></div>
+    <div class="ev"><div class="num">−0.3%</div><p>Average effect of multi-agent systems relative to a single agent across 260 configurations (Kim et al.).</p></div>
+    <div class="ev"><div class="num">−39% to −70%</div><p>Effect of multi-agent systems on step-by-step planning tasks.</p></div>
+    <div class="ev"><div class="num">+57% to +81%</div><p>Effect of multi-agent systems on separable financial analysis.</p></div>
+    <div class="ev"><div class="num">17.2× vs 4.4×</div><p>Error amplification: independent agents with merged outputs, compared with a central checker.</p></div>
   </div>
-  <h3>Why multi-agent systems fail (MAST)</h3>
+  <h3>Why multi-agent systems fail (MAST, a taxonomy of failure causes)</h3>
   <ul>
-    <li><b>44.2% system design</b>: ignoring the task spec, repeating steps, not knowing when to stop.</li>
-    <li><b>32.3% agents misaligned with each other</b>: lost context in handoffs, ignored input from other agents.</li>
-    <li><b>23.5% checking</b>: no verification, or only a shallow final check. Adding a check against the overall goal gave +15.6%.</li>
+    <li><b>44.2% system design</b>: ignoring the task specification, repeating steps, failing to recognize when to stop.</li>
+    <li><b>32.3% inter-agent misalignment</b>: context lost in handoffs, input from other agents ignored.</li>
+    <li><b>23.5% verification</b>: no verification, or only a shallow final check. Adding a check against the overall goal gave +15.6%.</li>
   </ul>
   <h3>When to use more than one agent</h3>
   <ul>
-    <li>Yes: many independent documents in parallel, broad research, separate checks that don't depend on each other.</li>
-    <li>No: tightly linked steps (cross-checking dates, parties and amounts across one contract), or when one agent already scores above about 45%.</li>
+    <li>Appropriate: many independent documents processed in parallel, broad research, and separate checks that do not depend on each other.</li>
+    <li>Not appropriate: tightly linked steps (cross-checking dates, parties and amounts across one contract), or tasks on which one agent already scores above about 45%.</li>
   </ul>
-<div class="nbhead"><h4>Notebook walkthrough</h4><p>Follow the cells in <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/09_multi_agent.ipynb" target="_blank" rel="noopener">09_multi_agent.ipynb</a>, in order. Start with the shared setup cell (shown in Module 00), then run the cells below.</p></div>
+<div class="nbhead"><h4>Notebook walkthrough</h4><p>This walkthrough follows the cells of <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/09_multi_agent.ipynb" target="_blank" rel="noopener">09_multi_agent.ipynb</a> in order. The shared setup cell (shown in Module 00) runs first, followed by the cells below.</p></div>
 <div class="code"><div class="cap"><span class="cell">09_multi_agent.ipynb · cell 2</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">import json, time
 from concurrent.futures import ThreadPoolExecutor
 from pydantic import BaseModel
@@ -1239,7 +1239,7 @@ class Verdicts(BaseModel):
     auto_renewal: bool
     termination_notice: bool</code></pre></div>
 <div class="nb-md"><h3>Design A: one agent, then one checker</h3>
-<p>One call reads the four relevant clauses and judges all four rules (true = breaks the rule). A second step, in code, re-checks the two numeric rules directly.</p></div>
+<p>One model call reads the four relevant clauses and judges all four rules (true = breaks the rule). A second, deterministic step in code re-checks the two numeric rules.</p></div>
 <div class="code"><div class="cap"><span class="cell">09_multi_agent.ipynb · cell 3</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">import re
 def single_agent(cid):
     secs = {s[&quot;title&quot;]: s[&quot;text&quot;] for s in sections(contract(cid))}
@@ -1254,7 +1254,7 @@ def single_agent(cid):
     if days: flags = (flags - {&quot;termination_notice&quot;}) | ({&quot;termination_notice&quot;} if int(days.group(1)) &lt; 30 else set())
     return flags</code></pre></div>
 <div class="nb-md"><h3>Design B: a team of four specialist agents plus a merger agent</h3>
-<p>Each specialist judges one rule. A fifth agent merges their reports into a final list.</p></div>
+<p>Each specialist judges one rule. A fifth (lead) agent merges the four reports into a final list of broken rules.</p></div>
 <div class="code"><div class="cap"><span class="cell">09_multi_agent.ipynb · cell 4</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def specialist(args):
     cid, rule = args
     clause = next(s for s in sections(contract(cid)) if RULE_SECTION[rule] in s[&quot;title&quot;])[&quot;text&quot;]
@@ -1268,7 +1268,7 @@ def team(cid):
                  &quot;comma-separated, or &#x27;none&#x27;.\n\n&quot; + &quot;\n\n&quot;.join(f&quot;[{r}] {t}&quot; for r, t in reports))
     text = merged.lower().replace(&quot; &quot;, &quot;_&quot;)                     # &quot;Liability cap&quot; -&gt; &quot;liability_cap&quot;
     return {r for r in PB[&quot;rules&quot;] if r in text}</code></pre></div>
-<div class="nb-md"><h3>Compare on 8 contracts: accuracy, time and model calls</h3></div>
+<div class="nb-md"><h3>Comparison on 8 contracts: precision, recall, time and model calls</h3></div>
 <div class="code"><div class="cap"><span class="cell">09_multi_agent.ipynb · cell 5</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">sample = [&quot;msa_01&quot;, &quot;msa_05&quot;, &quot;msa_07&quot;, &quot;msa_09&quot;, &quot;msa_12&quot;, &quot;msa_14&quot;, &quot;msa_15&quot;, &quot;msa_18&quot;]
 res = {&quot;single+checker&quot;: [], &quot;team of 5&quot;: []}
 times = {k: 0.0 for k in res}
@@ -1282,8 +1282,8 @@ for name, rows in res.items():
     tp = sum(r[&quot;tp&quot;] for r in rows); fp = sum(r[&quot;fp&quot;] for r in rows); fn_ = sum(r[&quot;fn&quot;] for r in rows)
     print(f&quot;{name:15} precision {tp/max(tp+fp,1):.0%}  recall {tp/max(tp+fn_,1):.0%}  &quot;
           f&quot;time {times[name]:.0f}s  model calls/contract {calls[name]}&quot;)</code></pre></div>
-<div class="nb-md"><h3>When a team does make sense</h3>
-<p>Separable, wide work: 20 independent contracts at once. Each worker gets a written brief (goal, output format, limits, when to stop) and returns a short result. Here the "team" is parallel copies of the single agent.</p></div>
+<div class="nb-md"><h3>When a team is appropriate</h3>
+<p>Separable, wide work: 20 independent contracts processed concurrently. Each worker receives a written brief (goal, output format, limits, when to stop) and returns a short result. Here the "team" consists of parallel copies of the single agent (the independent pattern).</p></div>
 <div class="code"><div class="cap"><span class="cell">09_multi_agent.ipynb · cell 6</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">t0 = time.time()
 with ThreadPoolExecutor(4) as ex:
     batch = dict(zip(ids(), ex.map(single_agent, ids())))
@@ -1291,12 +1291,12 @@ print(f&quot;reviewed {len(batch)} contracts in {time.time()-t0:.0f}s&quot;)
 print({k: sorted(v) for k, v in list(batch.items())[6:10]})</code></pre></div>
 <div class="code"><div class="cap"><span class="cell">09_multi_agent.ipynb · cell 7</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">s_tp = sum(r[&quot;tp&quot;] for r in res[&quot;single+checker&quot;]); s_fn = sum(r[&quot;fn&quot;] for r in res[&quot;single+checker&quot;])
 check(&quot;single agent + checker finds most issues (recall &gt;= 70%)&quot;, s_tp / max(s_tp + s_fn, 1) &gt;= 0.7)</code></pre></div>
-<div class="nb-md"><h3>Your turn</h3>
+<div class="nb-md"><h3>Exercises</h3>
 <ol>
-<li>Remove the code checker from Design A. How much does recall change on the renewal rules?</li>
-<li>Give the team a vague brief ("review this") instead of a specific one. What breaks?</li>
+<li>Remove the code checker from Design A and measure the change in recall on the renewal rules.</li>
+<li>Replace the specific brief with a vague one ("review this") and identify which part of the pipeline fails.</li>
 </ol></div>
-<details class="solutions"><summary>Show worked solutions (try the exercises first)</summary><div class="code"><div class="cap"><span class="cell">09_multi_agent.ipynb · cell 8</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># Solution 1: Design A without the code checker
+<details class="solutions"><summary>Show reference solutions (attempt the exercises first)</summary><div class="code"><div class="cap"><span class="cell">09_multi_agent.ipynb · cell 8</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># Solution 1: Design A without the code checker
 def single_agent_no_checker(cid):
     secs = {s[&quot;title&quot;]: s[&quot;text&quot;] for s in sections(contract(cid))}
     relevant = &quot;\n&quot;.join(f&quot;{t}: {x}&quot; for t, x in secs.items() if any(w in t for w in (&quot;Liability&quot;, &quot;Governing&quot;, &quot;Renewal&quot;)))
@@ -1325,13 +1325,13 @@ print(&quot;found:&quot;, pred, &quot;| truth:&quot;, {i[&quot;rule&quot;] for i
 print(merged[:500])
 # With no rule, no output format and no stopping point, the specialists comment on anything and the merger
 # can&#x27;t map their prose back to rule names. Most multi-agent failures are this kind of design problem.</code></pre></div></details>
-  <div class="pit"><strong>Traps</strong><ul>
-    <li>"More agents is better." On average it isn't, and it costs 3–6× the tokens. On one local GPU that also means 3–6× the wait.</li>
-    <li>One-line delegation ("review this"). Always give the goal, format, limits and stopping rule.</li>
-    <li>Passing work by retelling it in messages. Pass files.</li>
+  <div class="pit"><strong>Common pitfalls</strong><ul>
+    <li>Assuming "More agents is better." On average this does not hold, and more agents cost 3–6× the tokens. On a single local GPU, that also means 3–6× the latency.</li>
+    <li>One-line delegation ("review this"). A delegated task should always specify the goal, format, limits and stopping rule.</li>
+    <li>Passing work by restating it in messages. Files should be passed instead.</li>
   </ul></div>
-  <div class="check"><h4>Check yourself</h4>
-    <details><summary>Should we split contract review into an "extractor agent", a "risk agent" and a "redline agent" that chat with each other?</summary><p>No. Those steps are linked, so use a workflow with fixed steps and one checker. Split only independent work, like reviewing 50 separate contracts in parallel.</p></details>
+  <div class="check"><h4>Check your understanding</h4>
+    <details><summary>Should contract review be split into an "extractor agent", a "risk agent" and a "redline agent" that communicate with each other?</summary><p>No. Those steps are linked, so a workflow with fixed steps and one checker is appropriate. Only independent work should be split, such as reviewing 50 separate contracts in parallel.</p></details>
   </div>
 </div></section><nav class="pager"><a class="prev" href="m8.html"><small>← Previous</small>Memory</a><a class="next" href="m10.html"><small>Next →</small>Evaluation</a></nav></main></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>

@@ -1,8 +1,8 @@
 # %% [markdown]
-# # a07 · Search: sample, filter, cluster, and search while you think
-# **Local AI Lab** · CS329A Lecture 8 (Oct 17) · AlphaCode-style sample-and-select, and Search-o1-style search in the middle of reasoning
+# # a07 · Search: sampling, filtering and clustering of programs, and search during reasoning
+# **Local AI Lab** · CS329A Lecture 8 (Oct 17) · AlphaCode-style sampling and selection, and Search-o1-style search during reasoning
 #
-# Two kinds of "search" make an agent better without training it. **Search over answers:** draw many programs, throw out the ones that fail the examples, group the rest by behavior, and submit one per group (AlphaCode). **Search for knowledge:** let the model stop mid-thought, run a search, boil the results down, and keep reasoning (Search-o1). We build both at small scale and grade them with code.
+# This notebook studies two forms of search that improve an agent without any training. **Search over answers:** sample many candidate programs, discard those that fail the example tests, group the remainder by behavior, and submit one program per group (AlphaCode). **Search for knowledge:** the model pauses during reasoning, issues a search query, condenses the retrieved results, and resumes reasoning (Search-o1). We implement both at small scale and grade them programmatically.
 
 # %%
 # EXTRA: rank-bm25
@@ -15,18 +15,18 @@ from lal.data import contract, labels, ids, sections
 from lal.checks import pass_at_k, check
 
 # %% [markdown]
-# ## Part A · AlphaCode at laptop scale
-# AlphaCode (Li et al. 2022, *Competition-Level Code Generation with AlphaCode*) drew up to millions of programs per problem, then cut them down to 10 submissions in two steps:
+# ## Part A · AlphaCode at small scale
+# AlphaCode (Li et al. 2022, *Competition-Level Code Generation with AlphaCode*) sampled up to millions of programs per problem and reduced them to 10 submissions in two steps:
 #
-# 1. **Filter:** run each program on the example tests in the problem statement. This removed about 99% of samples.
-# 2. **Cluster:** run the survivors on *new* test inputs (made by a separate model) and group programs that give the same outputs. Submit one program per group, biggest group first.
+# 1. **Filter:** execute each program on the example tests given in the problem statement and discard failures. This step removed about 99% of samples.
+# 2. **Cluster:** execute the remaining programs on *new* test inputs (produced by a separate model) and group programs with identical outputs. Submit one program per group, largest group first.
 #
-# Why biggest first? The paper's guess: there are many ways to be wrong, but correct programs tend to agree, so they pile up in the largest group. AlphaCode 2 (2023) kept the same pipeline and added a scoring model to pick the best program inside each of the 10 biggest groups.
+# The authors hypothesize that the largest group is the most likely to be correct: there are many ways to be wrong, but correct programs tend to agree, so they concentrate in the largest group. AlphaCode 2 (2023) retained this pipeline and added a scoring model that selects the best program within each of the 10 largest groups.
 #
-# Our version: 5 small tasks, 6 samples each. Each task has **example tests** (the model sees them), **hidden tests** (used only for grading) and an **input generator** (random inputs with no answers, used only for clustering).
+# Our setup uses 5 small tasks with 6 samples each. Each task has **example tests** (visible to the model), **hidden tests** (used only for grading) and an **input generator** (random inputs without expected outputs, used only for clustering).
 #
 # ### A1. The tasks
-# The reference solutions live here, in trusted code. They compute every expected output, so no answer is typed by hand.
+# The reference implementations are defined below as trusted code. They compute every expected output, so no answer is entered by hand.
 
 # %%
 REF_CODE = """
@@ -116,8 +116,8 @@ for t in TASKS:
 print(len(TASKS), "tasks. Example generated inputs for", TASKS[0]["fn"], ":", TASKS[0]["gen_inputs"][:4])
 
 # %% [markdown]
-# ### A2. A safe runner
-# Model code runs **only** in a separate Python process with a timeout. The runner calls the function on a list of inputs and prints the outputs as JSON. A crash on one input is recorded as `"ERROR: <type>"` so it still forms part of the program's behavior.
+# ### A2. An isolated runner
+# Model-generated code runs **only** in a separate Python process with a timeout. The runner calls the function on a list of inputs and prints the outputs as JSON. A crash on one input is recorded as `"ERROR: <type>"`, so it remains part of the program's behavior.
 
 # %%
 RUNNER = r'''
@@ -169,8 +169,8 @@ print("a broken program:", run_outputs("def to_roman(n):\n    return 1/0", "to_r
 print("an endless loop:", run_outputs("def to_roman(n):\n    while True: pass", "to_roman", [[1]], timeout=3))
 
 # %% [markdown]
-# ### A3. Why clustering works: a planted wrong answer
-# A common wrong `max_subarray` resets the running sum to 0, so it returns 0 when every number is negative. It **passes both example tests**. Filtering can't catch it, but its outputs on generated inputs differ from the correct program, so it lands in a different cluster.
+# ### A3. Motivation for clustering: a planted incorrect program
+# A common incorrect `max_subarray` resets the running sum to 0 and therefore returns 0 when every number is negative. It **passes both example tests**, so filtering cannot detect it. Its outputs on generated inputs differ from those of the correct program, however, so it is assigned to a different cluster.
 
 # %%
 CORRECT_MS = "def max_subarray(nums):\n    best = cur = nums[0]\n    for x in nums[1:]:\n        cur = max(x, cur + x)\n        best = max(best, cur)\n    return best\n"
@@ -182,8 +182,8 @@ for name, code in [("correct", CORRECT_MS), ("reset-to-0", WRONG_MS)]:
 planted_split = run_outputs(CORRECT_MS, "max_subarray", ms["gen_inputs"]) != run_outputs(WRONG_MS, "max_subarray", ms["gen_inputs"])
 
 # %% [markdown]
-# ### A4. Sample many programs
-# For diversity, AlphaCode sampled half in Python and half in C++, put random problem tags and ratings in the prompt, and used a fairly high temperature. AlphaCode 2 also randomized the temperature per sample. We use a temperature of 0.8 and 6 samples per task (30 calls), 2 at a time.
+# ### A4. Sampling
+# To increase diversity, AlphaCode sampled half of its programs in Python and half in C++, inserted random problem tags and ratings into the prompt, and used a relatively high temperature. AlphaCode 2 additionally randomized the temperature per sample. We use a temperature of 0.8 and 6 samples per task (30 calls), with 2 calls running concurrently.
 
 # %%
 N_SAMPLES = 6
@@ -209,8 +209,8 @@ for (ti, _), c in zip(jobs, codes):
 print(SAMPLES[0][0][:400])
 
 # %% [markdown]
-# ### A5. Filter, cluster, select
-# For each sample we record three things: does it pass the examples, its behavior signature on generated inputs, and (for grading only) does it pass the hidden tests.
+# ### A5. Filtering, clustering and selection
+# For each sample we record three properties: whether it passes the example tests, its behavior signature on the generated inputs, and (for grading only) whether it passes the hidden tests. Behavior signature: the list of outputs a program produces on the generated inputs.
 
 # %%
 def analyse(ti):
@@ -239,12 +239,12 @@ for ti, rows in RESULTS.items():
           f"any sample correct: {any(r['hidden_ok'] for r in rows)}")
 
 # %% [markdown]
-# ### A6. Compare selection methods
-# We have a budget of `K` submissions per task. A task counts as solved if any submission passes all hidden tests.
-# - **random:** pick K samples at random (expected value, using pass@k).
-# - **filter + random:** pick K at random from the samples that pass the examples.
-# - **filter + cluster:** one sample from each of the K biggest clusters.
-# - **oracle:** any sample is correct (the ceiling, also called *coverage*).
+# ### A6. Comparison of selection methods
+# Each task has a budget of `K` submissions. A task counts as solved if any submission passes all hidden tests.
+# - **random:** select K samples uniformly at random (expected value, computed with pass@k).
+# - **filter + random:** select K samples at random from those that pass the examples.
+# - **filter + cluster:** select one sample from each of the K largest clusters.
+# - **oracle:** the task counts as solved if any sample is correct (the upper bound, also called *coverage*).
 
 # %%
 def solve_rates(K):
@@ -265,19 +265,19 @@ for m in TABLE[1]:
     print(f"{m:20}" + "".join(f"{TABLE[K][m]:>8.0%}" for K in TABLE))
 
 # %% [markdown]
-# What to notice: filtering helps because example tests are a cheap, exact verifier. Clustering helps most when many samples pass the examples but disagree with each other. The gap to the oracle row is the *selection* problem, which AlphaCode 2 attacked with a learned scoring model.
+# We expect filtering to help because the example tests are an inexpensive, exact verifier. Clustering should help most when many samples pass the examples but disagree with one another. The gap to the oracle row measures the *selection* problem, which AlphaCode 2 addressed with a learned scoring model.
 
 # %% [markdown]
-# ## Part B · Search-o1: search in the middle of reasoning
-# Search-o1 (Li et al. 2025, *Search-o1: Agentic Search-Enhanced Large Reasoning Models*) lets a reasoning model write a search query between special tags whenever it is unsure. The system pauses, retrieves documents, and a separate **Reason-in-Documents** step condenses them into a few useful facts. Only those facts go back into the reasoning, so long noisy pages don't derail it.
+# ## Part B · Search-o1: search during reasoning
+# In Search-o1 (Li et al. 2025, *Search-o1: Agentic Search-Enhanced Large Reasoning Models*), a reasoning model writes a search query between special tags whenever it is uncertain. The system pauses generation and retrieves documents, and a separate **Reason-in-Documents** step condenses them into a few relevant facts. Only those facts are inserted back into the reasoning chain, which prevents long, noisy pages from disrupting it.
 #
-# We compare three ways to answer questions about our company's contracts and policies:
-# 1. **No search:** the model alone. It has never seen our data, so it should fail.
-# 2. **Naive RAG:** retrieve once with the question, then answer.
-# 3. **Search-o1 style:** the model decides what to search, possibly several times, and each result is condensed first.
+# We compare three methods for answering questions about the company's contracts and policies:
+# 1. **No search:** the model answers alone. It has never seen these documents, so we expect it to fail.
+# 2. **Naive RAG:** retrieval-augmented generation (RAG) with a single retrieval using the question, followed by an answer.
+# 3. **Search-o1 style:** the model decides what to search for, possibly several times, and each result is condensed before it enters the reasoning.
 #
-# ### B1. The corpus: 20 contracts plus a few internal policies
-# The questions need **two hops**: one fact from a contract, and one rule from a policy.
+# ### B1. The corpus: 20 contracts and a small set of internal policies
+# Each question requires **two hops** (two separate retrieval steps): one fact from a contract and one rule from a policy.
 
 # %%
 POLICIES = {
@@ -336,7 +336,7 @@ bm25_ok = search(f"{' '.join(parties('msa_01'))} fees", k=3)[0]["id"].startswith
 
 # %% [markdown]
 # ### B2. Questions with known answers
-# Built from the labels with a seed. We only use customer/vendor pairs that appear in exactly one contract, so each question has one right answer.
+# The questions are generated from the labels with a fixed seed. We use only customer/vendor pairs that appear in exactly one contract, so each question has a single correct answer.
 
 # %%
 def approver(fee):
@@ -377,7 +377,7 @@ def final_answer(text):
     return m[-1].strip() if m else (text or "").strip()[-200:]
 
 # %% [markdown]
-# ### B3. Baselines: no search, and naive RAG
+# ### B3. Baselines: no search and naive RAG
 
 # %%
 def no_search(q):
@@ -389,10 +389,10 @@ def naive_rag(q, k=4):
 
 # %% [markdown]
 # ### B4. The Search-o1 loop
-# 1. The model reasons. When it needs a fact it writes `<search>query</search>`. We pass `stop=["</search>"]` so generation pauses right there.
-# 2. We run the search tool.
-# 3. **Reason-in-Documents:** a separate call reads the raw pages plus the reasoning so far and writes 1–3 sentences of useful facts.
-# 4. We paste those facts back inside `<result>...</result>` and let the model continue. At most 3 searches.
+# 1. The model reasons. When it requires a fact, it writes `<search>query</search>`. We pass `stop=["</search>"]` so that generation halts at the closing tag.
+# 2. We execute the search tool.
+# 3. **Reason-in-Documents:** a separate call reads the raw pages together with the reasoning so far and writes 1–3 sentences of relevant facts.
+# 4. We insert those facts inside `<result>...</result>`, and the model continues. The loop permits at most 3 searches.
 
 # %%
 S1_SYSTEM = ("You answer questions about our company's vendor agreements and internal policies. You do NOT know these facts yourself. "
@@ -436,7 +436,7 @@ def search_o1(q, max_searches=3, condense=True, verbose=False):
     return final_answer(transcript), n_search
 
 # %% [markdown]
-# ### B5. Score all three
+# ### B5. Evaluation of all three methods
 
 # %%
 rows = []
@@ -450,7 +450,7 @@ acc = {name: sum(r[i] for r in rows) / len(rows) for i, name in enumerate(["no s
 print({k: f"{v:.0%}" for k, v in acc.items()})
 
 # %% [markdown]
-# What to notice: one retrieval with the whole question often brings back the contract **or** the policy, but not both. The agentic loop can search for each hop separately. The paper reports the same pattern on multi-hop QA: agentic search beat one-shot RAG, and adding Reason-in-Documents helped further. On a small model the loop can also fail by never searching, or by searching with vague words. Read the transcripts.
+# A single retrieval with the whole question often returns the contract **or** the policy, but not both. The agentic loop can search for each hop separately. The paper reports the same pattern on multi-hop question answering (QA): agentic search outperformed single-retrieval RAG, and adding Reason-in-Documents improved results further. With a small model, the loop can also fail by never searching or by issuing vague queries. Inspect the transcripts to identify which failure occurred.
 
 # %%
 check("reference solutions pass their own hidden tests (the task set is sound)", ref_ok)
@@ -460,15 +460,15 @@ check("BM25 finds the right contract from party names", bm25_ok)
 check("Search-o1 style beats no search on our questions", acc["Search-o1 style"] > acc["no search"])
 
 # %% [markdown]
-# ## Your turn
-# 1. **Model-made test inputs.** AlphaCode trained a separate model to write test inputs. Ask the model for 8 new inputs for `merge_intervals` (as a JSON list of argument lists), and cluster with those instead of our random generator. Do the clusters change?
-# 2. **Turn off Reason-in-Documents.** Run `search_o1(q, condense=False)`, which pastes the raw pages back. Compare accuracy and the number of searches.
-# 3. **Scale the samples.** Plot the filter + cluster solve rate (K=1) using the first 2, 4 and 6 samples per task. Does it rise as AlphaCode saw (roughly log-linear)?
+# ## Exercises
+# 1. **Model-generated test inputs.** AlphaCode trained a separate model to write test inputs. Ask the model for 8 new inputs for `merge_intervals` (as a JSON list of argument lists), and cluster with those instead of our random generator. Report whether the clusters change.
+# 2. **Ablation of Reason-in-Documents.** Run `search_o1(q, condense=False)`, which inserts the raw pages instead. Compare accuracy and the number of searches.
+# 3. **Sample scaling.** Plot the filter + cluster solve rate (K=1) using the first 2, 4 and 6 samples per task. Determine whether it rises as in AlphaCode (roughly log-linear).
 #
-# **Next:** a08 · Agentic frameworks for software engineering
+# **Next module:** a08 · Agentic frameworks for software engineering
 
 # %% [markdown]
-# ## Solutions
+# ## Reference solutions
 
 # %%
 # Solution 1: model-written test inputs for clustering (1 call)

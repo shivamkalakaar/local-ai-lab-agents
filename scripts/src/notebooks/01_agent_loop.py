@@ -2,10 +2,11 @@
 # # 01 · What an agent is: build the loop from scratch
 # **Local AI Lab** · CS329Z Lecture 1 · [Module 01](https://claude.ai/artifact/41sHaxGwFWf7SjJWDdtK5w#m1)
 #
-# An agent is an LLM in a loop: it picks a step, calls a tool, sees the result, and repeats until it can answer. We build one in about 40 lines with no framework, then build the same task as a fixed **workflow** and compare.
+# **Objective.** An agent is an LLM executed in a loop: it selects a step, calls a tool, observes the result, and repeats until it can answer. We implement one in about 40 lines without a framework, implement the same task as a fixed **workflow**, and compare the two.
 
 # %% [markdown]
-# ## 1. Tools the agent can use
+# ## 1. Tools available to the agent
+# Two tools expose the contract to the model: `list_sections` returns the section headings, and `get_clause` returns one numbered clause.
 
 # %%
 import json, re, time
@@ -36,7 +37,7 @@ print(list_sections("msa_07"))
 
 # %% [markdown]
 # ## 2. The agent loop
-# Four safety limits matter most: a **turn cap**, a **stuck detector** (the same call twice), **errors returned as results** so the model can fix its own mistakes, and a **format check**: small local models sometimes *write* a tool call as text instead of making it, so we send that back as an error.
+# The loop enforces four safety limits: a **turn cap**, a **stuck detector** (an identical call made twice), **errors returned as results** so that the model can correct its own calls, and a **format check**. Small local models sometimes *write* a tool call as text instead of issuing it, so the format check returns such text to the model as an error.
 
 # %%
 def run_agent(task, max_turns=8, verbose=True):
@@ -75,7 +76,7 @@ print(f"{out['turns']} turns, {out['tool_calls']} tool calls, {time.time()-t0:.1
 
 # %% [markdown]
 # ## 3. The same task as a workflow
-# We already know where the liability clause is, so code fetches it and the model only reads one clause. Fewer decisions for the model means fewer ways to fail.
+# The location of the liability clause is known in advance, so code retrieves it and the model reads a single clause. Fewer model decisions leave fewer opportunities for failure.
 
 # %%
 def cap_workflow(cid):
@@ -88,8 +89,10 @@ print(cap_workflow("msa_07"), f"({time.time()-t0:.1f}s)")
 print("Truth:", labels()["msa_07"]["terms"]["liability_cap_months"])
 
 # %% [markdown]
-# ## 4. Compare on five contracts
-# This is the course's main lesson in miniature: **try the simple workflow first.**
+# ## 4. Comparison on five contracts
+# This comparison illustrates the course's central principle: **try the simple workflow first.**
+#
+# **Expected observation.** The check below requires the workflow to be correct on at least 4 of the 5 contracts. Compare the "ok" columns and the seconds for the two methods.
 
 # %%
 def to_months(text):
@@ -116,14 +119,14 @@ check("agent loop returns an answer", bool(out["answer"]))
 check("workflow correct on at least 4 of 5", sum(r[4] for r in rows) >= 4)
 
 # %% [markdown]
-# ## Your turn
-# 1. Remove the stuck detector and ask something the tools can't answer ("What is the vendor's tax ID?"). What happens?
-# 2. Add a `search_text(contract_id, phrase)` tool. Does the agent use it?
+# ## Exercises
+# 1. Remove the stuck detector and ask a question the tools cannot answer ("What is the vendor's tax ID?"). Describe the resulting behavior.
+# 2. Add a `search_text(contract_id, phrase)` tool, and determine whether the agent uses it.
 #
-# **Next:** 02 · LLMs for builders
+# **Next module:** 02 · LLMs for builders
 
 # %% [markdown]
-# ## Solutions
+# ## Reference solutions
 
 # %%
 # Solution 1: the same loop WITHOUT the stuck detector, on a question the tools can't answer

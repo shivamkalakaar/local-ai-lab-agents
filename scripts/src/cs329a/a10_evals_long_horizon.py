@@ -1,8 +1,8 @@
 # %% [markdown]
 # # a10 · Agentic evaluations and long-horizon tasks
-# **Local AI Lab** · CS329A Lecture 17 (Nov 17) · measure how long a task your agent can do, grade real deliverables, and score a research report
+# **Local AI Lab** · CS329A Lecture 17 (Nov 17) · measuring the length of task an agent can complete, grading real deliverables, and scoring a research report
 #
-# "78% on a benchmark" does not tell a customer what an agent can do for them. This lecture's three papers measure agents in human terms. **METR** asks: how long (in human minutes) is a task the agent finishes half the time? **GDPval** asks: would an expert prefer the agent's work product over another expert's? **DeepScholar-Bench** scores a written research summary with automatic metrics for coverage and citations. We build a small version of each on our contracts.
+# A score such as "78% on a benchmark" does not tell a customer what an agent can do for them. The three papers of this lecture measure agents in human terms. **METR** measures the length (in human minutes) of the tasks an agent completes half the time. **GDPval** measures whether an expert prefers the agent's work product to another expert's. **DeepScholar-Bench** scores a written research summary with automatic metrics for coverage and citations. We build a small version of each on our contracts.
 
 # %%
 # MODELS: llama3.2:3b
@@ -17,10 +17,10 @@ from lal.checks import check
 LAB, PB = labels(), playbook()
 
 # %% [markdown]
-# ## 1. METR's time horizon, on a toy
-# METR (Kwa et al. 2025, *Measuring AI Ability to Complete Long Tasks*) timed skilled people on 170 software tasks, from seconds to many hours. For each model they fit a **logistic curve**: chance of success against the log of the human time. The **50% time horizon** is the human task length where that curve crosses 50%. They report it doubled about every 7 months since 2019 (Claude 3.7 Sonnet: about 50 minutes in the abstract).
+# ## 1. METR's time horizon on a toy task family
+# METR (Kwa et al. 2025, *Measuring AI Ability to Complete Long Tasks*) timed skilled people on 170 software tasks, ranging from seconds to many hours. For each model they fit a **logistic curve** of success probability against the logarithm of human completion time. **50% time horizon:** the human task length at which that curve crosses 50%. They report that it doubled about every 7 months since 2019 (Claude 3.7 Sonnet: about 50 minutes, per the abstract).
 #
-# Our toy: multi-step contract checks. A task with N steps asks the agent to walk through N facts from a contract fact sheet, keeping a running total. Each extra step is one more lookup and one more chance to slip. We **assume** a person needs 1 minute to set up plus 1.5 minutes per step. That is our made-up estimate; METR timed real people.
+# Our toy task family consists of multi-step contract checks. A task with N steps requires the agent to process N facts from a contract fact sheet while keeping a running total. Each additional step adds one lookup and one opportunity for error. We **assume** that a person needs 1 minute of setup plus 1.5 minutes per step. This is our own estimate, not a measurement; METR timed real people.
 
 # %%
 FACTS = {c: LAB[c]["terms"] for c in ids()}
@@ -62,7 +62,7 @@ def run_task(task, temperature=0.5):
     return extract_int(ask(prompt, temperature=temperature, max_tokens=1500)) == task["answer"]
 
 # %% [markdown]
-# Run each task twice (30 calls). METR ran each agent 8 times per task; we keep it small.
+# Run each task twice (30 calls). METR ran each agent 8 times per task; we use fewer runs to limit cost.
 
 # %%
 N_RUNS = 2
@@ -78,8 +78,8 @@ for t in TASKS:
     print(f"  {t['n']:2} steps ~{t['minutes']:4.1f} min: {sum(s)}/{len(s)}")
 
 # %% [markdown]
-# ### Fit the logistic curve
-# Model: P(success) = sigmoid(a + b · log2(minutes)). We fit a and b by maximum likelihood with Newton's method (a few exact steps instead of many small ones), plus a tiny penalty so the fit stays finite when the data separate perfectly. The 50% horizon is where a + b·x = 0, so x = -a/b and horizon = 2^x minutes. The 80% horizon solves a + b·x = log(0.8/0.2).
+# ### Fitting the logistic curve
+# Model: P(success) = sigmoid(a + b · log2(minutes)). We fit a and b by maximum likelihood using Newton's method (a few exact steps instead of many small ones), with a small penalty that keeps the fit finite when the data are perfectly separable. The 50% horizon is where a + b·x = 0, so x = -a/b and horizon = 2^x minutes. The 80% horizon solves a + b·x = log(0.8/0.2).
 
 # %%
 def fit_logistic(minutes, success, l2=1e-2, iters=50):
@@ -122,15 +122,15 @@ if finite.size:
     print(f"bootstrap 50% horizon: median {np.median(finite):.1f} min, 10th-90th percentile {np.percentile(finite, 10):.1f}-{np.percentile(finite, 90):.1f}")
 
 # %% [markdown]
-# **How to read this.** If the 50% horizon is, say, 12 minutes, the model finishes about half of tasks that would take a person 12 minutes, and fewer of the longer ones. The 80% horizon is always shorter: METR found 80% horizons about 4-6x shorter than 50% ones. For a business, the 80% (or higher) number is the one that matters, since a review step must catch every miss. Three caveats from the paper apply here too: the human times drive everything (ours are guesses); tasks within one family are related (METR down-weighted large families); and success on tidy tasks may not carry over to messy real work.
+# **Interpretation.** A 50% horizon of, for example, 12 minutes means that the model completes about half of the tasks that would take a person 12 minutes, and fewer of the longer ones. The 80% horizon is always shorter: METR found 80% horizons about 4-6x shorter than 50% horizons. For a business deployment the 80% (or higher) figure is the relevant one, since a review step must catch every miss. Three caveats from the paper also apply here: the human times determine the result (ours are assumed); tasks within one family are correlated (METR down-weighted large families); and success on well-specified tasks may not transfer to less structured real work.
 #
-# If the horizon prints as `inf` or is beyond 49 minutes, the model never dropped below 50% in our range: make longer tasks. If every run failed, make shorter ones.
+# If the horizon prints as `inf` or exceeds 49 minutes, the model never fell below 50% success in our range; add longer tasks. If every run failed, add shorter ones.
 
 # %% [markdown]
-# ## 2. GDPval: would an expert prefer this deliverable?
-# GDPval (Patwardhan et al. 2025, *GDPval: Evaluating AI Model Performance on Real-World Economically Valuable Tasks*) has 1,320 tasks across 44 occupations, written by professionals with about 14 years of experience on average. Each task asks for a real work product (a memo, a spreadsheet, a slide deck). Expert graders compare the model's deliverable against a human expert's, **blind and pairwise**, and the score is the **win-or-tie rate**. The best model on their gold set, Claude Opus 4.1, had 47.6% of deliverables rated as good as or better than the expert's. Their experimental automatic grader agreed with human experts 65.7% of the time, while human experts agreed with each other 70.8% of the time.
+# ## 2. GDPval: expert preference between deliverables
+# GDPval (Patwardhan et al. 2025, *GDPval: Evaluating AI Model Performance on Real-World Economically Valuable Tasks*) contains 1,320 tasks across 44 occupations, written by professionals with about 14 years of experience on average. Each task requires a real work product (a memo, a spreadsheet, a slide deck). Expert graders compare the model's deliverable with a human expert's in a **blind, pairwise** comparison. **Win-or-tie rate:** the fraction of comparisons in which the model's deliverable is rated as good as or better than the expert's. The best model on their gold set, Claude Opus 4.1, had 47.6% of deliverables rated as good as or better than the expert's. Their experimental automatic grader agreed with human experts 65.7% of the time, while human experts agreed with each other 70.8% of the time.
 #
-# Our version: three client emails about contracts that break the playbook. We write the expert reference from the labels. An LLM grader compares the model's email with the expert's, in both orders.
+# Our version uses three client emails about contracts that violate the playbook. We construct the expert reference from the labels. An LLM grader compares the model's email with the expert's in both presentation orders.
 
 # %%
 RULE_TEXT = PB["rules"]
@@ -191,15 +191,15 @@ sanity = pairwise("msa_17", WRONG, EXPERT["msa_17"])                    # 2 call
 print("wrong email vs expert:", sanity)
 
 # %% [markdown]
-# **What to notice:** the swap matters. Small graders often pick the same position both times, and we count that as a tie rather than trusting it. GDPval also found that review time eats most of the speed gain: for GPT-5, the raw ratio was about 90x faster than an expert, but once an expert reviews the output and redoes it when needed ("try once, then fix"), the gain was about 1.12x faster and 1.18x cheaper. Report both numbers to a customer.
+# The order swap matters. Small graders often choose the same position in both orders (position bias), and we count such cases as ties rather than as preferences. GDPval also found that review time consumes most of the speed gain: for GPT-5, the raw ratio was about 90x faster than an expert, but once an expert reviews the output and redoes it when needed ("try once, then fix"), the gain was about 1.12x faster and 1.18x cheaper. Both figures should be reported to a customer.
 
 # %% [markdown]
-# ## 3. DeepScholar-Bench: score a research summary automatically
-# DeepScholar-Bench (Patel et al. 2025, *DeepScholar-Bench: A Live Benchmark and Automated Evaluation for Generative Research Synthesis*) asks systems to write the related-work section of a recent arXiv paper, and scores three things: **knowledge synthesis** (e.g. *nugget coverage*: how many key facts from the human-written section appear), **retrieval quality** (e.g. *reference coverage*: how many important references were found) and **verifiability** (*citation precision*: does each cited source support its sentence; *claim coverage*: is every sentence backed by a citation). No system passed a geometric mean of 31% across their metrics.
+# ## 3. DeepScholar-Bench: automatic scoring of a research summary
+# DeepScholar-Bench (Patel et al. 2025, *DeepScholar-Bench: A Live Benchmark and Automated Evaluation for Generative Research Synthesis*) asks systems to write the related-work section of a recent arXiv paper and scores three dimensions: **knowledge synthesis** (e.g. *nugget coverage*: how many key facts from the human-written section appear), **retrieval quality** (e.g. *reference coverage*: how many important references were found) and **verifiability** (*citation precision*: whether each cited source supports its sentence; *claim coverage*: whether every sentence is backed by a citation). No system exceeded a geometric mean of 31% across their metrics.
 #
-# Our version uses code only, so it is cheap and repeatable. We give the model six sources: three on agent evaluation (relevant) and three on memory and serving (distractors). It writes a short cited summary about evaluating agents.
+# Our version uses only code-based metrics, so it is inexpensive and reproducible. We give the model six sources: three on agent evaluation (relevant) and three on memory and serving (distractors). The model writes a short cited summary about evaluating agents.
 #
-# One simplification: the paper uses an LLM judge to decide whether a source supports a sentence. We use a word-overlap rule instead (a cited source "supports" a sentence if they share at least 3 content words). It is crude but deterministic.
+# One simplification: the paper uses an LLM judge to decide whether a source supports a sentence. We instead use a word-overlap rule (a cited source "supports" a sentence if they share at least 3 content words). The rule is coarse but deterministic.
 
 # %%
 SOURCES = {
@@ -265,7 +265,7 @@ model_m = scholar_metrics(summary)
 print({k: round(v, 2) for k, v in model_m.items()})
 
 # %% [markdown]
-# **What to notice:** each metric catches a different failure. Citing a distractor (MemGPT, CacheBlend) lowers retrieval precision. A sentence with no citation lowers claim coverage. Citing a real source for a claim it does not make lowers citation precision. A single "quality" score would hide which one went wrong. DeepScholar-Bench's results show the same split: OpenAI DeepResearch led on the geometric mean (0.309), but a Claude-based search agent had much higher citation precision (0.701) and claim coverage (0.760).
+# Each metric detects a different failure. Citing a distractor (MemGPT, CacheBlend) lowers retrieval precision. A sentence without a citation lowers claim coverage. Citing a real source for a claim it does not make lowers citation precision. A single "quality" score would conceal which failure occurred. DeepScholar-Bench's results show the same separation: OpenAI DeepResearch led on the geometric mean (0.309), but a Claude-based search agent had much higher citation precision (0.701) and claim coverage (0.760).
 
 # %%
 check("logistic fit recovers a known horizon (within 30%)", abs(horizon(w_fake) - 16) / 16 < 0.3)
@@ -278,15 +278,15 @@ check("oracle summary beats bad summary on every metric",
 check("model summary cites at least 2 of the 3 relevant sources", model_m["reference_coverage"] >= 2 / 3)
 
 # %% [markdown]
-# ## Your turn
-# 1. Make the toy tasks harder per step (for example, ask for the fee in dollars instead of fee / 100, so the numbers are bigger). Refit. How much does the 50% horizon move? What does that say about how much the human-time estimates matter?
-# 2. Run the GDPval comparison with `llama3.2:3b` as the writer and `MODEL` as the grader. Is the win-or-tie rate lower?
-# 3. Write a summary that games our DeepScholar metrics (high scores, but useless to a reader). Which metric would the paper's LLM-judge version catch it with?
+# ## Exercises
+# 1. Increase the per-step difficulty of the toy tasks (for example, ask for the fee in dollars instead of fee / 100, so the numbers are larger) and refit. Measure how far the 50% horizon moves, and state what this implies about the influence of the human-time estimates.
+# 2. Run the GDPval comparison with `llama3.2:3b` as the writer and `MODEL` as the grader. Report whether the win-or-tie rate is lower.
+# 3. Write a summary that games our DeepScholar metrics (high scores, but of no use to a reader). Identify the metric whose LLM-judge version in the paper would detect it.
 #
-# **Next:** a11 · Guest lectures and reasoning frontiers
+# **Next module:** a11 · Guest lectures and reasoning frontiers
 
 # %% [markdown]
-# ## Solutions
+# ## Reference solutions
 
 # %%
 # Solution 1: bigger numbers per step (30 calls). We keep the same human-minute estimates.

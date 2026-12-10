@@ -1,20 +1,20 @@
 # %% [markdown]
-# # 00 · Setup and your first local model call
-# **Local AI Lab · Build and run agents on your own computer**
+# # 00 · Setup and a first local model call
+# **Local AI Lab · Building and running agents on local hardware**
 #
-# This course runs every agent on a model that lives on this machine. No API keys, no cloud AI, no data leaving the box.
+# **Objective.** This notebook establishes the environment used throughout the course: every agent runs on a model hosted on the same machine. No API keys or cloud AI services are required, and no data leaves the machine.
 #
-# **Before you start (Colab):** `Runtime → Change runtime type → T4 GPU`. Then run the setup cell below. It installs [Ollama](https://ollama.com), starts it, and downloads Meta's Llama 3.1 8B (about 5 GB). It takes 2–3 minutes the first time.
+# **Setup (Colab).** Select `Runtime → Change runtime type → T4 GPU`, then run the setup cell below. It installs [Ollama](https://ollama.com), starts it, and downloads Meta's Llama 3.1 8B (about 5 GB). The first run takes 2–3 minutes.
 #
 # Companion reading: [Agent Engineering School, Module 00](https://claude.ai/artifact/41sHaxGwFWf7SjJWDdtK5w#m0)
 
 # %% [markdown]
-# ## 1. Talk to the model on this machine
-# Ollama runs the model on this computer and serves it at `http://localhost:11434`. It speaks the same API as OpenAI, so we use the normal `openai` Python library and only change two things:
-# - `base_url` points at **localhost**, not at OpenAI's servers;
-# - the API key is a dummy value, because nothing leaves this machine.
+# ## 1. Calling the local model
+# Ollama runs the model on this machine and serves it at `http://localhost:11434`. The server implements the OpenAI API, so the standard `openai` Python library is used with two changes:
+# - `base_url` points at **localhost** rather than OpenAI's servers;
+# - the API key is a placeholder value, because no request leaves this machine.
 #
-# The setup cell already loaded the model into GPU memory (that first load takes about a minute), so this call should take a second or two.
+# **Expected observation.** The setup cell has already loaded the model into GPU memory (the first load takes about a minute), so this call should complete in one to two seconds.
 
 # %%
 import time
@@ -32,9 +32,9 @@ print(reply)
 print(f"\n{time.time() - t0:.1f} seconds, model = {MODEL}, server = {local.base_url}")
 
 # %% [markdown]
-# Every later notebook uses two short helpers from `lal/llm.py`, so the code stays readable. They wrap exactly the call above, pointed at the same local server:
+# Every later notebook uses two short helpers from `lal/llm.py` to keep the code readable. Both wrap the call above and target the same local server:
 # - `ask(prompt)`: prompt in, text out;
-# - `structured(prompt, Schema)`: forced JSON that matches a Pydantic schema.
+# - `structured(prompt, Schema)`: forced JSON that conforms to a Pydantic schema.
 
 # %%
 from lal.llm import ask, chat, client
@@ -42,8 +42,8 @@ print("lal.llm talks to:", client.base_url)            # the same localhost addr
 print(ask("Reply with exactly: ready"))
 
 # %% [markdown]
-# ## 2. Measure speed and token use
-# On your own hardware there is no per-token bill, but speed still matters.
+# ## 2. Speed and token use
+# Local hardware has no per-token bill, but generation speed remains a constraint. The next cell reports input tokens, output tokens and output speed in tokens per second.
 
 # %%
 t0 = time.time()
@@ -56,8 +56,8 @@ print(f"\nprompt tokens: {u.prompt_tokens}, output tokens: {u.completion_tokens}
       f"speed: {u.completion_tokens / secs:.0f} tokens/second")
 
 # %% [markdown]
-# ## 3. Temperature: same question, different settings
-# Low temperature gives the same answer every time (good for extraction). Higher temperature gives variety (good for brainstorming, or for sampling several candidates to check).
+# ## 3. Temperature: one prompt, two settings
+# **Expected observation.** Low temperature returns the same answer on every run, which suits extraction. Higher temperature returns varied answers, which suits brainstorming or sampling several candidates for checking.
 
 # %%
 for temp in (0, 1.0):
@@ -66,8 +66,8 @@ for temp in (0, 1.0):
     print(f"temperature {temp}: {answers}")
 
 # %% [markdown]
-# ## 4. Our practice data
-# We use 20 made-up service agreements. Some have problems planted on purpose: an uncapped or oversized liability cap, the wrong governing law, a long auto-renewal, or a short notice period. Because we planted them, we know the right answers, so we can grade our agents. (See `data/gen.py`.)
+# ## 4. Evaluation data
+# The course uses 20 synthetic service agreements. Some contain deliberately planted violations: an uncapped or oversized liability cap, a non-approved governing law, a long auto-renewal term, or a short notice period. Because the violations are planted, the correct answers are known, and every agent can be graded against them (see `data/gen.py`).
 
 # %%
 from lal.data import contract, labels, playbook, ids
@@ -83,15 +83,15 @@ check("model answers", len(reply) > 10)
 check("20 practice contracts loaded", len(ids()) == 20)
 
 # %% [markdown]
-# ## Your turn
-# 1. Ask the model to summarize `msa_07` in three bullet points. Time it.
-# 2. Change `temperature` and see how the summary changes.
+# ## Exercises
+# 1. Ask the model to summarize `msa_07` in three bullet points, and record the time.
+# 2. Vary `temperature` and compare the resulting summaries.
 #
-# **Next:** 01 · Build an agent loop from scratch
+# **Next module:** 01 · Build an agent loop from scratch
 
 # %% [markdown]
-# ## Solutions
-# Try the exercises yourself first, then compare.
+# ## Reference solutions
+# Attempt the exercises before comparing with these solutions.
 
 # %%
 # Solution 1: summarize msa_07 in three bullets and time it

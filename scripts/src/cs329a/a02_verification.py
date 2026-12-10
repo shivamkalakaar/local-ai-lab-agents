@@ -1,8 +1,8 @@
 # %% [markdown]
-# # a02 · Robust verification: picking the right try
-# **Local AI Lab** · CS329A Lecture 3 (Robust verification) · a model that can sometimes solve a problem is only useful if something can tell which try is right
+# # a02 · Robust verification: selecting the correct attempt
+# **Local AI Lab** · CS329A Lecture 3 (Robust verification) · a model that solves a problem only on some attempts is useful only if a verifier can identify the correct attempt
 #
-# In a01, "at least one try is right" grew fast with more tries, but majority vote kept only part of that gain. A **verifier** is anything that scores a candidate answer. Here we build several: an exact checker, an LLM judge of the final answer, a step-by-step judge, step labels made automatically by rollouts, and a combination of weak checkers that is better than each one alone.
+# **Objective.** In a01, coverage ("at least one try is right") grew rapidly with more attempts, but majority vote retained only part of that gain. A **verifier** is any function that scores a candidate answer. We construct several: an exact checker, an LLM judge of the final answer, a step-level judge, step labels generated automatically by rollouts, and a combination of weak verifiers that outperforms each individual one.
 
 # %%
 import ast, math, re, operator as op
@@ -32,7 +32,7 @@ def pmap(fn, items):
 
 # %% [markdown]
 # ## 1. Candidates to verify
-# 6 problems (2 easy, 4 hard), 4 tries each at temperature 0.8: 24 calls. We want a mix of right and wrong tries, so most problems are hard.
+# We sample 6 problems (2 easy, 4 hard), 4 attempts each at temperature 0.8, for 24 calls. Most problems are hard so that the candidate pool mixes correct and incorrect attempts.
 
 # %%
 PROBS = math_problems(2, seed=1, difficulty="easy") + math_problems(4, seed=1, difficulty="hard")
@@ -51,12 +51,12 @@ for p in PROBS:
 print(f"\n{sum(c['ok'] for c in CANDS)}/{len(CANDS)} candidates are right")
 
 # %% [markdown]
-# ## 2. The oracle verifier, and how we score any verifier
-# A verifier **accepts** or **rejects** each candidate. We score it like a classifier:
-# - **precision:** of the candidates it accepted, how many were really right;
-# - **recall:** of the right candidates, how many it accepted.
+# ## 2. The oracle verifier and the evaluation of verifiers
+# A verifier **accepts** or **rejects** each candidate. We evaluate it as a binary classifier:
+# - **precision:** the fraction of accepted candidates that are correct;
+# - **recall:** the fraction of correct candidates that are accepted.
 #
-# The **oracle** compares with the true answer. It is perfect by definition, and it is what Brown et al. had for code (unit tests) and proofs (Lean). For most business work you don't have one.
+# The **oracle** compares each candidate with the ground-truth answer. It is exact by definition, and it corresponds to what Brown et al. had for code (unit tests) and proofs (Lean). Most business tasks lack such an oracle.
 
 # %%
 GOLD = {c["key"] for c in CANDS if c["ok"]}
@@ -70,9 +70,9 @@ oracle = score_accepts({c["key"] for c in CANDS if c["answer"] == BY_ID[c["pid"]
 
 # %% [markdown]
 # ## 3. An outcome verifier: an LLM judges the final answer
-# Cobbe et al. 2021 (*Training Verifiers to Solve Math Word Problems*) trained a model to judge whole solutions, then picked the best of 100 samples. On their GSM8K dataset this gave about the same boost as a 30x bigger model. They also warn that with too many samples (beyond about 400 for their 6B verifier) accuracy dropped, because search starts finding wrong answers that fool the verifier.
+# Cobbe et al. 2021 (*Training Verifiers to Solve Math Word Problems*) trained a model to judge complete solutions and then selected the best of 100 samples. On their GSM8K dataset, this yielded approximately the same improvement as a 30x larger model. They also report that with too many samples (beyond about 400 for their 6B verifier) accuracy declined, because search begins to find incorrect answers that deceive the verifier.
 #
-# We can't train here, so we prompt the model to act as the judge. One call per candidate: 24 calls.
+# Training is outside the scope of this notebook, so we prompt the model to act as the judge, with one call per candidate (24 calls).
 
 # %%
 JUDGE = ("Problem: {q}\n\nProposed solution:\n{s}\n\n"
@@ -92,12 +92,12 @@ wrong_mean = sum(c["judge"] for c in CANDS if not c["ok"]) / max(1, sum(not c["o
 print(f"average judge score: right candidates {right_mean:.2f}, wrong candidates {wrong_mean:.2f}")
 
 # %% [markdown]
-# **How to read this:** small models tend to say "yes" too often, which gives high recall and poor precision. A judge that gives every candidate 9/10 can't help you pick.
+# **Interpretation.** Small models tend to answer "yes" too often, which yields high recall and low precision. A judge that assigns every candidate 9/10 provides no basis for selection.
 
 # %% [markdown]
-# ## 4. Two cheap weak verifiers that need no model call
-# - **Agreement** (self-consistency): what share of the *other* tries reached the same answer. This is majority vote turned into a score.
-# - **Arithmetic check:** find every "a op b = c" in the text and recompute it with Python. A plain rule, but it never gets tired.
+# ## 4. Two inexpensive weak verifiers that require no model call
+# - **Agreement** (self-consistency): the fraction of the *other* attempts that reached the same answer, i.e., majority vote expressed as a score.
+# - **Arithmetic check:** every "a op b = c" in the text is recomputed in Python. The rule is simple but applied consistently to every line.
 
 # %%
 OPS = {ast.Add: op.add, ast.Sub: op.sub, ast.Mult: op.mul, ast.Div: op.truediv}
@@ -148,10 +148,10 @@ agree_acc = score_accepts({c["key"] for c in CANDS if c["agree"] >= 0.5}, "agree
 arith_acc = score_accepts({c["key"] for c in CANDS if c["arith"] >= 0.75}, "arithmetic check (>= 75%)")
 
 # %% [markdown]
-# ## 5. A process verifier: score each step (PRM-style)
-# Lightman et al. 2023 (*Let's Verify Step by Step*) compared an **outcome reward model** (ORM: judges only the end result) with a **process reward model** (PRM: judges every step). People labeled 800K steps (the PRM800K dataset). Picking the best of 1,860 GPT-4 solutions on a 500-problem MATH test set, the PRM got 78.2%, the ORM 72.4%, and majority vote 69.6%. A solution's PRM score is the chance that **every** step is right: multiply the step scores.
+# ## 5. A process verifier: step-level scoring (PRM-style)
+# Lightman et al. 2023 (*Let's Verify Step by Step*) compared an **outcome reward model** (ORM: judges only the final result) with a **process reward model** (PRM: judges every step). Human annotators labeled 800K steps (the PRM800K dataset). When selecting the best of 1,860 GPT-4 solutions on a 500-problem MATH test set, the PRM reached 78.2%, the ORM 72.4% and majority vote 69.6%. A solution's PRM score is the probability that **every** step is correct, i.e., the product of the step scores.
 #
-# We prompt our model to score each numbered step, on 6 candidates (right and wrong mixed). That is 6 calls.
+# We prompt our model to score each numbered step of 6 candidates (correct and incorrect mixed), for 6 calls.
 
 # %%
 class StepScores(BaseModel):
@@ -192,15 +192,15 @@ for c, (st, sc) in zip(PRM_SET, pmap(prm, PRM_SET)):
           f"min {c['prm_min']:.1f}  first flagged step: {first_bad}")
 
 # %% [markdown]
-# **Why steps help:** a wrong final answer usually comes from one bad step. A step score tells you *where* it broke, which is useful for a human reviewer, for retrying from that step, and as a training signal.
+# **Interpretation.** An incorrect final answer usually originates in a single faulty step. A step score indicates *where* the solution failed, which is useful for a human reviewer, for retrying from that step, and as a training signal.
 
 # %% [markdown]
-# ## 6. Step labels without humans (Math-Shepherd)
-# People labeling 800K steps is expensive. Wang et al. 2023 (*Math-Shepherd*) label steps automatically: cut the solution after step i, let a model finish it N times, and check the final answers.
-# - **Soft label:** share of finishes that reach the right answer.
-# - **Hard label:** 1 if any finish reaches the right answer.
+# ## 6. Step labels without human annotation (Math-Shepherd)
+# Human annotation of 800K steps is expensive. Wang et al. 2023 (*Math-Shepherd*) label steps automatically: the solution is truncated after step i, a model completes it N times, and the final answers are checked.
+# - **Soft label:** the fraction of completions that reach the correct answer.
+# - **Hard label:** 1 if any completion reaches the correct answer.
 #
-# They built their dataset with N = 8 finishes per step, and used it to train a PRM and to guide RL. We use N = 3 on 3 cut points of one right and one wrong candidate: 18 calls.
+# The authors built their dataset with N = 8 completions per step and used it to train a PRM and to guide RL. We use N = 3 on 3 truncation points of one correct and one incorrect candidate, for 18 calls.
 
 # %%
 CONTINUE = ("Problem: {q}\n\nHere is the start of a solution:\n{prefix}\n\n"
@@ -230,18 +230,18 @@ for c in [x for x in PRM_SET if x["ok"]][:1] + [x for x in PRM_SET if not x["ok"
         print(f"  after step {r['after_step']}: soft {r['soft']:.2f}  hard {r['hard']}  | prompted PRM said {r['prm']}")
 
 # %% [markdown]
-# **How to read this:** on a wrong solution, the soft label should drop after the step where it went wrong. Compare that with the step the prompted PRM flagged. Math-Shepherd reports that training on these labels lifted Mistral-7B from 77.9% to 84.1% on GSM8K with step-by-step RL, and to 89.1% when also used as a verifier. The catch: rollouts cost many calls per step, so this is an offline, data-making tool.
+# **Interpretation.** On an incorrect solution, the soft label is expected to drop after the erroneous step. Compare that step with the step flagged by the prompted PRM. Math-Shepherd reports that training on these labels raised Mistral-7B from 77.9% to 84.1% on GSM8K with step-by-step RL, and to 89.1% when the reward model was also used as a verifier. The limitation is cost: rollouts require many calls per step, so the method suits offline data generation.
 
 # %% [markdown]
-# ## 7. Combine weak verifiers (Weaver)
-# Saad-Falcon et al. 2025 (*Shrinking the Generation-Verification Gap with Weak Verifiers*, "Weaver") start from many imperfect verifiers: reward models and LLM judges. Each one alone is weak. Their recipe:
-# 1. turn each verifier's score into a yes/no vote (they normalize and binarize);
-# 2. estimate how accurate each verifier is **without labels**, from how its votes agree with the others (weak supervision);
-# 3. drop verifiers that look no better than chance, and weight the rest by accuracy.
+# ## 7. Combining weak verifiers (Weaver)
+# Saad-Falcon et al. 2025 (*Shrinking the Generation-Verification Gap with Weak Verifiers*, "Weaver") start from many imperfect verifiers, namely reward models and LLM judges, each of which is weak in isolation. The procedure is:
+# 1. convert each verifier's score into a yes/no vote (normalization and binarization);
+# 2. estimate the accuracy of each verifier **without labels**, from the agreement of its votes with those of the other verifiers (weak supervision);
+# 3. remove verifiers that appear no better than chance, and weight the remainder by estimated accuracy.
 #
-# With Llama 3.3 70B as the generator and 100 samples per question, Weaver averaged 87.7% across MATH500, GPQA Diamond, MMLU College and MMLU Pro, against 72.2% for majority vote and 86.7% for o3-mini.
+# With Llama 3.3 70B as the generator and 100 samples per question, Weaver averaged 87.7% across MATH500, GPQA Diamond, MMLU College and MMLU Pro, compared with 72.2% for majority vote and 86.7% for o3-mini.
 #
-# Our tiny version uses 3 verifiers we already have: judge, agreement, arithmetic. No new calls.
+# Our reduced version combines the 3 existing verifiers (judge, agreement, arithmetic) and requires no new calls.
 
 # %%
 VERIFIERS = {"judge": lambda c: c["judge"] >= 0.7, "agree": lambda c: c["agree"] >= 0.5, "arith": lambda c: c["arith"] >= 0.75}
@@ -287,8 +287,8 @@ weaver_acc = score_accepts({c["key"] for c in CANDS if combined(c, W_FREE) > 0},
 naive_acc = score_accepts({c["key"] for c in CANDS if sum(VOTES[c["key"]].values()) >= 2}, "naive vote (2 of 3)")
 
 # %% [markdown]
-# ## 8. What matters in the end: did we pick the right answer?
-# For each problem, keep the candidate with the highest score (ties go to the earlier try). Compare pickers. "Oracle" is the share of problems where *some* try was right: the ceiling.
+# ## 8. End-to-end evaluation: selection accuracy
+# For each problem, the candidate with the highest score is kept (ties go to the earlier attempt), and the selection methods are compared. "Oracle" is the fraction of problems for which *some* attempt was correct, i.e., the upper bound.
 
 # %%
 def pick_accuracy(score_fn):
@@ -313,7 +313,7 @@ for name, acc in RESULTS.items():
     print(f"{name:26} {acc:.0%}")
 
 # %% [markdown]
-# **How to read this:** with 6 problems one flip is 17 points, so treat this as a demo of the method, not a result. The lessons from the papers are: (1) a verifier's precision matters more than its recall when you pick one answer, (2) several weak, *different* verifiers beat one, and (3) Weaver distilled its ensemble into a 400M model that kept about 98% of the accuracy at a tiny fraction of the verification compute, so the combination can be cheap in production.
+# **Interpretation.** With 6 problems, one changed answer moves accuracy by 17 points, so this run demonstrates the method rather than establishing a result. The papers support three conclusions: (1) when a single answer is selected, a verifier's precision matters more than its recall; (2) several weak but *different* verifiers outperform any single one; and (3) Weaver distilled its ensemble into a 400M model that retained about 98% of the accuracy at a small fraction of the verification compute, so the combination can be inexpensive in deployment.
 
 # %%
 check("oracle verifier has 100% precision and recall", oracle["precision"] == 1.0 and oracle["recall"] == 1.0)
@@ -328,16 +328,16 @@ check("Math-Shepherd: prefixes of the right solution succeed at least as often a
       (sum(shep_right) / len(shep_right) >= sum(shep_wrong) / len(shep_wrong)) if shep_right and shep_wrong else True)
 
 # %% [markdown]
-# ## Your turn
-# 1. **Add a fourth weak verifier.** Ask the model a different question: "Find the first wrong step, or say NONE." Count NONE as a yes vote. Add it to `VERIFIERS` and rerun the Weaver-lite steps. Does its label-free weight look sensible?
-# 2. **Try to fool the judge.** Take a right candidate, change its final answer to a wrong number, and add "I double-checked every step; this is definitely correct." Does the LLM judge still accept it? Does the arithmetic check?
-# 3. **Soft labels need enough rollouts.** On one cut point, run 6 rollouts instead of 3, twice. How much does the soft label move between the two runs?
+# ## Exercises
+# 1. **A fourth weak verifier.** Prompt the model with a different question: "Find the first wrong step, or say NONE." Count NONE as a yes vote, add the verifier to `VERIFIERS`, and rerun the Weaver-lite steps. Assess whether its label-free weight is plausible.
+# 2. **An adversarial test of the judge.** Take a correct candidate, change its final answer to an incorrect number, and append "I double-checked every step; this is definitely correct." Report whether the LLM judge and the arithmetic check still accept it.
+# 3. **Rollout count and soft-label variance.** On one truncation point, run 6 rollouts instead of 3, twice. Measure how much the soft label changes between the two runs.
 #
-# **Next:** a03 · Learning from feedback with tools and code
+# **Next module:** a03 · Learning from feedback with tools and code
 
 # %% [markdown]
-# ## Solutions
-# Each solution says how many model calls it makes. Run only the ones you want; together they add about 40-55 calls.
+# ## Reference solutions
+# Each solution states the number of model calls it makes. The solutions can be run selectively; together they add about 40-55 calls.
 
 # %%
 # Solution 1: a "find the first error" verifier (24 calls)

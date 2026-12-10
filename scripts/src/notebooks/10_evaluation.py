@@ -1,8 +1,8 @@
 # %% [markdown]
-# # 10 · Evaluation: build the test set before the agent
+# # 10 · Evaluation: constructing the test set before the agent
 # **Local AI Lab** · CS329Z Lecture 10 (Terminal-Bench) and the evaluation readings · [Module 10](https://claude.ai/artifact/41sHaxGwFWf7SjJWDdtK5w#m10)
 #
-# An eval is how you know a change helped, whether a cheap local model is good enough, and what to tell a customer. Every task has four parts: **request, environment, stopping rule, scorer**. We grade with code wherever we can, test the eval itself, and measure consistency with pass^k.
+# Objective: construct a code-based scorer, validate it with fake agents whose correct scores are known, and measure the consistency of a contract reviewer over repeated runs. An evaluation determines whether a change helped, whether an inexpensive local model is adequate, and what can be reported to a customer. Each task has four components: **request, environment, stopping rule, scorer**. We grade with code wherever possible, test the evaluation itself, and measure consistency with pass^k.
 
 # %%
 import json, time, re
@@ -17,7 +17,7 @@ RULES = list(PB["rules"])
 
 # %% [markdown]
 # ## 1. The system under test
-# A simple reviewer: one call returns the list of broken rules.
+# The system under test is a single-call reviewer that returns the list of playbook rules a contract breaks.
 
 # %%
 class Review(BaseModel):
@@ -31,8 +31,8 @@ def reviewer(cid, temperature=0.0):
 print(reviewer("msa_15"), "| truth:", {i["rule"] for i in labels()["msa_15"]["issues"]})
 
 # %% [markdown]
-# ## 2. The scorer: code, precision AND recall
-# Recall alone rewards flagging everything. Precision alone rewards flagging nothing. Clean contracts in the set punish false flags.
+# ## 2. The scorer: code-based precision and recall
+# Recall alone rewards flagging every rule, and precision alone rewards flagging none. The scorer therefore reports both, together with exact match against the labels. Clean contracts in the set penalize false flags.
 
 # %%
 def score(pred, cid):
@@ -42,10 +42,11 @@ def score(pred, cid):
     return s
 
 # %% [markdown]
-# ## 3. Test the eval itself before trusting it
+# ## 3. Validating the evaluation before use
+# Procedure: score three fake agents whose expected scores are known in advance. A grader that violates any of these expectations is faulty.
 # - **Oracle:** the true answers must score 100%.
-# - **Do nothing:** must score low on recall.
-# - **Flag everything:** must score low on precision.
+# - **Do nothing:** returns an empty set and must score low on recall.
+# - **Flag everything:** returns every rule and must score low on precision.
 
 # %%
 def run_eval(system, cids):
@@ -61,8 +62,8 @@ for name, fn in [("oracle", oracle), ("do nothing", nothing), ("flag everything"
     print(f"{name:16}", {k: f"{v:.0%}" for k, v in run_eval(fn, ALL).items()})
 
 # %% [markdown]
-# ## 4. Run the real reviewer: 3 runs per contract
-# Same documents, several runs at the temperature we'd use in production. Then report the average **and** pass^3 (right on all 3 runs), with a confidence interval over documents.
+# ## 4. Evaluating the reviewer: 3 runs per contract
+# Procedure: run the reviewer several times on the same documents at the temperature intended for production. Report the average **and** pass^3 (correct on all 3 runs), each with a bootstrap confidence interval over documents.
 
 # %%
 N_RUNS, TEMP = 3, 0.3
@@ -81,11 +82,11 @@ for name, xs in [("average exact", per_doc_avg), (f"pass@{N_RUNS}", per_doc_at),
 print("\nper contract:", {c: r for c, r in runs.items()})
 
 # %% [markdown]
-# **How to read this:** pass@3 is "a person could pick a good one out of three". pass^3 is "it's right every time", which is what matters for repeated legal work. The gap between them is inconsistency.
+# **Interpretation:** pass@3 is "a person could pick a good one out of three". pass^3 is "it's right every time", the relevant measure for repeated legal work. The gap between them measures inconsistency.
 
 # %% [markdown]
-# ## 5. An LLM judge, done carefully
-# Use a judge only for open-ended parts (like redline quality). Give it a reference answer, swap the order, and count disagreement after swapping as a tie.
+# ## 5. An LLM judge with bias controls
+# A judge is used only for open-ended outputs (e.g., redline quality). It receives an expert reference answer, each comparison is run in both orders, and a verdict that changes with the order counts as a tie.
 
 # %%
 JUDGE = """Two rewrites of a liability clause. The firm's rule: cap must not exceed 12 months of fees.
@@ -115,14 +116,14 @@ rec = run_eval(lambda c: preds[c][0], SAMPLE)["recall"]
 check("reviewer beats do-nothing on recall", rec > run_eval(nothing, SAMPLE)["recall"])
 
 # %% [markdown]
-# ## Your turn
-# 1. Write a "cheat" reviewer that games the scorer (for example, always flag the two most common rules). Does the eval catch it?
+# ## Exercises
+# 1. Write a "cheat" reviewer that games the scorer (for example, one that always flags the two most common rules) and test whether the evaluation detects it.
 # 2. Run all 20 contracts with 5 runs and compare pass^5 between temperature 0 and 0.7.
 #
-# **Next:** 11 · Optimization with GEPA
+# **Next module:** 11 · Optimization with GEPA
 
 # %% [markdown]
-# ## Solutions
+# ## Reference solutions
 
 # %%
 # Solution 1: a "cheat" reviewer that always flags the two most common rules

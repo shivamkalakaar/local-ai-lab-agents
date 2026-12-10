@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Long-running and coding agents · Agent Engineering School</title>
-<meta name="description" content="Use a checklist and saved evidence to review a data room across several sessions. Test what happens when the job stops halfway.">
+<meta name="description" content="This lesson defines agent benchmark terms and implements a resumable multi-session data-room review with a fixed checklist and code-verified evidence.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: lab-manual — sticky module rail on the left, one long reading column, code and "check yourself" blocks inline */
+/* Layout: lab-manual; sticky module rail on the left, one long reading column, code and "check your understanding" blocks inline */
 :root{
   --bg:#f3f5f7; --paper:#ffffff; --ink:#17202a; --muted:#56626f; --line:#d9dee4;
   --accent:#0d6e6a; --accent-soft:#e1f0ef; --mark:#f6dc6b; --warn:#a4421d; --warn-soft:#fbeae2;
@@ -91,7 +91,7 @@ code{font-family:var(--f-mono);font-size:.9em;background:var(--accent-soft);padd
 .hljs-number{color:var(--c-num)}
 .hljs-title,.hljs-title.function_,.hljs-title.class_{color:var(--c-fn)}
 .hljs-attr,.hljs-params,.hljs-meta{color:#c9d6e2}
-/* check yourself */
+/* check your understanding */
 .check{margin:22px 0 10px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 18px 10px;max-width:74ch}
 .check h4{font:600 12px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:12px 0 4px}
 details{border-top:1px solid var(--line);padding:8px 0}
@@ -214,16 +214,16 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <body data-total="34">
 <div class="wrap"><nav class="rail" aria-label="Modules">
   <p class="brand"><a href="../school/index.html" style="color:inherit;text-decoration:none">Agent Engineering School</a></p><p style="margin:-4px 0 10px;font-size:13px"><a href="../index.html" style="text-decoration:none">← The Local AI Lab</a></p>
-  <p class="brand-sub">From Stanford CS329Z, for the Local AI Lab team</p>
+  <p class="brand-sub">Based on Stanford CS329Z, for the Local AI Lab team</p>
   <div class="progress" id="progLabel"></div>
   <div class="bar"><i id="progBar"></i></div>
   <ol class="list" id="toc">
-    <li class="part">Basics</li>
-    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Start here</a></li>
+    <li class="part">Foundations</li>
+    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Introduction and setup</a></li>
     <li><a href="m1.html" data-mod-link="m1"><span class="n">01</span>What an agent is</a></li>
     <li><a href="m2.html" data-mod-link="m2"><span class="n">02</span>LLMs for builders</a></li>
     <li><a href="m3.html" data-mod-link="m3"><span class="n">03</span>Context engineering</a></li>
-    <li class="part">Building blocks</li>
+    <li class="part">Components</li>
     <li><a href="m4.html" data-mod-link="m4"><span class="n">04</span>Retrieval (RAG)</a></li>
     <li><a href="m5.html" data-mod-link="m5"><span class="n">05</span>Tools</a></li>
     <li><a href="m6.html" data-mod-link="m6"><span class="n">06</span>Design patterns</a></li>
@@ -236,7 +236,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="m12.html" data-mod-link="m12"><span class="n">12</span>Data and flywheels</a></li>
     <li><a href="m13.html" data-mod-link="m13"><span class="n">13</span>Safety</a></li>
     <li><a href="m14.html" data-mod-link="m14" aria-current="page" style="background:var(--accent-soft);font-weight:600"><span class="n">14</span>Long-running agents</a></li>
-    <li class="part">Put it together</li>
+    <li class="part">Integration</li>
     <li><a href="m15.html" data-mod-link="m15"><span class="n">15</span>Capstone: contract review</a></li>
     <li class="part">Projects</li>
     <li><a href="p1.html" data-mod-link="p1"><span class="n">P1</span>Build your own harness</a></li>
@@ -262,13 +262,13 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="ap5.html" data-mod-link="ap5"><span class="n">AP5</span>ARCHON Augmented</a></li>
     <li><a href="glossary.html" data-mod-link="glossary"><span class="n">··</span>Glossary</a></li>
   </ol>
-</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Module 14</span></div><section class="mod" id="m14" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Module 14</div><h2>Long-running and coding agents</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/14_long_running_agents.ipynb">Open in Colab</a><button class="done-btn" data-done="m14" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>15 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">Use a checklist and saved evidence to review a data room across several sessions. Test what happens when the job stops halfway.</p><article class="lesson"><p class="deck-src">Based on CS329Z Lecture 10 · Evaluating Agents: Terminal-Bench and Harbor · <a href="https://web.stanford.edu/class/cs329z/slides/lecture10.pdf" target="_blank" rel="noopener">original slides (PDF)</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (27 slides)</b><ol><li><a href="#sec-1">Terminal-Bench: data for agents</a> <span>5 slides</span></li><li><a href="#sec-2">Terms</a> <span>3 slides</span></li><li><a href="#sec-3">The task format</a> <span>2 slides</span></li><li><a href="#sec-4">Harness and infrastructure</a> <span>2 slides</span></li><li><a href="#sec-5">Keeping it reproducible</a> <span>3 slides</span></li><li><a href="#sec-6">Long-running jobs</a> <span>8 slides</span></li><li><a href="#sec-7">How this applies to us</a> <span>3 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/27</span></div><ul>
-<li>Distinguish a benchmark task from a trial and its recorded steps. Build a review loop that can resume from the last completed item.</li>
-</ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>Terminal-Bench: data for agents</div><div class="slide"><div class="slide-top"><h3>What does agent test data look like?</h3><span class="slide-no">2/27</span></div><ul>
-<li>For models, test data is inputs + labels.</li>
-<li>For agents, it is tasks: a goal, an environment to act in, and a check on the result.</li>
-<li>Lecture 10's example: Terminal-Bench, by Alex Shaw and Ryan Marten.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>One insight: bash is the one tool</h3><span class="slide-no">3/27</span></div><div class="tbl"><table>
+</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Module 14</span></div><section class="mod" id="m14" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Module 14</div><h2>Long-running and coding agents</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/14_long_running_agents.ipynb">Open in Colab</a><button class="done-btn" data-done="m14" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>15 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">This lesson defines agent benchmark terms and implements a resumable multi-session data-room review with a fixed checklist and code-verified evidence.</p><article class="lesson"><p class="deck-src">Based on CS329Z Lecture 10 · Evaluating Agents: Terminal-Bench and Harbor · <a href="https://web.stanford.edu/class/cs329z/slides/lecture10.pdf" target="_blank" rel="noopener">original slides (PDF)</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (27 slides)</b><ol><li><a href="#sec-1">Terminal-Bench: test data for agents</a> <span>5 slides</span></li><li><a href="#sec-2">Terms</a> <span>3 slides</span></li><li><a href="#sec-3">The task format</a> <span>2 slides</span></li><li><a href="#sec-4">Harness and infrastructure</a> <span>2 slides</span></li><li><a href="#sec-5">Reproducibility</a> <span>3 slides</span></li><li><a href="#sec-6">Long-running jobs</a> <span>8 slides</span></li><li><a href="#sec-7">How this applies to us</a> <span>3 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/27</span></div><ul>
+<li>Distinguish a benchmark task from a trial and its trajectory, and build a review loop that resumes from the last completed item.</li>
+</ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>Terminal-Bench: test data for agents</div><div class="slide"><div class="slide-top"><h3>Test data for agents</h3><span class="slide-no">2/27</span></div><ul>
+<li>Model evaluation: test data = inputs + labels.</li>
+<li>Agent evaluation: test data = tasks, each with a goal, an environment to act in and a check on the result.</li>
+<li>Example in Lecture 10: Terminal-Bench, by Alex Shaw and Ryan Marten.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Key insight: bash as the universal tool</h3><span class="slide-no">3/27</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>A purpose-built tool</th>
@@ -281,13 +281,13 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td><code>aws ec2 run-instances --image-id ... --instance-type t2.micro ...</code></td>
 </tr>
 <tr>
-<td>You must build and maintain each one</td>
+<td>Each tool must be built and maintained</td>
 <td>Any command-line program is already a tool</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>An agent with a terminal can do almost any computer job.</li>
+<li>An agent with terminal access can perform almost any computer task.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Terminal-Bench in numbers</h3><span class="slide-no">4/27</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -319,13 +319,13 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>First commit: Jan 17, 2025. Claude Code released a month later (Feb 2025).</li>
+<li>First commit: Jan 17, 2025. Claude Code was released a month later (Feb 2025).</li>
 <li>Built with Stanford and the Laude Institute.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>An example task</h3><span class="slide-no">5/27</span></div><ul>
 <li>Instruction: "output a STEP file in /app/out.step which contains the object described by the 2d schematic in /app/schematic.png."</li>
 <li>Environment: <code>FROM python:3.12-slim</code>, then <code>COPY schematic.png /app/schematic.png</code>.</li>
 <li>Tests: <code>valid_step_file()</code>, <code>watertight()</code>, <code>correct_volume()</code>, <code>correct_surface_area()</code>, <code>correct_topology()</code> and more.</li>
-<li>The schematic is a 2D engineering drawing of a bracket; the agent must build the 3D part.</li>
+<li>The schematic is a 2D engineering drawing of a bracket. The agent must construct the 3D part.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>From TBench to Harbor</h3><span class="slide-no">6/27</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -339,8 +339,8 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>Enables millions of benchmarks</td>
 </tr>
 <tr>
-<td>We make the eval</td>
-<td>You make the eval</td>
+<td>The TBench team builds the evaluation</td>
+<td>Users build the evaluation</td>
 </tr>
 <tr>
 <td>Lessons</td>
@@ -349,7 +349,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Harbor (harborframework.com): run any agent with any model on any task, in any sandbox, in parallel.</li>
+<li>Harbor (harborframework.com): runs any agent with any model on any task, in any sandbox, in parallel.</li>
 </ul></div><div class="deck-sec" id="sec-2"><span>Part 2</span>Terms</div><div class="slide"><div class="slide-top"><h3>Definitions</h3><span class="slide-no">7/27</span></div><ul>
 <li>Task: a single test with defined inputs and success criteria.</li>
 <li>Trial: one attempt at a task.</li>
@@ -375,16 +375,16 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>Example: Harbor</td>
 </tr>
 <tr>
-<td>Swap it, and you test a different agent</td>
-<td>Keep it fixed, so trials are comparable</td>
+<td>Changing it yields a different agent under test</td>
+<td>Held fixed, so trials are comparable</td>
 </tr>
 </tbody>
-</table></div></div><div class="slide"><div class="slide-top"><h3>Our terms</h3><span class="slide-no">9/27</span></div><ul>
+</table></div></div><div class="slide"><div class="slide-top"><h3>Terms applied to our review</h3><span class="slide-no">9/27</span></div><ul>
 <li>Task: one checklist item, e.g. <code>msa_13:termination_notice</code>.</li>
 <li>Trial: one work session on that item.</li>
-<li>Verifier: code that checks the quote is really in the contract.</li>
+<li>Verifier: code that checks that the quote appears in the contract.</li>
 <li>Trajectory: the git log plus <code>progress.md</code>.</li>
-</ul></div><div class="deck-sec" id="sec-3"><span>Part 3</span>The task format</div><div class="slide"><div class="slide-top"><h3>What a task should be</h3><span class="slide-no">10/27</span></div><div class="tbl"><table>
+</ul></div><div class="deck-sec" id="sec-3"><span>Part 3</span>The task format</div><div class="slide"><div class="slide-top"><h3>Properties of a well-formed task</h3><span class="slide-no">10/27</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Property</th>
@@ -425,13 +425,13 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </code></pre>
 <ul>
 <li>The agent sees only the instruction and the environment.</li>
-<li>Solution and tests stay out of its reach. (Project 2 builds one of these.)</li>
-</ul></div><div class="deck-sec" id="sec-4"><span>Part 4</span>Harness and infrastructure</div><div class="slide"><div class="slide-top"><h3>Eval infra</h3><span class="slide-no">12/27</span></div><ul>
-<li>Reliable (fault tolerant): one broken trial doesn't kill the run.</li>
+<li>The solution and tests remain inaccessible to the agent. Project 2 builds such a task.</li>
+</ul></div><div class="deck-sec" id="sec-4"><span>Part 4</span>Harness and infrastructure</div><div class="slide"><div class="slide-top"><h3>Evaluation infrastructure</h3><span class="slide-no">12/27</span></div><ul>
+<li>Reliable (fault tolerant): one failed trial does not abort the run.</li>
 <li>Reproducible: the same task, agent and model give comparable results.</li>
-<li>Fast: run independent trials in parallel.</li>
+<li>Fast: independent trials run in parallel.</li>
 <li>Portable: local and cloud sandboxes.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Rollout infra: test, train, prod</h3><span class="slide-no">13/27</span></div><div class="tbl"><table>
+</ul></div><div class="slide"><div class="slide-top"><h3>Rollout infrastructure: test, train, prod</h3><span class="slide-no">13/27</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Inputs</th>
@@ -449,16 +449,16 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div>
 <ul>
 <li>The same engine serves test (evals), train (rollouts for training) and prod.</li>
-</ul></div><div class="deck-sec" id="sec-5"><span>Part 5</span>Keeping it reproducible</div><div class="slide"><div class="slide-top"><h3>CI/CD: continuous benchmarks</h3><span class="slide-no">14/27</span></div><ul>
-<li>Tasks are software. Software has bugs.</li>
+</ul></div><div class="deck-sec" id="sec-5"><span>Part 5</span>Reproducibility</div><div class="slide"><div class="slide-top"><h3>CI/CD: continuous benchmarks</h3><span class="slide-no">14/27</span></div><ul>
+<li>Tasks are software, and software contains bugs.</li>
 <li>Loop: new tasks → GitHub → Harbor (v1.1.0) → benchmark runs → tbench.ai → issues → back to GitHub.</li>
-<li>Usage turns into bug reports:<ul>
-<li>Flakiness; infra noise and compatibility.</li>
+<li>Usage generates bug reports:<ul>
+<li>Flakiness, infrastructure noise and compatibility.</li>
 <li>New models = new behavior.</li>
 <li>False negatives (good work marked failed); reward hacking.</li>
 </ul>
 </li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Versioning: what a change costs</h3><span class="slide-no">15/27</span></div><div class="tbl"><table>
+</ul></div><div class="slide"><div class="slide-top"><h3>Versioning: the cost of a change</h3><span class="slide-no">15/27</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Version bump</th>
@@ -491,22 +491,22 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>Per trial: trajectory, logs, artifacts, reward.</li>
 <li>Example trial: Terminal-Bench 4.0, task <code>live-database-cutover</code>.<ul>
 <li>112 steps, about 12.3 million tokens, over an hour of agent time.</li>
-<li>Reward 0.00. The receipt shows exactly where it went wrong.</li>
+<li>Reward 0.00. The receipt shows the point at which the trial failed.</li>
 </ul>
 </li>
-</ul></div><div class="deck-sec" id="sec-6"><span>Part 6</span>Long-running jobs</div><div class="slide"><div class="slide-top"><h3>Why long jobs are hard</h3><span class="slide-no">17/27</span></div><ul>
-<li>Context window: how much text the model can hold at once.</li>
+</ul></div><div class="deck-sec" id="sec-6"><span>Part 6</span>Long-running jobs</div><div class="slide"><div class="slide-top"><h3>Challenges of long-running jobs</h3><span class="slide-no">17/27</span></div><ul>
+<li>Context window: the maximum amount of text the model processes at once.</li>
 <li>Long-horizon: context grows and drifts over many steps (Lecture 1, key challenges).</li>
-<li>200 contracts in a data room won't fit in one sitting.</li>
-<li>Each new session starts blank. Progress must live in files, not in the model.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>The pattern</h3><span class="slide-no">18/27</span></div><pre><code>setup:  checklist (all &quot;not done&quot;) + progress file
+<li>200 contracts in a data room do not fit in a single session.</li>
+<li>Each new session starts with an empty context. Progress must be stored in files, not in the model.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>The long-running pattern</h3><span class="slide-no">18/27</span></div><pre><code>setup:  checklist (all &quot;not done&quot;) + progress file
 loop:   read checklist → do ONE item → verify quote → mark done → commit
 finish: only when every item has evidence
 </code></pre>
 <ul>
 <li>Setup session: code writes the checklist. One item per contract per rule.</li>
-<li>Work session: read the progress file, do one item, then save.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Who may change what</h3><span class="slide-no">19/27</span></div><div class="tbl"><table>
+<li>Work session: reads the progress file, completes one item, then saves.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Write permissions: code vs agent</h3><span class="slide-no">19/27</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>The code</th>
@@ -519,8 +519,8 @@ finish: only when every item has evidence
 <td>May only flip <code>done</code> and attach evidence</td>
 </tr>
 <tr>
-<td>Checks the quote is in the contract</td>
-<td>Answers: does the clause break the rule?</td>
+<td>Checks that the quote is in the contract</td>
+<td>Answers whether the clause breaks the rule</td>
 </tr>
 <tr>
 <td>Commits each step to git</td>
@@ -528,14 +528,14 @@ finish: only when every item has evidence
 </tr>
 <tr>
 <td>Blocks the final report until all items have evidence</td>
-<td>Can't call the job finished</td>
+<td>Cannot declare the job finished</td>
 </tr>
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>Our matter: 16 items</h3><span class="slide-no">20/27</span></div><ul>
 <li>4 contracts × 4 playbook rules = 16 items, e.g. <code>msa_13:termination_notice</code>.</li>
-<li>msa_13, 4.1: "...at least 15 days' prior written notice of non-renewal." Rule needs at least 30 → breaks.</li>
-<li>The model must quote the exact words that decide it.</li>
-<li>Retries get temperature 0.5 for variety. After 3 failed tries, the item is left for a person.</li>
+<li>msa_13, 4.1: "...at least 15 days' prior written notice of non-renewal." The rule requires at least 30 → the clause breaks the rule.</li>
+<li>The model must quote the exact words that determine the verdict.</li>
+<li>Retries use temperature 0.5 for variation. After 3 failed attempts, the item is deferred to a person.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Verifying evidence in code</h3><span class="slide-no">21/27</span></div><pre><code class="language-python">if not quote_is_in_doc(f.quote, contract(todo[&quot;contract&quot;])):
     todo[&quot;tries&quot;] = todo.get(&quot;tries&quot;, 0) + 1
     (WORK / &quot;checklist.json&quot;).write_text(json.dumps(state, indent=1))
@@ -543,14 +543,14 @@ finish: only when every item has evidence
 todo.update(done=True, evidence={&quot;breaks_rule&quot;: f.breaks_rule, &quot;quote&quot;: f.quote})
 </code></pre>
 <ul>
-<li>Line 1: is the model's quote really in the contract?</li>
-<li>Line 2: if not, add one to this item's try count.</li>
-<li>Line 3: save the checklist, so the count survives a crash.</li>
-<li>Line 4: return "RETRY"; the item stays not done.</li>
-<li>Line 5: quote is real: mark done, attach verdict and quote.</li>
+<li>Line 1: checks whether the model's quote appears in the contract.</li>
+<li>Line 2: if not, increments this item's try count.</li>
+<li>Line 3: saves the checklist, so the count persists across a crash.</li>
+<li>Line 4: returns "RETRY". The item remains not done.</li>
+<li>Line 5: the quote is verified, so the item is marked done with its verdict and quote attached.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Reliable runs</h3><span class="slide-no">22/27</span></div><ul>
 <li>Reliable (fault tolerant): a crash loses one item, not the job.</li>
-<li>Reproducible: each item is a git commit you can review and replay.</li>
+<li>Reproducible: each item is a git commit that can be reviewed and replayed.</li>
 <li>The loop stops after at most 20 iterations (16 + 4).</li>
 <li>Stop hook: the final report refuses to run while any item lacks evidence.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Crash vs restart</h3><span class="slide-no">23/27</span></div><div class="tbl"><table>
@@ -574,51 +574,51 @@ todo.update(done=True, evidence={&quot;breaks_rule&quot;: f.breaks_rule, &quot;q
 <li>Agent-computer interface: tools shaped for a model, not a person.</li>
 <li>A file viewer that shows 100 lines at a time, with line numbers.</li>
 <li>Search that returns a capped summary, not every match.</li>
-<li>An edit tool that rejects edits that break syntax and says why.</li>
+<li>An edit tool that rejects edits that break syntax and reports the reason.</li>
 </ul></div><div class="deck-sec" id="sec-7"><span>Part 7</span>How this applies to us</div><div class="slide"><div class="slide-top"><h3>A data room is a long task</h3><span class="slide-no">25/27</span></div><ul>
-<li>Due diligence is a long job. On a local machine it may run for hours.</li>
-<li>Saved progress means a crash or reboot costs one item.</li>
+<li>Due diligence is a long task. On a local machine it may run for hours.</li>
+<li>With saved progress, a crash or reboot costs one item.</li>
 <li>Every step is a commit a lawyer can review: "full receipts for every row."</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Use the benchmark habits</h3><span class="slide-no">26/27</span></div><ul>
-<li>Version the checklist and the checker like Terminal-Bench versions tasks.</li>
-<li>Changed only the checker? Regrade the saved evidence; don't rerun the model.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Benchmark practices applied to the review</h3><span class="slide-no">26/27</span></div><ul>
+<li>Version the checklist and the checker in the way Terminal-Bench versions tasks.</li>
+<li>Checker-only change: regrade the saved evidence without rerunning the model.</li>
 <li>Keep the agent harness fixed when comparing two local models.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Common mistakes</h3><span class="slide-no">27/27</span></div><ul>
-<li>Letting the agent edit the checklist → it can make the job look finished.</li>
+<li>Letting the agent edit the checklist → the agent can make the job appear finished. Code owns the checklist.</li>
 <li>Many items per session → one item, verify, commit.</li>
-<li>Progress kept in the model's head → if it isn't in a file, it didn't happen.</li>
+<li>Progress kept only in the model's context → record every completed item in a file.</li>
 <li>"Done" without evidence → require a quote; check it in code.</li>
 <li>No loop limit → cap loops and retries.</li>
 </ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>What is the difference between a task, a trial and a trajectory?</summary><p>A task is one test with inputs and success criteria. A trial is one attempt at it. The trajectory is the full record of that attempt.</p></details>
 
-<details><summary>You fix an overly strict verifier. Must you rerun every agent?</summary><p>No. That is a verifier change (x, y+1, z): regrade the saved trajectories and artifacts. Only agent-environment changes need a rerun.</p></details>
+<details><summary>After a fix to an overly strict verifier, must every agent be rerun?</summary><p>No. This is a verifier change (x, y+1, z): the saved trajectories and artifacts are regraded. Only agent-environment changes require a rerun.</p></details>
 
 <details><summary>Why one item per session?</summary><p>Saving each completed item with its evidence lets a reviewer inspect the result and lets the next session resume from that point.</p></details>
 
-<details><summary>The run crashes halfway. What happens on restart?</summary><p>It reads the checklist and continues with unfinished items. Finished items are not redone.</p></details>
+<details><summary>The run crashes halfway. What happens on restart?</summary><p>The loop reads the checklist and continues with unfinished items. Finished items are not redone.</p></details>
 
 <details><summary>Why does code, not the model, write the checklist?</summary><p>So the job&#x27;s scope is fixed. The model can only report on items, not change what the job covers.</p></details></div><h2>Try it in Colab</h2><ul>
 <li>Read the printed <code>progress.md</code> and the git log (one commit per item).</li>
-<li>Note how many of 16 items are done and how many are correct.</li>
-<li>Solutions: reset 3 items as if crashed and rerun; add the stop hook.</li>
-</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Read the notebook one cell at a time and explore the references below.</p>
+<li>Record how many of the 16 items are done and how many are correct.</li>
+<li>Reference solutions: reset 3 items as if crashed and rerun; add the stop hook.</li>
+</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">This section presents the notebook cell by cell, together with the supporting references.</p>
   
   <p class="src">SWE-agent · OpenHands · Anthropic, "Effective Harnesses for Long-Running Agents" · Claude Code best practices · Terminal-Bench</p>
-  <p class="big">Record progress outside the context window. Save the evidence for each completed item so a later session can resume without reviewing the same contract twice.</p>
-  <div class="terms"><h4>Key terms</h4><dl><div><dt>Long-running agent</dt><dd>An agent whose job spans many context windows or sessions, so progress must be written outside the model.<span class="from">Source: Anthropic, &quot;Effective Harnesses for Long-Running Agents&quot; (2025)</span></dd></div><div><dt>Initializer session</dt><dd>A first session that sets up the environment, a checklist and a progress file before any work starts.<span class="from">Source: Anthropic (2025)</span></dd></div><div><dt>Progress file / checklist</dt><dd>Files that hold what is done and what remains; the agent may only mark items done with evidence.<span class="from">Source: Anthropic (2025)</span></dd></div><div><dt>Incremental work</dt><dd>One item per session, verified and committed, so failures lose little and every step is reviewable.<span class="from">Source: Anthropic (2025); SWE-agent</span></dd></div><div><dt>Stop hook</dt><dd>A rule that prevents the run from finishing until required checks pass.<span class="from">Source: Claude Code docs</span></dd></div></dl></div>
+  <p class="big">Progress is recorded outside the context window. The evidence for each completed item is saved so that a later session can resume without reviewing the same contract twice.</p>
+  <div class="terms"><h4>Key terms</h4><dl><div><dt>Long-running agent</dt><dd>An agent whose task spans many context windows or sessions, so that progress must be recorded outside the model.<span class="from">Source: Anthropic, &quot;Effective Harnesses for Long-Running Agents&quot; (2025)</span></dd></div><div><dt>Initializer session</dt><dd>A first session that sets up the environment, a checklist and a progress file before any work begins.<span class="from">Source: Anthropic (2025)</span></dd></div><div><dt>Progress file / checklist</dt><dd>Files that record completed and remaining work. The agent may mark an item done only with evidence.<span class="from">Source: Anthropic (2025)</span></dd></div><div><dt>Incremental work</dt><dd>Completing one item per session, verified and committed, so that a failure loses little work and every step is reviewable.<span class="from">Source: Anthropic (2025); SWE-agent</span></dd></div><div><dt>Stop hook</dt><dd>A rule that prevents the run from finishing until required checks pass.<span class="from">Source: Claude Code docs</span></dd></div></dl></div>
   <h3>The long-running harness</h3>
   <ol>
-    <li><b>Setup session:</b> write the full checklist (all items "not done"), an <code>init.sh</code> that starts the environment, and a progress file.</li>
-    <li><b>Work sessions:</b> start by reading the progress file and running a quick smoke test. Do <i>one</i> item. Mark it done only with evidence. Commit. Append to the progress file.</li>
-    <li><b>Stop rule:</b> the run can't finish until every item has a result and evidence.</li>
+    <li><b>Setup session:</b> the agent writes the full checklist (all items "not done"), an <code>init.sh</code> that starts the environment, and a progress file.</li>
+    <li><b>Work sessions:</b> each session begins by reading the progress file and running a quick smoke test (a minimal check that the environment works). It completes <i>one</i> item, marks the item done only with evidence, commits, and appends to the progress file.</li>
+    <li><b>Stop rule:</b> the run cannot finish until every item has a result and evidence.</li>
   </ol>
   <h3>Agent-computer interface (from SWE-agent)</h3>
   <ul>
     <li>A file viewer that shows 100 lines at a time, with line numbers.</li>
     <li>Search that returns a capped summary, not every match.</li>
-    <li>An edit tool that rejects edits that break syntax and says why.</li>
+    <li>An edit tool that rejects edits that break syntax and states the reason.</li>
   </ul>
-<div class="nbhead"><h4>Notebook walkthrough</h4><p>Follow the cells in <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/14_long_running_agents.ipynb" target="_blank" rel="noopener">14_long_running_agents.ipynb</a>, in order. Start with the shared setup cell (shown in Module 00), then run the cells below.</p></div>
+<div class="nbhead"><h4>Notebook walkthrough</h4><p>This walkthrough follows the cells of <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/14_long_running_agents.ipynb" target="_blank" rel="noopener">14_long_running_agents.ipynb</a> in order. The shared setup cell (shown in Module 00) runs first, followed by the cells below.</p></div>
 <div class="code"><div class="cap"><span class="cell">14_long_running_agents.ipynb · cell 2</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">import json, shutil, subprocess
 from pathlib import Path
 from pydantic import BaseModel
@@ -632,7 +632,7 @@ subprocess.run([&quot;git&quot;, &quot;init&quot;, &quot;-q&quot;], cwd=WORK)
 subprocess.run([&quot;git&quot;, &quot;config&quot;, &quot;user.email&quot;, &quot;agent@local&quot;], cwd=WORK); subprocess.run([&quot;git&quot;, &quot;config&quot;, &quot;user.name&quot;, &quot;agent&quot;], cwd=WORK)
 PB = playbook()</code></pre></div>
 <div class="nb-md"><h3>1. Setup session: write the checklist</h3>
-<p>Code writes it (one item per contract per rule). The agent may only flip <code>done</code> and attach evidence; it may never edit the list itself.</p></div>
+<p>Code writes the checklist (one item per contract per rule). The agent may only flip <code>done</code> and attach evidence. It may never edit the list itself.</p></div>
 <div class="code"><div class="cap"><span class="cell">14_long_running_agents.ipynb · cell 3</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">MATTER = ids()[12:16]           # 4 contracts x 4 rules = 16 items
 items = [{&quot;id&quot;: f&quot;{c}:{r}&quot;, &quot;contract&quot;: c, &quot;rule&quot;: r, &quot;done&quot;: False, &quot;evidence&quot;: None}
          for c in MATTER for r in PB[&quot;rules&quot;]]
@@ -640,7 +640,7 @@ items = [{&quot;id&quot;: f&quot;{c}:{r}&quot;, &quot;contract&quot;: c, &quot;r
 (WORK / &quot;progress.md&quot;).write_text(&quot;# Progress\n&quot;)
 subprocess.run([&quot;git&quot;, &quot;add&quot;, &quot;-A&quot;], cwd=WORK); subprocess.run([&quot;git&quot;, &quot;commit&quot;, &quot;-qm&quot;, &quot;setup&quot;], cwd=WORK)
 print(len(items), &quot;checklist items written&quot;)</code></pre></div>
-<div class="nb-md"><h3>2. One work session = one item, with evidence that code verifies</h3></div>
+<div class="nb-md"><h3>2. Work sessions: one item per session, with evidence verified in code</h3></div>
 <div class="code"><div class="cap"><span class="cell">14_long_running_agents.ipynb · cell 4</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">WORD = {&quot;liability_cap&quot;: &quot;Liability&quot;, &quot;governing_law&quot;: &quot;Governing&quot;, &quot;auto_renewal&quot;: &quot;Renewal&quot;, &quot;termination_notice&quot;: &quot;Renewal&quot;}
 
 class Finding(BaseModel):
@@ -671,21 +671,22 @@ for _ in range(len(items) + 4):               # a stop rule: never loop forever
     r = work_session()
     if r == &quot;ALL DONE&quot;: break
 print(open(WORK / &quot;progress.md&quot;).read())</code></pre></div>
-<div class="nb-md"><h3>3. Every step is a commit you can review and replay</h3></div>
+<div class="nb-md"><h3>3. Each step is a commit that can be reviewed and replayed</h3></div>
 <div class="code"><div class="cap"><span class="cell">14_long_running_agents.ipynb · cell 5</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">print(subprocess.run([&quot;git&quot;, &quot;log&quot;, &quot;--oneline&quot;, &quot;-n&quot;, &quot;6&quot;], cwd=WORK, capture_output=True, text=True).stdout)</code></pre></div>
-<div class="nb-md"><h3>4. Score the finished matter against the truth</h3></div>
+<div class="nb-md"><h3>4. Scoring the finished matter against the labels</h3>
+<p>The checks after this cell test two criteria: every item finished with verified evidence, and a minimum number of verdicts that match the labels.</p></div>
 <div class="code"><div class="cap"><span class="cell">14_long_running_agents.ipynb · cell 6</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">state = json.loads((WORK / &quot;checklist.json&quot;).read_text())
 correct = sum((i[&quot;evidence&quot;] or {}).get(&quot;breaks_rule&quot;) == (i[&quot;rule&quot;] in {x[&quot;rule&quot;] for x in labels()[i[&quot;contract&quot;]][&quot;issues&quot;]})
               for i in state[&quot;items&quot;] if i[&quot;done&quot;])
 print(f&quot;{sum(i[&#x27;done&#x27;] for i in state[&#x27;items&#x27;])}/{len(items)} items done, {correct} correct&quot;)</code></pre></div>
 <div class="code"><div class="cap"><span class="cell">14_long_running_agents.ipynb · cell 7</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">check(&quot;every checklist item finished with verified evidence&quot;, all(i[&quot;done&quot;] and i[&quot;evidence&quot;] for i in state[&quot;items&quot;]))
 check(&quot;at least 12 of 16 items judged correctly&quot;, correct &gt;= 12)</code></pre></div>
-<div class="nb-md"><h3>Your turn</h3>
+<div class="nb-md"><h3>Exercises</h3>
 <ol>
-<li>Kill the loop halfway (interrupt the cell) and rerun it. Does it pick up where it stopped?</li>
+<li>Interrupt the loop halfway (stop the cell) and rerun it. Verify that it resumes from the last completed item.</li>
 <li>Add a "stop hook": the job may only print a final report when every item has evidence.</li>
 </ol></div>
-<details class="solutions"><summary>Show worked solutions (try the exercises first)</summary><div class="code"><div class="cap"><span class="cell">14_long_running_agents.ipynb · cell 8</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># Solution 1: resume after a crash. Mark 3 items as not done (as if the run died) and rerun the loop.
+<details class="solutions"><summary>Show reference solutions (attempt the exercises first)</summary><div class="code"><div class="cap"><span class="cell">14_long_running_agents.ipynb · cell 8</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># Solution 1: resume after a crash. Mark 3 items as not done (as if the run died) and rerun the loop.
 state = json.loads((WORK / &quot;checklist.json&quot;).read_text())
 for i in state[&quot;items&quot;][-3:]:
     i.update(done=False, evidence=None, tries=0)
@@ -708,14 +709,14 @@ try:
     print(final_report())
 except RuntimeError as e:
     print(e)        # the stop hook doing its job: the matter can&#x27;t be closed yet</code></pre></div></details>
-  <div class="pit"><strong>Traps</strong><ul>
-    <li>Letting the agent edit the checklist itself. It may only flip "done" with evidence.</li>
-    <li>Doing many items per session. One item, verify, commit.</li>
+  <div class="pit"><strong>Common pitfalls</strong><ul>
+    <li>Allowing the agent to edit the checklist itself. The agent may only mark an item "done", and only with evidence.</li>
+    <li>Completing many items per session. Each session should complete one item, verify it and commit.</li>
   </ul></div>
-  <div class="check"><h4>Check yourself</h4>
-    <details><summary>Why one item per session?</summary><p>Each session starts with a clean context. Small steps with a commit each mean a failure loses one item, not the whole job, and every step is reviewable.</p></details>
+  <div class="check"><h4>Check your understanding</h4>
+    <details><summary>Why complete only one item per session?</summary><p>Each session starts with a clean context. When every small step ends with a commit, a failure loses one item rather than the whole job, and every step can be reviewed.</p></details>
   </div>
-</div></section><nav class="pager"><a class="prev" href="m13.html"><small>← Previous</small>Safety and guardrails</a><a class="next" href="m15.html"><small>Next →</small>Capstone: a contract-review agent on a local box</a></nav></main></div>
+</div></section><nav class="pager"><a class="prev" href="m13.html"><small>← Previous</small>Safety and guardrails</a><a class="next" href="m15.html"><small>Next →</small>Capstone: a contract-review agent on a local machine</a></nav></main></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>
 (function(){

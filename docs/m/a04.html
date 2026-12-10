@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Multi-step reasoning and planning · Agent Engineering School</title>
-<meta name="description" content="Compare branching search, task decomposition and parallel execution. Decide where to spend the next model call when a first attempt fails.">
+<meta name="description" content="Compares tree search, as-needed decomposition, adaptive branching and parallel execution for allocating model calls after a failed attempt, and introduces step-wise training data.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: lab-manual — sticky module rail on the left, one long reading column, code and "check yourself" blocks inline */
+/* Layout: lab-manual; sticky module rail on the left, one long reading column, code and "check your understanding" blocks inline */
 :root{
   --bg:#f3f5f7; --paper:#ffffff; --ink:#17202a; --muted:#56626f; --line:#d9dee4;
   --accent:#0d6e6a; --accent-soft:#e1f0ef; --mark:#f6dc6b; --warn:#a4421d; --warn-soft:#fbeae2;
@@ -91,7 +91,7 @@ code{font-family:var(--f-mono);font-size:.9em;background:var(--accent-soft);padd
 .hljs-number{color:var(--c-num)}
 .hljs-title,.hljs-title.function_,.hljs-title.class_{color:var(--c-fn)}
 .hljs-attr,.hljs-params,.hljs-meta{color:#c9d6e2}
-/* check yourself */
+/* check your understanding */
 .check{margin:22px 0 10px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 18px 10px;max-width:74ch}
 .check h4{font:600 12px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:12px 0 4px}
 details{border-top:1px solid var(--line);padding:8px 0}
@@ -214,16 +214,16 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <body data-total="34">
 <div class="wrap"><nav class="rail" aria-label="Modules">
   <p class="brand"><a href="../school/index.html" style="color:inherit;text-decoration:none">Agent Engineering School</a></p><p style="margin:-4px 0 10px;font-size:13px"><a href="../index.html" style="text-decoration:none">← The Local AI Lab</a></p>
-  <p class="brand-sub">From Stanford CS329Z, for the Local AI Lab team</p>
+  <p class="brand-sub">Based on Stanford CS329Z, for the Local AI Lab team</p>
   <div class="progress" id="progLabel"></div>
   <div class="bar"><i id="progBar"></i></div>
   <ol class="list" id="toc">
-    <li class="part">Basics</li>
-    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Start here</a></li>
+    <li class="part">Foundations</li>
+    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Introduction and setup</a></li>
     <li><a href="m1.html" data-mod-link="m1"><span class="n">01</span>What an agent is</a></li>
     <li><a href="m2.html" data-mod-link="m2"><span class="n">02</span>LLMs for builders</a></li>
     <li><a href="m3.html" data-mod-link="m3"><span class="n">03</span>Context engineering</a></li>
-    <li class="part">Building blocks</li>
+    <li class="part">Components</li>
     <li><a href="m4.html" data-mod-link="m4"><span class="n">04</span>Retrieval (RAG)</a></li>
     <li><a href="m5.html" data-mod-link="m5"><span class="n">05</span>Tools</a></li>
     <li><a href="m6.html" data-mod-link="m6"><span class="n">06</span>Design patterns</a></li>
@@ -236,7 +236,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="m12.html" data-mod-link="m12"><span class="n">12</span>Data and flywheels</a></li>
     <li><a href="m13.html" data-mod-link="m13"><span class="n">13</span>Safety</a></li>
     <li><a href="m14.html" data-mod-link="m14"><span class="n">14</span>Long-running agents</a></li>
-    <li class="part">Put it together</li>
+    <li class="part">Integration</li>
     <li><a href="m15.html" data-mod-link="m15"><span class="n">15</span>Capstone: contract review</a></li>
     <li class="part">Projects</li>
     <li><a href="p1.html" data-mod-link="p1"><span class="n">P1</span>Build your own harness</a></li>
@@ -262,19 +262,19 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="ap5.html" data-mod-link="ap5"><span class="n">AP5</span>ARCHON Augmented</a></li>
     <li><a href="glossary.html" data-mod-link="glossary"><span class="n">··</span>Glossary</a></li>
   </ol>
-</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Part 2 · A04</span></div><section class="mod" id="a04" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Part 2 · A04</div><h2>Multi-step reasoning and planning</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a04_planning_search.ipynb">Open in Colab</a><button class="done-btn" data-done="a04" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>26 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">Compare branching search, task decomposition and parallel execution. Decide where to spend the next model call when a first attempt fails.</p><article class="lesson"><p class="deck-src">Based on CS329A · Multi-step reasoning and planning · <a href="https://arxiv.org/abs/2310.04406" target="_blank" rel="noopener">main paper</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (80 slides)</b><ol><li><a href="#sec-1">Why planning?</a> <span>4 slides</span></li><li><a href="#sec-2">LATS: tree search for agents (Zhou et al. 2023)</a> <span>18 slides</span></li><li><a href="#sec-3">ADaPT: decompose only when needed (Prasad et al. 2024)</a> <span>14 slides</span></li><li><a href="#sec-4">AB-MCTS: wider or deeper? (Inoue et al. 2025)</a> <span>14 slides</span></li><li><a href="#sec-5">SPRINT: run independent steps at once (Biju et al. 2025)</a> <span>11 slides</span></li><li><a href="#sec-6">SWiRL: train on steps, not runs (Goldie et al. 2025)</a> <span>13 slides</span></li><li><a href="#sec-7">How this applies to us</a> <span>4 slides</span></li><li><a href="#sec-8">Wrap-up</a> <span>1 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/80</span></div><ul>
-<li>Decide when to explore another path, split a failed step or run independent steps together. Identify reusable examples in the recorded steps.</li>
-</ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>Why planning?</div><div class="slide"><div class="slide-top"><h3>What to try when the first attempt fails</h3><span class="slide-no">2/80</span></div><ul>
-<li>A greedy search keeps one next step. If that choice leads to a dead end, alternatives from earlier steps are no longer in the search.</li>
-<li>Five papers, five tools:<ul>
-<li>LATS: tree search; back up from dead ends</li>
-<li>ADaPT: split a task only when a direct try fails</li>
-<li>AB-MCTS: spend the next call on a new answer or on fixing an old one</li>
-<li>SPRINT: run independent steps at the same time</li>
-<li>SWiRL: train on single steps, not whole runs</li>
+</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Part 2 · A04</span></div><section class="mod" id="a04" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Part 2 · A04</div><h2>Multi-step reasoning and planning</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a04_planning_search.ipynb">Open in Colab</a><button class="done-btn" data-done="a04" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>26 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">Compares tree search, as-needed decomposition, adaptive branching and parallel execution for allocating model calls after a failed attempt, and introduces step-wise training data.</p><article class="lesson"><p class="deck-src">Based on CS329A · Multi-step reasoning and planning · <a href="https://arxiv.org/abs/2310.04406" target="_blank" rel="noopener">main paper</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (80 slides)</b><ol><li><a href="#sec-1">Motivation for planning</a> <span>4 slides</span></li><li><a href="#sec-2">LATS: tree search for agents (Zhou et al. 2023)</a> <span>18 slides</span></li><li><a href="#sec-3">ADaPT: decompose only when needed (Prasad et al. 2024)</a> <span>14 slides</span></li><li><a href="#sec-4">AB-MCTS: wider or deeper? (Inoue et al. 2025)</a> <span>14 slides</span></li><li><a href="#sec-5">SPRINT: parallel execution of independent steps (Biju et al. 2025)</a> <span>11 slides</span></li><li><a href="#sec-6">SWiRL: training on steps rather than trajectories (Goldie et al. 2025)</a> <span>13 slides</span></li><li><a href="#sec-7">How this applies to us</a> <span>4 slides</span></li><li><a href="#sec-8">Wrap-up</a> <span>1 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/80</span></div><ul>
+<li>Determine when to explore an alternative path, decompose a failed step or execute independent steps in parallel, and identify reusable training examples in recorded trajectories.</li>
+</ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>Motivation for planning</div><div class="slide"><div class="slide-top"><h3>Options after a failed first attempt</h3><span class="slide-no">2/80</span></div><ul>
+<li>Greedy search retains a single next step. If that step leads to a dead end, alternatives from earlier steps are no longer available.</li>
+<li>Five papers, five mechanisms:<ul>
+<li>LATS: tree search with backtracking from dead ends</li>
+<li>ADaPT: decomposition of a task only after a direct attempt fails</li>
+<li>AB-MCTS: allocation of the next call to a new answer or to the refinement of an existing one</li>
+<li>SPRINT: concurrent execution of independent steps</li>
+<li>SWiRL: training on individual steps rather than complete trajectories</li>
 </ul>
 </li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Greedy chain vs tree search</h3><span class="slide-no">3/80</span></div><div class="tbl"><table>
+</ul></div><div class="slide"><div class="slide-top"><h3>Greedy chain versus tree search</h3><span class="slide-no">3/80</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Greedy chain</th>
@@ -283,12 +283,12 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </thead>
 <tbody>
 <tr>
-<td>One next step, no going back</td>
+<td>One next step, no backtracking</td>
 <td>Several candidate steps, each scored</td>
 </tr>
 <tr>
-<td>Dead end → fail</td>
-<td>Dead end → back up to a better branch</td>
+<td>Dead end → failure</td>
+<td>Dead end → return to a better branch</td>
 </tr>
 <tr>
 <td>Fewest calls</td>
@@ -297,107 +297,107 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Tree search: explore several next steps, score them, return to a better branch when one fails.</li>
-<li>Value function: a score for how promising a half-finished solution is.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>How the five papers fit together</h3><span class="slide-no">4/80</span></div><div class="tbl"><table>
+<li>Tree search: exploration of several next steps, each scored, with a return to a better branch when one fails.</li>
+<li>Value function: an estimate of how promising a partial solution is.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Relationship among the five papers</h3><span class="slide-no">4/80</span></div><div class="tbl"><table>
 <thead>
 <tr>
-<th>Question</th>
+<th>Problem</th>
 <th>Paper</th>
-<th>Answer</th>
+<th>Approach</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Dead end?</td>
+<td>Dead end</td>
 <td>LATS</td>
-<td>Keep a tree; go back</td>
+<td>Maintain a tree; backtrack</td>
 </tr>
 <tr>
-<td>Task too big?</td>
+<td>Task too large</td>
 <td>ADaPT</td>
-<td>Try first; split only what fails</td>
+<td>Attempt first; decompose only what fails</td>
 </tr>
 <tr>
-<td>New idea or fix the old one?</td>
+<td>New answer or refinement</td>
 <td>AB-MCTS</td>
-<td>Let scores decide at every node</td>
+<td>Scores decide at every node</td>
 </tr>
 <tr>
-<td>Too slow?</td>
+<td>High latency</td>
 <td>SPRINT</td>
-<td>Run steps that don't depend on each other at once</td>
+<td>Execute mutually independent steps concurrently</td>
 </tr>
 <tr>
-<td>How to train it?</td>
+<td>Training signal</td>
 <td>SWiRL</td>
 <td>One training example per step</td>
 </tr>
 </tbody>
-</table></div></div><div class="slide"><div class="slide-top"><h3>Our test bed: a number puzzle</h3><span class="slide-no">5/80</span></div><ul>
-<li>Four numbers 1–9, a target; use each number once with + − × ÷.</li>
-<li>Every middle result must be a whole number, not negative.</li>
-<li>A brute-force solver keeps only targets that can be reached, so every puzzle has an answer.</li>
-<li>State: the numbers still left. Step: combine two of them. Four numbers need three steps.</li>
-<li>With two numbers left, code checks the last step, like a unit test.</li>
-</ul></div><div class="deck-sec" id="sec-2"><span>Part 2</span>LATS: tree search for agents (Zhou et al. 2023)</div><div class="slide"><div class="slide-top"><h3>The problem LATS solves</h3><span class="slide-no">6/80</span></div><ul>
-<li>ReAct and Reflexion act step by step but never consider several paths or plan ahead.</li>
-<li>Tree-of-Thoughts and RAP search over reasoning chains, but use no outside feedback.</li>
-<li>LATS (Language Agent Tree Search): Monte Carlo Tree Search (MCTS) over agent actions, with the environment's feedback inside the search.</li>
-<li>One LM plays three roles: the agent, the judge of states, and the writer of reflections.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>MCTS in one slide</h3><span class="slide-no">7/80</span></div><ul>
-<li>MCTS: build a tree where each node is a state and each edge is an action.</li>
-<li>Run k episodes. Each one starts at the root and grows the tree.</li>
-<li>Expansion: sample n actions from a node, making n children.</li>
-<li>Selection: walk down by picking the child with the highest UCT score.</li>
-<li>Classic MCTS needs a model to undo steps. Many LM tasks can simply be reset.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>A node in LATS</h3><span class="slide-no">8/80</span></div><ul>
+</table></div></div><div class="slide"><div class="slide-top"><h3>Test bed: a number puzzle</h3><span class="slide-no">5/80</span></div><ul>
+<li>Four numbers 1–9 and a target; each number is used once with + − × ÷.</li>
+<li>Every intermediate result must be a non-negative integer.</li>
+<li>A brute-force solver retains only reachable targets, so every puzzle has a solution.</li>
+<li>State: the remaining numbers. Step: the combination of two of them. Four numbers require three steps.</li>
+<li>With two numbers left, code verifies the final step, analogous to a unit test.</li>
+</ul></div><div class="deck-sec" id="sec-2"><span>Part 2</span>LATS: tree search for agents (Zhou et al. 2023)</div><div class="slide"><div class="slide-top"><h3>Problem addressed by LATS</h3><span class="slide-no">6/80</span></div><ul>
+<li>ReAct and Reflexion act step by step without considering alternative paths or planning ahead.</li>
+<li>Tree-of-Thoughts and RAP search over reasoning chains but use no external feedback.</li>
+<li>LATS (Language Agent Tree Search): Monte Carlo Tree Search (MCTS) over agent actions, with environment feedback incorporated into the search.</li>
+<li>A single LM serves three roles: agent, state evaluator and author of reflections.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>MCTS overview</h3><span class="slide-no">7/80</span></div><ul>
+<li>MCTS: construction of a tree in which each node is a state and each edge is an action.</li>
+<li>The search runs k episodes, each starting at the root and extending the tree.</li>
+<li>Expansion: sampling n actions from a node, which yields n children.</li>
+<li>Selection: descent through the tree by choosing the child with the highest UCT score.</li>
+<li>Classic MCTS requires a model to undo steps. Many LM tasks can instead be reset.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Node representation in LATS</h3><span class="slide-no">8/80</span></div><ul>
 <li>Node: s = [x, a1…i, o1…i]<ul>
-<li>x: the original input (the question or task)</li>
+<li>x: the original input (question or task)</li>
 <li>a1…i: the actions taken so far</li>
-<li>o1…i: what the environment returned after each action</li>
+<li>o1…i: the environment's observation after each action</li>
 </ul>
 </li>
-<li>The tree lives in an outside memory, not in the prompt.</li>
-<li>LATS does not need a world model. It calls the real environment.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>The six operations (Figure 2)</h3><span class="slide-no">9/80</span></div><ul>
-<li>Selection: walk from the root to a leaf by UCT.</li>
-<li>Expansion: sample n actions; the environment returns n observations; add n children.</li>
-<li>Evaluation: give each new child a value.</li>
-<li>Simulation: keep expanding the best child until the end of the task.</li>
-<li>Backpropagation: send the final reward back up the path.</li>
-<li>Reflection: after a failure, write what went wrong; use it as context next time.</li>
-<li>Repeat until success or the budget of k trajectories runs out.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Selection formula: UCT</h3><span class="slide-no">10/80</span></div><ul>
+<li>The tree is stored in external memory, not in the prompt.</li>
+<li>LATS requires no world model; it queries the real environment.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Six operations (Figure 2)</h3><span class="slide-no">9/80</span></div><ul>
+<li>Selection: traversal from the root to a leaf by UCT.</li>
+<li>Expansion: n sampled actions yield n environment observations and n children.</li>
+<li>Evaluation: assignment of a value to each new child.</li>
+<li>Simulation: repeated expansion of the best child until the task ends.</li>
+<li>Backpropagation: propagation of the final reward up the path.</li>
+<li>Reflection: after a failure, a written diagnosis that serves as context for later attempts.</li>
+<li>The loop repeats until success or until the budget of k trajectories is exhausted.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Selection rule: UCT</h3><span class="slide-no">10/80</span></div><ul>
 <li>UCT(s) = V(s) + w · sqrt( ln N(p) / N(s) )<ul>
-<li>V(s): the node's value (expected reward below it)</li>
-<li>N(s): how often s was visited; N(p): how often its parent was visited</li>
-<li>w: exploration weight; higher = try rarely visited nodes more</li>
+<li>V(s): the node's value (expected reward in its subtree)</li>
+<li>N(s): visit count of s; N(p): visit count of its parent</li>
+<li>w: exploration weight; higher values favor rarely visited nodes</li>
 </ul>
 </li>
-<li>First term: go where it has worked. Second term: try what you haven't.</li>
+<li>First term: exploitation of nodes that have yielded reward. Second term: exploration of rarely visited nodes.</li>
 <li>Default w = 1 (Appendix A).</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Evaluation formula: the value</h3><span class="slide-no">11/80</span></div><ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>Value function</h3><span class="slide-no">11/80</span></div><ul>
 <li>V(s) = λ · LM(s) + (1 − λ) · SC(s)<ul>
-<li>LM(s): the LM reasons about the state and ends with a score</li>
-<li>SC(s): self-consistency; actions sampled many times at the same state tend to be right</li>
-<li>λ: mix weight</li>
+<li>LM(s): the LM reasons about the state and outputs a score</li>
+<li>SC(s): self-consistency; actions sampled repeatedly at the same state are more likely to be correct</li>
+<li>λ: mixing weight</li>
 </ul>
 </li>
-<li>Key difference from Tree-of-Thoughts: the score comes after the environment's feedback.</li>
+<li>Key difference from Tree-of-Thoughts: the score is computed after environment feedback.</li>
 <li>λ = 0.5 for HotPotQA and Game of 24; λ = 0.8 for programming and WebShop (Appendix A).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Backpropagation and reflection</h3><span class="slide-no">12/80</span></div><ul>
-<li>Backpropagation: for every node on the path, add 1 to its visit count and fold in the reward r.<ul>
-<li>V(s) = (old V · (N − 1) + r) / N, so V stays an average of rewards</li>
+<li>Backpropagation: for every node on the path, the visit count increases by 1 and the reward r is incorporated.<ul>
+<li>V(s) = (old V · (N − 1) + r) / N, so V remains a running mean of rewards</li>
 </ul>
 </li>
-<li>Reflection: on a failed end state, the LM gets the path and the reward and writes what went wrong plus a better idea.</li>
+<li>Reflection: at a failed terminal state, the LM receives the path and the reward and writes a diagnosis of the error together with an improved plan.</li>
 <li>Failed paths and reflections are stored and added to later prompts.</li>
-<li>The paper calls this a "semantic gradient": learning from trial and error with no weight updates.</li>
+<li>The paper terms this a "semantic gradient": learning from trial and error without weight updates.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>HotPotQA setup</h3><span class="slide-no">13/80</span></div><ul>
-<li>HotPotQA: questions that need two or more Wikipedia passages.</li>
-<li>Actions: search and look up Wikipedia (the ReAct setup).</li>
-<li>Oracle setup: the environment says whether a submitted answer is right (same as ReAct and Reflexion papers).</li>
+<li>HotPotQA: questions that require two or more Wikipedia passages.</li>
+<li>Actions: Wikipedia search and lookup (the ReAct setup).</li>
+<li>Oracle setting: the environment indicates whether a submitted answer is correct (as in the ReAct and Reflexion papers).</li>
 <li>100 questions, 3 few-shot examples, k = 50 trajectories, n = 5 children.</li>
 <li>Model: GPT-3.5.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>HotPotQA: reasoning only (Table 2)</h3><span class="slide-no">14/80</span></div><div class="tbl"><table>
@@ -440,11 +440,11 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div>
 <ul>
 <li>EM: exact match with the gold answer.</li>
-<li>Search methods (ToT, RAP, LATS) beat single chains even without tools.</li>
+<li>Search methods (ToT, RAP, LATS) outperform single chains even without tools.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>HotPotQA: with tools (Table 3)</h3><span class="slide-no">15/80</span></div><div class="tbl"><table>
 <thead>
 <tr>
-<th>Method (with tools)</th>
+<th>Agent (with tools)</th>
 <th>EM</th>
 </tr>
 </thead>
@@ -484,19 +484,19 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>More children per step (bigger n) helps, at more cost.</li>
-<li>Best: try CoT first, switch to ReAct tools on failure.</li>
+<li>More children per step (larger n) improves accuracy at higher cost.</li>
+<li>Best configuration: CoT first, with a switch to ReAct tools on failure.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Programming setup</h3><span class="slide-no">16/80</span></div><ul>
-<li>HumanEval and MBPP: write a Python function from its description.</li>
-<li>Action: a whole solution. Observation: test results and compiler output.</li>
+<li>HumanEval and MBPP: writing a Python function from its description.</li>
+<li>Action: a complete solution. Observation: test results and compiler output.</li>
 <li>Tests: an LM writes a synthetic test suite of "assert" lines (4 tests).</li>
-<li>Reward: the share of synthetic tests passed; no simulation step needed.</li>
+<li>Reward: the fraction of synthetic tests passed; no simulation step is required.</li>
 <li>k = 8 iterations, n = 5 solutions per expansion.</li>
-<li>The best-valued solution is then graded on the real tests (pass@1).</li>
+<li>The highest-valued solution is then graded on the real tests (pass@1).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Programming results (Tables 4 and 5)</h3><span class="slide-no">17/80</span></div><div class="tbl"><table>
 <thead>
 <tr>
-<th>Method (GPT-3.5)</th>
+<th>Approach (GPT-3.5)</th>
 <th>HumanEval pass@1</th>
 <th>MBPP pass@1</th>
 </tr>
@@ -535,16 +535,16 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>With GPT-4 on HumanEval: base 80.1, Reflexion 91.0, LATS 92.7 (state of the art then).</li>
-<li>RAP searches like LATS but has no test feedback: the feedback matters.</li>
+<li>With GPT-4 on HumanEval: base 80.1, Reflexion 91.0, LATS 92.7 (state of the art at the time).</li>
+<li>RAP searches as LATS does but receives no test feedback, which indicates that the feedback matters.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>WebShop (Table 6)</h3><span class="slide-no">18/80</span></div><ul>
-<li>WebShop: a shopping website with 1.18M real products and 12k human instructions. Buy the item that matches.</li>
-<li>50 instructions, n = 5, k = 30. Score = share of wanted features met; SR = success rate (all met).</li>
+<li>WebShop: a shopping website with 1.18M real products and 12k human instructions; the task is to purchase the matching item.</li>
+<li>50 instructions, n = 5, k = 30. Score: fraction of desired attributes satisfied. SR: success rate (all attributes satisfied).</li>
 </ul>
 <div class="tbl"><table>
 <thead>
 <tr>
-<th>Method</th>
+<th>Agent</th>
 <th>Score</th>
 <th>SR</th>
 </tr>
@@ -583,7 +583,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Reflections here were often generic and got the agent stuck.</li>
+<li>Reflections in this environment were often generic and caused the agent to stall.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Game of 24 (Tables 7 and 13)</h3><span class="slide-no">19/80</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -615,9 +615,9 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>n = 5, k = 30, 50 games, max depth 5.</li>
+<li>n = 5, k = 30, 50 games, maximum depth 5.</li>
 <li>Without self-consistency (λ = 1): 0.40. With λ = 0.5: 0.44 (Table 13).</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Ablations: every part matters (Table 8)</h3><span class="slide-no">20/80</span></div><div class="tbl"><table>
+</ul></div><div class="slide"><div class="slide-top"><h3>Ablations: every component contributes (Table 8)</h3><span class="slide-no">20/80</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>HotPotQA variant</th>
@@ -652,8 +652,8 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>The LM score is the most important part of the value.</li>
-<li>Exploration weight w = 0.5 did worse; w = 2.0 did not help but converged faster (Appendix C).</li>
+<li>The LM score is the most important component of the value.</li>
+<li>Exploration weight w = 0.5 performed worse; w = 2.0 did not improve accuracy but converged faster (Appendix C).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Cost (Tables 9 and 10)</h3><span class="slide-no">21/80</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -685,20 +685,20 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Same growth in cost as other tree methods, but fewer nodes and tokens on success.</li>
-<li>With n = 1, LATS costs about as much as ReAct with retries; it scored 0.48 vs 0.42 for ReAct best of 250 (Table 9).</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>LATS limitations</h3><span class="slide-no">22/80</span></div><ul>
-<li>Costs more than ReAct or Reflexion.</li>
-<li>Needs to return to earlier states. A sent email can't be unsent.</li>
-<li>Benchmarks are simpler than real-world settings (Appendix B).</li>
-<li>n (children per step) is the knob between quality and cost.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Our simplified LATS (notebook)</h3><span class="slide-no">23/80</span></div><ul>
-<li>Best-first search: pick the highest-value open node and backtrack; no visit-count bonus.</li>
-<li>Expand: one call returns k = 3 candidate steps; code drops illegal ones.</li>
-<li>Evaluate: one call rates new states 1–10; self-consistency = how many proposals led to the same state.</li>
-<li>Terminal: with two numbers left, code checks the last step.</li>
-<li>Reflection: code writes dead ends into the next prompt (free, unlike asking the LM).</li>
-</ul></div><div class="deck-sec" id="sec-3"><span>Part 3</span>ADaPT: decompose only when needed (Prasad et al. 2024)</div><div class="slide"><div class="slide-top"><h3>The problem ADaPT solves</h3><span class="slide-no">24/80</span></div><div class="tbl"><table>
+<li>Cost grows at the same rate as for other tree methods, but LATS requires fewer nodes and tokens to reach success.</li>
+<li>With n = 1, LATS costs about as much as ReAct with retries, and it scored 0.48 versus 0.42 for ReAct best of 250 (Table 9).</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Limitations of LATS</h3><span class="slide-no">22/80</span></div><ul>
+<li>Higher cost than ReAct or Reflexion.</li>
+<li>Requires a return to earlier states. A sent email cannot be recalled.</li>
+<li>The benchmarks are simpler than real-world settings (Appendix B).</li>
+<li>n (children per step) controls the trade-off between quality and cost.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Simplified LATS in the notebook</h3><span class="slide-no">23/80</span></div><ul>
+<li>Best-first search: selection of the highest-value open node, with backtracking and no visit-count bonus.</li>
+<li>Expansion: one call returns k = 3 candidate steps, and code removes illegal ones.</li>
+<li>Evaluation: one call rates new states 1–10; self-consistency is the number of proposals that led to the same state.</li>
+<li>Terminal check: with two numbers left, code verifies the final step.</li>
+<li>Reflection: code writes dead ends into the next prompt (no model call, unlike LM-written reflections).</li>
+</ul></div><div class="deck-sec" id="sec-3"><span>Part 3</span>ADaPT: decompose only when needed (Prasad et al. 2024)</div><div class="slide"><div class="slide-top"><h3>Problem addressed by ADaPT</h3><span class="slide-no">24/80</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Iterative executor (ReAct)</th>
@@ -707,35 +707,35 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </thead>
 <tbody>
 <tr>
-<td>Picks the next action from the full history</td>
-<td>Writes a plan once, then runs each step</td>
+<td>Selects the next action from the full history</td>
+<td>Writes a plan once, then executes each step</td>
 </tr>
 <tr>
-<td>Long histories confuse it</td>
-<td>One step it can't do → the whole task fails</td>
+<td>Long histories degrade its decisions</td>
+<td>One infeasible step causes the whole task to fail</td>
 </tr>
 <tr>
 <td>No planning</td>
-<td>Plan never adapts</td>
+<td>The plan never adapts</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>ADaPT (As-Needed Decomposition and Planning for complex Tasks): plan only when the executor fails, and only for the part that failed.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>The executor</h3><span class="slide-no">25/80</span></div><ul>
-<li>An LLM that acts step by step in the environment, ReAct style, until done or out of steps.</li>
-<li>It gets examples of "atomic skills" for the environment (e.g. how to heat an object in ALFWorld).</li>
-<li>All baselines use the same executor, so the comparison is fair.</li>
-<li>Self-generated success: the executor ends with "task completed" or "task failed". No gold reward needed.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>The planner</h3><span class="slide-no">26/80</span></div><ul>
-<li>Breaks a failed task into a short plan, typically 3–5 steps.</li>
-<li>Short and abstract on purpose: a 10-step plan made without knowing where the mug is breaks easily.</li>
-<li>Joins steps with logic:<ul>
-<li>AND: do them in order; all must succeed</li>
-<li>OR: try one, then the other if needed ("find a mug on the countertop" OR "find a mug in the cabinet")</li>
+<li>ADaPT (As-Needed Decomposition and Planning for complex Tasks): planning only when the executor fails, and only for the failed part.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Executor</h3><span class="slide-no">25/80</span></div><ul>
+<li>An LLM that acts step by step in the environment, in ReAct style, until the task ends or the step limit is reached.</li>
+<li>It receives examples of "atomic skills" for the environment (e.g., how to heat an object in ALFWorld).</li>
+<li>All baselines use the same executor, which keeps the comparison controlled.</li>
+<li>Self-generated success: the executor ends with "task completed" or "task failed", so no gold reward is required.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Planner</h3><span class="slide-no">26/80</span></div><ul>
+<li>Decomposes a failed task into a short plan, typically 3–5 steps.</li>
+<li>Deliberately short and abstract: a 10-step plan written without knowledge of the mug's location is brittle.</li>
+<li>Composes steps with logical operators:<ul>
+<li>AND: sequential execution; all steps must succeed</li>
+<li>OR: alternatives, the second attempted only if the first fails ("find a mug on the countertop" OR "find a mug in the cabinet")</li>
 </ul>
 </li>
-</ul></div><div class="slide"><div class="slide-top"><h3>The controller: a recursive program</h3><span class="slide-no">27/80</span></div><ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>Controller: a recursive program</h3><span class="slide-no">27/80</span></div><ul>
 <li>ADaPT(task, depth k):<ul>
 <li>
 <ol>
@@ -744,29 +744,29 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </li>
 <li>
 <ol>
-<li>Failure and k &lt; d_max → planner splits the task.</li>
+<li>Failure and k &lt; d_max → the planner decomposes the task.</li>
 </ol>
 </li>
 <li>
 <ol>
-<li>Call ADaPT(step, k + 1) on each step; combine with AND/OR.</li>
+<li>Call ADaPT(step, k + 1) on each step and combine the results with AND/OR.</li>
 </ol>
 </li>
 </ul>
 </li>
 <li>d_max: 3 for ALFWorld and WebShop, 4 for TextCraft.</li>
-<li>d_max = 1 is plain ReAct.</li>
+<li>d_max = 1 reduces to plain ReAct.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Example: &quot;put a clean mug on the desk&quot; (Figure 2)</h3><span class="slide-no">28/80</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Level</th>
-<th>What happens</th>
+<th>Description</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Depth 1</td>
-<td>Executor tries the whole task; fails</td>
+<td>The executor attempts the whole task and fails</td>
 </tr>
 <tr>
 <td>Planner</td>
@@ -774,19 +774,19 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 <tr>
 <td>Depth 2</td>
-<td>Executor runs each step; "clean the mug" succeeds directly</td>
+<td>The executor runs each step; "clean the mug" succeeds directly</td>
 </tr>
 <tr>
 <td>Deeper</td>
-<td>Only a step that fails gets split again</td>
+<td>Only a step that fails is decomposed again</td>
 </tr>
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>Datasets and baselines</h3><span class="slide-no">29/80</span></div><ul>
-<li>ALFWorld: text household game, 6 task types; 134 unseen test games.</li>
+<li>ALFWorld: text-based household environment, 6 task types; 134 unseen test games.</li>
 <li>WebShop: shopping site, 1.18M products; 100 test instructions.</li>
-<li>TextCraft (new): craft Minecraft items from recipes; recipe depth 2–4; 200 test tasks.</li>
+<li>TextCraft (new): crafting Minecraft items from recipes; recipe depth 2–4; 200 test tasks.</li>
 <li>Baselines: ReAct, Plan-and-Execute, Try Again (retry d_max times, keep the best), Reflexion.</li>
-<li>Model: GPT-3.5 for planner and executor; similar LLM-call budgets for all.</li>
+<li>Model: GPT-3.5 for planner and executor, with comparable LLM-call budgets for all methods.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>ALFWorld results (Table 1)</h3><span class="slide-no">30/80</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -854,11 +854,11 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Pick2 (two pick tasks in a row): baselines under 12%, ADaPT over 4× higher.</li>
+<li>Pick2 (two consecutive pick tasks): baselines below 12%, ADaPT more than 4× higher.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>WebShop and TextCraft (Table 2)</h3><span class="slide-no">31/80</span></div><div class="tbl"><table>
 <thead>
 <tr>
-<th>Method</th>
+<th>Approach</th>
 <th>WebShop</th>
 <th>TextCraft</th>
 </tr>
@@ -897,13 +897,13 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Reflexion and LATS WebShop numbers are as reported by the LATS paper.</li>
-<li>Abstract: up to 28.3%, 27% and 33% (absolute points) above baselines on ALFWorld, WebShop, TextCraft.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Deeper splitting helps (Figure 4, dev sets)</h3><span class="slide-no">32/80</span></div><ul>
-<li>Success rises with d_max on all three datasets.</li>
-<li>Biggest jump: d_max 1 → 2 (adding the planner at all).</li>
-<li>2 → 3 still helps: some sub-tasks are still too hard and need another split.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Fits the executor&#x27;s skill (Figure 5, Table 3)</h3><span class="slide-no">33/80</span></div><ul>
+<li>Reflexion and LATS WebShop numbers are taken from the LATS paper.</li>
+<li>Abstract: up to 28.3%, 27% and 33% (absolute points) above baselines on ALFWorld, WebShop and TextCraft.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Effect of decomposition depth (Figure 4, dev sets)</h3><span class="slide-no">32/80</span></div><ul>
+<li>Success increases with d_max on all three datasets.</li>
+<li>Largest gain: d_max 1 → 2 (the introduction of the planner).</li>
+<li>2 → 3 still improves success, because some sub-tasks remain too hard and require a further decomposition.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Adaptation to executor capability (Figure 5, Table 3)</h3><span class="slide-no">33/80</span></div><ul>
 <li>Weak executor (atomic skills only) on ALFWorld: 3.3% → 41.7% with ADaPT.</li>
 <li>TextCraft by recipe depth (Table 3):</li>
 </ul>
@@ -932,9 +932,9 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Harder recipes → ADaPT splits deeper on its own.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Other LLMs and mixed teams (Figure 6, Table 4)</h3><span class="slide-no">34/80</span></div><ul>
-<li>Helps GPT-3.5, GPT-4, LLaMA-2 70B and Lemur 70B on all datasets.<ul>
+<li>Harder recipes → ADaPT decomposes more deeply without explicit instruction.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Other LLMs and mixed planner and executor models (Figure 6, Table 4)</h3><span class="slide-no">34/80</span></div><ul>
+<li>Improves GPT-3.5, GPT-4, LLaMA-2 70B and Lemur 70B on all datasets.<ul>
 <li>TextCraft: GPT-4 up to 37% better, LLaMA up to 15%</li>
 </ul>
 </li>
@@ -972,19 +972,19 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>The planner is called rarely, so a cheap open executor saves money.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Not just more calls (Figure 7)</h3><span class="slide-no">35/80</span></div><ul>
-<li>ADaPT uses about as many LLM calls as Try Again and Reflexion.</li>
-<li>ReAct and Plan-and-Execute often use fewer: they stop at the first failure.</li>
-<li>So the gains don't come from simply calling the LLM more.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>ADaPT limitations (Limitations, Appendix F)</h3><span class="slide-no">36/80</span></div><ul>
-<li>Depends on the executor judging its own success.</li>
-<li>ALFWorld and TextCraft: self-judged success slightly too high.</li>
-<li>WebShop: self-judged success more than 30 points above the real reward.<ul>
-<li>Then ADaPT stops when it should split further</li>
+<li>The planner is called rarely, so a low-cost open executor reduces total cost.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Gains are not explained by call count (Figure 7)</h3><span class="slide-no">35/80</span></div><ul>
+<li>ADaPT uses approximately as many LLM calls as Try Again and Reflexion.</li>
+<li>ReAct and Plan-and-Execute often use fewer, because they stop at the first failure.</li>
+<li>The gains therefore do not result from additional LLM calls alone.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Limitations of ADaPT (Limitations, Appendix F)</h3><span class="slide-no">36/80</span></div><ul>
+<li>Depends on the executor's judgment of its own success.</li>
+<li>ALFWorld and TextCraft: self-judged success slightly overestimates true success.</li>
+<li>WebShop: self-judged success exceeds the true reward by more than 30 points.<ul>
+<li>ADaPT then stops where further decomposition is needed</li>
 </ul>
 </li>
-<li>Fix suggested by the authors: outside verifiers.</li>
+<li>Remedy proposed by the authors: external verifiers.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>ADaPT in the notebook</h3><span class="slide-no">37/80</span></div><pre><code class="language-python">expr = direct(state, p[&quot;target&quot;])                                # 1. try directly
 full = substitute(expr, state) if expr else None
 ok = bool(full) and check_expr(full, p[&quot;numbers&quot;], p[&quot;target&quot;])[0]
@@ -994,15 +994,15 @@ steps = [s for s in propose(state, p[&quot;target&quot;], k=1) if apply(state, s
 return adapt(apply(state, steps[0]), p, depth + 1, d_max, log)              # 3. recurse on the smaller task
 </code></pre>
 <ul>
-<li>Line 1: the executor writes a whole answer in one go.</li>
-<li>Lines 2–3: rewrite it over the original numbers; a checker grades it, not the model.</li>
-<li>Lines 4–5: success → stop after one call.</li>
-<li>Line 6: only on failure, plan one step.</li>
-<li>Line 7: recurse on the smaller puzzle (up to <code>d_max = 2</code>).</li>
-</ul></div><div class="deck-sec" id="sec-4"><span>Part 4</span>AB-MCTS: wider or deeper? (Inoue et al. 2025)</div><div class="slide"><div class="slide-top"><h3>Three ways to spend a budget (Figure 1)</h3><span class="slide-no">38/80</span></div><div class="tbl"><table>
+<li>Line 1: the executor writes a complete answer in a single call.</li>
+<li>Lines 2–3: the answer is rewritten over the original numbers and graded by a checker rather than by the model.</li>
+<li>Lines 4–5: on success, the procedure stops after one call.</li>
+<li>Line 6: only on failure is one step planned.</li>
+<li>Line 7: recursion on the smaller puzzle (up to <code>d_max = 2</code>).</li>
+</ul></div><div class="deck-sec" id="sec-4"><span>Part 4</span>AB-MCTS: wider or deeper? (Inoue et al. 2025)</div><div class="slide"><div class="slide-top"><h3>Three budget allocation strategies (Figure 1)</h3><span class="slide-no">38/80</span></div><div class="tbl"><table>
 <thead>
 <tr>
-<th>Method</th>
+<th>Strategy</th>
 <th>Shape</th>
 <th>Weakness</th>
 </tr>
@@ -1010,29 +1010,29 @@ return adapt(apply(state, steps[0]), p, depth + 1, d_max, log)              # 3.
 <tbody>
 <tr>
 <td>Repeated sampling</td>
-<td>Only wide: n fresh answers</td>
-<td>Never uses feedback to fix an answer</td>
+<td>Width only: n fresh answers</td>
+<td>Never uses feedback to refine an answer</td>
 </tr>
 <tr>
 <td>Sequential refinement</td>
-<td>Only deep: fix one answer n − 1 times</td>
-<td>Stuck if the first idea is wrong</td>
+<td>Depth only: one answer refined n − 1 times</td>
+<td>Cannot recover if the initial idea is wrong</td>
 </tr>
 <tr>
 <td>Standard MCTS</td>
 <td>Fixed width (e.g. 5 children per node)</td>
-<td>Width is a guess set by hand</td>
+<td>The width is a manually set hyperparameter</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>AB-MCTS (Adaptive Branching MCTS) decides at every node: go wider or go deeper.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Setup</h3><span class="slide-no">39/80</span></div><ul>
-<li>The LLM gets a prompt (the task, or an old answer plus feedback) and returns an answer.</li>
-<li>Score r = R(answer), usually from 0 to 1. Example: share of test cases passed.</li>
-<li>The true grader may be hidden, so search uses a partial one (like public tests).</li>
-<li>Goal: find a high-scoring answer within a fixed number of LLM calls.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>The algorithm (Algorithm 1)</h3><span class="slide-no">40/80</span></div><ul>
+<li>AB-MCTS (Adaptive Branching MCTS) decides at every node whether to expand in width or in depth.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Problem setting</h3><span class="slide-no">39/80</span></div><ul>
+<li>The LLM receives a prompt (the task, or a previous answer with feedback) and returns an answer.</li>
+<li>Score r = R(answer), usually from 0 to 1, e.g., the fraction of test cases passed.</li>
+<li>The true grader may be hidden, so search uses a partial one (e.g., public tests).</li>
+<li>Objective: find a high-scoring answer within a fixed number of LLM calls.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Algorithm (Algorithm 1)</h3><span class="slide-no">40/80</span></div><ul>
 <li>Each round adds one node:<ul>
 <li>
 <ol>
@@ -1041,7 +1041,7 @@ return adapt(apply(state, steps[0]), p, depth + 1, d_max, log)              # 3.
 </li>
 <li>
 <ol>
-<li>Expand: at the root, write a new answer; elsewhere, refine that node's answer with feedback</li>
+<li>Expand: at the root, generate a new answer; elsewhere, refine that node's answer with feedback</li>
 </ol>
 </li>
 <li>
@@ -1051,12 +1051,12 @@ return adapt(apply(state, steps[0]), p, depth + 1, d_max, log)              # 3.
 </li>
 </ul>
 </li>
-<li>No rollouts: each answer is scored as soon as it exists.</li>
-<li>GEN node: every node has a special child meaning "make a new child here". Picking it = go wider at that node.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Why Thompson sampling, not UCT</h3><span class="slide-no">41/80</span></div><ul>
-<li>UCT assumes a fixed set of arms. GEN creates new arms on the fly.</li>
-<li>GEN has no children, so it has no UCT score.</li>
-<li>Thompson sampling: for each option, draw a random score from its belief; pick the highest draw.<ul>
+<li>No rollouts: each answer is scored as soon as it is generated.</li>
+<li>GEN node: a special child of every node that represents "make a new child here". Selecting it widens the tree at that node.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Thompson sampling instead of UCT</h3><span class="slide-no">41/80</span></div><ul>
+<li>UCT assumes a fixed set of arms, whereas GEN creates new arms during search.</li>
+<li>GEN has no children and hence no UCT score.</li>
+<li>Thompson sampling: for each option, a score is drawn from its posterior, and the option with the highest draw is selected.<ul>
 <li>
 <ol>
 <li>Compute the score distribution for each action (GEN or each existing child)</li>
@@ -1069,33 +1069,33 @@ return adapt(apply(state, steps[0]), p, depth + 1, d_max, log)              # 3.
 </li>
 <li>
 <ol>
-<li>Pick the action with the highest draw</li>
+<li>Select the action with the highest draw</li>
 </ol>
 </li>
 </ul>
 </li>
-<li>Bonus: Thompson sampling lets you expand several nodes in parallel.</li>
+<li>Additional benefit: Thompson sampling permits parallel expansion of several nodes.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>AB-MCTS-M: mixed model</h3><span class="slide-no">42/80</span></div><ul>
 <li>r = αj + σy · ε, with αj = µα + σα · ε'<ul>
 <li>αj: quality of the answers under child j (one "group" per subtree)</li>
-<li>µα, σα: average and spread of quality across groups</li>
+<li>µα, σα: mean and spread of quality across groups</li>
 <li>σy · ε: noise for each new answer</li>
 </ul>
 </li>
-<li>Fit with MCMC (random sampling to estimate the unknowns) at each selection.</li>
-<li>GEN is a new group with no data; its quality is guessed from what the other groups show.</li>
-<li>Figure 2: a child with high-scoring children gets a peak at high r; more data → narrower curve.</li>
+<li>Fit with MCMC (Markov chain Monte Carlo, sampling to estimate the unknowns) at each selection.</li>
+<li>GEN is a new group without data; its quality is inferred from the other groups.</li>
+<li>Figure 2: a child with high-scoring descendants has a posterior peak at high r, and more data yields a narrower posterior.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>AB-MCTS-A: node aggregation</h3><span class="slide-no">43/80</span></div><ul>
 <li>Simpler and lighter: no shared parameters.</li>
 <li>CONT node: "keep refining the existing children". GEN: "make a new one".</li>
-<li>Scores back up to the GEN or CONT node that led there.</li>
-<li>Two belief types with closed-form updates:<ul>
+<li>Scores are backed up to the GEN or CONT node from which they originate.</li>
+<li>Two posterior families with closed-form updates:<ul>
 <li>Gaussian (normal-inverse-χ² prior) for any score range</li>
 <li>Beta prior for scores in [0, 1]</li>
 </ul>
 </li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Experiment setup</h3><span class="slide-no">44/80</span></div><ul>
-<li>Benchmarks: LiveCodeBench and CodeContests (contest coding), ARC-AGI (find a visual rule, write it as code), MLE-Bench (Kaggle tasks).</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Experimental setup</h3><span class="slide-no">44/80</span></div><ul>
+<li>Benchmarks: LiveCodeBench and CodeContests (competitive programming), ARC-AGI (inferring a visual rule and implementing it as code), MLE-Bench (Kaggle tasks).</li>
 <li>Models: GPT-4o (temperature 0.6), DeepSeek-V3 (temperature 1.0).</li>
 <li>Budget: 2^7 = 128 LLM calls per task.</li>
 <li>Standard MCTS follows LATS: 5 children per expansion.</li>
@@ -1148,11 +1148,11 @@ return adapt(apply(state, steps[0]), p, depth + 1, d_max, log)              # 3.
 </tbody>
 </table></div>
 <ul>
-<li>Pure "deeper" is worst on CodeContests and ARC-AGI.</li>
+<li>Pure "deeper" search performs worst on CodeContests and ARC-AGI.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Main results, DeepSeek-V3 and average rank (Table 1)</h3><span class="slide-no">46/80</span></div><div class="tbl"><table>
 <thead>
 <tr>
-<th>Method</th>
+<th>Strategy</th>
 <th>LiveCodeBench</th>
 <th>CodeContests</th>
 <th>ARC-AGI</th>
@@ -1205,7 +1205,7 @@ return adapt(apply(state, steps[0]), p, depth + 1, d_max, log)              # 3.
 </tbody>
 </table></div>
 <ul>
-<li>Many LiveCodeBench gaps sit inside the ± ranges (our reading).</li>
+<li>Many LiveCodeBench differences lie within the ± ranges (our reading).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>MLE-Bench (Table 2)</h3><span class="slide-no">47/80</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -1248,95 +1248,95 @@ return adapt(apply(state, steps[0]), p, depth + 1, d_max, log)              # 3.
 </tbody>
 </table></div>
 <ul>
-<li>The best baseline changes from task to task. AB-MCTS-M is strong on all three.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>What the curves show (Figures 4–6)</h3><span class="slide-no">48/80</span></div><ul>
-<li>Figure 4: all methods improve with more calls. AB-MCTS pulls ahead on LiveCodeBench from 2^3 calls, on CodeContests from 2^5.</li>
-<li>ARC-AGI: repeated sampling is strong; wide exploration matters there.</li>
+<li>The strongest baseline varies across tasks. AB-MCTS-M is strong on all three.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Scaling curves (Figures 4–6)</h3><span class="slide-no">48/80</span></div><ul>
+<li>Figure 4: all methods improve with more calls. AB-MCTS leads on LiveCodeBench from 2^3 calls and on CodeContests from 2^5.</li>
+<li>ARC-AGI: repeated sampling is strong, which indicates that wide exploration matters on this benchmark.</li>
 <li>Figure 5: AB-MCTS builds wider trees than standard MCTS.</li>
-<li>Figure 6 (DeepSeek-V3, up to 512 calls on ARC-AGI): AB-MCTS keeps improving from 200 to 500 calls while repeated sampling levels off.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Extra checks (Appendix)</h3><span class="slide-no">49/80</span></div><ul>
-<li>Progressive widening (classic MCTS trick, add children slowly) on LiveCodeBench, Table 4: 48.7 to 50.7 depending on settings, vs 48.9–51.8 for AB-MCTS. Good only with well-tuned settings.</li>
+<li>Figure 6 (DeepSeek-V3, up to 512 calls on ARC-AGI): AB-MCTS continues to improve from 200 to 500 calls, while repeated sampling plateaus.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Additional analyses (Appendix)</h3><span class="slide-no">49/80</span></div><ul>
+<li>Progressive widening (a classic MCTS technique that adds children gradually) on LiveCodeBench, Table 4: 48.7 to 50.7 depending on settings, versus 48.9–51.8 for AB-MCTS. It is competitive only with well-tuned settings.</li>
 <li>Multi-LLM AB-MCTS on ARC-AGI-2 (120 problems, 250 calls, pass@k):<ul>
 <li>o4-mini repeated sampling 23%; AB-MCTS with o4-mini 27.5%</li>
 <li>o4-mini + Gemini-2.5-Pro + DeepSeek-R1-0528: over 30%</li>
 </ul>
 </li>
-</ul></div><div class="slide"><div class="slide-top"><h3>AB-MCTS limitations</h3><span class="slide-no">50/80</span></div><ul>
-<li>Needs a reliable scorer. Building one can be hard.</li>
-<li>Counts only API calls, not real cost (time, GPU, tokens).</li>
-<li>Repeated sampling is easier to run in parallel and needs no feedback step.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Wider vs deeper in the notebook</h3><span class="slide-no">51/80</span></div><ul>
-<li>Same budget of 3 calls per puzzle for each strategy.</li>
-<li>Wider: 3 fresh answers at temperature 0.9; keep the best score.</li>
-<li>Deeper: 1 answer, then 2 fixes with the checker's message ("it equals 30, not 24").</li>
-<li>Score: 1.0 if correct; partial credit if it uses the right numbers and lands close.</li>
-<li>3 puzzles × 3 calls is far too small to pick a winner. The paper used up to 128.</li>
-</ul></div><div class="deck-sec" id="sec-5"><span>Part 5</span>SPRINT: run independent steps at once (Biju et al. 2025)</div><div class="slide"><div class="slide-top"><h3>The problem SPRINT solves</h3><span class="slide-no">52/80</span></div><ul>
-<li>Reasoning models (like DeepSeek-R1) think in one long sequence. Long = slow.</li>
-<li>Repeated sampling runs in parallel but the paths don't share work.</li>
-<li>Tree-of-Thoughts and Graph-of-Thoughts need a hand-made search shape.</li>
-<li>SPRINT trains the model itself to spot steps that don't depend on each other and run them at the same time.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Inference: plan, run, sync (Figure 1)</h3><span class="slide-no">53/80</span></div><ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>Limitations of AB-MCTS</h3><span class="slide-no">50/80</span></div><ul>
+<li>Requires a reliable scorer, which can be difficult to build.</li>
+<li>Counts only API calls, not actual cost (time, GPU, tokens).</li>
+<li>Repeated sampling is easier to parallelize and requires no feedback step.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Wider versus deeper in the notebook</h3><span class="slide-no">51/80</span></div><ul>
+<li>Each strategy receives the same budget of 3 calls per puzzle.</li>
+<li>Wider: 3 fresh answers at temperature 0.9, of which the best score is kept.</li>
+<li>Deeper: 1 answer, then 2 refinements using the checker's message ("it equals 30, not 24").</li>
+<li>Score: 1.0 if correct; partial credit for an answer that uses the correct numbers and lands close to the target.</li>
+<li>3 puzzles × 3 calls is far too small a sample to determine a winner. The paper used up to 128.</li>
+</ul></div><div class="deck-sec" id="sec-5"><span>Part 5</span>SPRINT: parallel execution of independent steps (Biju et al. 2025)</div><div class="slide"><div class="slide-top"><h3>Problem addressed by SPRINT</h3><span class="slide-no">52/80</span></div><ul>
+<li>Reasoning models (e.g., DeepSeek-R1) reason in one long sequence, and long sequences are slow.</li>
+<li>Repeated sampling runs in parallel, but the paths share no work.</li>
+<li>Tree-of-Thoughts and Graph-of-Thoughts require a hand-designed search structure.</li>
+<li>SPRINT trains the model itself to identify mutually independent steps and execute them concurrently.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Inference: plan, execute, synchronize (Figure 1)</h3><span class="slide-no">53/80</span></div><ul>
 <li>
 <ol>
-<li>Planning: the planner reads everything so far and writes a plan, with each subtask inside <code>&lt;prompt_i.j&gt;</code> tags.</li>
+<li>Planning: the planner reads the full context and writes a plan, with each subtask inside <code>&lt;prompt_i.j&gt;</code> tags.</li>
 </ol>
 </li>
 <li>
 <ol>
-<li>Parallel execution: one executor per prompt, all running at once, each writing its own reasoning.</li>
+<li>Parallel execution: one executor per prompt, all running concurrently, each producing its own reasoning.</li>
 </ol>
 </li>
 <li>
 <ol>
-<li>Syncing: results go back into the context as <code>&lt;execution_i.j&gt;</code>, in prompt order.</li>
+<li>Synchronization: results return to the context as <code>&lt;execution_i.j&gt;</code>, in prompt order.</li>
 </ol>
 </li>
-<li>Repeat until the planner writes the final answer.</li>
+<li>The cycle repeats until the planner writes the final answer.</li>
 <li>Planner and executors are the same fine-tuned model.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Training data: four steps (Figure 2)</h3><span class="slide-no">54/80</span></div><ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>Training data construction in four steps (Figure 2)</h3><span class="slide-no">54/80</span></div><ul>
 <li>
 <ol>
-<li>Step extraction: GPT-4o cuts an R1 reasoning trace into steps, each with a plan part and an execution part.</li>
+<li>Step extraction: GPT-4o segments an R1 reasoning trace into steps, each with a plan part and an execution part.</li>
 <li>Very short executions are merged into the plan ("plan-only" steps)</li>
 </ol>
 </li>
 <li>
 <ol>
-<li>DAG creation: GPT-4o-mini marks which steps depend on which. DAG: a graph of steps with arrows, no loops.</li>
+<li>DAG creation: GPT-4o-mini annotates the dependencies between steps. DAG (directed acyclic graph): a graph of steps with directed edges and no cycles.</li>
 </ol>
 </li>
 <li>
 <ol>
-<li>Packing: group steps into stages that can run together.</li>
+<li>Packing: steps are grouped into stages that can run concurrently.</li>
 </ol>
 </li>
 <li>
 <ol>
-<li>Filter and fine-tune: keep traces with steps/stages ≥ 1.5; SFT the model on the tagged format.</li>
+<li>Filtering and fine-tuning: traces with steps/stages ≥ 1.5 are kept, and the model is trained by supervised fine-tuning (SFT) on the tagged format.</li>
 </ol>
 </li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Packing formula</h3><span class="slide-no">55/80</span></div><ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>Packing rule</h3><span class="slide-no">55/80</span></div><ul>
 <li>stage(S) = 1 if S has no parents</li>
 <li>otherwise stage(S) = max over parents P of ( stage(P) + 1 if P has an execution, else + 0 )<ul>
-<li>A step can share a stage with a plan-only parent: no result to wait for</li>
+<li>A step can share a stage with a plan-only parent, since there is no result to wait for</li>
 </ul>
 </li>
-<li>Stage k plan = all plans in stage k joined in order.</li>
+<li>Stage k plan = all plans in stage k, concatenated in order.</li>
 <li>Stage k executions = all non-empty executions in stage k, run in parallel.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Measuring speed: sequential tokens</h3><span class="slide-no">56/80</span></div><ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>Latency metric: sequential tokens</h3><span class="slide-no">56/80</span></div><ul>
 <li>Sequential tokens = sum over stages of the max over prompts in that stage of (planner tokens up to that prompt + executor tokens)<ul>
 <li>Only the longest branch in each stage counts</li>
 </ul>
 </li>
-<li>For normal models: just the number of output tokens.</li>
-<li>Stand-in for wall-clock time, which the authors could not measure fully.</li>
+<li>For standard models: the number of output tokens.</li>
+<li>A proxy for wall-clock time, which the authors could not measure fully.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Data and baselines</h3><span class="slide-no">57/80</span></div><ul>
-<li>Start: 6,000 DeepSeek-R1 traces on MATH training problems; keep correct ones; pipeline leaves about 1,700.</li>
+<li>Source: 6,000 DeepSeek-R1 traces on MATH training problems; correct traces are kept, and about 1,700 remain after the pipeline.</li>
 <li>Base model: DeepSeek-R1-Distill-Qwen-7B.</li>
-<li>RFT: the same base fine-tuned on the same 1,700 traces, unchanged. The fair control.</li>
-<li>SoT (Skeleton-of-Thought): plan once, run all parts in parallel, no fine-tuning.</li>
-<li>Self-consistency: many samples, majority vote (Qwen2.5-7B-Instruct).</li>
+<li>RFT: the same base model fine-tuned on the same 1,700 traces, unmodified. This is the controlled baseline.</li>
+<li>SoT (Skeleton-of-Thought): a single plan, all parts executed in parallel, no fine-tuning.</li>
+<li>Self-consistency: many samples with majority vote (Qwen2.5-7B-Instruct).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>MATH-500 results (Table 2, Figure 4)</h3><span class="slide-no">58/80</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -1382,11 +1382,11 @@ return adapt(apply(state, steps[0]), p, depth + 1, d_max, log)              # 3.
 <ul>
 <li>Base model before fine-tuning: 89.1%.</li>
 <li>SPRINT: 440 (about 15%) fewer sequential tokens than RFT.</li>
-<li>SoT's single plan makes subtasks that depend on each other, wasting work.</li>
+<li>The single plan of SoT produces mutually dependent subtasks, which wastes computation.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Out-of-domain results (Table 2)</h3><span class="slide-no">59/80</span></div><div class="tbl"><table>
 <thead>
 <tr>
-<th>Method</th>
+<th>System</th>
 <th>Countdown acc</th>
 <th>Countdown seq. tokens</th>
 <th>GPQA acc</th>
@@ -1433,87 +1433,87 @@ return adapt(apply(state, steps[0]), p, depth + 1, d_max, log)              # 3.
 </table></div>
 <ul>
 <li>Trained only on math. Countdown: 53.5% fewer sequential tokens than RFT; GPQA: 10.8% fewer.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Longer problems, bigger savings (Figure 6)</h3><span class="slide-no">60/80</span></div><ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>Savings increase with problem length (Figure 6)</h3><span class="slide-no">60/80</span></div><ul>
 <li>Short problems: tags and prompts add overhead, about 5% more sequential tokens.</li>
-<li>MATH-500 problems where RFT needs over 8,000 tokens: 39% fewer.</li>
+<li>MATH-500 problems for which RFT requires over 8,000 tokens: 39% fewer.</li>
 <li>Longer traces on GPQA and Countdown: up to 45% and 65% fewer (abstract).</li>
-<li>Estimated runtime: 36.92s vs 40.57s per problem (9% faster); 74.47s vs 120.54s on long ones (38%).</li>
-<li>Figure 5: harder problems need more stages; early stages have more parallel plans.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>SPRINT limitations</h3><span class="slide-no">61/80</span></div><ul>
-<li>Real wall-clock gains need good KV caching and fast links between GPUs.</li>
-<li>Many parallel tasks need many GPUs.</li>
-<li>Parallelism is capped by the quality of the training data (SFT only). Future: RL that rewards low latency.</li>
+<li>Estimated runtime: 36.92s versus 40.57s per problem (9% faster); 74.47s versus 120.54s on long problems (38%).</li>
+<li>Figure 5: harder problems require more stages, and early stages contain more parallel plans.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Limitations of SPRINT</h3><span class="slide-no">61/80</span></div><ul>
+<li>Real wall-clock gains require efficient key–value (KV) caching and fast interconnects between GPUs.</li>
+<li>Many parallel tasks require many GPUs.</li>
+<li>Parallelism is limited by the quality of the training data (SFT only). Future work: RL that rewards low latency.</li>
 <li>Not yet applied to tool calls, where parallel calls could help most.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>A parallel contract review plan</h3><span class="slide-no">62/80</span></div><pre><code class="language-python">PLAN = {&quot;liability_cap&quot;: [], &quot;governing_law&quot;: [], &quot;auto_renewal&quot;: [], &quot;termination_notice&quot;: [],
+</ul></div><div class="slide"><div class="slide-top"><h3>Parallel contract review plan</h3><span class="slide-no">62/80</span></div><pre><code class="language-python">PLAN = {&quot;liability_cap&quot;: [], &quot;governing_law&quot;: [], &quot;auto_renewal&quot;: [], &quot;termination_notice&quot;: [],
         &quot;summary&quot;: [&quot;liability_cap&quot;, &quot;governing_law&quot;, &quot;auto_renewal&quot;, &quot;termination_notice&quot;]}
 print(&quot;plan rounds:&quot;, stages(PLAN))
 </code></pre>
 <ul>
-<li>Each step lists what it depends on.</li>
-<li>The four rule checks depend on nothing; the summary needs all four.</li>
-<li><code>stages</code> groups steps into rounds: round 1 = four checks, round 2 = summary.</li>
+<li>Each step lists its dependencies.</li>
+<li>The four rule checks have no dependencies; the summary requires all four.</li>
+<li><code>stages</code> groups steps into rounds: round 1 contains the four checks, round 2 the summary.</li>
 <li>With 2 parallel slots, 4 checks take about 2 rounds instead of 4.</li>
-</ul></div><div class="deck-sec" id="sec-6"><span>Part 6</span>SWiRL: train on steps, not runs (Goldie et al. 2025)</div><div class="slide"><div class="slide-top"><h3>The problem SWiRL solves</h3><span class="slide-no">63/80</span></div><ul>
-<li>RLHF, RLAIF and RLEF treat a task as one step: one answer, one reward at the end.</li>
-<li>Agent tasks take many steps: what to search, when to stop, how to combine.</li>
-<li>One wrong middle step often ruins the final answer.</li>
-<li>SWiRL (Step-Wise Reinforcement Learning): make multi-step data, then give a reward to every step.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Stage 1: make synthetic runs (Figure 1)</h3><span class="slide-no">64/80</span></div><ul>
-<li>Gemma 2 gets a tool: a search engine (for QA) or a calculator (for math).</li>
-<li>Each turn: think, then call the tool or give a final answer.</li>
-<li>Run: τ = (s1, a1, …, sK, aK)<ul>
-<li>s1: the question; each later state = everything so far plus the tool's reply</li>
+</ul></div><div class="deck-sec" id="sec-6"><span>Part 6</span>SWiRL: training on steps rather than trajectories (Goldie et al. 2025)</div><div class="slide"><div class="slide-top"><h3>Problem addressed by SWiRL</h3><span class="slide-no">63/80</span></div><ul>
+<li>RLHF, RLAIF and RLEF (reinforcement learning from human, AI and execution feedback) treat a task as a single step: one answer, one reward at the end.</li>
+<li>Agent tasks require many steps: what to search, when to stop, how to combine results.</li>
+<li>A single incorrect intermediate step often invalidates the final answer.</li>
+<li>SWiRL (Step-Wise Reinforcement Learning): generation of multi-step data, followed by a reward for every step.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Stage 1: synthetic trajectory generation (Figure 1)</h3><span class="slide-no">64/80</span></div><ul>
+<li>Gemma 2 receives a tool: a search engine (for QA) or a calculator (for math).</li>
+<li>Each turn: reasoning, followed by a tool call or a final answer.</li>
+<li>Trajectory: τ = (s1, a1, …, sK, aK)<ul>
+<li>s1: the question; each subsequent state = the full history plus the tool's reply</li>
 <li>ai: the model's response; aK is the final answer</li>
 </ul>
 </li>
-<li>50,000 runs from 10,000 HotPotQA questions (5 each; "Easy" ones dropped); 37,500 runs from 7,500 GSM8K questions.</li>
-<li>Max 5 steps for HotPotQA, 10 for GSM8K.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Four filters</h3><span class="slide-no">65/80</span></div><div class="tbl"><table>
+<li>50,000 trajectories from 10,000 HotPotQA questions (5 each; "Easy" ones dropped); 37,500 trajectories from 7,500 GSM8K questions.</li>
+<li>At most 5 steps for HotPotQA, 10 for GSM8K.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Four data filters</h3><span class="slide-no">65/80</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Filter</th>
-<th>Keeps</th>
-<th>Needs gold answers?</th>
+<th>Retains</th>
+<th>Requires gold answers</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>None</td>
-<td>Everything</td>
+<td>All trajectories</td>
 <td>No</td>
 </tr>
 <tr>
 <td>Process</td>
-<td>Runs where a judge (Gemini 1.5 Pro Thinking) calls every step reasonable</td>
+<td>Trajectories in which a judge (Gemini 1.5 Pro Thinking) rates every step reasonable</td>
 <td>No</td>
 </tr>
 <tr>
 <td>Outcome</td>
-<td>Runs whose final answer matches the gold answer</td>
+<td>Trajectories whose final answer matches the gold answer</td>
 <td>Yes</td>
 </tr>
 <tr>
 <td>Process + outcome</td>
-<td>Both</td>
+<td>Both conditions</td>
 <td>Yes</td>
 </tr>
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>Stage 2: step-wise RL (Figure 2)</h3><span class="slide-no">66/80</span></div><ul>
-<li>Sub-trajectory: cut a run with k actions into k examples (context so far → next action).</li>
-<li>Goal: J(θ) = average over states s of R(a | s), with a from the model<ul>
-<li>s: a state from the synthetic runs</li>
+<li>Sub-trajectory: a trajectory with k actions is split into k examples (context so far → next action).</li>
+<li>Objective: J(θ) = average over states s of R(a | s), with a sampled from the model<ul>
+<li>s: a state from the synthetic trajectories</li>
 <li>a: the model's next action</li>
-<li>R: a reward model (Gemini 1.5 Pro) scoring the action given the context; no gold labels</li>
+<li>R: a reward model (Gemini 1.5 Pro) that scores the action given the context, without gold labels</li>
 </ul>
 </li>
-<li>Trained with the same policy-gradient method Gemma 2 uses for human-feedback RL.</li>
-<li>Offline: tool replies were saved in Stage 1, so training never waits on a tool.</li>
+<li>Trained with the same policy-gradient method that Gemma 2 uses for RL from human feedback.</li>
+<li>Offline: tool replies were saved in Stage 1, so training never waits for a tool.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Inference (Figure 3)</h3><span class="slide-no">67/80</span></div><ul>
 <li>The model calls tools as often as needed, up to a limit (5 for QA, 10 for math).</li>
-<li>Search: <code>&lt;search_query&gt;</code> → embed with Gecko → nearest article from a vector database.</li>
-<li>Math: <code>&lt;math_exp&gt;</code> → run in SymPy.</li>
-<li>Stop at <code>&lt;answer&gt;</code>.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Results vs other models (Table 1)</h3><span class="slide-no">68/80</span></div><div class="tbl"><table>
+<li>Search: <code>&lt;search_query&gt;</code> → Gecko embedding → nearest article in a vector database.</li>
+<li>Math: <code>&lt;math_exp&gt;</code> → executed in SymPy.</li>
+<li>Generation stops at <code>&lt;answer&gt;</code>.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Comparison with other models (Table 1)</h3><span class="slide-no">68/80</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Model</th>
@@ -1563,7 +1563,7 @@ print(&quot;plan rounds:&quot;, stages(PLAN))
 </table></div>
 <ul>
 <li>Partial match, 300 questions, GPT-4o as judge. Baselines from Wu et al. (2024).</li>
-<li>Gemma models had no context documents; they searched for them.</li>
+<li>The Gemma models received no context documents and retrieved them by search.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Generalization (Table 2)</h3><span class="slide-no">69/80</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -1604,43 +1604,43 @@ print(&quot;plan rounds:&quot;, stages(PLAN))
 </table></div>
 <ul>
 <li>Relative gains (abstract): 21.5% GSM8K, 12.3% HotPotQA, 14.8% CofCA, 11.1% MuSiQue, 15.3% BeerQA.</li>
-<li>Train on HotPotQA only → GSM8K +16.9%. Train on GSM8K only → HotPotQA +9.2%.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Which filter wins? (Figure 4)</h3><span class="slide-no">70/80</span></div><ul>
-<li>Process-only filtering gave the best accuracy every time.</li>
-<li>Even unfiltered data beat the base model.</li>
-<li>Outcome filtering usually hurt: except on MuSiQue, it did worse than no filter.</li>
-<li>The authors' guess: SWiRL learns from both good and bad examples.</li>
-<li>So you don't need gold labels.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>SFT vs SWiRL (Figure 5, Appendix B)</h3><span class="slide-no">71/80</span></div><div class="tbl"><table>
+<li>Training on HotPotQA only → GSM8K +16.9%. Training on GSM8K only → HotPotQA +9.2%.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Comparison of filters (Figure 4)</h3><span class="slide-no">70/80</span></div><ul>
+<li>Process-only filtering yielded the highest accuracy in every setting.</li>
+<li>Even unfiltered data outperformed the base model.</li>
+<li>Outcome filtering usually reduced accuracy: except on MuSiQue, it performed worse than no filter.</li>
+<li>The authors' hypothesis: SWiRL learns from both good and bad examples.</li>
+<li>Consequently, gold labels are not required.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>SFT versus SWiRL (Figure 5, Appendix B)</h3><span class="slide-no">71/80</span></div><div class="tbl"><table>
 <thead>
 <tr>
-<th>SFT (copy the runs)</th>
+<th>SFT (imitation of trajectories)</th>
 <th>SWiRL (step-wise RL)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Hurt the base model</td>
-<td>Beat the base model</td>
+<td>Degraded the base model</td>
+<td>Outperformed the base model</td>
 </tr>
 <tr>
 <td>Best with process + outcome filtering</td>
 <td>Best with process-only filtering</td>
 </tr>
 <tr>
-<td>Needs correct runs</td>
-<td>Learns from failed runs too</td>
+<td>Requires correct trajectories</td>
+<td>Also learns from failed trajectories</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>SFT on Gemini 1.5 Pro's runs made Gemma even worse.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>More findings</h3><span class="slide-no">72/80</span></div><ul>
-<li>Data size (Figure 7): 100 runs too few; 1,000 already give solid gains; 10,000 better still.</li>
-<li>Model size (Appendix C): 2B and 9B gain in-domain, but transfer less reliably than 27B.</li>
-<li>Tool use (Figure 6): SWiRL helps even without the tool at test time.</li>
-<li>Vs the reward model (Figure 8): SWiRL Gemma beat Gemini 1.5 Pro on CofCA and BeerQA, so it is not just copying the judge.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Better steps, not just answers (Table 3)</h3><span class="slide-no">73/80</span></div><div class="tbl"><table>
+<li>SFT on the trajectories of Gemini 1.5 Pro degraded Gemma further.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Further findings</h3><span class="slide-no">72/80</span></div><ul>
+<li>Data size (Figure 7): 100 trajectories are too few; 1,000 already yield solid gains, and 10,000 yield further gains.</li>
+<li>Model size (Appendix C): 2B and 9B improve in-domain but transfer less reliably than 27B.</li>
+<li>Tool use (Figure 6): SWiRL improves accuracy even without the tool at test time.</li>
+<li>Comparison with the reward model (Figure 8): SWiRL Gemma outperformed Gemini 1.5 Pro on CofCA and BeerQA, so it does not merely imitate the judge.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Improved steps, not only answers (Table 3)</h3><span class="slide-no">73/80</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Mean process label</th>
@@ -1662,70 +1662,70 @@ print(&quot;plan rounds:&quot;, stages(PLAN))
 </tbody>
 </table></div>
 <ul>
-<li>Process label: share of steps the judge calls reasonable.</li>
-<li>500 runs from 100 questions per dataset.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Watch the judges (Appendix D)</h3><span class="slide-no">74/80</span></div><ul>
+<li>Process label: fraction of steps the judge rates reasonable.</li>
+<li>500 trajectories from 100 questions per dataset.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Reliability of model judges (Appendix D)</h3><span class="slide-no">74/80</span></div><ul>
 <li>Model judges add noise to evaluation.</li>
 <li>Gemma-2-27b on HotPotQA: 4% false positives, 1% false negatives (Table 5).</li>
 <li>Math grading, 100 checks (Table 6):<ul>
-<li>Gemma-2-27b: 15% false positives (too kind)</li>
-<li>GPT-4o: 10% false negatives (too harsh)</li>
+<li>Gemma-2-27b: 15% false positives (too lenient)</li>
+<li>GPT-4o: 10% false negatives (too strict)</li>
 <li>Gemini 1.5 Pro: 4% false positives</li>
 </ul>
 </li>
 <li>All math grading errors involved units.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>SWiRL in the notebook</h3><span class="slide-no">75/80</span></div><ul>
-<li>Logged runs from greedy and tree search become step examples.</li>
-<li>Process judge = the solver: a step is good if the target is still reachable after it.</li>
+<li>Logged trajectories from greedy and tree search become step examples.</li>
+<li>Process judge = the solver: a step is good if the target remains reachable after it.</li>
 <li>Four filters, as in the paper: none, outcome only, process only, process + outcome.</li>
-<li>The key count: good steps inside failed runs. An outcome filter throws these away.</li>
+<li>Key quantity: the good steps within failed trajectories, which an outcome filter discards.</li>
 </ul></div><div class="deck-sec" id="sec-7"><span>Part 7</span>How this applies to us</div><div class="slide"><div class="slide-top"><h3>Parallel playbook checks</h3><span class="slide-no">76/80</span></div><ul>
-<li>The firm's four playbook rules (liability cap, governing law, renewal, notice) are independent checks.</li>
-<li>Run them at once on the firm's machine; the summary waits for all four.</li>
-<li>msa_15: cap is "THIRTY-SIX (36) MONTHS" (7.1) and law is "the State of New York" (10.1). Two rules fail, found in one parallel round.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Try first, split on failure</h3><span class="slide-no">77/80</span></div><ul>
-<li>Ask the local model for a whole-contract review first.</li>
-<li>If a checker rejects it (missing clause cite, wrong verdict), split into one check per rule.</li>
-<li>Easy contracts cost one call; hard ones get the extra work.</li>
-<li>Use code checks, not the model's "task completed". ADaPT's self-reports ran over 30 points high on WebShop.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Search only where you can undo</h3><span class="slide-no">78/80</span></div><ul>
-<li>Drafting a redline: safe to search. Drafts can be thrown away.</li>
-<li>Sending to the counterparty: not safe. No going back.</li>
-<li>Search needs a scorer. Our playbook checks in code are one: cap months, law, renewal years, notice days.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Log every step</h3><span class="slide-no">79/80</span></div><ul>
-<li>Save each step: context so far, action, tool reply, a step label.</li>
-<li>A failed review still has good steps (right clause found, right rule applied).</li>
-<li>These step examples can train a smaller local model later, SWiRL style.</li>
+<li>The four playbook rules of the firm (liability cap, governing law, renewal, notice) are independent checks.</li>
+<li>They run concurrently on the firm's machine, and the summary waits for all four.</li>
+<li>msa_15: the cap is "THIRTY-SIX (36) MONTHS" (7.1) and the governing law is "the State of New York" (10.1). Two rules fail, both detected in one parallel round.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Direct attempt first, decomposition on failure</h3><span class="slide-no">77/80</span></div><ul>
+<li>The local model first reviews the whole contract.</li>
+<li>If a checker rejects the review (missing clause citation, wrong verdict), the task is split into one check per rule.</li>
+<li>Easy contracts cost one call, and hard contracts receive the additional work.</li>
+<li>Code checks should replace the model's "task completed": ADaPT's self-reports exceeded true success by over 30 points on WebShop.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Search only over reversible actions</h3><span class="slide-no">78/80</span></div><ul>
+<li>Drafting a redline: search is safe, since drafts can be discarded.</li>
+<li>Sending to the counterparty: search is unsafe, since the action is irreversible.</li>
+<li>Search requires a scorer. Our playbook checks in code provide one: cap months, governing law, renewal years, notice days.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Step-level logging</h3><span class="slide-no">79/80</span></div><ul>
+<li>Each step is saved with the context so far, the action, the tool reply and a step label.</li>
+<li>A failed review still contains good steps (correct clause located, correct rule applied).</li>
+<li>These step examples can later train a smaller local model in the manner of SWiRL.</li>
 </ul></div><div class="deck-sec" id="sec-8"><span>Part 8</span>Wrap-up</div><div class="slide"><div class="slide-top"><h3>Common mistakes</h3><span class="slide-no">80/80</span></div><ul>
-<li>Searching where actions can't be undone → only search over states you can return to.</li>
-<li>Planning everything up front → try directly, split only what fails.</li>
-<li>Trusting self-reported success → use a real checker.</li>
-<li>Picking wider vs deeper from a tiny budget → gains showed at 2^5–2^9 calls; some gaps were within noise.</li>
-<li>Parallelizing dependent steps → map dependencies first; the longest chain sets latency.</li>
-<li>Keeping only successful runs → process filtering beat outcome filtering for RL.</li>
-</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>What does ADaPT do differently from plan-and-execute?</summary><p>It tries the whole task first and splits it only when the executor fails, recursing on the failed parts. Easy tasks cost one call.</p></details>
+<li>Searching where actions cannot be undone → search only over states that can be restored.</li>
+<li>Planning everything up front → attempt directly, and decompose only what fails.</li>
+<li>Trusting self-reported success → use an external checker.</li>
+<li>Choosing between wider and deeper from a small budget → gains appeared at 2^5–2^9 calls, and some differences were within noise.</li>
+<li>Parallelizing dependent steps → map dependencies first, since the longest chain determines latency.</li>
+<li>Retaining only successful trajectories → process filtering outperformed outcome filtering for RL.</li>
+</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>How does ADaPT differ from plan-and-execute?</summary><p>It attempts the whole task first and decomposes it only when the executor fails, recursing on the failed parts. Easy tasks cost one call.</p></details>
 
-<details><summary>In LATS, what two parts make up the value of a node?</summary><p>An LM score, given after seeing the environment&#x27;s feedback, and a self-consistency score. They are mixed with weight λ.</p></details>
+<details><summary>In LATS, which two components make up the value of a node?</summary><p>An LM score, computed after observing environment feedback, and a self-consistency score, combined with weight λ.</p></details>
 
-<details><summary>Why can&#x27;t AB-MCTS use UCT to pick the GEN node?</summary><p>GEN has no children and adds new arms as it goes, so it has no UCT score. Thompson sampling draws a score from a belief instead.</p></details>
+<details><summary>Why can AB-MCTS not use UCT to select the GEN node?</summary><p>GEN has no children and introduces new arms during search, so it has no UCT score. Thompson sampling instead draws a score from a posterior.</p></details>
 
-<details><summary>In AB-MCTS on CodeContests with GPT-4o, which did worse: only wider or only deeper?</summary><p>Only deeper. Sequential refinement scored 30.1% vs 37.9% for repeated sampling (Table 1).</p></details>
+<details><summary>In AB-MCTS on CodeContests with GPT-4o, which strategy performed worse: width only or depth only?</summary><p>Depth only. Sequential refinement scored 30.1% versus 37.9% for repeated sampling (Table 1).</p></details>
 
-<details><summary>How does SPRINT count speed?</summary><p>Sequential tokens: in each stage only the longest parallel branch counts. On long MATH-500 problems this fell by 39%.</p></details>
+<details><summary>How does SPRINT measure speed?</summary><p>By sequential tokens, where only the longest parallel branch in each stage counts. On long MATH-500 problems, this quantity fell by 39%.</p></details>
 
-<details><summary>Why might SWiRL keep a step from a run whose final answer was wrong?</summary><p>The step itself was judged reasonable. Process-only filtering gave the best RL results.</p></details></div><h2>Try it in Colab</h2><ul>
-<li>Run greedy vs tree search on the 3 number puzzles. Which solves more, and at what call cost?</li>
-<li>Run ADaPT and see which puzzles stop after one direct try.</li>
-<li>Run the SPRINT section on msa_15: compare sequential vs parallel time and check the verdicts.</li>
-<li>Run the SWiRL section: count the good steps that live inside failed runs.</li>
-</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Read the notebook one cell at a time and explore the references below.</p>
+<details><summary>Why might SWiRL retain a step from a trajectory whose final answer was wrong?</summary><p>The step itself was judged reasonable, and process-only filtering yielded the best RL results.</p></details></div><h2>Try it in Colab</h2><ul>
+<li>Run greedy and tree search on the 3 number puzzles, and compare the number solved and the call cost.</li>
+<li>Run ADaPT and identify which puzzles stop after one direct attempt.</li>
+<li>Run the SPRINT section on msa_15: compare sequential and parallel time, and check the verdicts.</li>
+<li>Run the SWiRL section and count the good steps within failed trajectories.</li>
+</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">This section presents the notebook cell by cell, together with the supporting references.</p>
   
   <p class="src">CS329A Lecture 5 (Oct 6)</p>
 
-  <p class="big">Tree search keeps several paths open. Decomposition splits a task into smaller steps, and parallel execution lets independent steps run together. Choose among them based on what failed and what feedback the next step can use.</p>
-<div class="terms"><h4>Key terms</h4><dl><div><dt>Tree search</dt><dd>Exploring several possible next steps, scoring them, and going back to a better branch when one fails, instead of committing to one chain.<span class="from">Source: Zhou et al. 2023</span></dd></div><div><dt>Value function</dt><dd>A score for how promising a partial solution is. In LATS it mixes the LM&#x27;s own rating with self-consistency (how often a state is proposed).<span class="from">Source: Zhou et al. 2023</span></dd></div><div><dt>As-needed decomposition</dt><dd>Split a task into sub-tasks only after a direct attempt fails, and recurse on the failing parts.<span class="from">Source: Prasad et al. 2024</span></dd></div><div><dt>Wider vs deeper</dt><dd>Spending the next call on a new independent answer (wider) or on refining an existing one with feedback (deeper).<span class="from">Source: Inoue et al. 2025</span></dd></div><div><dt>Thompson sampling</dt><dd>Pick the option whose random draw from its score distribution is highest; it balances trying new options with using proven ones.<span class="from">Source: Inoue et al. 2025</span></dd></div><div><dt>Sequential tokens / critical path</dt><dd>The tokens or steps that must happen one after another; parallel steps only count once per round.<span class="from">Source: Biju et al. 2025</span></dd></div><div><dt>Sub-trajectory and process filtering</dt><dd>Cutting a multi-step run into one example per action, and keeping steps a judge calls reasonable regardless of the final outcome.<span class="from">Source: Goldie et al. 2025</span></dd></div></dl></div>
-<h3>The papers</h3><div class="papers"><div class="paper"><h4><a href="https://arxiv.org/abs/2504.04736">Synthetic Data Generation &amp; Multi-Step RL for Reasoning &amp; Tool Use (SWiRL)</a></h4><p class="by">Goldie et al. · 2025</p><dl><dt>What</dt><dd>Gemma 2 generates multi-step trajectories with tools (a search engine for QA, a calculator for math). Each trajectory with k actions is cut into k sub-trajectories (context so far, then the next action). These are filtered, and the model is trained with step-wise RL where a generative reward model (Gemini 1.5 Pro) judges each action.</dd><dt>Result</dt><dd>Relative accuracy gains over baselines: 21.5% GSM8K, 12.3% HotPotQA, 14.8% CofCA, 11.1% MuSiQue, 15.3% BeerQA. Training only on HotPotQA improved zero-shot GSM8K by 16.9% relative. Process-only filtering (keep steps judged reasonable, even if the final answer was wrong) gave the best results for RL; outcome filtering usually hurt compared with no filter. Smaller 2B and 9B models generalized less consistently than 27B.</dd><dt>Takeaway</dt><dd>Log agent runs step by step and label steps, not only final outcomes. A failed run still contains good steps worth training on.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2310.04406">Language Agent Tree Search Unifies Reasoning Acting and Planning in Language Models (LATS)</a></h4><p class="by">Zhou et al. · 2023</p><dl><dt>What</dt><dd>Monte Carlo Tree Search over agent actions. Each round: select a node by UCT, expand n sampled actions (n = 5 by default) and run them in the environment, evaluate with V = λ·(LM score) + (1-λ)·(self-consistency), simulate to the end, backpropagate, and write a verbal reflection after a failure.</dd><dt>Result</dt><dd>HumanEval pass@1 92.7% with GPT-4 (83.8% with GPT-3.5, vs 68.1% for Reflexion). HotPotQA EM 0.63 vs 0.32 for ReAct (GPT-3.5, 100-question subset). WebShop score 75.9 without gradient training. Game of 24 success 0.44 vs 0.20 for Tree-of-Thoughts. It costs more than ReAct or Reflexion and assumes you can return to earlier states.</dd><dt>Takeaway</dt><dd>When you have a checkable reward (tests, a verifier), search beats a single chain. Only use it where states can be undone, and cap the expansions.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2506.05745">SPRINT: Enabling Interleaved Planning and Parallelized Execution in Reasoning Models</a></h4><p class="by">Biju et al. · 2025</p><dl><dt>What</dt><dd>A data pipeline rewrites long sequential reasoning traces (from DeepSeek-R1 on MATH) into rounds: a plan listing independent subtasks, then parallel execution of those subtasks. GPT-4o and GPT-4o-mini split traces into steps and build a dependency graph; about 1,700 examples fine-tune a 7B distilled reasoning model to plan and run steps in parallel.</dd><dt>Result</dt><dd>Matched reasoning baselines on math (MATH-500 92.5% vs 91.0% for the same model fine-tuned on sequential traces) while cutting sequential tokens by up to 39% on problems needing more than 8,000 tokens. The gains carried over to out-of-domain tasks: up to 45% fewer sequential tokens on GPQA and 65% on Countdown.</dd><dt>Takeaway</dt><dd>Latency is set by the longest chain of dependent steps, not the total work. Have the planner mark which steps are independent and run those in parallel.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2311.05772">ADaPT: As-Needed Decomposition and Planning with Language Models</a></h4><p class="by">Prasad et al. · 2024</p><dl><dt>What</dt><dd>An executor LLM first tries the whole task. Only if it reports failure does a planner split the task into a few sub-tasks joined by AND/OR, and ADaPT recurses on each, up to a max depth (3 for ALFWorld and WebShop, 4 for TextCraft). Success is the executor&#x27;s own judgment.</dd><dt>Result</dt><dd>With GPT-3.5: ALFWorld 71.6% vs 43.3% ReAct and 57.5% Reflexion; WebShop 44.0% vs 32.0% ReAct; TextCraft (a new compositional dataset) 52.0% vs 19.0% ReAct. The abstract summarizes this as up to 28.3%, 27% and 33% higher success rates than strong baselines. The executor&#x27;s self-reported success overestimated real success, by more than 30 points on WebShop.</dd><dt>Takeaway</dt><dd>Don&#x27;t plan everything up front. Try directly, and decompose only the parts that fail. Use a real checker for &#x27;did it work&#x27; when you can; self-reports are optimistic.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2503.04412">Wider or Deeper? Scaling LLM Inference-Time Compute with Adaptive Branching Tree Search (AB-MCTS)</a></h4><p class="by">Inoue et al. · 2025</p><dl><dt>What</dt><dd>A tree search where each node can generate a brand-new answer (wider, via a GEN node) or refine an existing child (deeper), chosen by Thompson sampling on feedback scores. Two variants: AB-MCTS-M (a mixed model) and AB-MCTS-A (node aggregation). Tested with GPT-4o and DeepSeek-V3 on LiveCodeBench, CodeContests, ARC-AGI and MLE-Bench.</dd><dt>Result</dt><dd>At 128 calls on CodeContests with GPT-4o: AB-MCTS-M 40.6%, repeated sampling 37.9%, standard MCTS 37.5%, pure sequential refinement 30.1%. AB-MCTS-M had the best average rank across benchmarks. On ARC-AGI at 128 calls repeated sampling was still best, but with up to 512 calls AB-MCTS kept improving while repeated sampling plateaued. Many LiveCodeBench gaps look within the reported standard deviations (our reading of the tables).</dd><dt>Takeaway</dt><dd>Neither &#x27;sample more&#x27; nor &#x27;refine more&#x27; always wins. Let feedback scores decide where the next call goes, and expect the gains to appear at larger budgets.</dd></dl></div></div>
-<div class="nbhead"><h4>Notebook walkthrough</h4><p>Follow the cells in <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a04_planning_search.ipynb" target="_blank" rel="noopener">a04_planning_search.ipynb</a>, in order. Start with the shared setup cell (shown in Module 00), then run the cells below.</p></div>
+  <p class="big">Tree search keeps several paths open, decomposition splits a task into smaller steps, and parallel execution runs independent steps concurrently. The appropriate method depends on what failed and on the feedback available to the next step.</p>
+<div class="terms"><h4>Key terms</h4><dl><div><dt>Tree search</dt><dd>Exploration of several candidate next steps, each scored, with a return to a better branch when one fails, instead of commitment to a single chain.<span class="from">Source: Zhou et al. 2023</span></dd></div><div><dt>Value function</dt><dd>An estimate of how promising a partial solution is. In LATS it combines the LM&#x27;s own rating with self-consistency (the frequency with which a state is proposed).<span class="from">Source: Zhou et al. 2023</span></dd></div><div><dt>As-needed decomposition</dt><dd>Decomposition of a task into sub-tasks only after a direct attempt fails, with recursion on the failed parts.<span class="from">Source: Prasad et al. 2024</span></dd></div><div><dt>Wider vs deeper</dt><dd>The choice between spending the next call on a new independent answer (wider) and refining an existing one with feedback (deeper).<span class="from">Source: Inoue et al. 2025</span></dd></div><div><dt>Thompson sampling</dt><dd>Selection of the option whose random draw from its score distribution is highest, which balances exploration of new options against exploitation of proven ones.<span class="from">Source: Inoue et al. 2025</span></dd></div><div><dt>Sequential tokens / critical path</dt><dd>The tokens or steps that must occur in sequence; parallel steps count only once per round.<span class="from">Source: Biju et al. 2025</span></dd></div><div><dt>Sub-trajectory and process filtering</dt><dd>Splitting a multi-step run into one example per action, and retaining steps that a judge rates reasonable regardless of the final outcome.<span class="from">Source: Goldie et al. 2025</span></dd></div></dl></div>
+<h3>The papers</h3><div class="papers"><div class="paper"><h4><a href="https://arxiv.org/abs/2504.04736">Synthetic Data Generation &amp; Multi-Step RL for Reasoning &amp; Tool Use (SWiRL)</a></h4><p class="by">Goldie et al. · 2025</p><dl><dt>What</dt><dd>Gemma 2 generates multi-step trajectories with tools (a search engine for QA, a calculator for math). Each trajectory with k actions is split into k sub-trajectories (the context so far, followed by the next action). After filtering, the model is trained with step-wise RL in which a generative reward model (Gemini 1.5 Pro) judges each action.</dd><dt>Result</dt><dd>Relative accuracy gains over baselines were 21.5% on GSM8K, 12.3% on HotPotQA, 14.8% on CofCA, 11.1% on MuSiQue and 15.3% on BeerQA. Training only on HotPotQA improved zero-shot GSM8K by 16.9% relative. Process-only filtering (retaining steps judged reasonable, even when the final answer was wrong) gave the best results for RL, whereas outcome filtering usually reduced accuracy relative to no filter. The smaller 2B and 9B models generalized less consistently than 27B.</dd><dt>Takeaway</dt><dd>Agent runs should be logged and labeled per step, not only by final outcome, because a failed run can still contain good steps that are useful for training.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2310.04406">Language Agent Tree Search Unifies Reasoning Acting and Planning in Language Models (LATS)</a></h4><p class="by">Zhou et al. · 2023</p><dl><dt>What</dt><dd>Applies Monte Carlo Tree Search to agent actions. Each round selects a node by UCT, expands n sampled actions (n = 5 by default) and executes them in the environment, evaluates the children with V = λ·(LM score) + (1-λ)·(self-consistency), simulates to the end, backpropagates the reward, and writes a verbal reflection after a failure.</dd><dt>Result</dt><dd>LATS reached HumanEval pass@1 of 92.7% with GPT-4 (83.8% with GPT-3.5, vs 68.1% for Reflexion), HotPotQA EM of 0.63 vs 0.32 for ReAct (GPT-3.5, 100-question subset), a WebShop score of 75.9 without gradient training, and Game of 24 success of 0.44 vs 0.20 for Tree-of-Thoughts. It costs more than ReAct or Reflexion and assumes that earlier states can be restored.</dd><dt>Takeaway</dt><dd>With a checkable reward (tests, a verifier), search outperforms a single chain. It is applicable only where states can be restored, and the number of expansions should be capped.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2506.05745">SPRINT: Enabling Interleaved Planning and Parallelized Execution in Reasoning Models</a></h4><p class="by">Biju et al. · 2025</p><dl><dt>What</dt><dd>A data pipeline rewrites long sequential reasoning traces (from DeepSeek-R1 on MATH) into rounds, each consisting of a plan that lists independent subtasks and the parallel execution of those subtasks. GPT-4o and GPT-4o-mini segment the traces into steps and construct a dependency graph, and about 1,700 examples fine-tune a 7B distilled reasoning model to plan and execute steps in parallel.</dd><dt>Result</dt><dd>SPRINT matched reasoning baselines on math (MATH-500 92.5% vs 91.0% for the same model fine-tuned on sequential traces) while reducing sequential tokens by up to 39% on problems that required more than 8,000 tokens. The reduction transferred to out-of-domain tasks: up to 45% fewer sequential tokens on GPQA and 65% on Countdown.</dd><dt>Takeaway</dt><dd>Latency is determined by the longest chain of dependent steps rather than by the total work. A planner that marks independent steps allows those steps to run in parallel.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2311.05772">ADaPT: As-Needed Decomposition and Planning with Language Models</a></h4><p class="by">Prasad et al. · 2024</p><dl><dt>What</dt><dd>An executor LLM first attempts the whole task. Only if it reports failure does a planner decompose the task into a few sub-tasks joined by AND/OR, and ADaPT recurses on each, up to a maximum depth (3 for ALFWorld and WebShop, 4 for TextCraft). Success is determined by the executor&#x27;s own judgment.</dd><dt>Result</dt><dd>With GPT-3.5, ADaPT reached 71.6% on ALFWorld (vs 43.3% for ReAct and 57.5% for Reflexion), 44.0% on WebShop (vs 32.0% for ReAct) and 52.0% on TextCraft, a new compositional dataset (vs 19.0% for ReAct). The abstract summarizes these results as up to 28.3%, 27% and 33% higher success rates than strong baselines. The executor&#x27;s self-reported success overestimated true success, by more than 30 points on WebShop.</dd><dt>Takeaway</dt><dd>Complete up-front planning is unnecessary: a direct attempt comes first, and only the failed parts are decomposed. Success should be judged by an external checker where one exists, because self-reports are optimistic.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2503.04412">Wider or Deeper? Scaling LLM Inference-Time Compute with Adaptive Branching Tree Search (AB-MCTS)</a></h4><p class="by">Inoue et al. · 2025</p><dl><dt>What</dt><dd>Proposes a tree search in which each node either generates a new answer (wider, via a GEN node) or refines an existing child (deeper), with the choice made by Thompson sampling on feedback scores. Two variants are introduced, AB-MCTS-M (a mixed model) and AB-MCTS-A (node aggregation), and evaluated with GPT-4o and DeepSeek-V3 on LiveCodeBench, CodeContests, ARC-AGI and MLE-Bench.</dd><dt>Result</dt><dd>At 128 calls on CodeContests with GPT-4o, AB-MCTS-M scored 40.6%, repeated sampling 37.9%, standard MCTS 37.5% and pure sequential refinement 30.1%. AB-MCTS-M had the best average rank across benchmarks. On ARC-AGI at 128 calls, repeated sampling remained the strongest, but with up to 512 calls AB-MCTS continued to improve while repeated sampling plateaued. Many LiveCodeBench differences appear to lie within the reported standard deviations (our reading of the tables).</dd><dt>Takeaway</dt><dd>Neither &#x27;sample more&#x27; nor &#x27;refine more&#x27; is uniformly better. Feedback scores can determine where the next call goes, and the gains are expected to appear at larger budgets.</dd></dl></div></div>
+<div class="nbhead"><h4>Notebook walkthrough</h4><p>This walkthrough follows the cells of <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a04_planning_search.ipynb" target="_blank" rel="noopener">a04_planning_search.ipynb</a> in order. The shared setup cell (shown in Module 00) runs first, followed by the cells below.</p></div>
 <div class="code"><div class="cap"><span class="cell">a04_planning_search.ipynb · cell 2</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">import ast, json, math, random, re, time
 from fractions import Fraction
 from functools import lru_cache
@@ -1751,9 +1751,9 @@ def llm_struct(prompt, schema, **kw):
     except Exception:                         # bad JSON after retries: treat as &quot;no answer&quot;
         return None</code></pre></div>
 <div class="nb-md"><h3>1. The puzzle and its checker</h3>
-<p>Rules: use each number exactly once; + - * /; every intermediate result must be a whole number that is not negative.
-The puzzles are generated with a fixed seed, and the generator only keeps targets that a brute-force solver can reach,
-so every puzzle has an answer. The solver is our ground truth; the model never sees it.</p></div>
+<p>Rules: each number is used exactly once with + - * /, and every intermediate result must be a non-negative integer.
+The puzzles are generated with a fixed seed, and the generator keeps only targets that a brute-force solver can reach,
+so every puzzle has a solution. The solver serves as ground truth and is never shown to the model.</p></div>
 <div class="code"><div class="cap"><span class="cell">a04_planning_search.ipynb · cell 3</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">OPS = {&quot;+&quot;: lambda a, b: a + b, &quot;-&quot;: lambda a, b: a - b if a &gt;= b else None,
        &quot;*&quot;: lambda a, b: a * b, &quot;/&quot;: lambda a, b: a // b if b and a % b == 0 else None}
 
@@ -1856,10 +1856,10 @@ P = PUZZLES[:3]                               # 3 puzzles keep us inside the cal
 for p in PUZZLES:
     print(p, &quot;| solver:&quot;, solve(tuple(p[&quot;numbers&quot;]), p[&quot;target&quot;]))
 print(check_expr(&quot;(9 - 1) * 3 + 2&quot;, [1, 2, 3, 9], 26), check_expr(&quot;9 * 3&quot;, [1, 2, 3, 9], 27)[2])</code></pre></div>
-<div class="nb-md"><h3>2. A step, a state, and a greedy chain</h3>
-<p>A <strong>state</strong> is the list of numbers still left (each remembers the expression that made it). A <strong>step</strong> combines two of them.
-Four numbers need three steps. When two numbers are left, the last step is easy to check in code, like running a unit test,
-so every method below gets that check for free. The greedy chain asks for one step at a time and never looks back.</p></div>
+<div class="nb-md"><h3>2. States, steps and a greedy chain</h3>
+<p>A <strong>state</strong> is the list of remaining numbers, each of which records the expression that produced it. A <strong>step</strong> combines
+two of them, so four numbers require three steps. With two numbers left, code can verify the final step, analogous to a
+unit test, and every method below receives this check at no model cost. The greedy chain requests one step at a time and never backtracks.</p></div>
 <div class="code"><div class="cap"><span class="cell">a04_planning_search.ipynb · cell 4</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">class Step(BaseModel):
     a: int
     op: Literal[&quot;+&quot;, &quot;-&quot;, &quot;*&quot;, &quot;/&quot;]
@@ -1925,17 +1925,17 @@ for p, r in zip(P, greedy_runs):
           &quot;| path:&quot;, [t[&quot;next&quot;] for t in r[&quot;traj&quot;]])
 print(CALLS[0], &quot;calls so far&quot;)</code></pre></div>
 <div class="nb-md"><h3>3. Tree search with backtracking (LATS, simplified)</h3>
-<p><strong>LATS</strong> (Zhou et al. 2023, <em>Language Agent Tree Search Unifies Reasoning, Acting, and Planning in Language Models</em>) runs
-Monte Carlo Tree Search over agent steps: <strong>select</strong> a promising node, <strong>expand</strong> it with n sampled actions (n = 5 in the paper),
-<strong>evaluate</strong> children with a value V = λ·(LM score) + (1-λ)·(self-consistency score), <strong>backpropagate</strong>, and store a
-<strong>reflection</strong> after a failed path. It reached 92.7% pass@1 on HumanEval with GPT-4; on Game of 24 it scored 0.44 against
+<p>LATS (Zhou et al. 2023, <em>Language Agent Tree Search Unifies Reasoning, Acting, and Planning in Language Models</em>) runs
+Monte Carlo Tree Search over agent steps. It selects a promising node, expands it with n sampled actions (n = 5 in the paper),
+evaluates the children with a value V = λ·(LM score) + (1-λ)·(self-consistency score), backpropagates the reward, and stores a
+reflection after a failed path. It reached 92.7% pass@1 on HumanEval with GPT-4, and on Game of 24 it scored 0.44 against
 0.20 for Tree-of-Thoughts.</p>
-<p>Our version is a small best-first search, which is the "select the highest value and backtrack" core of MCTS without the
+<p>Our version is a small best-first search, which retains the "select the highest value and backtrack" core of MCTS without the
 visit-count bonus:
-- <strong>expand</strong>: one call returns k=3 candidate steps; code drops illegal ones;
-- <strong>evaluate</strong>: one call rates the new states 1-10; self-consistency = how many proposals led to the same state;
+- <strong>expand</strong>: one call returns k=3 candidate steps, and code removes illegal ones;
+- <strong>evaluate</strong>: one call rates the new states 1-10, and self-consistency is the number of proposals that led to the same state;
 - <strong>terminal</strong>: with two numbers left, code checks the last step (the environment's reward);
-- <strong>reflection</strong>: dead ends are written into the next prompt (LATS asks the LM to write them; we let code write them, which is free).</p></div>
+- <strong>reflection</strong>: dead ends are written into the next prompt (LATS has the LM write them; here code writes them at no model cost).</p></div>
 <div class="code"><div class="cap"><span class="cell">a04_planning_search.ipynb · cell 5</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">class Scores(BaseModel):
     scores: list[int]
 
@@ -1991,14 +1991,15 @@ for p, r in zip(P, tree_runs):
           f&quot;after {r[&#x27;expansions&#x27;]} expansions&quot;)
 print(f&quot;greedy solved {sum(r[&#x27;ok&#x27;] for r in greedy_runs)}/{len(P)}, tree solved {sum(r[&#x27;ok&#x27;] for r in tree_runs)}/{len(P)} &quot;
       f&quot;| {time.time()-t0:.0f}s, {CALLS[0]} calls so far&quot;)</code></pre></div>
-<div class="nb-md"><p>The tree spends more calls, but on a dead end it can go back instead of failing. LATS's own limits apply here too: it costs
-more than a single chain, and it needs states you can <strong>go back to</strong>. A puzzle can; an agent that already sent an email cannot.</p></div>
+<div class="nb-md"><p><strong>Interpretation.</strong> The tree uses more calls, but at a dead end it can backtrack instead of failing. The limitations of LATS
+apply here as well: it costs more than a single chain, and it requires states to which the search can <strong>return</strong>. A puzzle
+satisfies this requirement; an agent that has already sent an email does not.</p></div>
 <div class="nb-md"><h3>4. ADaPT: decompose only when needed</h3>
-<p><strong>ADaPT</strong> (Prasad et al. 2024, <em>ADaPT: As-Needed Decomposition and Planning with Language Models</em>) first lets an executor try
-the whole task. Only if it fails does a planner split the task, and then ADaPT recurses on each piece, up to a max depth.
-With GPT-3.5 it beat ReAct, Plan-and-Execute and Reflexion: 71.6% vs 43.3% for ReAct on ALFWorld, 52% vs 19% on TextCraft.</p>
-<p>Here the executor writes a whole expression in one go. If the checker rejects it, the planner picks one step, and we recurse
-on the smaller puzzle. (ADaPT's executor judged its own success; our checker is stricter and more honest.)</p></div>
+<p>ADaPT (Prasad et al. 2024, <em>ADaPT: As-Needed Decomposition and Planning with Language Models</em>) first has an executor attempt
+the whole task. Only on failure does a planner decompose the task, after which ADaPT recurses on each sub-task up to a maximum depth.
+With GPT-3.5 it outperformed ReAct, Plan-and-Execute and Reflexion: 71.6% vs 43.3% for ReAct on ALFWorld, 52% vs 19% on TextCraft.</p>
+<p>Here the executor writes a complete expression in a single call. If the checker rejects it, the planner selects one step, and the
+procedure recurses on the smaller puzzle. (ADaPT's executor judged its own success; our checker is stricter and not subject to self-report bias.)</p></div>
 <div class="code"><div class="cap"><span class="cell">a04_planning_search.ipynb · cell 6</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def direct(state, target, temperature=0.0, extra=&quot;&quot;):
     nums = values(state)
     reply = llm(f&quot;Use each of the numbers {nums} exactly once, with + - * / and parentheses, to make {target}. &quot;
@@ -2042,14 +2043,14 @@ for p in P:
           &quot;|&quot;, expr or &quot;failed&quot;)
 direct_only = sum(r[&quot;log&quot;][0][&quot;ok&quot;] for r in adapt_runs)
 print(f&quot;direct only: {direct_only}/{len(P)} | ADaPT: {sum(r[&#x27;ok&#x27;] for r in adapt_runs)}/{len(P)} | {CALLS[0]} calls so far&quot;)</code></pre></div>
-<div class="nb-md"><p>The point is cost: easy puzzles stop after one call; only the hard ones pay for planning.</p></div>
-<div class="nb-md"><h3>5. Wider or deeper? (AB-MCTS)</h3>
-<p>With a fixed budget of calls, you can sample <strong>new</strong> answers (wider) or <strong>refine</strong> the best one using feedback (deeper).
-<strong>AB-MCTS</strong> (Inoue et al. 2025, <em>Wider or Deeper? Scaling LLM Inference-Time Compute with Adaptive Branching Tree Search</em>)
-decides at every node, using Thompson sampling on the scores so far. With 128 calls of GPT-4o on CodeContests, pure
-refinement scored 30.1%, repeated sampling 37.9%, and AB-MCTS 40.6%. Pure "deeper" can be worse than pure "wider".</p>
-<p>We give each strategy the same budget of 3 calls per puzzle and score answers with the checker (1.0 if correct, partial
-credit if it uses the right numbers and lands close).</p></div>
+<div class="nb-md"><p><strong>Interpretation.</strong> The relevant quantity is cost: easy puzzles stop after one call, and only hard puzzles incur planning calls.</p></div>
+<div class="nb-md"><h3>5. Wider or deeper (AB-MCTS)</h3>
+<p>A fixed budget of calls can be spent on sampling <strong>new</strong> answers (wider) or on <strong>refining</strong> the best answer with feedback (deeper).
+AB-MCTS (Inoue et al. 2025, <em>Wider or Deeper? Scaling LLM Inference-Time Compute with Adaptive Branching Tree Search</em>)
+makes this decision at every node by Thompson sampling on the scores observed so far. With 128 calls of GPT-4o on CodeContests,
+pure refinement scored 30.1%, repeated sampling 37.9% and AB-MCTS 40.6%. Pure "deeper" can therefore be worse than pure "wider".</p>
+<p>Each strategy receives the same budget of 3 calls per puzzle, and the checker scores the answers (1.0 if correct, partial
+credit for an answer that uses the correct numbers and lands close to the target).</p></div>
 <div class="code"><div class="cap"><span class="cell">a04_planning_search.ipynb · cell 7</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">BUDGET = 3
 
 def score(expr, p):
@@ -2082,16 +2083,16 @@ wd = {&quot;wider&quot;: [wider(p) for p in P], &quot;deeper&quot;: [deeper(p) f
 for name, ss in wd.items():
     print(f&quot;{name:7s} solved {sum(s == 1.0 for s in ss)}/{len(P)} | mean best score {sum(ss)/len(ss):.2f}&quot;)
 print(CALLS[0], &quot;calls so far&quot;)</code></pre></div>
-<div class="nb-md"><p>Three puzzles and three calls each is far too little to pick a winner; the paper needed up to 128 calls per problem. What
-you should take away is the knob itself: when feedback is informative ("it equals 30, not 24"), deeper helps; when the first
-idea is wrong at the root, only wider escapes it. AB-MCTS learns which one is paying off.</p></div>
-<div class="nb-md"><h3>6. SPRINT: run independent steps at the same time</h3>
-<p>Reasoning models usually think in one long sequence. <strong>SPRINT</strong> (Biju et al. 2025, <em>SPRINT: Enabling Interleaved Planning and
+<div class="nb-md"><p><strong>Interpretation.</strong> Three puzzles with three calls each are far too few to determine a winner; the paper used up to 128 calls
+per problem. The relevant observation is the trade-off itself. When feedback is informative ("it equals 30, not 24"), deeper
+search helps. When the first idea is wrong at the root, only wider search recovers from it. AB-MCTS estimates which of the two is currently more productive.</p></div>
+<div class="nb-md"><h3>6. SPRINT: concurrent execution of independent steps</h3>
+<p>Reasoning models usually reason in one long sequence. SPRINT (Biju et al. 2025, <em>SPRINT: Enabling Interleaved Planning and
 Parallelized Execution in Reasoning Models</em>) fine-tunes a model to alternate a <strong>plan</strong> (a list of independent subtasks) with
 <strong>parallel execution</strong> of those subtasks. It matched its baselines on math while using up to 39% fewer sequential tokens on
 long problems (and up to 45% on GPQA, 65% on Countdown).</p>
-<p>The same idea works at the agent level. A contract review plan has four independent rule checks, then one summary that needs
-all four. Independent checks can run together.</p></div>
+<p>The same principle applies at the agent level. A contract review plan contains four independent rule checks, followed by one
+summary that depends on all four. The independent checks can run concurrently.</p></div>
 <div class="code"><div class="cap"><span class="cell">a04_planning_search.ipynb · cell 8</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">PB = playbook()
 WORD = {&quot;liability_cap&quot;: &quot;Liability&quot;, &quot;governing_law&quot;: &quot;Governing&quot;, &quot;auto_renewal&quot;: &quot;Renewal&quot;, &quot;termination_notice&quot;: &quot;Renewal&quot;}
 PLAN = {&quot;liability_cap&quot;: [], &quot;governing_law&quot;: [], &quot;auto_renewal&quot;: [], &quot;termination_notice&quot;: [],
@@ -2123,16 +2124,16 @@ t_par = time.time() - t0
 summary = &quot;Cannot sign as written: &quot; + &quot;, &quot;.join(r for r, v in par if v == &quot;FAIL&quot;) if any(v == &quot;FAIL&quot; for _, v in par) else &quot;OK to sign&quot;
 print(f&quot;sequential {t_seq:.1f}s | parallel(2) {t_par:.1f}s | {summary}&quot;)
 print(&quot;truth issues:&quot;, [i[&quot;rule&quot;] for i in labels()[cid][&quot;issues&quot;]], &quot;|&quot;, CALLS[0], &quot;calls so far&quot;)</code></pre></div>
-<div class="nb-md"><p>With 2 parallel slots, 4 checks take about 2 rounds instead of 4. The planner's job is to find the <strong>independent</strong> steps;
-here the plan was written by hand, SPRINT trains the model to write it.</p></div>
-<div class="nb-md"><h3>7. SWiRL: turn logged runs into step-level training data</h3>
-<p><strong>SWiRL</strong> (Goldie et al. 2025, <em>Synthetic Data Generation &amp; Multi-Step RL for Reasoning &amp; Tool Use</em>) generates multi-step
-trajectories, cuts each one with k actions into k <strong>sub-trajectories</strong> (context so far → next action), filters them, and trains
-with RL where a model judges each step. Two findings worth knowing: with Gemma 2 27B it beat baselines by 21.5% (GSM8K) and
-12.3% (HotPotQA) relative accuracy; and <strong>process-only filtering</strong> (keep steps a judge calls reasonable, even when the final
-answer was wrong) worked better for RL than keeping only trajectories with correct answers.</p>
-<p>We already logged trajectories in sections 2 and 3. Our "process judge" is the solver: a step is good if the target is
-still reachable after it. (SWiRL used Gemini 1.5 Pro as the judge; a code judge is cheaper when you have one.)</p></div>
+<div class="nb-md"><p><strong>Interpretation.</strong> With 2 parallel slots, 4 checks take about 2 rounds instead of 4. The planner must identify the
+<strong>independent</strong> steps. Here the plan was written by hand, whereas SPRINT trains the model to write it.</p></div>
+<div class="nb-md"><h3>7. SWiRL: step-level training data from logged runs</h3>
+<p>SWiRL (Goldie et al. 2025, <em>Synthetic Data Generation &amp; Multi-Step RL for Reasoning &amp; Tool Use</em>) generates multi-step
+trajectories, splits each trajectory with k actions into k <strong>sub-trajectories</strong> (context so far → next action), filters them,
+and trains with RL in which a model judges each step. Two findings are relevant here. With Gemma 2 27B, it exceeded baselines
+by 21.5% (GSM8K) and 12.3% (HotPotQA) in relative accuracy. In addition, <strong>process-only filtering</strong> (retaining steps that a judge
+rates reasonable, even when the final answer was wrong) was more effective for RL than retaining only trajectories with correct answers.</p>
+<p>Sections 2 and 3 already logged trajectories. Our "process judge" is the solver: a step is good if the target is
+still reachable after it. (SWiRL used Gemini 1.5 Pro as the judge; a code judge is less expensive where one exists.)</p></div>
 <div class="code"><div class="cap"><span class="cell">a04_planning_search.ipynb · cell 9</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">trajectories = []
 for p, g, t in zip(P, greedy_runs, tree_runs):
     for method, r in ((&quot;greedy&quot;, g), (&quot;tree&quot;, t)):
@@ -2157,7 +2158,7 @@ good_steps_failed_runs = sum(e[&quot;process_ok&quot;] and not e[&quot;outcome_o
 print(&quot;good steps that live inside FAILED runs:&quot;, good_steps_failed_runs, &quot;(an outcome filter throws these away)&quot;)
 if examples:
     print(&quot;example:&quot;, json.dumps(examples[0]))</code></pre></div>
-<div class="nb-md"><p>That last number is SWiRL's point in miniature: a failed run can still contain good steps, and step-level labels let you keep them.</p></div>
+<div class="nb-md"><p><strong>Interpretation.</strong> The last number illustrates the central finding of SWiRL at small scale: a failed run can still contain good steps, and step-level labels retain them.</p></div>
 <div class="code"><div class="cap"><span class="cell">a04_planning_search.ipynb · cell 10</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">check(&quot;puzzle checker accepts a right answer and rejects a wrong one&quot;,
       check_expr(&quot;(9 - 1) * 3 + 2&quot;, [1, 2, 3, 9], 26)[0] and not check_expr(&quot;9 * 3&quot;, [1, 2, 3, 9], 27)[0])
 check(&quot;tree search is not worse than greedy (allowing one puzzle of noise)&quot;,
@@ -2167,17 +2168,17 @@ check(&quot;some method solves at least one puzzle&quot;,
 check(&quot;ADaPT solves at least one puzzle&quot;, any(r[&quot;ok&quot;] for r in adapt_runs))
 check(&quot;SPRINT: parallel run mostly gives the same verdicts as sequential&quot;, len(set(par) &amp; set(seq)) &gt;= 3)
 check(&quot;SWiRL: built step-level examples from logged runs&quot;, len(examples) &gt;= 3)</code></pre></div>
-<div class="nb-md"><h3>Your turn</h3>
+<div class="nb-md"><h3>Exercises</h3>
 <ol>
-<li><strong>Adaptive branching.</strong> Write <code>adaptive(p)</code>: at each call, Thompson-sample between GEN (a new answer) and REFINE (fix the best
-   answer), using Beta posteriors built from the scores each choice has produced. Same budget of 3. Compare with wider and deeper.</li>
-<li><strong>What does the filter keep?</strong> Print the step examples that the process filter keeps but the outcome filter drops. Do they look
-   like good steps?</li>
-<li><strong>Plan rounds.</strong> A bigger review plan: extract parties and fees (no deps), check each of the 4 rules (each needs the
-   extraction), compute the dollar cap (needs fees and the liability check), write the summary (needs everything). Use
+<li><strong>Adaptive branching.</strong> Write <code>adaptive(p)</code>: at each call, Thompson-sample between GEN (a new answer) and REFINE (correct the
+   best answer), using Beta posteriors built from the scores each choice has produced. Use the same budget of 3, and compare with wider and deeper.</li>
+<li><strong>Examples retained by the filter.</strong> Print the step examples that the process filter keeps but the outcome filter drops, and
+   assess whether they are good steps.</li>
+<li><strong>Plan rounds.</strong> Construct a larger review plan: extract parties and fees (no deps), check each of the 4 rules (each needs the
+   extraction), compute the dollar cap (needs fees and the liability check), and write the summary (needs everything). Use
    <code>stages()</code> to count rounds, and compute the best possible speedup = steps / rounds with unlimited parallel slots.</li>
 </ol></div>
-<details class="solutions"><summary>Show worked solutions (try the exercises first)</summary><div class="code"><div class="cap"><span class="cell">a04_planning_search.ipynb · cell 11</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># Solution 1: a tiny AB-MCTS-style choice between wider (GEN) and deeper (REFINE) at each step.
+<details class="solutions"><summary>Show reference solutions (attempt the exercises first)</summary><div class="code"><div class="cap"><span class="cell">a04_planning_search.ipynb · cell 11</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># Solution 1: a tiny AB-MCTS-style choice between wider (GEN) and deeper (REFINE) at each step.
 def adaptive(p, seed=0):
     rng = random.Random(seed)
     stats = {&quot;GEN&quot;: [], &quot;REFINE&quot;: []}
@@ -2216,8 +2217,8 @@ print(f&quot;{len(BIG)} steps in {len(rounds)} rounds -&gt; best speedup {len(BI
 # Notice: the longest chain of dependencies (extract -&gt; liability -&gt; dollar_cap -&gt; summary) sets the floor on time,
 # no matter how many parallel slots you have. This &quot;critical path&quot; is what SPRINT&#x27;s sequential-token count measures.
 print(&quot;total model calls in this notebook:&quot;, CALLS[0])</code></pre></div></details>
-<div class="pit"><strong>Traps</strong><ul><li>Searching where you can&#x27;t undo actions. LATS assumes you can return to earlier states; a sent email or a database write can&#x27;t be rewound.</li><li>Trusting the model&#x27;s value scores alone. Use a real verifier when one exists; LM ratings are noisy.</li><li>Planning everything up front. A long fixed plan fails when any step fails; ADaPT decomposes only where needed.</li><li>Trusting self-reported success. ADaPT&#x27;s executor overestimated success by more than 30 points on WebShop.</li><li>Judging wider vs deeper at tiny budgets. AB-MCTS&#x27;s gains showed up at tens to hundreds of calls, and some gaps were within noise.</li><li>Parallelizing steps that depend on each other. Map dependencies first; the longest chain sets the floor on latency.</li><li>Keeping only successful runs as training data. SWiRL found process filtering beat outcome filtering for RL.</li></ul></div>
-<div class="check"><h4>Check yourself</h4><details><summary>What does ADaPT do differently from plan-and-execute?</summary><p>It tries the whole task first and only plans and splits it when the executor fails, recursing on failed parts up to a max depth, so easy tasks cost one call.</p></details><details><summary>In AB-MCTS, what is the choice made at each node, and what decides it?</summary><p>Whether to generate a new answer (wider) or refine an existing one (deeper); Thompson sampling on the feedback scores decides.</p></details><details><summary>Why might SWiRL keep a step from a trajectory whose final answer was wrong?</summary><p>Because the step itself was judged reasonable. Process-only filtering gave the best RL results, and failed runs still contain useful good steps.</p></details></div>
+<div class="pit"><strong>Common pitfalls</strong><ul><li>Searching where actions cannot be undone. LATS assumes that earlier states can be restored, but a sent email or a database write cannot be reversed.</li><li>Relying on the model&#x27;s value scores alone. LM ratings are noisy, so an external verifier should be used where one exists.</li><li>Planning everything up front. A long fixed plan fails when any step fails, whereas ADaPT decomposes only where needed.</li><li>Relying on self-reported success. ADaPT&#x27;s executor overestimated success by more than 30 points on WebShop.</li><li>Comparing wider and deeper search at very small budgets. The gains of AB-MCTS appeared at tens to hundreds of calls, and some differences were within noise.</li><li>Parallelizing mutually dependent steps. Dependencies should be mapped first, because the longest chain sets the lower bound on latency.</li><li>Retaining only successful runs as training data. SWiRL found that process filtering outperformed outcome filtering for RL.</li></ul></div>
+<div class="check"><h4>Check your understanding</h4><details><summary>How does ADaPT differ from plan-and-execute?</summary><p>It attempts the whole task first and plans and decomposes only when the executor fails, recursing on the failed parts up to a maximum depth, so easy tasks cost one call.</p></details><details><summary>In AB-MCTS, what is the choice made at each node, and what decides it?</summary><p>The choice between generating a new answer (wider) and refining an existing one (deeper). Thompson sampling on the feedback scores makes the decision.</p></details><details><summary>Why might SWiRL keep a step from a trajectory whose final answer was wrong?</summary><p>The step itself was judged reasonable. Process-only filtering gave the best RL results, and failed runs still contain useful steps.</p></details></div>
 </div></section><nav class="pager"><a class="prev" href="a03.html"><small>← Previous</small>Learning from feedback with tools and code</a><a class="next" href="a05.html"><small>Next →</small>Train-time scaling and RL</a></nav></main></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>

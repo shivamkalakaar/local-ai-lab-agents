@@ -2,43 +2,43 @@
   "id": "a05",
   "title": "Train-time scaling and RL",
   "lecture": "CS329A Lecture 6 (Oct 10)",
-  "big_idea": "A program can grade a model’s attempt using an exact answer or a test. STaR fine-tunes on selected examples. GRPO and DAPO use rewards to update the policy that produced the attempts.",
+  "big_idea": "When a program can grade a model’s attempt against an exact answer or a test, the grade can drive training. STaR fine-tunes on filtered examples, whereas GRPO and DAPO use rewards to update the policy that produced the attempts.",
   "papers": [
     {"title": "STaR: Bootstrapping Reasoning With Reasoning", "authors": "Zelikman, Wu, Mu & Goodman", "year": 2022,
      "url": "https://arxiv.org/abs/2203.14465",
-     "what": "A loop on GPT-J (6B): generate step-by-step rationales with a few examples, keep the ones that reach the right answer, and for wrong ones generate a rationale again with the correct answer given as a hint ('rationalization'), stored without the hint. Fine-tune the original model on everything kept, then repeat.",
-     "result": "CommonsenseQA dev accuracy 72.5% with rationalization (68.8% without), vs 60.0% for GPT-J fine-tuned to answer directly and 73.0% for a fine-tuned GPT-3 that is 30x larger. GSM8K: 10.7% vs 5.8% for direct fine-tuning.",
-     "takeaway": "Before buying labeled reasoning data, let your model write it and filter by a checker. Add the answer-as-hint step to cover the problems it cannot yet solve, and watch for right answers with wrong reasoning."},
+     "what": "An iterative procedure on GPT-J (6B): the model generates step-by-step rationales from a few examples, rationales that reach the correct answer are retained, and for incorrect answers a new rationale is generated with the correct answer given as a hint ('rationalization') and stored without the hint. The original model is fine-tuned on all retained rationales, and the loop repeats.",
+     "result": "CommonsenseQA dev accuracy reached 72.5% with rationalization (68.8% without), compared with 60.0% for GPT-J fine-tuned to answer directly and 73.0% for a fine-tuned GPT-3 that is 30x larger. On GSM8K, STaR reached 10.7% versus 5.8% for direct fine-tuning.",
+     "takeaway": "Model-generated reasoning filtered by a verifier is an inexpensive alternative to labeled reasoning data. The answer-as-hint step covers problems the model cannot yet solve; correct answers with incorrect reasoning remain a risk that requires inspection."},
     {"title": "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models", "authors": "Shao et al.", "year": 2024,
      "url": "https://arxiv.org/abs/2402.03300",
-     "what": "Continued pre-training of a 7B model on 120B math tokens, then introduces GRPO: a PPO variant with no critic (value) model. For each question it samples a group of answers (64 in the paper) and uses each answer's reward relative to the group mean, divided by the group standard deviation, as its advantage, with a KL penalty (0.04) added directly to the loss.",
-     "result": "51.7% on MATH without tools or voting (60.9% with self-consistency over 64 samples). The GRPO stage alone took DeepSeekMath-Instruct 7B from 82.9% to 88.2% on GSM8K and 46.8% to 51.7% on MATH. RL raised Maj@K but not Pass@K.",
-     "takeaway": "GRPO is the cheapest RL recipe to start with: no critic network, only a reward function and a group of samples per prompt. Expect it to make good answers more reliable more than to teach brand-new skills (the Maj@K vs Pass@K finding)."},
+     "what": "Continues pre-training of a 7B model on 120B math tokens, then introduces GRPO, a PPO variant without a critic (value) model. For each question, GRPO samples a group of answers (64 in the paper) and uses each answer's reward relative to the group mean, divided by the group standard deviation, as its advantage, with a KL penalty (0.04) added directly to the loss.",
+     "result": "DeepSeekMath 7B reached 51.7% on MATH without tools or voting (60.9% with self-consistency over 64 samples). The GRPO stage alone raised DeepSeekMath-Instruct 7B from 82.9% to 88.2% on GSM8K and from 46.8% to 51.7% on MATH. RL raised Maj@K but not Pass@K.",
+     "takeaway": "GRPO is the least expensive RL recipe to adopt first: it requires no critic network, only a reward function and a group of samples per prompt. It is expected to make good answers more reliable rather than to teach new skills (the Maj@K versus Pass@K finding)."},
     {"title": "DAPO: An Open-Source LLM Reinforcement Learning System at Scale", "authors": "Yu et al.", "year": 2025,
      "url": "https://arxiv.org/abs/2503.14476",
-     "what": "Four fixes to GRPO for long reasoning: Clip-Higher (clip ratio at 0.2 below but 0.28 above, to avoid entropy collapse), Dynamic Sampling (drop prompts where all answers are right or all wrong), a token-level loss (average over all tokens, not per answer), and Overlong Reward Shaping (filter or softly penalize answers that hit the length limit). It also removes the KL penalty.",
-     "result": "50 points on AIME 2024 with Qwen2.5-32B base, vs 47 for DeepSeek-R1-Zero-Qwen-32B, using 50% of the training steps. Ablation: naive GRPO 30, +overlong filtering 36, +clip-higher 38, +soft overlong punishment 41, +token-level loss 42, +dynamic sampling 50.",
-     "takeaway": "When you run GRPO, turn on these fixes: in TRL, loss_type='dapo' (now the default), epsilon_high=0.28, a length penalty or mask_truncated_completions=True, and keep training prompts at the edge of what the model can solve so groups are not all-equal."}
+     "what": "Proposes four modifications to GRPO for long reasoning: Clip-Higher (clip ratio at 0.2 below but 0.28 above, to avoid entropy collapse), Dynamic Sampling (drop prompts where all answers are correct or all incorrect), a token-level loss (average over all tokens rather than per answer), and Overlong Reward Shaping (filter or softly penalize answers that reach the length limit). DAPO also removes the KL penalty.",
+     "result": "DAPO reached 50 points on AIME 2024 with Qwen2.5-32B base, versus 47 for DeepSeek-R1-Zero-Qwen-32B, using 50% of the training steps. Ablation: naive GRPO 30, +overlong filtering 36, +clip-higher 38, +soft overlong punishment 41, +token-level loss 42, +dynamic sampling 50.",
+     "takeaway": "GRPO runs should enable these modifications: in TRL, loss_type='dapo' (now the default), epsilon_high=0.28, and a length penalty or mask_truncated_completions=True. Training prompts should lie at the boundary of what the model can solve, so that groups are not uniform."}
   ],
   "terms": [
-    ["Rationalization", "In STaR, asking the model to explain a problem it got wrong while showing it the correct answer as a hint, then training on that explanation without the hint.", "Zelikman et al. 2022"],
-    ["Verifiable reward", "A reward computed by a program (exact answer match, unit tests), not by a human or a learned judge. It is what makes RL on reasoning cheap and hard to fool.", "lecture"],
-    ["GRPO (Group Relative Policy Optimization)", "Sample a group of answers per prompt; each answer's advantage is its reward minus the group mean, divided by the group std. No critic model needed.", "Shao et al. 2024"],
-    ["Advantage", "How much better one answer did than expected. Positive means 'do more of this', negative means 'do less'.", "RL basics"],
-    ["Clip-higher", "Use a larger upper clip bound than lower bound on the probability ratio (0.28 vs 0.2), so rare good tokens can grow and the model keeps exploring.", "Yu et al. 2025"],
-    ["Dynamic sampling", "Drop prompt groups where every answer got the same reward (zero advantage, zero gradient) and sample new prompts to fill the batch.", "Yu et al. 2025"],
-    ["LoRA", "Train small low-rank add-on matrices instead of all model weights. Cuts memory so RL fits a free GPU.", "Hu et al. 2021"]
+    ["Rationalization", "In STaR, prompting the model to explain an incorrectly answered problem with the correct answer given as a hint, then training on that explanation without the hint.", "Zelikman et al. 2022"],
+    ["Verifiable reward", "A reward computed by a program (exact answer match, unit tests) rather than by a human or a learned judge, which makes RL on reasoning inexpensive and difficult to exploit.", "lecture"],
+    ["GRPO (Group Relative Policy Optimization)", "An RL method that samples a group of answers per prompt and sets each answer's advantage to its reward minus the group mean, divided by the group std. Requires no critic model.", "Shao et al. 2024"],
+    ["Advantage", "How much better one answer scored than expected. A positive value means 'do more of this', a negative value 'do less'.", "RL basics"],
+    ["Clip-higher", "A larger upper than lower clip bound on the probability ratio (0.28 vs 0.2), which allows rare useful tokens to grow and preserves exploration.", "Yu et al. 2025"],
+    ["Dynamic sampling", "Discarding prompt groups in which every answer received the same reward (zero advantage, zero gradient) and sampling new prompts to fill the batch.", "Yu et al. 2025"],
+    ["LoRA", "Training small low-rank add-on matrices instead of all model weights, which reduces memory enough for RL to fit on a free GPU.", "Hu et al. 2021"]
   ],
   "traps": [
-    "Training on problems that are too easy or too hard: every group is all-correct or all-wrong, the advantages are all zero, and nothing is learned even though the run looks busy.",
-    "A reward that can be gamed. If the parser takes 'the last number in the text', the model may learn to print many numbers. Check the format strictly or reward it separately.",
-    "Right answer, wrong reasoning. STaR and outcome rewards both accept lucky or bent reasoning; spot-check rationales, especially rationalized ones.",
-    "bf16 on a T4. The T4 has no bfloat16 and TRL's GRPOConfig turns bf16 on by default; set bf16=False and use fp16 mixed precision or fp32.",
-    "Reading the training reward as the result. Always compare accuracy on a held-out set before and after."
+    "Training on problems that are too easy or too hard. Every group is all-correct or all-wrong, all advantages are zero, and nothing is learned although the run appears active.",
+    "A reward that can be gamed. If the parser takes 'the last number in the text', the model may learn to print many numbers. The format should be checked strictly or rewarded separately.",
+    "Correct answer, incorrect reasoning. STaR and outcome rewards both accept reasoning that is lucky or adjusted to fit the answer, so rationales, especially rationalized ones, require spot checks.",
+    "bf16 on a T4. The T4 lacks bfloat16 support and TRL's GRPOConfig enables bf16 by default; set bf16=False and use fp16 mixed precision or fp32.",
+    "Treating the training reward as the result. Accuracy on a held-out set should always be compared before and after training."
   ],
   "check": [
-    ["A group of 4 answers gets rewards [1, 1, 1, 1]. What are the GRPO advantages, and what does DAPO do with this group?", "All zero (every reward equals the mean), so the group gives no gradient. DAPO's dynamic sampling drops it and samples another prompt."],
-    ["In STaR, why is the hint removed from the prompt before fine-tuning on a rationalized example?", "So the model learns to produce that reasoning from the question alone, as it must at test time, not to depend on being told the answer."],
-    ["What does GRPO use instead of PPO's critic (value) model?", "The mean (and std) of the rewards of the other answers sampled for the same prompt."]
+    ["A group of 4 answers receives rewards [1, 1, 1, 1]. What are the GRPO advantages, and how does DAPO handle this group?", "All zero (every reward equals the mean), so the group contributes no gradient. DAPO's dynamic sampling discards it and samples another prompt."],
+    ["In STaR, why is the hint removed from the prompt before fine-tuning on a rationalized example?", "So that the model learns to produce the reasoning from the question alone, as required at test time, rather than to depend on being given the answer."],
+    ["What does GRPO use instead of PPO's critic (value) model?", "The mean (and std) of the rewards of the other answers sampled for the same prompt, which serves as the baseline."]
   ]
 }

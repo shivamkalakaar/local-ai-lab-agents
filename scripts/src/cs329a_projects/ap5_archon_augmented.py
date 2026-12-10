@@ -2,10 +2,10 @@
 # # ap5 · ARCHON Augmented, rebuilt small: plan, search, generate, critique, rank, fuse, verify
 # **Local AI Lab** · CS329A past project (Winter 2025) · stacking inference-time techniques, plus a planner and a search tool
 #
-# One model call is often not your best answer. Archon stacks simple steps (generate several answers, critique them,
-# rank them, fuse the best, verify the result) into a pipeline. This project added a **planner** at the front and a
-# **web search** step. You will build the whole pipeline with a local search engine over a small set of made-up web
-# pages, and measure each part against a single call.
+# **Objective.** A single model call often does not produce the best available answer. Archon composes simple steps
+# (generate several answers, critique them, rank them, fuse the best, verify the result) into a pipeline. This project
+# added a **planner** at the front and a **web search** step. We implement the full pipeline with a local search engine
+# over a small set of synthetic web pages and measure the contribution of each component against a single call.
 
 # %% [markdown]
 # ## The original project
@@ -16,18 +16,18 @@
 #
 # **Background.** Archon (Saad-Falcon et al. 2024, *Archon: An Architecture Search Framework for Inference-Time
 # Techniques*) has seven building blocks: Generator, Fuser, Critic, Ranker, Verifier, Unit Test Generator, Unit Test
-# Evaluator. It searches for the best way to stack them. Its strong results relied on models of about 70B parameters,
-# and it had no tool use.
+# Evaluator. It searches for the best composition of these blocks. Its strongest results relied on models of about 70B
+# parameters, and it had no tool use.
 #
 # **Method.** Three new blocks:
 # - **Planner** (first): rephrases the request and writes a step-by-step plan that is passed to every later block.
-# - **Expander** (after each generator): adds context and detail to each candidate so critics and rankers can judge it.
+# - **Expander** (after each generator): adds context and detail to each candidate so that critics and rankers can evaluate it.
 # - **Web Search Tool Call** (after the planner): writes q search queries from the plan, calls the Google Search API,
 #   and passes the top 10 results per query to the generators.
 #
-# **Setup.** A closed-source configuration (GPT-4o generating and ranking, Qwen2-72B as critic and fuser) and an
-# open-source one (an ensemble including Qwen2-72B, WizardLM-2 8x22B, Llama-3 70B, Mixtral 8x22B and others).
-# Benchmarks: a 500-question subset of Humanity's Last Exam (HLE; 453 scored) and AlpacaEval (length-controlled win rate).
+# **Setup.** A closed-source configuration (GPT-4o for generation and ranking, Qwen2-72B as critic and fuser) and an
+# open-source configuration (an ensemble including Qwen2-72B, WizardLM-2 8x22B, Llama-3 70B, Mixtral 8x22B and others).
+# Benchmarks: a 500-question subset of Humanity's Last Exam (HLE; 453 scored) and AlpacaEval (length-controlled (LC) win rate).
 #
 # **Key results (as reported).**
 #
@@ -38,17 +38,18 @@
 # | Planner + Expander + ARCHON | **4.2%** (19/453) | 3.8% (17/453) | 66.01% | 68.30% |
 # | Planner + Tool Call + Expander + ARCHON | 3.3% (15/453) | 2.9% (13/453) | **73.40%** | **73.92%** |
 #
-# Zero-shot GPT-4o scored 3.1% on HLE. On AlpacaEval the new blocks, especially the Planner, lifted the open-source
-# setup from more than 10 points behind to slightly ahead of closed-source. On HLE, web search **hurt**: results were
-# often off-topic or full of page clutter, which confused the models.
+# Zero-shot GPT-4o scored 3.1% on HLE. On AlpacaEval the new blocks, the Planner in particular, raised the open-source
+# configuration from more than 10 points behind the closed-source configuration to slightly ahead of it. On HLE, web
+# search **reduced** accuracy: results were often off-topic or contained page clutter, which confused the models.
 #
-# **Limitations they state.** Reasoning stays the bottleneck; the Expander's value depends on the benchmark; the
-# planner is not yet query-adaptive. (Our note: on HLE the differences are a few questions out of 453, so they are
+# **Stated limitations.** Reasoning remains the bottleneck; the Expander's value depends on the benchmark; the planner
+# does not yet adapt to the query. (Our note: on HLE the differences amount to a few questions out of 453, so they are
 # within noise.)
 #
-# **Our mini version.** Questions about made-up towns that no model can know, so search is required. The "web" is
-# 16 local pages, including look-alike decoy pages, searched with BM25 (a classic keyword ranking). We skip the
-# Expander to save calls. Generators mix `llama3.1:8b` and `llama3.2:3b`, a tiny "mixed-source" ensemble.
+# **Our small-scale version.** The questions concern fictional towns that no model can know, so search is required. The
+# "web" consists of 16 local pages, including look-alike decoy pages, searched with BM25 (a classic keyword-ranking
+# function). We omit the Expander to save calls. Generators mix `llama3.1:8b` and `llama3.2:3b`, a small
+# "mixed-source" ensemble.
 
 # %%
 # MODELS: llama3.2:3b
@@ -61,9 +62,9 @@ from lal.llm import ask, structured
 from lal.checks import check
 
 # %% [markdown]
-# ## 1. A small made-up web
+# ## 1. A small synthetic web
 # Eight towns, each with a founding year, a population, a river and a bridge. Three decoy pages describe "New ..."
-# towns with different numbers, and five pages are pure clutter. All generated with a seed.
+# towns with different numbers, and five pages contain only clutter. All pages are generated with a seed.
 
 # %%
 rng = random.Random(5)
@@ -93,7 +94,7 @@ for i in range(5):
 print(len(DOCS), "pages. Example:\n", DOCS[0]["text"])
 
 # %% [markdown]
-# Six questions. Most need two pages, and some need arithmetic on top.
+# Six questions. Most require two pages, and some also require arithmetic.
 
 # %%
 A, B, C, D = rng.sample(NAMES, 4)
@@ -126,8 +127,8 @@ def is_right(got, gold):
 
 # %% [markdown]
 # ## 2. The search tool: BM25 in 15 lines
-# BM25 scores a page by how often it contains the query words, with rare words counting more and long pages counting
-# less (Robertson & Zaragoza 2009). It is what many search engines started from.
+# BM25 scores a page by how often it contains the query words, giving more weight to rare words and less weight to long
+# pages (Robertson & Zaragoza 2009). Many search engines used it as a starting point.
 
 # %%
 def tokens(s):
@@ -157,8 +158,8 @@ def as_context(pages):
 
 # %% [markdown]
 # ## 3. Two simple baselines
-# - **Single call, no search:** the model has to guess. Expect near 0, which proves the facts are really unknown.
-# - **Single call + search on the raw question:** classic retrieval-augmented generation (RAG).
+# - **Single call, no search:** the model must guess. Accuracy should be near 0, which confirms that the facts are unknown to the model.
+# - **Single call + search on the raw question:** standard retrieval-augmented generation (RAG).
 
 # %%
 FMT = "\nEnd with one line: ANSWER: <short answer>"
@@ -176,7 +177,8 @@ def single_rag(q):
 # question → Planner (plan + search queries) → Web search (BM25) → 3 Generators (8B, 8B, 3B)
 #          → Critic + Ranker → Fuser → Verifier → answer          (7 model calls)
 # ```
-# If the verifier says the fused answer is not supported by the pages, we fall back to the top-ranked candidate.
+# If the verifier judges that the fused answer is not supported by the pages, the pipeline falls back to the
+# top-ranked candidate.
 
 # %%
 class PlanOut(BaseModel):
@@ -251,7 +253,7 @@ def plan_search_single(q):
     return {"answer": answer_of(generate(q, plan, pages, MODEL, temperature=0)), "calls": 2}
 
 # %% [markdown]
-# ## 5. Run everything
+# ## 5. Running all methods
 # At most 6 + 6 + 12 + 42 = 66 model calls.
 
 # %%
@@ -272,11 +274,11 @@ for r, (q, gold) in zip(RES["Archon augmented"], QS):
     print("  queries:", r["plan"].queries, "→ pages:", r["pages"])
 
 # %% [markdown]
-# **What to notice.** Search is what makes these questions answerable at all; the gap between the first two rows
-# shows it. Planner-written queries usually find both pages a two-hop question needs, which a single raw-question
-# search can miss. Whether the full stack beats "planner + search + 1 generator" is the interesting question: the
-# extra 5 calls only pay off if the candidates disagree and the critic can tell which one is right. Look at the decoy
-# pages in the retrieved lists: if a "New ..." page sneaks in, that is the HLE failure in miniature.
+# **Expected observation.** Search is what makes these questions answerable; the gap between the first two rows shows
+# this. Planner-written queries usually retrieve both pages that a two-hop question requires, which a single search on
+# the raw question can miss. The open question is whether the full stack outperforms "planner + search + 1 generator":
+# the extra 5 calls are worthwhile only if the candidates disagree and the critic can identify the correct one. Inspect
+# the decoy pages in the retrieved lists: a retrieved "New ..." page reproduces the HLE failure at small scale.
 
 # %%
 check("no-search baseline is near zero (facts are really unknown)", ACC["single call"] <= 2 / 6)
@@ -285,16 +287,16 @@ check("Archon pipeline answers at least 3 of 6", ACC["Archon augmented"] >= 3 / 
 check("BM25 finds the right town page first", WEB.search(f"{A} founded population", k=1)[0]["title"] == A)
 
 # %% [markdown]
-# ## Your turn
-# 1. **Is the fuser + verifier worth 2 calls?** Using the saved results, score the pipeline as if it stopped after
-#    ranking (answer = top-ranked candidate). No new calls.
-# 2. **Which generator is best?** Score each generator's candidates on its own (8B #1, 8B #2, 3B). Does the ensemble
-#    beat its best member? No new calls.
-# 3. **A noisier web.** Add 10 more decoy pages ("Old Velmora", "Velmora Station", ...) with wrong numbers, rebuild
-#    the index, and rerun Archon on 2 questions. Does search start to hurt, as it did on HLE?
+# ## Exercises
+# 1. **Cost-benefit of the fuser and verifier (2 calls).** Using the saved results, score the pipeline as if it stopped
+#    after ranking (answer = top-ranked candidate). No new calls.
+# 2. **Best individual generator.** Score each generator's candidates separately (8B #1, 8B #2, 3B). Determine whether
+#    the ensemble outperforms its best member. No new calls.
+# 3. **A noisier web.** Add 10 more decoy pages ("Old Velmora", "Velmora Station", ...) with incorrect numbers, rebuild
+#    the index, and rerun Archon on 2 questions. Determine whether search begins to reduce accuracy, as it did on HLE.
 
 # %% [markdown]
-# ## Solutions
+# ## Reference solutions
 
 # %%
 # 1. Stop after the ranker. Notice: if this matches the full pipeline, the fuser and verifier are cost without value

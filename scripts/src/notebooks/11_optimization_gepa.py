@@ -1,10 +1,10 @@
 # %% [markdown]
-# # 11 · Optimization: tune the prompt of a small local model with GEPA
+# # 11 · Optimization: tuning the prompt of a small local model with GEPA
 # **Local AI Lab** · CS329Z Lecture 9 · [Module 11](https://claude.ai/artifact/41sHaxGwFWf7SjJWDdtK5w#m11)
 #
-# Improve prompts before weights. GEPA lets a bigger model read the small model's mistakes and rewrite the instructions. In the course demo this took Gemma 3 12B from 55% to 100% on a held-out set, changing only the instruction text.
+# Objective: we optimize the prompt before the weights. In GEPA, a larger reflection model reads the small model's errors and rewrites its instructions. In the course demo, this raised Gemma 3 12B from 55% to 100% on a held-out set by changing only the instruction text.
 #
-# Here: **student** = Llama 3.2 3B (fast, weak), **reflection model** = Llama 3.1 8B. Both run locally. Budget is small so it finishes in about 10–15 minutes on a T4.
+# Setup: **Student**: Llama 3.2 3B (fast, less capable). **Reflection model**: Llama 3.1 8B. Both run locally. The budget is small, so the run completes in about 10–15 minutes on a T4.
 
 # %%
 # EXTRA: dspy
@@ -19,8 +19,8 @@ teacher = dspy.LM("openai/llama3.1:8b", api_base="http://localhost:11434/v1", ap
 dspy.configure(lm=student)
 
 # %% [markdown]
-# ## 1. The task: pull three numbers out of the renewal and liability clauses
-# Grading is exact, field by field. The metric returns **text feedback** ("expected X, got Y"), which is what GEPA learns from.
+# ## 1. Task: extracting three numbers from the renewal and liability clauses
+# Each field is graded by exact match. The metric also returns **text feedback** ("expected X, got Y"), which is the signal GEPA learns from.
 
 # %%
 class RenewalTerms(dspy.Signature):
@@ -55,7 +55,8 @@ def evaluate(program, ds):
     return sum(scores) / len(scores)
 
 # %% [markdown]
-# ## 2. Baseline: the small model with a plain prompt
+# ## 2. Baseline: the student with an unoptimized prompt
+# Procedure: evaluate the unoptimized program on the held-out test set. This score is the reference for the GEPA comparison below.
 
 # %%
 program = dspy.Predict(RenewalTerms)
@@ -63,8 +64,8 @@ before = evaluate(program, test)
 print(f"baseline on held-out test: {before:.0%}")
 
 # %% [markdown]
-# ## 3. GEPA: the reflection model rewrites the instructions
-# `max_metric_calls` is the budget. Bigger budgets usually do better; 60 keeps this demo short.
+# ## 3. GEPA: instruction rewriting by the reflection model
+# `max_metric_calls` sets the budget. Larger budgets usually yield higher scores. A budget of 60 keeps this demo short. GEPA's output is then scored on the same held-out test set as the baseline.
 
 # %%
 gepa = dspy.GEPA(metric=metric, max_metric_calls=60, reflection_lm=teacher, track_stats=True)
@@ -73,7 +74,8 @@ after = evaluate(optimized, test)
 print(f"held-out test: {before:.0%} -> {after:.0%}")
 
 # %% [markdown]
-# ## 4. What changed? Only the instructions.
+# ## 4. Inspection: only the instructions change
+# Relative to the baseline, the optimized program differs only in its instruction text. This cell prints that text and saves the program to `renewal_terms_gepa.json` for versioning.
 
 # %%
 for name, pred in optimized.named_predictors():
@@ -81,14 +83,14 @@ for name, pred in optimized.named_predictors():
 optimized.save("renewal_terms_gepa.json")    # freeze and version the winning prompt
 
 # %% [markdown]
-# ## 5. The ladder from here (from the lecture)
-# 1. **Prompt optimization** (this notebook): cheap, tells you whether you need training at all.
-# 2. **Fine-tune (SFT)** on a teacher's outputs that pass your checker.
-# 3. **On-policy distillation:** the student writes, the teacher scores every token. Needs an open-weight teacher.
+# ## 5. Next steps: the optimization ladder (from the lecture)
+# 1. **Prompt optimization** (this notebook): low cost, and indicates whether training is needed at all.
+# 2. **Fine-tuning (SFT)** on a teacher's outputs that pass the checker.
+# 3. **On-policy distillation:** the student writes, the teacher scores every token. Requires an open-weight teacher.
 # 4. **RL (GRPO)** only where answers can be checked automatically.
-# 5. **Re-tune prompts** on the new model.
+# 5. **Prompt re-tuning** on the new model.
 #
-# The core of GRPO in four lines: sample a group of answers to the same prompt, and push toward those that beat the group average.
+# The core of GRPO in four lines: sample a group of answers to the same prompt, then increase the probability of those that score above the group average.
 
 # %%
 import numpy as np
@@ -101,15 +103,15 @@ check("GEPA ran and produced a program", optimized is not None)
 check("held-out score stayed within 5 points or improved (small test set, so some noise is normal)", after >= before - 0.05)
 
 # %% [markdown]
-# ## Your turn
-# 1. Raise `max_metric_calls` to 150. Does the held-out score keep rising?
-# 2. Make the feedback vague ("wrong") instead of specific. Rerun GEPA. What happens?
+# ## Exercises
+# 1. Raise `max_metric_calls` to 150 and report whether the held-out score continues to rise.
+# 2. Replace the specific feedback with vague feedback ("wrong"), rerun GEPA and compare the held-out scores.
 #
-# **Next:** 12 · Data and flywheels
+# **Next module:** 12 · Data and flywheels
 
 # %% [markdown]
-# ## Solutions
-# Both runs below are long, so they are off by default. Set the flag to True to run one.
+# ## Reference solutions
+# Both runs below are long and are disabled by default. Set the corresponding flag to True to run one.
 
 # %%
 # Solution 1: a bigger GEPA budget (about 30-40 minutes on a T4)

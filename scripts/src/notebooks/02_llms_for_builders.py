@@ -2,11 +2,11 @@
 # # 02 · LLMs for builders: forced JSON, validation, and sampling
 # **Local AI Lab** · CS329Z Lecture 2 · [Module 02](https://claude.ai/artifact/41sHaxGwFWf7SjJWDdtK5w#m2)
 #
-# Treat the model as an unreliable part with a typed interface. Force its output into a schema, check the values against the source, and when you can check answers, sample several and keep one that passes.
+# **Objective.** This notebook treats the model as an unreliable component with a typed interface. Its output is constrained to a schema, its values are checked against the source document, and, where answers can be checked automatically, several samples are drawn and one that passes is kept.
 
 # %% [markdown]
 # ## 1. A typed contract with Pydantic
-# Note the "null if absent" option. Without it, models invent values to fill required fields.
+# Every field in the schema has a "null if absent" option. Without it, models invent values to fill required fields.
 
 # %%
 from typing import Literal
@@ -34,7 +34,9 @@ print("Truth:", labels()["msa_07"]["terms"])
 
 # %% [markdown]
 # ## 2. Valid JSON is not correct content
-# The server guarantees the *format*. We still check the *content*: is the quote really in the document?
+# The server guarantees the *format*. The *content* is checked separately by testing whether the extracted quote appears in the document.
+#
+# **Expected observation.** The fabricated quote returns `False`. The extracted quote returns `True` only if the model copied it exactly.
 
 # %%
 print("cap quote really in the contract?", quote_is_in_doc(t.cap_quote, contract("msa_07")))
@@ -42,6 +44,7 @@ print("made-up quote in the contract?   ", quote_is_in_doc("Liability is capped 
 
 # %% [markdown]
 # ## 3. Field accuracy on 8 contracts
+# Each extracted field is compared with the labels on the first four and last four contracts, and each cap quote is checked against its contract.
 
 # %%
 FIELDS = ["governing_law", "liability_cap_months", "renewal_years", "notice_days"]
@@ -59,8 +62,8 @@ for f in FIELDS:
 print(f"{'cap quote verified':22} {quotes_ok}/{len(sample)}")
 
 # %% [markdown]
-# ## 4. Majority vote: when you have no checker
-# Ask several times at a higher temperature and take the most common answer. The agreement rate is a useful confidence signal; low agreement means "send to a human".
+# ## 4. Majority vote: when no checker is available
+# The same question is asked several times at a higher temperature, and the most common answer is selected. The agreement rate is a useful confidence signal: low agreement means "send to a human".
 
 # %%
 from collections import Counter
@@ -75,8 +78,8 @@ label, agree, answers = vote(q)
 print(f"vote: {label} (agreement {agree:.0%}) from {answers}")
 
 # %% [markdown]
-# ## 5. Best-of-n: when you do have a checker
-# Sample until an answer passes a check. Here the check is code: the quote must be in the document.
+# ## 5. Best-of-n: when a checker is available
+# Samples are drawn until one passes a check. Here the check is code: the quote must appear in the document.
 
 # %%
 def best_of_n(cid, n=4):
@@ -94,14 +97,14 @@ check("extraction returns a valid Terms object", isinstance(extract("msa_01"), T
 check("governing law right on at least 6 of 8", right["governing_law"] >= 6)
 
 # %% [markdown]
-# ## Your turn
-# 1. Remove "use null" from the system prompt and run `extract` on a contract with unlimited liability (`msa_16`). Does the model invent a cap?
-# 2. Change `governing_law` to a `Literal[...]` of US states. Does accuracy change?
+# ## Exercises
+# 1. Remove "use null" from the system prompt and run `extract` on a contract with unlimited liability (`msa_16`). Record whether the model invents a cap.
+# 2. Change `governing_law` to a `Literal[...]` of US states and compare the accuracy with the free-text version.
 #
-# **Next:** 03 · Context engineering
+# **Next module:** 03 · Context engineering
 
 # %% [markdown]
-# ## Solutions
+# ## Reference solutions
 
 # %%
 # Solution 1: remove the "use null" escape hatch and force an integer cap on an UNLIMITED contract

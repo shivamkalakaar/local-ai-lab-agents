@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Train-time scaling and RL · Agent Engineering School</title>
-<meta name="description" content="Compare how STaR, GRPO and DAPO learn from a model’s own attempts when a program can check the final answer.">
+<meta name="description" content="Compares how STaR, GRPO and DAPO learn from a model’s own attempts when a program verifies the final answer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: lab-manual — sticky module rail on the left, one long reading column, code and "check yourself" blocks inline */
+/* Layout: lab-manual; sticky module rail on the left, one long reading column, code and "check your understanding" blocks inline */
 :root{
   --bg:#f3f5f7; --paper:#ffffff; --ink:#17202a; --muted:#56626f; --line:#d9dee4;
   --accent:#0d6e6a; --accent-soft:#e1f0ef; --mark:#f6dc6b; --warn:#a4421d; --warn-soft:#fbeae2;
@@ -91,7 +91,7 @@ code{font-family:var(--f-mono);font-size:.9em;background:var(--accent-soft);padd
 .hljs-number{color:var(--c-num)}
 .hljs-title,.hljs-title.function_,.hljs-title.class_{color:var(--c-fn)}
 .hljs-attr,.hljs-params,.hljs-meta{color:#c9d6e2}
-/* check yourself */
+/* check your understanding */
 .check{margin:22px 0 10px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 18px 10px;max-width:74ch}
 .check h4{font:600 12px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:12px 0 4px}
 details{border-top:1px solid var(--line);padding:8px 0}
@@ -214,16 +214,16 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <body data-total="34">
 <div class="wrap"><nav class="rail" aria-label="Modules">
   <p class="brand"><a href="../school/index.html" style="color:inherit;text-decoration:none">Agent Engineering School</a></p><p style="margin:-4px 0 10px;font-size:13px"><a href="../index.html" style="text-decoration:none">← The Local AI Lab</a></p>
-  <p class="brand-sub">From Stanford CS329Z, for the Local AI Lab team</p>
+  <p class="brand-sub">Based on Stanford CS329Z, for the Local AI Lab team</p>
   <div class="progress" id="progLabel"></div>
   <div class="bar"><i id="progBar"></i></div>
   <ol class="list" id="toc">
-    <li class="part">Basics</li>
-    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Start here</a></li>
+    <li class="part">Foundations</li>
+    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Introduction and setup</a></li>
     <li><a href="m1.html" data-mod-link="m1"><span class="n">01</span>What an agent is</a></li>
     <li><a href="m2.html" data-mod-link="m2"><span class="n">02</span>LLMs for builders</a></li>
     <li><a href="m3.html" data-mod-link="m3"><span class="n">03</span>Context engineering</a></li>
-    <li class="part">Building blocks</li>
+    <li class="part">Components</li>
     <li><a href="m4.html" data-mod-link="m4"><span class="n">04</span>Retrieval (RAG)</a></li>
     <li><a href="m5.html" data-mod-link="m5"><span class="n">05</span>Tools</a></li>
     <li><a href="m6.html" data-mod-link="m6"><span class="n">06</span>Design patterns</a></li>
@@ -236,7 +236,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="m12.html" data-mod-link="m12"><span class="n">12</span>Data and flywheels</a></li>
     <li><a href="m13.html" data-mod-link="m13"><span class="n">13</span>Safety</a></li>
     <li><a href="m14.html" data-mod-link="m14"><span class="n">14</span>Long-running agents</a></li>
-    <li class="part">Put it together</li>
+    <li class="part">Integration</li>
     <li><a href="m15.html" data-mod-link="m15"><span class="n">15</span>Capstone: contract review</a></li>
     <li class="part">Projects</li>
     <li><a href="p1.html" data-mod-link="p1"><span class="n">P1</span>Build your own harness</a></li>
@@ -262,22 +262,22 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="ap5.html" data-mod-link="ap5"><span class="n">AP5</span>ARCHON Augmented</a></li>
     <li><a href="glossary.html" data-mod-link="glossary"><span class="n">··</span>Glossary</a></li>
   </ol>
-</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Part 2 · A05</span></div><section class="mod" id="a05" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Part 2 · A05</div><h2>Train-time scaling and RL</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a05_rl_training.ipynb">Open in Colab</a><button class="done-btn" data-done="a05" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>24 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">Compare how STaR, GRPO and DAPO learn from a model’s own attempts when a program can check the final answer.</p><article class="lesson"><p class="deck-src">Based on CS329A · Train-time scaling and RL · <a href="https://arxiv.org/abs/2402.03300" target="_blank" rel="noopener">main paper</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (58 slides)</b><ol><li><a href="#sec-1">Why train-time scaling?</a> <span>3 slides</span></li><li><a href="#sec-2">STaR: Self-Taught Reasoner (Zelikman, Wu, Mu &amp; Goodman, 2022)</a> <span>12 slides</span></li><li><a href="#sec-3">DeepSeekMath, part 1: the data and the base model (Shao et al., 2024)</a> <span>6 slides</span></li><li><a href="#sec-4">DeepSeekMath, part 2: GRPO</a> <span>13 slides</span></li><li><a href="#sec-5">GRPO by hand</a> <span>2 slides</span></li><li><a href="#sec-6">DAPO (Yu et al., ByteDance Seed and Tsinghua AIR, 2025)</a> <span>11 slides</span></li><li><a href="#sec-7">Running it on a free GPU</a> <span>5 slides</span></li><li><a href="#sec-8">How this applies to us</a> <span>4 slides</span></li><li><a href="#sec-9">Common mistakes</a> <span>1 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/58</span></div><ul>
-<li>Distinguish fine-tuning on selected solutions from updating a policy with rewards. Trace how each algorithm uses a verified answer.</li>
-</ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>Why train-time scaling?</div><div class="slide"><div class="slide-top"><h3>From answer time to training time</h3><span class="slide-no">2/58</span></div><ul>
-<li>a01–a04 spent more compute at answer time (sampling, verifiers, search). Here we spend it at training time.</li>
-<li>Loop: the model tries, a checker grades, we train on what worked.</li>
-<li>Verifiable reward: a reward computed by a program (exact match, unit tests), not a person or a judge model.<ul>
-<li>Cheap, and hard to fool</li>
+</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Part 2 · A05</span></div><section class="mod" id="a05" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Part 2 · A05</div><h2>Train-time scaling and RL</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a05_rl_training.ipynb">Open in Colab</a><button class="done-btn" data-done="a05" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>24 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">Compares how STaR, GRPO and DAPO learn from a model’s own attempts when a program verifies the final answer.</p><article class="lesson"><p class="deck-src">Based on CS329A · Train-time scaling and RL · <a href="https://arxiv.org/abs/2402.03300" target="_blank" rel="noopener">main paper</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (58 slides)</b><ol><li><a href="#sec-1">Motivation: train-time scaling</a> <span>3 slides</span></li><li><a href="#sec-2">STaR: Self-Taught Reasoner (Zelikman, Wu, Mu &amp; Goodman, 2022)</a> <span>12 slides</span></li><li><a href="#sec-3">DeepSeekMath, part 1: the data and the base model (Shao et al., 2024)</a> <span>6 slides</span></li><li><a href="#sec-4">DeepSeekMath, part 2: GRPO</a> <span>13 slides</span></li><li><a href="#sec-5">GRPO by hand</a> <span>2 slides</span></li><li><a href="#sec-6">DAPO (Yu et al., ByteDance Seed and Tsinghua AIR, 2025)</a> <span>11 slides</span></li><li><a href="#sec-7">Implementation on a free GPU</a> <span>5 slides</span></li><li><a href="#sec-8">How this applies to us</a> <span>4 slides</span></li><li><a href="#sec-9">Common mistakes</a> <span>1 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/58</span></div><ul>
+<li>Distinguish supervised fine-tuning on filtered solutions from reward-based policy updates, and trace how each algorithm uses a verified answer.</li>
+</ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>Motivation: train-time scaling</div><div class="slide"><div class="slide-top"><h3>From inference time to training time</h3><span class="slide-no">2/58</span></div><ul>
+<li>a01–a04 spent additional compute at inference (sampling, verifiers, search). This module spends it during training.</li>
+<li>Loop: the model attempts problems, a verifier grades the attempts, and the model is trained on the successful ones.</li>
+<li>Verifiable reward: a reward computed by a program (exact match, unit tests) rather than by a person or a judge model.<ul>
+<li>Inexpensive and difficult to exploit</li>
 </ul>
 </li>
-<li>Three readings, three steps forward:<ul>
-<li>STaR (2022): keep the right answers, fine-tune on them</li>
+<li>Three readings, three successive steps:<ul>
+<li>STaR (2022): retain correct answers and fine-tune on them</li>
 <li>DeepSeekMath (2024): GRPO, RL without a critic model</li>
-<li>DAPO (2025): four fixes that make GRPO work for long reasoning</li>
+<li>DAPO (2025): four modifications that make GRPO effective for long reasoning</li>
 </ul>
 </li>
-</ul></div><div class="slide"><div class="slide-top"><h3>The three papers side by side</h3><span class="slide-no">3/58</span></div><div class="tbl"><table>
+</ul></div><div class="slide"><div class="slide-top"><h3>The three papers compared</h3><span class="slide-no">3/58</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th></th>
@@ -295,84 +295,84 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 <tr>
 <td>Learning</td>
-<td>Supervised fine-tuning on kept rationales</td>
+<td>Supervised fine-tuning on retained rationales</td>
 <td>RL, group-relative advantage</td>
 <td>RL, GRPO + 4 fixes</td>
 </tr>
 <tr>
-<td>Wrong answers</td>
+<td>Incorrect answers</td>
 <td>Ignored (or rationalized with a hint)</td>
-<td>Pushed down (negative advantage)</td>
-<td>Pushed down; all-wrong groups dropped</td>
+<td>Probability decreased (negative advantage)</td>
+<td>Probability decreased; all-wrong groups dropped</td>
 </tr>
 <tr>
 <td>Reward</td>
 <td>Answer matches the label</td>
 <td>Trained reward model</td>
-<td>Rule: +1 right, −1 wrong</td>
+<td>Rule: +1 correct, −1 incorrect</td>
 </tr>
 <tr>
-<td>Headline</td>
+<td>Main result</td>
 <td>CQA 72.5%</td>
 <td>MATH 51.7%</td>
 <td>AIME 2024: 50</td>
 </tr>
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>Key terms</h3><span class="slide-no">4/58</span></div><ul>
-<li>Policy: the model being trained; it "picks" each next token.</li>
-<li>Rollout: one sampled answer from the policy.</li>
-<li>Advantage: how much better one answer did than expected. Positive → do more of this; negative → do less.</li>
+<li>Policy: the model under training, which "picks" each next token.</li>
+<li>Rollout: one answer sampled from the policy.</li>
+<li>Advantage: how much better one answer scored than expected. A positive value increases its probability; a negative value decreases it.</li>
 <li>Reward model: a learned model that scores answers. A rule-based reward is a program instead.</li>
-<li>Pass@K: right if any of K samples is right. Maj@K: right if the majority vote of K samples is right.</li>
-<li>Entropy measures how spread out the probabilities are. Low entropy means that the model assigns most of the probability to a few tokens.</li>
-</ul></div><div class="deck-sec" id="sec-2"><span>Part 2</span>STaR: Self-Taught Reasoner (Zelikman, Wu, Mu &amp; Goodman, 2022)</div><div class="slide"><div class="slide-top"><h3>The problem STaR solves</h3><span class="slide-no">5/58</span></div><ul>
+<li>Pass@K: correct if any of K samples is correct. Maj@K: correct if the majority vote over K samples is correct.</li>
+<li>Entropy: the spread of the next-token probability distribution. Low entropy means that the model assigns most of the probability to a few tokens.</li>
+</ul></div><div class="deck-sec" id="sec-2"><span>Part 2</span>STaR: Self-Taught Reasoner (Zelikman, Wu, Mu &amp; Goodman, 2022)</div><div class="slide"><div class="slide-top"><h3>Problem addressed by STaR</h3><span class="slide-no">5/58</span></div><ul>
 <li>Rationale: step-by-step reasoning written before the final answer ("chain of thought").</li>
-<li>Rationales help on math and commonsense questions. Two ways to get them, both flawed:<ul>
-<li>Build a fine-tuning set of rationales by hand or by template: expensive, or only works when a general solution is known</li>
-<li>Few-shot prompting with a few rationale examples: cheap, but well below a model fine-tuned to answer directly</li>
+<li>Rationales improve performance on math and commonsense questions. Two existing ways to obtain them are both limited:<ul>
+<li>Hand-built or templated rationale datasets for fine-tuning: expensive, or applicable only when a general solution is known</li>
+<li>Few-shot prompting with a few rationale examples: inexpensive, but well below a model fine-tuned to answer directly</li>
 </ul>
 </li>
-<li>STaR: start from a few examples (e.g. 10) plus a big dataset of questions and answers with no rationales. Let the model write the rationales.</li>
+<li>STaR: begin with a few examples (e.g. 10) and a large dataset of questions and answers without rationales. The model generates the rationales.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The STaR loop (Algorithm 1)</h3><span class="slide-no">6/58</span></div><ul>
 <li>
 <ol>
-<li>Prompt the model with a few rationale examples; generate a rationale and answer for every training question.</li>
+<li>Prompt the model with a few rationale examples, and generate a rationale and answer for every training question.</li>
 </ol>
 </li>
 <li>
 <ol>
-<li>Filter: keep only rationales whose answer matches the label.</li>
+<li>Filter: retain only rationales whose answer matches the label.</li>
 </ol>
 </li>
 <li>
 <ol>
-<li>Rationalize: for each wrong one, give the correct answer as a hint and generate again.</li>
+<li>Rationalize: for each incorrect answer, provide the correct answer as a hint and generate again.</li>
 </ol>
 </li>
 <li>
 <ol>
-<li>Keep rationalized rationales that now reach the right answer; store them without the hint.</li>
+<li>Retain rationalized rationales that now reach the correct answer, and store them without the hint.</li>
 </ol>
 </li>
 <li>
 <ol>
-<li>Fine-tune the original model M on everything kept.</li>
+<li>Fine-tune the original model M on all retained examples.</li>
 </ol>
 </li>
 <li>
 <ol>
-<li>Repeat with the newly trained model generating, until performance plateaus.</li>
+<li>Repeat with the newly trained model as the generator until performance plateaus.</li>
 </ol>
 </li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Why retrain from the original model</h3><span class="slide-no">7/58</span></div><ul>
-<li>Each outer loop fine-tunes the original pre-trained model M, not the last fine-tuned one.<ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>Retraining from the original model</h3><span class="slide-no">7/58</span></div><ul>
+<li>Each outer loop fine-tunes the original pre-trained model M, not the most recent fine-tuned model.<ul>
 <li>The paper does this "to avoid overfitting"</li>
 </ul>
 </li>
-<li>Training steps grow each loop: 40 steps in the first outer loop, then +20% per loop.</li>
-<li>100-step learning-rate warmup, then a constant rate (GPT-J repo defaults).</li>
+<li>Training steps increase with each loop: 40 steps in the first outer loop, then +20% per loop.</li>
+<li>100-step learning-rate warmup, then a constant rate (GPT-J repository defaults).</li>
 <li>"Training more slowly at the beginning ultimately benefits model performance."</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Rationalization: reason backwards from the answer</h3><span class="slide-no">8/58</span></div><div class="tbl"><table>
+</ul></div><div class="slide"><div class="slide-top"><h3>Rationalization: reasoning backwards from the answer</h3><span class="slide-no">8/58</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Rationale generation</th>
@@ -385,32 +385,32 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>Prompt: question + "(b) grocery cart (CORRECT)"</td>
 </tr>
 <tr>
-<td>Model may fail and get no training signal</td>
-<td>Model reasons backwards to the given answer</td>
+<td>The model may fail and receive no training signal</td>
+<td>The model reasons backwards to the given answer</td>
 </tr>
 <tr>
-<td>Kept if the answer is right</td>
-<td>Kept if it reaches the answer; stored <strong>as if no hint was given</strong></td>
+<td>Retained if the answer is correct</td>
+<td>Retained if it reaches the answer; stored <strong>as if no hint was given</strong></td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>Without it, the loop stalls: it "receives no direct training signal for problems it fails to solve."</li>
-<li>Benefit 1: exposes the model to hard problems it would never solve alone.</li>
+<li>Without rationalization, the loop stalls, because the model "receives no direct training signal for problems it fails to solve."</li>
+<li>Benefit 1: exposure to hard problems that the model would not solve unaided.</li>
 <li>Benefit 2: a larger training set.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>STaR as policy gradient (Equations 1–2)</h3><span class="slide-no">9/58</span></div><ul>
 <li>Objective: J = Σ over questions of the expected value of 1(ŷ = y).<ul>
-<li>1(ŷ = y): reward 1 if the predicted answer equals the label, else 0</li>
+<li>1(ŷ = y): reward 1 if the predicted answer equals the label, otherwise 0</li>
 </ul>
 </li>
 <li>Gradient: ∇J = Σ E[ 1(ŷ = y) · ∇ log p(ŷ, r̂ | x) ].<ul>
-<li>∇ log p: the direction that makes this rationale and answer more likely</li>
-<li>Multiplying by 1(ŷ = y) throws away every wrong sample: that is the filter</li>
+<li>∇ log p: the direction that increases the likelihood of this rationale and answer</li>
+<li>Multiplication by 1(ŷ = y) discards every incorrect sample, which is the filter</li>
 </ul>
 </li>
-<li>STaR approximates this two ways: greedy decoding (less variance, more biased exploration) and several gradient steps on the same batch.</li>
-<li>Rationalization = sampling from p(r | x, y), a better search space; an "off-policy" estimate.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Datasets used</h3><span class="slide-no">10/58</span></div><div class="tbl"><table>
+<li>STaR approximates this in two ways: greedy decoding (lower variance, more biased exploration) and multiple gradient steps on the same batch.</li>
+<li>Rationalization corresponds to sampling from p(r | x, y), a better search space, and yields an "off-policy" estimate.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Datasets</h3><span class="slide-no">10/58</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Task</th>
@@ -437,15 +437,15 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Model: GPT-J, 6B parameters, chosen because its checkpoint and fine-tuning code are public.</li>
-<li>CQA human accuracy is 89%. Random guessing gets ~20%; simple heuristics ~30%.</li>
+<li>Model: GPT-J, 6B parameters, selected because its checkpoint and fine-tuning code are public.</li>
+<li>CQA human accuracy is 89%. Random guessing achieves ~20%, and simple heuristics ~30%.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Results: arithmetic (Figure 4)</h3><span class="slide-no">11/58</span></div><ul>
 <li>After 16 STaR iterations: 89.5% overall accuracy.</li>
 <li>Baseline trained on 10,000 examples without rationales for 5,000 steps: 76.3%.</li>
-<li>Few-shot, even with rationales: under 1% on 2-digit addition, near 0 on more digits.</li>
-<li>With rationalization, 2-digit addition goes from under 1% to 32% after one iteration.</li>
-<li>Without rationalization, learning is stage-wise: n-digit sums only improve once (n−1)-digit sums are good.</li>
-<li>Figure 5: digits added at iteration 20; the model then solves many 9- and 10-digit problems never seen in training.</li>
+<li>Few-shot prompting, even with rationales: under 1% on 2-digit addition and near 0 on more digits.</li>
+<li>With rationalization, 2-digit addition accuracy rises from under 1% to 32% after one iteration.</li>
+<li>Without rationalization, learning proceeds in stages: n-digit sums improve only once (n−1)-digit sums are accurate.</li>
+<li>Figure 5: digits added at iteration 20; the model then solves many 9- and 10-digit problems not seen in training.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Results: CommonsenseQA (Table 1)</h3><span class="slide-no">12/58</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -494,7 +494,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div>
 <ul>
 <li>Final model: 78.2% of training questions from rationale generation, plus 8.5% from rationalization.</li>
-<li>Matches a 30x larger GPT-3 within 0.5 points.</li>
+<li>Within 0.5 points of a 30x larger GPT-3.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Results: GSM8K (Table 2)</h3><span class="slide-no">13/58</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -532,48 +532,48 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Here rationalization adds little (only 0.5% of data came from it).</li>
-<li>Training capped at the 30th iteration (7,912 steps); 36 iterations without rationalization, then 10 more with it.</li>
-<li>Figure 6: the model's number of calculator steps matches the human solution 53–57% of the time; when they differ, the model usually uses fewer.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Are the rationales any good?</h3><span class="slide-no">14/58</span></div><ul>
-<li>Human study: 20 crowdworkers each ranked rationales for 10 CQA questions both models got right.</li>
-<li>STaR rationales were ranked above few-shot ones 30% more often (p = .039).</li>
+<li>Rationalization adds little here (only 0.5% of the data came from it).</li>
+<li>The number of training steps per iteration was capped at the 30th iteration (7,912 steps). Results were reached after 36 iterations without rationalization, then 10 more with it.</li>
+<li>Figure 6: the model's number of calculator steps matches the human solution 53–57% of the time. When they differ, the model usually uses fewer steps.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Rationale quality (human evaluation)</h3><span class="slide-no">14/58</span></div><ul>
+<li>Human study: 20 crowdworkers each ranked rationales for 10 CQA questions that both models answered correctly.</li>
+<li>STaR rationales were ranked above few-shot rationales 30% more often (p = .039).</li>
 <li>STaR rationales were preferred over human-written ones 74% more often (p &lt; .001).<ul>
-<li>The authors say this shows how hard good rationales are to collect, not human-level reasoning</li>
+<li>The authors interpret this as evidence that good rationales are difficult to collect, not as evidence of human-level reasoning</li>
 </ul>
 </li>
-<li>Failure cases: statements on topic but not arguments; "the question implies the answer"; talking about one specific person instead of a general rule.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>STaR ablations: what mattered</h3><span class="slide-no">15/58</span></div><ul>
-<li>Few-shot prompts kept during fine-tuning: 60.9% → 68.8% without rationalization; 69.9% → 72.5% with it.</li>
-<li>Few-shot prompts also reduce "drift": later rationales stay closer to the original style.</li>
-<li>Higher sampling temperature instead of rationalization (0.5 or 0.7): consistently worse.<ul>
-<li>More right answers with wrong reasoning; arithmetic scratchpads "diverge into meaninglessness"</li>
+<li>Failure cases: on-topic statements that are not arguments; "the question implies the answer"; reference to one specific person instead of a general rule.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>STaR ablations</h3><span class="slide-no">15/58</span></div><ul>
+<li>Few-shot prompts retained during fine-tuning: 60.9% → 68.8% without rationalization; 69.9% → 72.5% with it.</li>
+<li>Few-shot prompts also reduce "drift": later rationales remain closer to the original style.</li>
+<li>Higher sampling temperature in place of rationalization (0.5 or 0.7): consistently worse.<ul>
+<li>More correct answers with incorrect reasoning; arithmetic scratchpads "diverge into meaninglessness"</li>
 <li>Also slower: 10 samples ≈ 10x the generation time</li>
 </ul>
 </li>
-</ul></div><div class="slide"><div class="slide-top"><h3>STaR limitations (stated)</h3><span class="slide-no">16/58</span></div><ul>
-<li>The first loop only works if few-shot accuracy is above chance. GPT-2 could not bootstrap even on arithmetic.</li>
-<li>High-chance tasks (e.g. yes/no) produce many right answers with bad rationales. Filtering those is an open problem.</li>
-<li>Writing a good hint is not always easy for a new task.</li>
-<li>CQA itself has biases, typos and ambiguous questions.</li>
-</ul></div><div class="deck-sec" id="sec-3"><span>Part 3</span>DeepSeekMath, part 1: the data and the base model (Shao et al., 2024)</div><div class="slide"><div class="slide-top"><h3>Why this paper matters here</h3><span class="slide-no">17/58</span></div><ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>STaR limitations (as stated by the authors)</h3><span class="slide-no">16/58</span></div><ul>
+<li>The first loop works only if few-shot accuracy exceeds chance. GPT-2 could not bootstrap even on arithmetic.</li>
+<li>Tasks with high chance accuracy (e.g. yes/no) produce many correct answers with poor rationales. Filtering these remains an open problem.</li>
+<li>Writing a good hint is not always straightforward for a new task.</li>
+<li>CQA itself contains biases, typos and ambiguous questions.</li>
+</ul></div><div class="deck-sec" id="sec-3"><span>Part 3</span>DeepSeekMath, part 1: the data and the base model (Shao et al., 2024)</div><div class="slide"><div class="slide-top"><h3>Relevance of this paper</h3><span class="slide-no">17/58</span></div><ul>
 <li>Two contributions:<ul>
-<li>A 120B-token math corpus from Common Crawl, giving a strong 7B base model</li>
-<li>GRPO, a cheaper PPO for the RL stage</li>
+<li>A 120B-token math corpus from Common Crawl, which yields a strong 7B base model</li>
+<li>GRPO, a less expensive variant of PPO for the RL stage</li>
 </ul>
 </li>
 <li>Pipeline: DeepSeek-Coder-Base-v1.5 7B → continued pre-training (DeepSeekMath-Base) → instruction tuning (-Instruct) → GRPO (-RL).</li>
-<li>Headline: 51.7% on MATH without tools or voting; 60.9% with self-consistency over 64 samples (abstract).</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Building the math corpus (Figure 2)</h3><span class="slide-no">18/58</span></div><ul>
-<li>Seed: OpenWebMath. Train a fastText classifier on 500,000 seed pages (positive) and 500,000 Common Crawl pages (negative).<ul>
+<li>Main result: 51.7% on MATH without tools or voting; 60.9% with self-consistency over 64 samples (abstract).</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Construction of the math corpus (Figure 2)</h3><span class="slide-no">18/58</span></div><ul>
+<li>Seed: OpenWebMath. A fastText classifier is trained on 500,000 seed pages (positive) and 500,000 Common Crawl pages (negative).<ul>
 <li>fastText: a fast, simple text classifier</li>
 </ul>
 </li>
-<li>Deduplicate Common Crawl to 40B HTML pages; keep the top-scoring math pages.</li>
-<li>Find math domains: any domain with over 10% of pages collected (e.g. mathoverflow.net). Humans mark math URL paths; add them to the seed.</li>
-<li>Four iterations → 35.5M pages, 120B tokens. In round 4, ~98% was already collected in round 3, so they stopped.</li>
-<li>Decontamination: drop any text sharing a 10-gram with GSM8K, MATH, CMATH or AGIEval.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Is the corpus good? (Table 1, 1.3B model, 150B tokens each)</h3><span class="slide-no">19/58</span></div><div class="tbl"><table>
+<li>Common Crawl is deduplicated to 40B HTML pages, and the top-scoring math pages are retained.</li>
+<li>Math domains: any domain with over 10% of its pages collected (e.g. mathoverflow.net). Annotators mark math URL paths, which are added to the seed.</li>
+<li>Four iterations → 35.5M pages, 120B tokens. In round 4, ~98% of the data had already been collected in round 3, so collection stopped.</li>
+<li>Decontamination: any text sharing a 10-gram with GSM8K, MATH, CMATH or AGIEval is removed.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Corpus quality (Table 1, 1.3B model, 150B tokens each)</h3><span class="slide-no">19/58</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Corpus</th>
@@ -622,48 +622,48 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Bigger and multilingual (English and Chinese). Smaller corpora get repeated and plateau (Figure 3).</li>
+<li>Larger and multilingual (English and Chinese). Smaller corpora are repeated during training and plateau (Figure 3).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>DeepSeekMath-Base 7B (Tables 2–4)</h3><span class="slide-no">20/58</span></div><ul>
-<li>Trained 500B tokens: 56% math corpus, 4% AlgebraicStack, 10% arXiv, 20% GitHub code, 10% natural language.</li>
+<li>Trained on 500B tokens: 56% math corpus, 4% AlgebraicStack, 10% arXiv, 20% GitHub code, 10% natural language.</li>
 <li>GSM8K 64.2%, MATH 36.2% with chain-of-thought (Table 2).<ul>
 <li>Minerva 540B, 77x larger: GSM8K 58.8%, MATH 33.6%</li>
 </ul>
 </li>
 <li>With Python tools: GSM8K 66.9%, MATH 31.4% (Table 3).</li>
-<li>MMLU 54.9% and BBH 59.5%, up from 49.1% and 55.2% for the coder model it started from (Table 4).</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Pre-training lessons (Section 5.1)</h3><span class="slide-no">21/58</span></div><ul>
-<li>Code first, then math beats general text first, then math (Table 6, 1.3B model):<ul>
+<li>MMLU 54.9% and BBH 59.5%, up from 49.1% and 55.2% for the initial coder model (Table 4).</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Pre-training findings (Section 5.1)</h3><span class="slide-no">21/58</span></div><ul>
+<li>Code first, then math, outperforms general text first, then math (Table 6, 1.3B model):<ul>
 <li>Code → math: GSM8K 21.9%, MATH 15.3%</li>
 <li>General → math: GSM8K 19.1%, MATH 14.4%</li>
 </ul>
 </li>
-<li>Mixing code and math in one stage avoids forgetting how to code (Table 7), but hurts math without tools at 1.3B.</li>
-<li>arXiv papers gave no notable gains, sometimes losses (Tables 8–9). The authors say to take this "with a grain of salt."</li>
+<li>Mixing code and math in one stage prevents the loss of coding ability (Table 7), but reduces math performance without tools at 1.3B.</li>
+<li>arXiv papers gave no notable gains and sometimes losses (Tables 8–9). The authors advise taking this "with a grain of salt."</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Instruction tuning (Section 3)</h3><span class="slide-no">22/58</span></div><ul>
-<li>776K examples: chain-of-thought, program-of-thought and tool-integrated solutions, English and Chinese.</li>
+<li>776K examples: chain-of-thought, program-of-thought and tool-integrated solutions in English and Chinese.</li>
 <li>500 steps, batch size 256, constant learning rate 5e-5.</li>
 <li>DeepSeekMath-Instruct 7B: GSM8K 82.9%, MATH 46.8% without tools (Table 5).</li>
 <li>With tools it approaches 60% on MATH (57.4%).</li>
-</ul></div><div class="deck-sec" id="sec-4"><span>Part 4</span>DeepSeekMath, part 2: GRPO</div><div class="slide"><div class="slide-top"><h3>PPO, the starting point (Equation 1)</h3><span class="slide-no">23/58</span></div><ul>
+</ul></div><div class="deck-sec" id="sec-4"><span>Part 4</span>DeepSeekMath, part 2: GRPO</div><div class="slide"><div class="slide-top"><h3>PPO as the starting point (Equation 1)</h3><span class="slide-no">23/58</span></div><ul>
 <li>PPO (Proximal Policy Optimization): the standard RL method for fine-tuning LLMs.</li>
-<li>Objective, per token: min( ratio · A, clip(ratio, 1−ε, 1+ε) · A ), averaged over the answer's tokens.<ul>
-<li>ratio = π_θ(token) / π_old(token): new probability over the probability when the answer was sampled</li>
-<li>A: advantage, from GAE (generalized advantage estimation) using a learned value function</li>
-<li>clip(…, 1−ε, 1+ε): stop any one update from moving a token's probability too far</li>
+<li>Per-token objective: min( ratio · A, clip(ratio, 1−ε, 1+ε) · A ), averaged over the answer's tokens.<ul>
+<li>ratio = π_θ(token) / π_old(token): the new probability divided by the probability at sampling time</li>
+<li>A: advantage, from GAE (generalized advantage estimation) with a learned value function</li>
+<li>clip(…, 1−ε, 1+ε): prevents any single update from moving a token's probability too far</li>
 </ul>
 </li>
 <li>KL penalty in the reward (Equation 2): r_t = reward − β · log(π_θ / π_ref).<ul>
-<li>π_ref: the starting SFT model; β: how hard to stay close to it</li>
+<li>π_ref: the initial SFT model; β: the strength of the constraint to remain close to it</li>
 </ul>
 </li>
-</ul></div><div class="slide"><div class="slide-top"><h3>The problem with PPO&#x27;s critic</h3><span class="slide-no">24/58</span></div><ul>
-<li>The value function (critic) is usually another model as big as the policy.<ul>
-<li>Big memory and compute cost</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Limitation of the PPO critic</h3><span class="slide-no">24/58</span></div><ul>
+<li>The value function (critic) is usually a second model of the same size as the policy.<ul>
+<li>High memory and compute cost</li>
 </ul>
 </li>
-<li>LLM rewards come only at the last token, so a per-token value is hard to learn.</li>
-<li>GRPO's idea: drop the critic. Sample several answers to the same question; use their average reward as the baseline.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>PPO vs GRPO (Figure 4)</h3><span class="slide-no">25/58</span></div><div class="tbl"><table>
+<li>LLM rewards arrive only at the last token, so a per-token value is difficult to learn.</li>
+<li>GRPO removes the critic: several answers to the same question are sampled, and their mean reward serves as the baseline.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>PPO versus GRPO (Figure 4)</h3><span class="slide-no">25/58</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>PPO</th>
@@ -676,40 +676,40 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>Policy, reference and reward models; no value model</td>
 </tr>
 <tr>
-<td>A second network (critic) guesses the expected reward</td>
-<td>The group's mean reward is the expected reward</td>
+<td>A second network (critic) estimates the expected reward</td>
+<td>The group's mean reward serves as the expected reward</td>
 </tr>
 <tr>
-<td>Advantage per token from GAE</td>
+<td>Per-token advantage from GAE</td>
 <td>Advantage from the group's rewards</td>
 </tr>
 <tr>
 <td>KL penalty added to the reward</td>
-<td>KL added straight to the loss</td>
+<td>KL added directly to the loss</td>
 </tr>
 <tr>
-<td>One answer per prompt is enough</td>
-<td>Needs a group of answers per prompt</td>
+<td>One answer per prompt suffices</td>
+<td>Requires a group of answers per prompt</td>
 </tr>
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>The GRPO objective (Equation 3)</h3><span class="slide-no">26/58</span></div><ul>
-<li>For each question q, sample G answers o_1 … o_G from the old policy.</li>
+<li>For each question q, G answers o_1 … o_G are sampled from the old policy.</li>
 <li>J = average over the G answers of [ average over each answer's tokens of min( ratio · Â, clip(ratio, 1−ε, 1+ε) · Â ) − β · KL(π_θ ‖ π_ref) ].<ul>
-<li>Â_i,t: advantage of token t in answer i, from the group only</li>
-<li>1/G and 1/|o_i|: average per answer first, then across answers (DAPO changes this)</li>
-<li>β · KL: keep the model close to the reference model</li>
+<li>Â_i,t: advantage of token t in answer i, computed from the group only</li>
+<li>1/G and 1/|o_i|: averaging per answer first, then across answers (DAPO changes this)</li>
+<li>β · KL: keeps the model close to the reference model</li>
 </ul>
 </li>
-<li>Group-relative scoring fits reward models, which are trained on comparisons between answers to the same question.</li>
+<li>Group-relative scoring suits reward models, which are trained on comparisons between answers to the same question.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The KL estimator (Equation 4)</h3><span class="slide-no">27/58</span></div><ul>
 <li>KL = π_ref/π_θ − log(π_ref/π_θ) − 1, per token.<ul>
-<li>π_ref/π_θ: how much more the reference model likes this token than the current model</li>
-<li>Always positive; zero only when the two models agree</li>
+<li>π_ref/π_θ: how much more probability the reference model assigns to this token than the current model does</li>
+<li>Always non-negative; zero only when the two models agree</li>
 </ul>
 </li>
 <li>Unbiased estimator (Schulman, 2020).</li>
-<li>Put in the loss, not the reward, so it does not complicate the advantage.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Outcome vs process supervision (Sections 4.1.2–4.1.3)</h3><span class="slide-no">28/58</span></div><div class="tbl"><table>
+<li>Placed in the loss rather than the reward, so it does not complicate the advantage computation.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Outcome versus process supervision (Sections 4.1.2–4.1.3)</h3><span class="slide-no">28/58</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Outcome supervision (OS)</th>
@@ -722,32 +722,32 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>One reward at the end of each reasoning step</td>
 </tr>
 <tr>
-<td>Â = (r_i − mean(r)) / std(r), same for every token</td>
-<td>Normalize all step rewards by their mean and std</td>
+<td>Â = (r_i − mean(r)) / std(r), identical for every token</td>
+<td>All step rewards normalized by their mean and std</td>
 </tr>
 <tr>
 <td></td>
-<td>Token advantage = sum of normalized rewards of the steps after it</td>
+<td>Token advantage = sum of the normalized rewards of the steps after it</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>Process rewards come from a process reward model (scores each step).</li>
+<li>Process rewards come from a process reward model, which scores each step.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Iterative GRPO (Algorithm 1, Section 4.1.4)</h3><span class="slide-no">29/58</span></div><ul>
-<li>Problem: as the policy improves, the old reward model can no longer judge it well.</li>
+<li>Problem: as the policy improves, the fixed reward model can no longer assess it reliably.</li>
 <li>Each iteration:<ul>
 <li>Set the reference model to the current policy</li>
 <li>Train the policy for M steps with GRPO</li>
 <li>Train the reward model on new samples from the policy, replaying 10% old data</li>
 </ul>
 </li>
-<li>Figure 6: two rounds of iteration; the first gives the biggest gain.</li>
+<li>Figure 6: two rounds of iteration; the first yields the largest gain.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>GRPO training setup (Section 4.2)</h3><span class="slide-no">30/58</span></div><ul>
-<li>Start: DeepSeekMath-Instruct 7B.</li>
-<li>Data: ~144K chain-of-thought questions about GSM8K and MATH from the SFT set. Other SFT questions held out to test transfer.</li>
+<li>Initialization: DeepSeekMath-Instruct 7B.</li>
+<li>Data: ~144K chain-of-thought questions related to GSM8K and MATH from the SFT set. Other SFT questions are held out to test transfer.</li>
 <li>Reward: a reward model trained from DeepSeekMath-Base 7B (learning rate 2e-5).</li>
 <li>Policy learning rate 1e-6. KL coefficient 0.04.</li>
-<li>64 samples per question. Max length 1024. Batch size 1024.</li>
+<li>64 samples per question. Maximum length 1024. Batch size 1024.</li>
 <li>One policy update per exploration stage.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>GRPO results (Table 5)</h3><span class="slide-no">31/58</span></div><div class="tbl"><table>
 <thead>
@@ -792,13 +792,13 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div>
 <ul>
 <li>Tool-integrated: Instruct 83.7% / 57.4% → RL 86.7% / 58.8% on GSM8K / MATH.</li>
-<li>Trained only on GSM8K and MATH questions, yet better on every benchmark, including Chinese ones (out of domain).</li>
-<li>Beats all open models from 7B to 70B.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>One view of SFT, RFT, DPO, PPO, GRPO (Equation 5, Table 10)</h3><span class="slide-no">32/58</span></div><ul>
-<li>Every method's gradient = data source × gradient coefficient × ∇ log π(token).<ul>
-<li>Data source: where the training answers come from</li>
-<li>Reward function: rule (answer correct?) or model (reward model)</li>
-<li>Gradient coefficient: how hard to push each answer up or down</li>
+<li>Trained only on GSM8K and MATH questions, yet improved on every benchmark, including Chinese ones (out of domain).</li>
+<li>Outperforms all open models from 7B to 70B.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>A unified view of SFT, RFT, DPO, PPO and GRPO (Equation 5, Table 10)</h3><span class="slide-no">32/58</span></div><ul>
+<li>The gradient of every method = data source × gradient coefficient × ∇ log π(token).<ul>
+<li>Data source: the origin of the training answers</li>
+<li>Reward function: rule (is the answer correct?) or model (reward model)</li>
+<li>Gradient coefficient: the magnitude by which each answer's probability is increased or decreased</li>
 </ul>
 </li>
 </ul>
@@ -837,82 +837,82 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>Model</td>
 </tr>
 </tbody>
-</table></div></div><div class="slide"><div class="slide-top"><h3>What the comparisons show (Figure 5, 1.3B model)</h3><span class="slide-no">33/58</span></div><ul>
-<li>Online beats offline: Online RFT ≈ RFT early, then pulls clearly ahead.<ul>
-<li>Later on, the policy differs from the SFT model, so fresh samples matter more</li>
+</table></div></div><div class="slide"><div class="slide-top"><h3>Findings from the comparison (Figure 5, 1.3B model)</h3><span class="slide-no">33/58</span></div><ul>
+<li>Online outperforms offline: Online RFT ≈ RFT early in training, then clearly surpasses it.<ul>
+<li>Later in training, the policy diverges from the SFT model, so fresh samples matter more</li>
 </ul>
 </li>
-<li>GRPO beats Online RFT: GRPO pushes wrong answers down and scales by reward; RFT only pushes right answers up, all equally.</li>
-<li>GRPO+PS beats GRPO+OS: step-level signals help.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Why RL works: Maj@K vs Pass@K (Figure 7)</h3><span class="slide-no">34/58</span></div><ul>
-<li>Instruct vs RL model, GSM8K and MATH, K from 1 to 64, temperature 0.7.</li>
-<li>Maj@K goes up after RL. Pass@K does not.</li>
-<li>Meaning: RL makes the right answer that was already in the top K come out more often.<ul>
+<li>GRPO outperforms Online RFT: GRPO decreases the probability of incorrect answers and scales updates by reward, whereas RFT only increases the probability of correct answers, all equally.</li>
+<li>GRPO+PS outperforms GRPO+OS: step-level signals help.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Effect of RL: Maj@K versus Pass@K (Figure 7)</h3><span class="slide-no">34/58</span></div><ul>
+<li>Instruct versus RL model, GSM8K and MATH, K from 1 to 64, temperature 0.7.</li>
+<li>Maj@K increases after RL. Pass@K does not.</li>
+<li>Interpretation: RL makes a correct answer that was already within the top K appear more often.<ul>
 <li>"Rather than the enhancement of fundamental capabilities"</li>
 </ul>
 </li>
-<li>The authors blame partly their data: only SFT questions and plain nucleus sampling.</li>
+<li>The authors attribute this partly to their data: only SFT questions and plain nucleus sampling.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Future directions and limitations (Sections 5.2.3, 6)</h3><span class="slide-no">35/58</span></div><ul>
 <li>Data: out-of-distribution questions, tree-search sampling, faster inference.</li>
-<li>Algorithms: all methods fully trust the reward. Even PRM800K has ~20% wrong labels. Need RL robust to noisy rewards.</li>
-<li>Reward models: generalize better, show uncertainty, cheaper process reward models.</li>
-<li>Limits: weaker on geometry and theorem proving (fails on triangles and ellipses); few-shot examples don't help it as they help GPT-4.</li>
+<li>Algorithms: all methods fully trust the reward, yet even PRM800K has ~20% incorrect labels. RL that is robust to noisy rewards is needed.</li>
+<li>Reward models: better generalization, uncertainty estimates, less expensive process reward models.</li>
+<li>Limitations: weaker on geometry and theorem proving (fails on triangles and ellipses); few-shot examples do not help it as they help GPT-4.</li>
 </ul></div><div class="deck-sec" id="sec-5"><span>Part 5</span>GRPO by hand</div><div class="slide"><div class="slide-top"><h3>GRPO on a contract question</h3><span class="slide-no">36/58</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Rewards for 4 answers</th>
 <th>Mean</th>
 <th>Advantages</th>
-<th>Teaches</th>
+<th>Learning signal</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>[1, 1, 1, 0]</td>
 <td>0.75</td>
-<td>Right answers +, wrong one −</td>
-<td>Shift toward the reasoning that worked</td>
+<td>Correct answers +, incorrect one −</td>
+<td>Shift toward the successful reasoning</td>
 </tr>
 <tr>
 <td>[1, 1, 1, 1]</td>
 <td>1.0</td>
 <td>All zero</td>
-<td>Nothing</td>
+<td>None</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
 <li>msa_20, 7.1: "...SHALL NOT EXCEED THE FEES PAID BY CUSTOMER IN THE THIRTY-SIX (36) MONTHS PRECEDING THE CLAIM."</li>
-<li>Question: "Is the liability cap at most 12 months of fees? End with Answer: yes or no." (Right answer: no.)</li>
-<li>A program reads the last line and gives 1 if right.</li>
+<li>Question: "Is the liability cap at most 12 months of fees? End with Answer: yes or no." (Correct answer: no.)</li>
+<li>A program reads the last line and assigns reward 1 if the answer is correct.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>GRPO advantages in code</h3><span class="slide-no">37/58</span></div><pre><code class="language-python">def grpo_advantages(r, eps=1e-4):
     r = np.asarray(r, dtype=float)
     return (r - r.mean()) / (r.std() + eps)
 </code></pre>
 <ul>
-<li><code>r</code>: the rewards for one group; <code>eps</code>: a tiny number so we never divide by zero.</li>
-<li>Line 2: turn the list into an array of decimals.</li>
-<li>Line 3: subtract the group mean, divide by the spread. Grading on a curve.</li>
-<li>Advantages in a group always add up to about 0: the notebook checks this.</li>
-</ul></div><div class="deck-sec" id="sec-6"><span>Part 6</span>DAPO (Yu et al., ByteDance Seed and Tsinghua AIR, 2025)</div><div class="slide"><div class="slide-top"><h3>The problem DAPO solves</h3><span class="slide-no">38/58</span></div><ul>
-<li>o1 and DeepSeek-R1 showed RL can teach long reasoning, but hid key training details.</li>
-<li>The team's first naive GRPO run on Qwen2.5-32B: 30 points on AIME 2024. DeepSeek's RL got 47.</li>
-<li>Causes found: entropy collapse, reward noise, unstable training.</li>
+<li><code>r</code>: the rewards for one group; <code>eps</code>: a small constant that prevents division by zero.</li>
+<li>Line 2: convert the list to a floating-point array.</li>
+<li>Line 3: subtract the group mean and divide by the standard deviation (grading on a curve).</li>
+<li>The advantages within a group always sum to approximately 0, which the notebook checks.</li>
+</ul></div><div class="deck-sec" id="sec-6"><span>Part 6</span>DAPO (Yu et al., ByteDance Seed and Tsinghua AIR, 2025)</div><div class="slide"><div class="slide-top"><h3>Problem addressed by DAPO</h3><span class="slide-no">38/58</span></div><ul>
+<li>o1 and DeepSeek-R1 showed that RL can teach long reasoning, but withheld key training details.</li>
+<li>The team's first naive GRPO run on Qwen2.5-32B: 30 points on AIME 2024, against 47 for DeepSeek's RL.</li>
+<li>Identified causes: entropy collapse, reward noise, unstable training.</li>
 <li>DAPO: Decoupled Clip and Dynamic sAmpling Policy Optimization. Fully open: algorithm, code (built on verl) and data.</li>
 <li>Result: 50 on AIME 2024 with 50% of DeepSeek-R1-Zero-Qwen-32B's training steps (Figure 1).</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Two simplifications before the fixes</h3><span class="slide-no">39/58</span></div><ul>
-<li>Remove the KL penalty (Section 2.3).<ul>
-<li>In chat tuning (RLHF), staying close to the start model is the goal</li>
-<li>For long reasoning, the model should move far from where it started</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Two simplifications preceding the fixes</h3><span class="slide-no">39/58</span></div><ul>
+<li>Removal of the KL penalty (Section 2.3).<ul>
+<li>In chat tuning (RLHF), remaining close to the initial model is the objective</li>
+<li>For long reasoning, the model is expected to move far from its initialization</li>
 </ul>
 </li>
 <li>Rule-based reward (Equation 7): R = 1 if the answer is equivalent to the label, else −1.<ul>
-<li>Learned reward models tend to get hacked; a rule does not</li>
+<li>Learned reward models are prone to reward hacking; a rule-based reward is not</li>
 </ul>
 </li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Fix 1: Clip-Higher (Section 3.1)</h3><span class="slide-no">40/58</span></div><ul>
-<li>Entropy collapse: entropy drops fast; answers in a group become nearly identical (Figure 2b).</li>
-<li>Why: the upper clip limits rare tokens far more than common ones. With ε = 0.2:</li>
+<li>Entropy collapse: entropy drops rapidly, and answers within a group become nearly identical (Figure 2b).</li>
+<li>Cause: the upper clip bound restricts rare tokens far more than common ones. With ε = 0.2:</li>
 </ul>
 <div class="tbl"><table>
 <thead>
@@ -928,24 +928,24 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 <tr>
 <td>0.9 (an "exploitation" token)</td>
-<td>1.08 (no real limit)</td>
+<td>1.08 (no effective limit)</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>Tokens hitting the upper clip have mean probability below 0.2 (Figure 3a).</li>
-<li>Fix: decouple the bounds. ε_low = 0.2, ε_high = 0.28.<ul>
-<li>ε_low not raised: that would push rare tokens to 0 and collapse sampling</li>
+<li>Tokens that hit the upper clip have a mean probability below 0.2 (Figure 3a).</li>
+<li>Remedy: decouple the bounds, with ε_low = 0.2 and ε_high = 0.28.<ul>
+<li>ε_low is not raised, because that would drive rare tokens to 0 and collapse sampling</li>
 </ul>
 </li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Fix 2: Dynamic Sampling (Section 3.2)</h3><span class="slide-no">41/58</span></div><ul>
-<li>If all G answers are right (or all wrong), every advantage is 0 → zero gradient.</li>
-<li>The share of all-correct prompts keeps growing during training (Figure 3b), so each batch gets weaker and noisier.</li>
-<li>Fix: over-sample, drop groups with accuracy 0 or 1, keep sampling until the batch is full.<ul>
+<li>If all G answers are correct (or all incorrect), every advantage is 0 and the gradient is zero.</li>
+<li>The fraction of all-correct prompts grows during training (Figure 3b), so each batch carries a weaker and noisier signal.</li>
+<li>Remedy: over-sample, discard groups with accuracy 0 or 1, and continue sampling until the batch is full.<ul>
 <li>Constraint in Equation 11: 0 &lt; number of correct answers &lt; G</li>
 </ul>
 </li>
-<li>Costs more sampling, but reaches the same score in fewer steps (Figure 6).</li>
+<li>Requires more sampling, but reaches the same score in fewer steps (Figure 6).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Fix 3: Token-level loss (Section 3.3)</h3><span class="slide-no">42/58</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -955,49 +955,49 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </thead>
 <tbody>
 <tr>
-<td>Average the loss inside each answer, then across answers</td>
+<td>Average the loss within each answer, then across answers</td>
 <td>Sum the loss over all tokens in the group, divide by the total token count</td>
 </tr>
 <tr>
-<td>Every answer weighs the same</td>
-<td>Every token weighs the same</td>
+<td>Every answer has equal weight</td>
+<td>Every token has equal weight</td>
 </tr>
 <tr>
-<td>Tokens in long answers count less</td>
-<td>Long answers count in proportion to length</td>
+<td>Tokens in long answers receive less weight</td>
+<td>Long answers contribute in proportion to their length</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>Long answers often hold gibberish and repetition. Sample-level loss under-punishes them: entropy and length grow unhealthily (Figure 4).</li>
-<li>Also: a good long answer's reasoning is learned properly.</li>
+<li>Long answers often contain gibberish and repetition. A sample-level loss under-penalizes them, and entropy and length grow unhealthily (Figure 4).</li>
+<li>In addition, the reasoning in a good long answer is learned properly.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Fix 4: Overlong Reward Shaping (Section 3.4)</h3><span class="slide-no">43/58</span></div><ul>
-<li>Answers past the max length get cut off and punished, even if the reasoning was sound. That is reward noise.</li>
-<li>Step 1, Overlong Filtering: mask the loss of truncated answers. Training gets more stable (Figure 5).</li>
+<li>Answers beyond the maximum length are truncated and penalized even when the reasoning is sound, which constitutes reward noise.</li>
+<li>Step 1, Overlong Filtering: mask the loss of truncated answers. Training becomes more stable (Figure 5).</li>
 <li>Step 2, Soft Overlong Punishment (Equation 13), added to the correctness reward:<ul>
 <li>length ≤ L_max − L_cache: 0</li>
-<li>between: (L_max − L_cache − length) / L_cache, sliding from 0 to −1</li>
+<li>between: (L_max − L_cache − length) / L_cache, decreasing from 0 to −1</li>
 <li>length &gt; L_max: −1</li>
 </ul>
 </li>
-<li>Paper setting: L_max = 16,384, L_cache = 4,096, so up to 20,480 generated tokens.</li>
+<li>Paper setting: L_max = 16,384, L_cache = 4,096, which permits up to 20,480 generated tokens.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The full DAPO objective (Equations 8–12)</h3><span class="slide-no">44/58</span></div><ul>
 <li>J = (1 / Σ|o_i|) · Σ over answers Σ over tokens of min( ratio · Â, clip(ratio, 1 − ε_low, 1 + ε_high) · Â )<ul>
-<li>1 / Σ|o_i|: divide by all tokens in the group (token-level loss)</li>
+<li>1 / Σ|o_i|: division by all tokens in the group (token-level loss)</li>
 <li>ε_low, ε_high: separate clip bounds (Clip-Higher)</li>
-<li>Â = (R_i − mean(R)) / std(R): same group advantage as GRPO</li>
+<li>Â = (R_i − mean(R)) / std(R): the same group advantage as GRPO</li>
 </ul>
 </li>
 <li>Subject to: 0 &lt; number of correct answers &lt; G (Dynamic Sampling).</li>
 <li>No KL term.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Data and training setup (Sections 3.5, 4.1)</h3><span class="slide-no">45/58</span></div><ul>
 <li>DAPO-Math-17K: 17K prompts, each with an integer answer.<ul>
-<li>Answers like a + b√c are rewritten so the answer becomes a + b + c: easy to check by rule</li>
+<li>Answers of the form a + b√c are rewritten so that the answer becomes a + b + c, which a rule can check</li>
 </ul>
 </li>
 <li>AdamW, constant learning rate 1e-6, 20 warm-up rollout steps.</li>
 <li>512 prompts per rollout, 16 answers each. Mini-batch 512 → 16 gradient updates per rollout step.</li>
-<li>Evaluation: AIME 2024 repeated 32 times, report avg@32. Temperature 1.0, top-p 0.7.</li>
+<li>Evaluation: AIME 2024 repeated 32 times, reported as avg@32. Temperature 1.0, top-p 0.7.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>DAPO ablation (Table 1, AIME 2024 avg@32, Qwen2.5-32B)</h3><span class="slide-no">46/58</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -1037,32 +1037,32 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Token-level loss adds the least score but makes training more stable and length growth healthier.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>What to watch during RL (Section 4.3, Figure 7)</h3><span class="slide-no">47/58</span></div><ul>
-<li>Response length: more room to explore; can stall or drop for a while. Read it with validation accuracy.</li>
-<li>Training reward: rises steadily, but has little link to validation accuracy. That means overfitting to the training set.</li>
-<li>Entropy: too low = no exploration; too high = gibberish. A slow upward trend helped.</li>
-<li>Small changes in data or settings can grow into large differences. Monitor everything.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>New reasoning appears (Section 4.4, Table 2)</h3><span class="slide-no">48/58</span></div><ul>
-<li>Early in training: almost no checking or reflecting on earlier steps.</li>
-<li>Later: the model writes things like "However, wait a moment, let's rethink about the dihedral angle..."</li>
-<li>RL did not only reinforce old patterns; it produced reflection and backtracking that were absent at the start.</li>
-<li>Compare DeepSeekMath's Maj@K finding: there, RL mostly sharpened what was already there.</li>
-</ul></div><div class="deck-sec" id="sec-7"><span>Part 7</span>Running it on a free GPU</div><div class="slide"><div class="slide-top"><h3>A real run on a free GPU</h3><span class="slide-no">49/58</span></div><ul>
-<li>Model: SmolLM2-360M-Instruct. Train only a LoRA adapter.<ul>
-<li>LoRA: small add-on matrices instead of all weights; fits a free GPU</li>
+<li>Token-level loss contributes the smallest score gain, but makes training more stable and length growth healthier.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Training diagnostics (Section 4.3, Figure 7)</h3><span class="slide-no">47/58</span></div><ul>
+<li>Response length: indicates room for exploration and can stall or decline temporarily. It should be read together with validation accuracy.</li>
+<li>Training reward: rises steadily but correlates weakly with validation accuracy, which indicates overfitting to the training set.</li>
+<li>Entropy: too low implies no exploration; too high implies gibberish. A slow upward trend was beneficial.</li>
+<li>Small changes in data or settings can grow into large differences, so all of these quantities should be monitored.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Emergence of new reasoning behavior (Section 4.4, Table 2)</h3><span class="slide-no">48/58</span></div><ul>
+<li>Early in training: almost no checking of, or reflection on, earlier steps.</li>
+<li>Later: the model writes statements such as "However, wait a moment, let's rethink about the dihedral angle..."</li>
+<li>RL did not only reinforce existing patterns; it produced reflection and backtracking that were absent at initialization.</li>
+<li>Contrast with the Maj@K finding of DeepSeekMath, where RL mainly sharpened existing behavior.</li>
+</ul></div><div class="deck-sec" id="sec-7"><span>Part 7</span>Implementation on a free GPU</div><div class="slide"><div class="slide-top"><h3>A training run on a free GPU</h3><span class="slide-no">49/58</span></div><ul>
+<li>Model: SmolLM2-360M-Instruct. Only a LoRA adapter is trained.<ul>
+<li>LoRA: small add-on matrices trained instead of all weights; fits on a free GPU</li>
 </ul>
 </li>
-<li>Task: seeded arithmetic problems; answer read from the <code>Answer:</code> line.</li>
-<li>Rewards: +1.0 exact answer, +0.2 for the <code>Answer:</code> line, DAPO's soft overlong penalty × 0.5.</li>
+<li>Task: seeded arithmetic problems; the answer is read from the <code>Answer:</code> line.</li>
+<li>Rewards: +1.0 for the exact answer, +0.2 for the <code>Answer:</code> line, and DAPO's soft overlong penalty × 0.5.</li>
 <li>Group size 8, 120 steps of 2 prompts, completions of at most 96 tokens.</li>
-<li>T4 has no bfloat16: set <code>bf16=False</code>, use fp16.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Our STaR step</h3><span class="slide-no">50/58</span></div><ul>
-<li>16 hard problems (e.g. "What is a * b - c + d?") sent to llama3.2:3b.</li>
-<li>Right on the first try → kept as "self".</li>
-<li>Wrong → retried with "(Hint: the correct answer is …)". If the new answer is right and never mentions the hint → kept as "rationalized", stored without the hint.</li>
-<li>Output: <code>star_sft.jsonl</code>. Fine-tuning on it is the last STaR step (Solution 3, with <code>SFTTrainer</code>).</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>DAPO pieces in code</h3><span class="slide-no">51/58</span></div><pre><code class="language-python">def dynamic_sampling(groups):
+<li>The T4 lacks bfloat16 support: set <code>bf16=False</code> and use fp16.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>The STaR step in the notebook</h3><span class="slide-no">50/58</span></div><ul>
+<li>16 hard problems (e.g. "What is a * b - c + d?") are sent to llama3.2:3b.</li>
+<li>Correct on the first attempt → retained as "self".</li>
+<li>Incorrect → retried with "(Hint: the correct answer is …)". If the new answer is correct and does not mention the hint, it is retained as "rationalized" and stored without the hint.</li>
+<li>Output: <code>star_sft.jsonl</code>. Fine-tuning on it is the final STaR step (Solution 3, with <code>SFTTrainer</code>).</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>DAPO components in code</h3><span class="slide-no">51/58</span></div><pre><code class="language-python">def dynamic_sampling(groups):
     &quot;&quot;&quot;Keep only groups whose rewards are not all equal (DAPO).&quot;&quot;&quot;
     return [g for g in groups if np.ptp(g) &gt; 0]
 def overlong_penalty(n_tokens, l_max=96, l_cache=32):
@@ -1072,10 +1072,10 @@ def overlong_penalty(n_tokens, l_max=96, l_cache=32):
         return (l_max - l_cache - n_tokens) / l_cache
 </code></pre>
 <ul>
-<li>Lines 1–3: <code>np.ptp</code> is max minus min. A group with spread 0 is dropped.</li>
-<li>Line 4: our sizes are tiny: 96-token limit, last 32 tokens are the penalty zone.</li>
-<li>Lines 5–6: up to 64 tokens, no penalty.</li>
-<li>Lines 7–8: from 64 to 96 tokens, the penalty slides from 0 to −1 (the notebook then returns −1.0 past 96).</li>
+<li>Lines 1–3: <code>np.ptp</code> computes max minus min. A group with spread 0 is discarded.</li>
+<li>Line 4: the notebook uses small sizes, a 96-token limit with the last 32 tokens as the penalty zone.</li>
+<li>Lines 5–6: no penalty up to 64 tokens.</li>
+<li>Lines 7–8: from 64 to 96 tokens, the penalty decreases from 0 to −1 (the notebook then returns −1.0 beyond 96).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The GRPOConfig, line by line</h3><span class="slide-no">52/58</span></div><pre><code class="language-python">    num_generations=8,                  # ... = 2 prompts x 8 samples. The batch must divide by num_generations.
     beta=0.0,                           # no KL penalty, as in DAPO; also means no reference model in memory
     epsilon=0.2, epsilon_high=0.28,     # DAPO clip-higher
@@ -1085,69 +1085,69 @@ def overlong_penalty(n_tokens, l_max=96, l_cache=32):
 </code></pre>
 <ul>
 <li>Line 1: GRPO's group size G.</li>
-<li>Line 2: DAPO drops the KL term; DeepSeekMath used 0.04.</li>
+<li>Line 2: DAPO removes the KL term; DeepSeekMath used 0.04.</li>
 <li>Line 3: ε_low = 0.2, ε_high = 0.28, the DAPO values.</li>
 <li>Line 4: token-level loss.</li>
 <li>Line 5: GRPO's (r − mean) / std.</li>
 <li>Line 6: <code>BF16_OK</code> is False on a T4 (compute capability 7.5).</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>What to expect from the run</h3><span class="slide-no">53/58</span></div><ul>
-<li>The format reward is learned first: the <code>Answer:</code> line rate jumps.</li>
-<li>Accuracy moves a few points; 120 steps of 2 prompts is a very small run.</li>
-<li>Section 6 counts groups where all 8 answers scored the same (TRL logs this as <code>frac_reward_zero_std</code>).<ul>
-<li>Those groups gave zero gradient; dynamic sampling would replace them</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Expected observations</h3><span class="slide-no">53/58</span></div><ul>
+<li>The format reward is learned first: the rate of <code>Answer:</code> lines rises sharply.</li>
+<li>Accuracy changes by a few points, since 120 steps of 2 prompts is a very small run.</li>
+<li>Section 6 counts groups in which all 8 answers received the same score (TRL logs this as <code>frac_reward_zero_std</code>).<ul>
+<li>These groups contribute zero gradient; dynamic sampling would replace them</li>
 </ul>
 </li>
-</ul></div><div class="deck-sec" id="sec-8"><span>Part 8</span>How this applies to us</div><div class="slide"><div class="slide-top"><h3>Contract checks are verifiable rewards</h3><span class="slide-no">54/58</span></div><ul>
-<li>Many contract checks have a code checker: right clause found, cap within 12 months, verdict line present.</li>
-<li>msa_20, 7.1 says 36 months. A checker compares the model's "Answer: no" to the label.</li>
-<li>That is a rule-based reward, as in DAPO. No reward model to get hacked.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Train on the firm&#x27;s own GPU</h3><span class="slide-no">55/58</span></div><ul>
-<li>GRPO needs no critic model; LoRA trains only small add-on weights.</li>
-<li>A small open model can be trained this way on one machine; no contract text leaves the firm.</li>
-<li>Use DAPO settings by default: no KL, clip-higher, token-level loss, length penalty.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Pick the right questions</h3><span class="slide-no">56/58</span></div><ul>
-<li>Keep training questions at the edge of what the model can solve, so groups aren't all-equal.</li>
-<li>Yes/no questions are risky: STaR's authors warn that high-chance tasks give many right answers with bad reasoning.<ul>
-<li>Ask for the clause number and the quoted text too, and check both by code</li>
+</ul></div><div class="deck-sec" id="sec-8"><span>Part 8</span>How this applies to us</div><div class="slide"><div class="slide-top"><h3>Contract checks as verifiable rewards</h3><span class="slide-no">54/58</span></div><ul>
+<li>Many contract checks admit a programmatic verifier: correct clause identified, cap within 12 months, verdict line present.</li>
+<li>msa_20, 7.1 specifies 36 months. A verifier compares the model's "Answer: no" with the label.</li>
+<li>This is a rule-based reward, as in DAPO, with no reward model that could be exploited.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Training on the firm&#x27;s own GPU</h3><span class="slide-no">55/58</span></div><ul>
+<li>GRPO requires no critic model, and LoRA trains only small add-on weights.</li>
+<li>A small open model can be trained this way on one machine, so no contract text leaves the firm.</li>
+<li>Default to the DAPO settings: no KL, clip-higher, token-level loss, length penalty.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Selecting training questions</h3><span class="slide-no">56/58</span></div><ul>
+<li>Training questions should lie at the boundary of what the model can solve, so that groups are not uniform.</li>
+<li>Yes/no questions carry a risk: the STaR authors note that tasks with high chance accuracy yield many correct answers with poor reasoning.<ul>
+<li>Require the clause number and the quoted text as well, and verify both programmatically</li>
 </ul>
 </li>
-<li>Hold out contracts the model never trained on, and compare accuracy before and after.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Start with STaR, then RL</h3><span class="slide-no">57/58</span></div><ul>
-<li>STaR is just filtering plus normal fine-tuning: the cheapest first step.</li>
-<li>Rationalization: give the reviewer's correct flag as a hint, store the explanation without it.</li>
-<li>Then GRPO/DAPO: it also pushes wrong answers down, which STaR never does.</li>
-<li>Expect RL to make good answers more reliable (Maj@K), not to teach brand-new skills.</li>
+<li>Hold out contracts excluded from training, and compare accuracy before and after.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>STaR first, then RL</h3><span class="slide-no">57/58</span></div><ul>
+<li>STaR consists of filtering plus standard fine-tuning, which makes it the least expensive first step.</li>
+<li>Rationalization: the reviewer's correct flag is given as a hint, and the explanation is stored without it.</li>
+<li>GRPO/DAPO follows, which also decreases the probability of incorrect answers, something STaR never does.</li>
+<li>RL is expected to make good answers more reliable (Maj@K) rather than to teach new skills.</li>
 </ul></div><div class="deck-sec" id="sec-9"><span>Part 9</span>Common mistakes</div><div class="slide"><div class="slide-top"><h3>Common mistakes</h3><span class="slide-no">58/58</span></div><ul>
-<li>Questions too easy or too hard → every group all-equal, zero advantages, nothing learned. Filter them out (dynamic sampling).</li>
+<li>Questions too easy or too hard → every group is uniform, advantages are zero and nothing is learned. Filter them out (dynamic sampling).</li>
 <li>A reward that can be gamed → check the answer format strictly, or reward it separately.</li>
-<li>Right answer, wrong reasoning → spot-check kept rationales, especially rationalized ones; avoid yes/no-only rewards.</li>
-<li>Raising temperature to get more training data → STaR found it worse than rationalization.</li>
+<li>Correct answer, incorrect reasoning → spot-check retained rationales, especially rationalized ones; avoid yes/no-only rewards.</li>
+<li>Raising the temperature to obtain more training data → STaR found it worse than rationalization.</li>
 <li>bf16 on a T4 → set <code>bf16=False</code>; use fp16 or fp32.</li>
-<li>Reading training reward as the result → DAPO found it barely tracks validation accuracy. Compare held-out accuracy before and after.</li>
-</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>A group of 4 answers gets rewards [1, 1, 1, 1]. What are the GRPO advantages, and what does DAPO do?</summary><p>When all rewards in a group are equal, their relative advantages are zero. That group supplies no reward-driven update, so DAPO samples another prompt.</p></details>
+<li>Treating the training reward as the result → DAPO found that it barely tracks validation accuracy. Compare held-out accuracy before and after.</li>
+</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>A group of 4 answers receives rewards [1, 1, 1, 1]. What are the GRPO advantages, and how does DAPO handle the group?</summary><p>When all rewards in a group are equal, all relative advantages are zero. The group supplies no reward-driven update, so DAPO samples another prompt.</p></details>
 
-<details><summary>In STaR, why is the hint removed before fine-tuning on a rationalized example?</summary><p>So the model learns to produce the reasoning from the question alone, as it must at test time.</p></details>
+<details><summary>In STaR, why is the hint removed before fine-tuning on a rationalized example?</summary><p>So that the model learns to produce the reasoning from the question alone, as it must at test time.</p></details>
 
-<details><summary>What does GRPO use instead of PPO&#x27;s critic model?</summary><p>The mean and spread of the rewards of the other answers sampled for the same prompt.</p></details>
+<details><summary>What does GRPO use instead of PPO&#x27;s critic model?</summary><p>The mean and standard deviation of the rewards of the other answers sampled for the same prompt.</p></details>
 
-<details><summary>Why does DAPO raise only the upper clip bound to 0.28?</summary><p>With ε = 0.2, a token at 0.01 can only reach 0.012, so rare tokens can&#x27;t grow and entropy collapses. Raising the lower bound would push rare tokens to 0 instead.</p></details>
+<details><summary>Why does DAPO raise only the upper clip bound to 0.28?</summary><p>With ε = 0.2, a token at 0.01 can reach at most 0.012, so rare tokens cannot grow and entropy collapses. Raising the lower bound would instead drive rare tokens to 0.</p></details>
 
-<details><summary>DeepSeekMath found RL raised Maj@K but not Pass@K. What does that mean?</summary><p>RL made right answers the model could already produce come out more often. It did not make new problems solvable.</p></details>
+<details><summary>DeepSeekMath found that RL raised Maj@K but not Pass@K. What does this indicate?</summary><p>RL made correct answers that the model could already produce appear more often. It did not make new problems solvable.</p></details>
 
-<details><summary>Why does DAPO use a token-level loss instead of averaging per answer?</summary><p>Per-answer averaging makes tokens in long answers count less, so long gibberish isn&#x27;t punished enough and length and entropy grow unhealthily.</p></details>
+<details><summary>Why does DAPO use a token-level loss instead of averaging per answer?</summary><p>Per-answer averaging gives tokens in long answers less weight, so long gibberish is under-penalized, and length and entropy grow unhealthily.</p></details>
 
-<details><summary>Why does STaR fine-tune the original model each loop instead of the last one?</summary><p>To avoid overfitting. Each loop starts from the base model and trains on the newly collected data.</p></details></div><h2>Try it in Colab</h2><ul>
-<li>Run the STaR section: count self-made vs rationalized examples in <code>star_sft.jsonl</code>.</li>
-<li>Run GRPO by hand: find any group whose advantages are all zero; print <code>overlong_penalty</code> at 40, 70, 90, 96 tokens.</li>
-<li>Run the GRPO training and compare held-out accuracy and <code>Answer:</code> line rate before and after; check how many groups had zero variance.</li>
-</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Read the notebook one cell at a time and explore the references below.</p>
+<details><summary>Why does STaR fine-tune the original model in each loop rather than the most recent one?</summary><p>To avoid overfitting. Each loop starts from the base model and trains on the newly collected data.</p></details></div><h2>Try it in Colab</h2><ul>
+<li>Run the STaR section and count self-generated versus rationalized examples in <code>star_sft.jsonl</code>.</li>
+<li>Run GRPO by hand: identify any group whose advantages are all zero, and print <code>overlong_penalty</code> at 40, 70, 90 and 96 tokens.</li>
+<li>Run the GRPO training and compare held-out accuracy and the <code>Answer:</code> line rate before and after; check how many groups had zero variance.</li>
+</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">This section presents the notebook cell by cell, together with the supporting references.</p>
   
   <p class="src">CS329A Lecture 6 (Oct 10)</p>
 
-  <p class="big">A program can grade a model’s attempt using an exact answer or a test. STaR fine-tunes on selected examples. GRPO and DAPO use rewards to update the policy that produced the attempts.</p>
-<div class="terms"><h4>Key terms</h4><dl><div><dt>Rationalization</dt><dd>In STaR, asking the model to explain a problem it got wrong while showing it the correct answer as a hint, then training on that explanation without the hint.<span class="from">Source: Zelikman et al. 2022</span></dd></div><div><dt>Verifiable reward</dt><dd>A reward computed by a program (exact answer match, unit tests), not by a human or a learned judge. It is what makes RL on reasoning cheap and hard to fool.<span class="from">Source: lecture</span></dd></div><div><dt>GRPO (Group Relative Policy Optimization)</dt><dd>Sample a group of answers per prompt; each answer&#x27;s advantage is its reward minus the group mean, divided by the group std. No critic model needed.<span class="from">Source: Shao et al. 2024</span></dd></div><div><dt>Advantage</dt><dd>How much better one answer did than expected. Positive means &#x27;do more of this&#x27;, negative means &#x27;do less&#x27;.<span class="from">Source: RL basics</span></dd></div><div><dt>Clip-higher</dt><dd>Use a larger upper clip bound than lower bound on the probability ratio (0.28 vs 0.2), so rare good tokens can grow and the model keeps exploring.<span class="from">Source: Yu et al. 2025</span></dd></div><div><dt>Dynamic sampling</dt><dd>Drop prompt groups where every answer got the same reward (zero advantage, zero gradient) and sample new prompts to fill the batch.<span class="from">Source: Yu et al. 2025</span></dd></div><div><dt>LoRA</dt><dd>Train small low-rank add-on matrices instead of all model weights. Cuts memory so RL fits a free GPU.<span class="from">Source: Hu et al. 2021</span></dd></div></dl></div>
-<h3>The papers</h3><div class="papers"><div class="paper"><h4><a href="https://arxiv.org/abs/2203.14465">STaR: Bootstrapping Reasoning With Reasoning</a></h4><p class="by">Zelikman, Wu, Mu &amp; Goodman · 2022</p><dl><dt>What</dt><dd>A loop on GPT-J (6B): generate step-by-step rationales with a few examples, keep the ones that reach the right answer, and for wrong ones generate a rationale again with the correct answer given as a hint (&#x27;rationalization&#x27;), stored without the hint. Fine-tune the original model on everything kept, then repeat.</dd><dt>Result</dt><dd>CommonsenseQA dev accuracy 72.5% with rationalization (68.8% without), vs 60.0% for GPT-J fine-tuned to answer directly and 73.0% for a fine-tuned GPT-3 that is 30x larger. GSM8K: 10.7% vs 5.8% for direct fine-tuning.</dd><dt>Takeaway</dt><dd>Before buying labeled reasoning data, let your model write it and filter by a checker. Add the answer-as-hint step to cover the problems it cannot yet solve, and watch for right answers with wrong reasoning.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2402.03300">DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models</a></h4><p class="by">Shao et al. · 2024</p><dl><dt>What</dt><dd>Continued pre-training of a 7B model on 120B math tokens, then introduces GRPO: a PPO variant with no critic (value) model. For each question it samples a group of answers (64 in the paper) and uses each answer&#x27;s reward relative to the group mean, divided by the group standard deviation, as its advantage, with a KL penalty (0.04) added directly to the loss.</dd><dt>Result</dt><dd>51.7% on MATH without tools or voting (60.9% with self-consistency over 64 samples). The GRPO stage alone took DeepSeekMath-Instruct 7B from 82.9% to 88.2% on GSM8K and 46.8% to 51.7% on MATH. RL raised Maj@K but not Pass@K.</dd><dt>Takeaway</dt><dd>GRPO is the cheapest RL recipe to start with: no critic network, only a reward function and a group of samples per prompt. Expect it to make good answers more reliable more than to teach brand-new skills (the Maj@K vs Pass@K finding).</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2503.14476">DAPO: An Open-Source LLM Reinforcement Learning System at Scale</a></h4><p class="by">Yu et al. · 2025</p><dl><dt>What</dt><dd>Four fixes to GRPO for long reasoning: Clip-Higher (clip ratio at 0.2 below but 0.28 above, to avoid entropy collapse), Dynamic Sampling (drop prompts where all answers are right or all wrong), a token-level loss (average over all tokens, not per answer), and Overlong Reward Shaping (filter or softly penalize answers that hit the length limit). It also removes the KL penalty.</dd><dt>Result</dt><dd>50 points on AIME 2024 with Qwen2.5-32B base, vs 47 for DeepSeek-R1-Zero-Qwen-32B, using 50% of the training steps. Ablation: naive GRPO 30, +overlong filtering 36, +clip-higher 38, +soft overlong punishment 41, +token-level loss 42, +dynamic sampling 50.</dd><dt>Takeaway</dt><dd>When you run GRPO, turn on these fixes: in TRL, loss_type=&#x27;dapo&#x27; (now the default), epsilon_high=0.28, a length penalty or mask_truncated_completions=True, and keep training prompts at the edge of what the model can solve so groups are not all-equal.</dd></dl></div></div>
-<div class="nbhead"><h4>Notebook walkthrough</h4><p>Follow the cells in <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a05_rl_training.ipynb" target="_blank" rel="noopener">a05_rl_training.ipynb</a>, in order. Start with the shared setup cell (shown in Module 00), then run the cells below.</p></div>
+  <p class="big">When a program can grade a model’s attempt against an exact answer or a test, the grade can drive training. STaR fine-tunes on filtered examples, whereas GRPO and DAPO use rewards to update the policy that produced the attempts.</p>
+<div class="terms"><h4>Key terms</h4><dl><div><dt>Rationalization</dt><dd>In STaR, prompting the model to explain an incorrectly answered problem with the correct answer given as a hint, then training on that explanation without the hint.<span class="from">Source: Zelikman et al. 2022</span></dd></div><div><dt>Verifiable reward</dt><dd>A reward computed by a program (exact answer match, unit tests) rather than by a human or a learned judge, which makes RL on reasoning inexpensive and difficult to exploit.<span class="from">Source: lecture</span></dd></div><div><dt>GRPO (Group Relative Policy Optimization)</dt><dd>An RL method that samples a group of answers per prompt and sets each answer&#x27;s advantage to its reward minus the group mean, divided by the group std. Requires no critic model.<span class="from">Source: Shao et al. 2024</span></dd></div><div><dt>Advantage</dt><dd>How much better one answer scored than expected. A positive value means &#x27;do more of this&#x27;, a negative value &#x27;do less&#x27;.<span class="from">Source: RL basics</span></dd></div><div><dt>Clip-higher</dt><dd>A larger upper than lower clip bound on the probability ratio (0.28 vs 0.2), which allows rare useful tokens to grow and preserves exploration.<span class="from">Source: Yu et al. 2025</span></dd></div><div><dt>Dynamic sampling</dt><dd>Discarding prompt groups in which every answer received the same reward (zero advantage, zero gradient) and sampling new prompts to fill the batch.<span class="from">Source: Yu et al. 2025</span></dd></div><div><dt>LoRA</dt><dd>Training small low-rank add-on matrices instead of all model weights, which reduces memory enough for RL to fit on a free GPU.<span class="from">Source: Hu et al. 2021</span></dd></div></dl></div>
+<h3>The papers</h3><div class="papers"><div class="paper"><h4><a href="https://arxiv.org/abs/2203.14465">STaR: Bootstrapping Reasoning With Reasoning</a></h4><p class="by">Zelikman, Wu, Mu &amp; Goodman · 2022</p><dl><dt>What</dt><dd>An iterative procedure on GPT-J (6B): the model generates step-by-step rationales from a few examples, rationales that reach the correct answer are retained, and for incorrect answers a new rationale is generated with the correct answer given as a hint (&#x27;rationalization&#x27;) and stored without the hint. The original model is fine-tuned on all retained rationales, and the loop repeats.</dd><dt>Result</dt><dd>CommonsenseQA dev accuracy reached 72.5% with rationalization (68.8% without), compared with 60.0% for GPT-J fine-tuned to answer directly and 73.0% for a fine-tuned GPT-3 that is 30x larger. On GSM8K, STaR reached 10.7% versus 5.8% for direct fine-tuning.</dd><dt>Takeaway</dt><dd>Model-generated reasoning filtered by a verifier is an inexpensive alternative to labeled reasoning data. The answer-as-hint step covers problems the model cannot yet solve; correct answers with incorrect reasoning remain a risk that requires inspection.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2402.03300">DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models</a></h4><p class="by">Shao et al. · 2024</p><dl><dt>What</dt><dd>Continues pre-training of a 7B model on 120B math tokens, then introduces GRPO, a PPO variant without a critic (value) model. For each question, GRPO samples a group of answers (64 in the paper) and uses each answer&#x27;s reward relative to the group mean, divided by the group standard deviation, as its advantage, with a KL penalty (0.04) added directly to the loss.</dd><dt>Result</dt><dd>DeepSeekMath 7B reached 51.7% on MATH without tools or voting (60.9% with self-consistency over 64 samples). The GRPO stage alone raised DeepSeekMath-Instruct 7B from 82.9% to 88.2% on GSM8K and from 46.8% to 51.7% on MATH. RL raised Maj@K but not Pass@K.</dd><dt>Takeaway</dt><dd>GRPO is the least expensive RL recipe to adopt first: it requires no critic network, only a reward function and a group of samples per prompt. It is expected to make good answers more reliable rather than to teach new skills (the Maj@K versus Pass@K finding).</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2503.14476">DAPO: An Open-Source LLM Reinforcement Learning System at Scale</a></h4><p class="by">Yu et al. · 2025</p><dl><dt>What</dt><dd>Proposes four modifications to GRPO for long reasoning: Clip-Higher (clip ratio at 0.2 below but 0.28 above, to avoid entropy collapse), Dynamic Sampling (drop prompts where all answers are correct or all incorrect), a token-level loss (average over all tokens rather than per answer), and Overlong Reward Shaping (filter or softly penalize answers that reach the length limit). DAPO also removes the KL penalty.</dd><dt>Result</dt><dd>DAPO reached 50 points on AIME 2024 with Qwen2.5-32B base, versus 47 for DeepSeek-R1-Zero-Qwen-32B, using 50% of the training steps. Ablation: naive GRPO 30, +overlong filtering 36, +clip-higher 38, +soft overlong punishment 41, +token-level loss 42, +dynamic sampling 50.</dd><dt>Takeaway</dt><dd>GRPO runs should enable these modifications: in TRL, loss_type=&#x27;dapo&#x27; (now the default), epsilon_high=0.28, and a length penalty or mask_truncated_completions=True. Training prompts should lie at the boundary of what the model can solve, so that groups are not uniform.</dd></dl></div></div>
+<div class="nbhead"><h4>Notebook walkthrough</h4><p>This walkthrough follows the cells of <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a05_rl_training.ipynb" target="_blank" rel="noopener">a05_rl_training.ipynb</a> in order. The shared setup cell (shown in Module 00) runs first, followed by the cells below.</p></div>
 <div class="code"><div class="cap"><span class="cell">a05_rl_training.ipynb · cell 2</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">import json, random, re, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
@@ -1157,8 +1157,8 @@ from lal.checks import check
 STUDENT = &quot;llama3.2:3b&quot;     # a small Ollama model that still makes mistakes, so STaR has something to fix
 RUN_LONG = False            # True = a longer GRPO run (about 30-40 minutes on a T4)</code></pre></div>
 <div class="nb-md"><h3>1. A task with exact answers</h3>
-<p>RL from rewards only works when a program can grade the answer. We generate arithmetic problems with a fixed seed, so every run sees the same problems and every answer is either right or wrong.
-The model must end with a line <code>Answer: &lt;number&gt;</code>. We read that line with a regex. If it is missing we fall back to the last number in the text.</p></div>
+<p>Reinforcement learning (RL) from rewards requires a program that can grade the answer. We generate arithmetic problems with a fixed seed, so that every run sees the same problems and every answer is either correct or incorrect.
+The model must end with a line <code>Answer: &lt;number&gt;</code>, which we parse with a regular expression. If the line is missing, the parser falls back to the last number in the text.</p></div>
 <div class="code"><div class="cap"><span class="cell">a05_rl_training.ipynb · cell 3</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def make_problems(n, seed, hard=False):
     &quot;&quot;&quot;Seeded arithmetic problems. hard=True gives 3-step problems that trip up small models.&quot;&quot;&quot;
     rng, out = random.Random(seed), []
@@ -1194,14 +1194,14 @@ def has_answer_line(text):
 
 INSTR = &quot;Think step by step in one or two short lines, then finish with the line &#x27;Answer: &lt;number&gt;&#x27;.&quot;
 print(make_problems(3, seed=0), extract_int(&quot;so 12*3=36. Answer: 36&quot;), extract_int(&quot;I think 41&quot;))</code></pre></div>
-<div class="nb-md"><h3>2. STaR: the model writes its own training data</h3>
+<div class="nb-md"><h3>2. STaR: the model generates its own training data</h3>
 <p>STaR (Zelikman et al. 2022, <em>STaR: Bootstrapping Reasoning With Reasoning</em>) is a simple loop:
-1. Ask the model to reason and answer many problems.
-2. Keep the reasoning only when the final answer is right.
-3. For the problems it got wrong, show it the correct answer as a <strong>hint</strong> and ask it to explain. This is called <strong>rationalization</strong>. If the explanation now ends at the right answer, keep it, but <strong>store it without the hint</strong>, as if the model had found it alone.
-4. Fine-tune on the kept examples and repeat.</p>
-<p>In the paper, GPT-J (6B) with STaR reached 72.5% on CommonsenseQA, close to 73.0% for a fine-tuned GPT-3 that is 30 times larger.
-Here we do steps 1-3 with the 3B Ollama model and save the dataset. Step 4 is the same supervised fine-tuning you would do with any chat dataset.</p></div>
+1. Prompt the model to reason about and answer many problems.
+2. Retain the reasoning only when the final answer is correct.
+3. For incorrectly answered problems, provide the correct answer as a <strong>hint</strong> and ask the model to explain it. This step is called <strong>rationalization</strong>. If the explanation now reaches the correct answer, it is retained but <strong>stored without the hint</strong>, as if the model had found it unaided.
+4. Fine-tune on the retained examples and repeat.</p>
+<p>In the paper, GPT-J (6B) with STaR reached 72.5% on CommonsenseQA, close to the 73.0% of a fine-tuned GPT-3 that is 30 times larger.
+We perform steps 1-3 with the 3B Ollama model and save the dataset. Step 4 is standard supervised fine-tuning, as for any chat dataset.</p></div>
 <div class="code"><div class="cap"><span class="cell">a05_rl_training.ipynb · cell 4</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">star_problems = make_problems(16, seed=1, hard=True)
 
 def rationale(p, hint=None):
@@ -1238,17 +1238,17 @@ print(f&quot;{len(star_problems)} problems: {len(star_problems) - len(wrong)} ri
 print(f&quot;kept {n_self} self-made + {len(sft) - n_self} rationalized examples -&gt; star_sft.jsonl  [{time.time() - t0:.0f}s]&quot;)
 if sft:
     print(&quot;\nexample:&quot;, sft[0][&quot;messages&quot;][1][&quot;content&quot;][:300])</code></pre></div>
-<div class="nb-md"><p>Two things to notice:
-- <strong>The checker is the teacher.</strong> No human wrote any of these explanations. We only kept the ones whose final number was right.
-- <strong>A right answer can still have a wrong explanation.</strong> Rationalized examples are the riskiest: the model knew the answer and may have bent the steps to fit. We drop any reply that mentions the hint, and in real use you would also check the steps (for arithmetic you can recompute each line).</p></div>
-<div class="nb-md"><h3>3. GRPO by hand: grade against the group, not against a critic</h3>
-<p>GRPO (Shao et al. 2024, <em>DeepSeekMath</em>) is the RL method behind many recent reasoning models. For each prompt:
+<div class="nb-md"><p>Two observations:
+- <strong>The verifier is the teacher.</strong> No human wrote any of these explanations; only those whose final number was correct were retained.
+- <strong>A correct answer can still have an incorrect explanation.</strong> Rationalized examples carry the highest risk, because the model knew the answer and may have adjusted the steps to fit it. We discard any reply that mentions the hint. A production pipeline would also check the steps (for arithmetic, each line can be recomputed).</p></div>
+<div class="nb-md"><h3>3. GRPO by hand: grading against the group rather than a critic</h3>
+<p>GRPO (Group Relative Policy Optimization; Shao et al. 2024, <em>DeepSeekMath</em>) is the RL method used by many recent reasoning models. For each prompt:
 1. Sample a <strong>group</strong> of G answers (the paper used G = 64).
-2. Score each one with the reward.
-3. The <strong>advantage</strong> of an answer is how much better it did than its group: <code>(reward - group mean) / group std</code>.
-4. Raise the probability of tokens in answers with positive advantage, lower it for negative ones.</p>
-<p>PPO needs a second network (a "critic" or value model) to guess the expected reward. GRPO uses the group mean instead, which saves a lot of memory. In the paper, GRPO lifted DeepSeekMath-Instruct 7B from 82.9% to 88.2% on GSM8K and from 46.8% to 51.7% on MATH.</p>
-<p>Let us get real rewards: 4 samples each for 3 problems from the 3B model (12 calls).</p></div>
+2. Score each answer with the reward.
+3. Compute the <strong>advantage</strong> of each answer, i.e. how much better it scored than its group: <code>(reward - group mean) / group std</code>.
+4. Increase the probability of tokens in answers with positive advantage, and decrease it for answers with negative advantage.</p>
+<p>PPO (Proximal Policy Optimization) requires a second network (a "critic" or value model) to estimate the expected reward. GRPO uses the group mean instead, which saves substantial memory. In the paper, GRPO raised DeepSeekMath-Instruct 7B from 82.9% to 88.2% on GSM8K and from 46.8% to 51.7% on MATH.</p>
+<p>We next collect real rewards: 4 samples each for 3 problems from the 3B model (12 calls).</p></div>
 <div class="code"><div class="cap"><span class="cell">a05_rl_training.ipynb · cell 5</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">REWARD_CORRECT, REWARD_FORMAT = 1.0, 0.2
 
 def score(text, gold):
@@ -1268,9 +1268,9 @@ def grpo_advantages(r, eps=1e-4):
 
 for p, r in zip(group_problems, groups):
     print(f&quot;{p[&#x27;question&#x27;]:&lt;32} rewards {r}  -&gt;  advantages {grpo_advantages(r).round(2)}&quot;)</code></pre></div>
-<div class="nb-md"><p>Read the output like this: a group where every answer got the same reward has advantage 0 for all of them. That prompt teaches the model <strong>nothing</strong>, even though we paid to generate it. DAPO fixes exactly this.</p></div>
-<div class="nb-md"><h3>4. What DAPO changes (Yu et al. 2025, <em>DAPO</em>)</h3>
-<p>DAPO starts from GRPO and adds four fixes. In their ablation on AIME 2024 with Qwen2.5-32B, plain GRPO scored 30, and the full DAPO recipe scored 50. That beat DeepSeek-R1-Zero-Qwen-32B (47) with 50% of its training steps. DAPO also drops the KL penalty.</p>
+<div class="nb-md"><p><strong>Interpretation.</strong> In a group where every answer received the same reward, all advantages are 0. Such a prompt teaches the model <strong>nothing</strong>, although its generation was paid for. DAPO addresses exactly this case.</p></div>
+<div class="nb-md"><h3>4. Modifications introduced by DAPO (Yu et al. 2025, <em>DAPO</em>)</h3>
+<p>DAPO starts from GRPO and adds four modifications. In the authors' ablation on AIME 2024 with Qwen2.5-32B, plain GRPO scored 30 and the full DAPO recipe scored 50, exceeding DeepSeek-R1-Zero-Qwen-32B (47) with 50% of its training steps. DAPO also removes the KL penalty.</p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1302,7 +1302,7 @@ for p, r in zip(group_problems, groups):
 </tr>
 </tbody>
 </table></div>
-<p>Here is dynamic sampling on the rewards we just collected, and the soft overlong penalty as a function.</p></div>
+<p>The next cell applies dynamic sampling to the rewards collected above and implements the soft overlong penalty as a function.</p></div>
 <div class="code"><div class="cap"><span class="cell">a05_rl_training.ipynb · cell 6</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def dynamic_sampling(groups):
     &quot;&quot;&quot;Keep only groups whose rewards are not all equal (DAPO).&quot;&quot;&quot;
     return [g for g in groups if np.ptp(g) &gt; 0]
@@ -1319,12 +1319,12 @@ kept = dynamic_sampling(groups)
 print(f&quot;dynamic sampling keeps {len(kept)} of {len(groups)} groups&quot;)
 print(&quot;overlong penalty at 40, 70, 90, 96 tokens:&quot;, [round(overlong_penalty(n), 2) for n in (40, 70, 90, 96)])</code></pre></div>
 <div class="nb-md"><h3>5. A real GRPO run: SmolLM2-360M + LoRA on a T4</h3>
-<p>Now we train for real with Hugging Face TRL's <code>GRPOTrainer</code>.
-- <strong>Model:</strong> <code>HuggingFaceTB/SmolLM2-360M-Instruct</code>, a small open model. We train only a <strong>LoRA</strong> adapter (low-rank extra weights, about 1% of the model), so memory stays small.
+<p>We now train with Hugging Face TRL's <code>GRPOTrainer</code>.
+- <strong>Model:</strong> <code>HuggingFaceTB/SmolLM2-360M-Instruct</code>, a small open model. Only a <strong>LoRA</strong> adapter (low-rank additional weights, about 1% of the model) is trained, which keeps memory usage low.
 - <strong>Rewards:</strong> +1.0 for the exact answer, +0.2 for the <code>Answer:</code> line, and DAPO's soft overlong penalty (scaled by 0.5).
 - <strong>Group size 8</strong>, completions of at most 96 tokens, 120 steps of 2 prompts each.
-- <strong>Precision:</strong> the T4 has no bfloat16, so we keep the weights in float32 and use float16 mixed precision. TRL's config turns <code>bf16</code> on by default, so we switch it off explicitly.</p>
-<p>First we free the GPU: Ollama keeps the Llama models loaded, and we no longer need them.</p></div>
+- <strong>Precision:</strong> the T4 lacks bfloat16 support, so the weights are kept in float32 with float16 mixed precision. TRL's config enables <code>bf16</code> by default, so we disable it explicitly.</p>
+<p>We first free the GPU memory, since Ollama keeps the Llama models loaded and they are no longer needed.</p></div>
 <div class="code"><div class="cap"><span class="cell">a05_rl_training.ipynb · cell 7</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def unload_ollama(models):
     for m in models:
         try:
@@ -1364,7 +1364,7 @@ train_rows = make_problems(MAX_STEPS * 2 + 50, seed=100)
 test_rows = make_problems(100 if RUN_LONG else 60, seed=999)        # different seed = held-out problems
 train_ds = Dataset.from_list([{&quot;prompt&quot;: to_prompt(r[&quot;question&quot;]), &quot;answer&quot;: r[&quot;answer&quot;], &quot;question&quot;: r[&quot;question&quot;]}
                               for r in train_rows])</code></pre></div>
-<div class="nb-md"><p>A greedy evaluation on the held-out problems, so we can compare before and after.</p></div>
+<div class="nb-md"><p>A greedy evaluation on the held-out problems provides the baseline for the before-and-after comparison.</p></div>
 <div class="code"><div class="cap"><span class="cell">a05_rl_training.ipynb · cell 8</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">@torch.no_grad()
 def evaluate(model, rows, batch=30):
     model.eval()
@@ -1382,9 +1382,9 @@ def evaluate(model, rows, batch=30):
 
 acc_before, fmt_before = evaluate(policy, test_rows)
 print(f&quot;BEFORE training: accuracy {acc_before:.0%}, uses &#x27;Answer:&#x27; line {fmt_before:.0%}&quot;)</code></pre></div>
-<div class="nb-md"><p>The reward functions. TRL calls each one with the batch of <code>completions</code> and every extra dataset column (here <code>answer</code> and <code>question</code>) as keyword arguments, and expects one float per completion.
-Our prompts are chat messages, so each completion arrives as a list of messages. The helper handles both shapes.
-We also log every reward with its question so we can study the groups afterwards.</p></div>
+<div class="nb-md"><p>The reward functions follow. TRL calls each one with the batch of <code>completions</code> and every extra dataset column (here <code>answer</code> and <code>question</code>) as keyword arguments, and expects one float per completion.
+The prompts are chat messages, so each completion arrives as a list of messages; the helper handles both formats.
+Every reward is also logged with its question, so that the groups can be analyzed afterwards.</p></div>
 <div class="code"><div class="cap"><span class="cell">a05_rl_training.ipynb · cell 9</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">reward_log = []          # (question, total reward) for every completion TRL generates
 
 def _text(c):
@@ -1450,9 +1450,9 @@ print(f&quot;&#x27;Answer:&#x27; line rate: {fmt_before:.0%} -&gt; {fmt_after:.0
 hist = [h for h in trainer.state.log_history if &quot;reward&quot; in h]
 if hist:
     print(&quot;mean training reward every 10 steps:&quot;, [round(h[&quot;reward&quot;], 2) for h in hist])</code></pre></div>
-<div class="nb-md"><p>What to expect: the format reward is learned first (the <code>Answer:</code> rate jumps), and accuracy moves a few points. 120 steps of 2 prompts is a very small run. The point is that the whole loop, sample, grade, compare to the group, update, fits on a free GPU.</p>
+<div class="nb-md"><p><strong>Expected observation.</strong> The format reward is learned first (the <code>Answer:</code> rate rises sharply), and accuracy changes by a few points, since 120 steps of 2 prompts is a very small run. The run demonstrates that the complete loop (sample, grade, compare to the group, update) fits on a free GPU.</p>
 <h3>6. Dynamic sampling on the real training data</h3>
-<p>How much of our training batch was wasted on groups where all 8 answers scored the same? TRL also logs this as <code>frac_reward_zero_std</code>.</p></div>
+<p>We measure the fraction of the training batch spent on groups in which all 8 answers received the same score. TRL also logs this quantity as <code>frac_reward_zero_std</code>.</p></div>
 <div class="code"><div class="cap"><span class="cell">a05_rl_training.ipynb · cell 12</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">from collections import defaultdict
 by_q = defaultdict(list)
 for q, r in reward_log:
@@ -1465,13 +1465,13 @@ print(f&quot;DAPO dynamic sampling would drop them and sample new prompts, keepi
 check(&quot;GRPO advantages sum to about 0 in each group&quot;, all(abs(grpo_advantages(g).sum()) &lt; 1e-6 for g in groups))
 check(&quot;training ran and logged rewards&quot;, len(reward_log) &gt; 0)
 check(&quot;held-out accuracy did not drop by more than 5 points&quot;, acc_after &gt;= acc_before - 0.05)</code></pre></div>
-<div class="nb-md"><h3>Your turn</h3>
+<div class="nb-md"><h3>Exercises</h3>
 <ol>
-<li>Turn off the format reward (remove <code>format_reward</code> and set <code>REWARD_FORMAT = 0</code>). Does accuracy still rise, or does the model never learn the <code>Answer:</code> line?</li>
-<li>Change the training problems so they are all very easy (only <code>+</code> with one-digit numbers). What happens to the share of zero-variance groups, and why does that matter?</li>
-<li>Fine-tune SmolLM2 on <code>star_sft.jsonl</code> with TRL's <code>SFTTrainer</code>. That is the last step of the STaR loop.</li>
+<li>Disable the format reward (remove <code>format_reward</code> and set <code>REWARD_FORMAT = 0</code>). Determine whether accuracy still rises or whether the model fails to learn the <code>Answer:</code> line.</li>
+<li>Make all training problems very easy (only <code>+</code> with one-digit numbers). Report the change in the fraction of zero-variance groups, and explain why it matters.</li>
+<li>Fine-tune SmolLM2 on <code>star_sft.jsonl</code> with TRL's <code>SFTTrainer</code>, which is the final step of the STaR loop.</li>
 </ol></div>
-<details class="solutions"><summary>Show worked solutions (try the exercises first)</summary><div class="code"><div class="cap"><span class="cell">a05_rl_training.ipynb · cell 14</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># Solution 1: correctness reward only. Retrains the model, so it is off by default (~8 minutes).
+<details class="solutions"><summary>Show reference solutions (attempt the exercises first)</summary><div class="code"><div class="cap"><span class="cell">a05_rl_training.ipynb · cell 14</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># Solution 1: correctness reward only. Retrains the model, so it is off by default (~8 minutes).
 RUN_NO_FORMAT = False
 if RUN_NO_FORMAT:
     p2 = AutoModelForCausalLM.from_pretrained(MID).float().to(&quot;cuda&quot; if HAS_GPU else &quot;cpu&quot;)
@@ -1498,8 +1498,8 @@ if RUN_STAR_SFT:
     print(&quot;after STaR SFT -&gt; accuracy, format rate:&quot;, evaluate(st.model, test_rows))
 # Notice: STaR restarts from the BASE model each outer loop and trains on the growing dataset,
 # rather than training the same model again and again. That limits drift.</code></pre></div></details>
-<div class="pit"><strong>Traps</strong><ul><li>Training on problems that are too easy or too hard: every group is all-correct or all-wrong, the advantages are all zero, and nothing is learned even though the run looks busy.</li><li>A reward that can be gamed. If the parser takes &#x27;the last number in the text&#x27;, the model may learn to print many numbers. Check the format strictly or reward it separately.</li><li>Right answer, wrong reasoning. STaR and outcome rewards both accept lucky or bent reasoning; spot-check rationales, especially rationalized ones.</li><li>bf16 on a T4. The T4 has no bfloat16 and TRL&#x27;s GRPOConfig turns bf16 on by default; set bf16=False and use fp16 mixed precision or fp32.</li><li>Reading the training reward as the result. Always compare accuracy on a held-out set before and after.</li></ul></div>
-<div class="check"><h4>Check yourself</h4><details><summary>A group of 4 answers gets rewards [1, 1, 1, 1]. What are the GRPO advantages, and what does DAPO do with this group?</summary><p>All zero (every reward equals the mean), so the group gives no gradient. DAPO&#x27;s dynamic sampling drops it and samples another prompt.</p></details><details><summary>In STaR, why is the hint removed from the prompt before fine-tuning on a rationalized example?</summary><p>So the model learns to produce that reasoning from the question alone, as it must at test time, not to depend on being told the answer.</p></details><details><summary>What does GRPO use instead of PPO&#x27;s critic (value) model?</summary><p>The mean (and std) of the rewards of the other answers sampled for the same prompt.</p></details></div>
+<div class="pit"><strong>Common pitfalls</strong><ul><li>Training on problems that are too easy or too hard. Every group is all-correct or all-wrong, all advantages are zero, and nothing is learned although the run appears active.</li><li>A reward that can be gamed. If the parser takes &#x27;the last number in the text&#x27;, the model may learn to print many numbers. The format should be checked strictly or rewarded separately.</li><li>Correct answer, incorrect reasoning. STaR and outcome rewards both accept reasoning that is lucky or adjusted to fit the answer, so rationales, especially rationalized ones, require spot checks.</li><li>bf16 on a T4. The T4 lacks bfloat16 support and TRL&#x27;s GRPOConfig enables bf16 by default; set bf16=False and use fp16 mixed precision or fp32.</li><li>Treating the training reward as the result. Accuracy on a held-out set should always be compared before and after training.</li></ul></div>
+<div class="check"><h4>Check your understanding</h4><details><summary>A group of 4 answers receives rewards [1, 1, 1, 1]. What are the GRPO advantages, and how does DAPO handle this group?</summary><p>All zero (every reward equals the mean), so the group contributes no gradient. DAPO&#x27;s dynamic sampling discards it and samples another prompt.</p></details><details><summary>In STaR, why is the hint removed from the prompt before fine-tuning on a rationalized example?</summary><p>So that the model learns to produce the reasoning from the question alone, as required at test time, rather than to depend on being given the answer.</p></details><details><summary>What does GRPO use instead of PPO&#x27;s critic (value) model?</summary><p>The mean (and std) of the rewards of the other answers sampled for the same prompt, which serves as the baseline.</p></details></div>
 </div></section><nav class="pager"><a class="prev" href="a04.html"><small>← Previous</small>Multi-step reasoning and planning</a><a class="next" href="a06.html"><small>Next →</small>Open-ended evolution of self-improving agents</a></nav></main></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>
