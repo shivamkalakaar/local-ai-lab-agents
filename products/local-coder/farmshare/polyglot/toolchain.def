@@ -1,0 +1,46 @@
+Bootstrap: localimage
+From: {{BASE}}
+
+%files
+    source /opt/c1/source
+    vendor /opt/c1/vendor
+    uv /usr/local/bin/uv
+    ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+
+%post
+    set -eu
+    export DEBIAN_FRONTEND=noninteractive SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt UV_SYSTEM_CERTS=true
+    export UV_PYTHON_INSTALL_DIR=/opt/c1/python UV_CACHE_DIR=/tmp/c1-uv
+    export PATH=/opt/c1/venv/bin:/usr/local/bin:/usr/bin:/bin
+    printf 'APT::Sandbox::User "root";\nAcquire::Retries "2";\nAcquire::https::Timeout "30";\nAPT::Update::Error-Mode "any";\nAcquire::Languages "none";\n' > /etc/apt/apt.conf.d/90-c1-build
+    cd /opt/c1/source
+    uv python install 3.12.15
+    uv venv --managed-python --python 3.12.15 /opt/c1/venv
+    uv pip install --python /opt/c1/venv/bin/python -r bench/requirements.txt
+    # Seed npm from the two hashed archives in the frozen Linux Node lock.
+    python - <<'PY'
+import base64, hashlib, json, os, tarfile, tempfile, urllib.request
+from pathlib import Path
+lock = json.loads(Path("bench/node/package-lock.json").read_text())["packages"]
+root = Path("/opt/c1/bootstrap")
+for name, program in [("node-linux-x64", "bin/node"), ("npm", "bin/npm-cli.js")]:
+    pkg = lock["node_modules/" + name]
+    with tempfile.NamedTemporaryFile() as f:
+        urllib.request.urlretrieve(pkg["resolved"], f.name)
+        if "sha512-" + base64.b64encode(hashlib.file_digest(f, "sha512").digest()).decode() != pkg["integrity"]:
+            raise ValueError("Invalid bootstrap archive: " + name)
+        with tarfile.open(f.name) as archive:
+            archive.extractall(root / name, filter="data")
+    Path("/usr/local/bin", "node" if name == "node-linux-x64" else "npm").symlink_to(root / name / "package" / program)
+PY
+    python -u -m bench.setup --cache /opt/c1/cache --vendor /opt/c1/vendor
+    mkdir -p /results /b12931 /models /release
+    chmod -R a+rX /opt/c1
+
+%environment
+    export PATH=/opt/c1/cache/bin:/opt/c1/venv/bin:/usr/local/bin:/usr/bin:/bin
+    export LANG=C.UTF-8 TZ=UTC PYTHONDONTWRITEBYTECODE=1
+
+%test
+    test -s /opt/c1/cache/toolchains.json
+    /opt/c1/venv/bin/python --version

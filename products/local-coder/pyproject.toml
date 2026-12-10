@@ -1,0 +1,28 @@
+[project]
+name = "local-coder"
+version = "0.1.0"
+description = "Local Coder's native tool-calling harness"
+requires-python = ">=3.11"
+dependencies = ["httpx>=0.27,<1", "jsonschema>=4.20", "PyYAML>=6"]
+
+[project.scripts]
+local-coder = "coder.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["coder"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"licenses" = "local_coder_licenses"
+"web/out" = "coder/static"
+"starter" = "coder/starter"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
