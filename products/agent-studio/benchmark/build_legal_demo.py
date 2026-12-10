@@ -423,6 +423,30 @@ def error_kind(r):
     return f"http {r.get('status')}"
 
 
+def quote_before_result(paths):
+    """Agent Studio sessions where a message held a quote and a tool call that then ran, so the quote was written
+    before the agent saw that call's result; and how many of those ended with only such quotes in the final answer."""
+    def quotes(text):
+        return {q.strip() for q in re.findall(r"QUOTE:\s*(.+)", text or "")}
+    early = reused = 0
+    for path in paths:
+        if not path.exists():
+            continue
+        t = json.loads(read_text(path)).get("transcript", [])
+        pre, last = set(), ""
+        for i, e in enumerate(t):
+            if e.get("type") != "assistant":
+                continue
+            last = e.get("content") or ""
+            nxt = next((x for x in t[i + 1:] if x.get("type") in ("assistant", "tool_call")), None)
+            if quotes(last) and nxt and nxt.get("type") == "tool_call":
+                pre |= quotes(last)
+        if pre:
+            early += 1
+            reused += bool(quotes(last)) and quotes(last) <= pre
+    return {"sessions": early, "final_reused": reused}
+
+
 def how_it_worked(rows):
     n = max(len(rows), 1)
     answered = [r for r in rows if r.get("spans")]
@@ -575,6 +599,10 @@ def main():
                 "by_source": e.get("by_source", {}) if e else {},
                 "work": how_it_worked(rows.get(h, [])),
             }
+            if h == "ours" and rows.get(h):
+                harness_out[h]["work"]["quote_before_result"] = quote_before_result(
+                    origin[(model, h, run, r["qid"])] / "runs" / f"{h}~{slug}~r{run}" / "transcripts" / f"{r['key']}.json"
+                    for r in rows[h])
         ran = max((v["work"]["ran"] for v in harness_out.values()), default=0)
         perq = {}
         for h, rs in rows.items():

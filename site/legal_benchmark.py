@@ -203,18 +203,50 @@ def findings(data) -> str:
             if ms and not (below and above):
                 gaps = "For both gaps" if len(ms) == 2 else f"For the {ms[0]} gap"
                 items.append(f"<li>{gaps}, the whole 95% interval favors {esc(short[side])}.</li>")
-    scored = [s for m in data["models"] if m["status"] != "pending" for k, s in (m.get("harnesses") or {}).items()
+        items += unplaced_finding(m, short)
+    # "Above" BM25 means at least one percentage point higher; a smaller gap is reported as a match.
+    scored = [(m["label"], k, s) for m in data["models"] if m["status"] != "pending" for k, s in (m.get("harnesses") or {}).items()
               if k in ("ours", "mini") and s["precision"] is not None and s["recall"] is not None]
-    if base and items and all(s["precision"] > base["precision"] and s["recall"] > base["recall"] for s in scored):
-        every = "With every model, both harnesses" if len(items) > 2 else "Both"
+    near = [(label, k, metric, s[metric]) for label, k, s in scored for metric in ("recall", "precision")
+            if base and s[metric] - base[metric] < 0.01]
+    if base and items and not near:
+        every = "With every model, both harnesses" if len(scored) > 2 else "Both"
         items.append(f"<li>{every} scored above the BM25 keyword search, which uses no model "
                      f"(recall {pc(base['recall'])}, precision {pc(base['precision'])}).</li>")
+    elif base and items:
+        how = words(f"{esc(short[k])} with {esc(label)}, which {'matched' if v > base[metric] - 0.01 else 'fell below'} it "
+                    f"on {metric} ({pc(v)} against {pc(base[metric])})" for label, k, metric, v in near)
+        items.append(f"<li>The BM25 keyword search, which uses no model, scored recall {pc(base['recall'])} and precision "
+                     f"{pc(base['precision'])}. Every harness scored above it with every model, except {how}.</li>")
     pending = [m["label"] for m in data["models"] if m["status"] == "pending"]
     if pending:
         items.append(f"<li>{esc(words(pending))} {'are' if len(pending) > 1 else 'is'} still running.</li>")
     if not items:
         return ""
-    return f'<div class="findings"><p class="eyebrow">What we found so far</p><ul>{"".join(items)}</ul></div>'
+    head = "What we found so far" if pending else "What we found"
+    return f'<div class="findings"><p class="eyebrow">{head}</p><ul>{"".join(items)}</ul></div>'
+
+
+def unplaced_finding(m, short) -> list:
+    """A finding when one harness's quotes often could not be found in the documents (30% or more, and at least twice the other's)."""
+    hs = m.get("harnesses") or {}
+    if "ours" not in hs or "mini" not in hs:
+        return []
+    share = {k: hs[k]["work"]["unplaced"] / hs[k]["work"]["quotes_total"] for k in ("ours", "mini") if hs[k]["work"].get("quotes_total")}
+    out = []
+    for k, other in (("ours", "mini"), ("mini", "ours")):
+        if k in share and other in share and share[k] >= 0.3 and share[k] >= 2 * share[other]:
+            w, o = hs[k]["work"], hs[other]["work"]
+            s = (f"<li>With {esc(m['label'])}, {w['unplaced']:,} of {esc(short[k])}'s {w['quotes_total']:,} quotes "
+                 f"({share[k]:.0%}) could not be found in the documents, against {o['unplaced']:,} of {o['quotes_total']:,} "
+                 f"({share[other]:.0%}) for {esc(short[other])}.")
+            qb = w.get("quote_before_result") or {}
+            if qb.get("sessions"):
+                s += (f" In {qb['sessions']:,} of its {w['ran']:,} questions, {esc(short[k])} wrote a quote in the same message "
+                      f"as a tool call, before it saw that call's result. In {qb['final_reused']:,} of them, its final answer "
+                      "gave only quotes written that way.")
+            out.append(s + "</li>")
+    return out
 
 
 def run_notes(data) -> str:
