@@ -44,7 +44,8 @@ def recount(folder, run=1):
             calls = sum(r["calls"] for r in subset)
             verify(stats["malformed_rate"], sum(r["malformed"] for r in subset)/calls if calls else None, (h, lang, "malformed"))
             verify(stats["wall_s"], round(sum(r["wall_s"] for r in subset), 2), (h, lang, "seconds"))
-    return f"Recount matched {len(complete)}/{report['total']} scored sessions."
+    return (f"Independent recount: {len(complete)}/{report['eligible']} eligible sessions recomputed from the raw "
+            "session records, all matching the report.")
 
 
 if __name__ == "__main__":

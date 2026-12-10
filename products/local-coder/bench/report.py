@@ -91,38 +91,62 @@ def report(folder, exercises, run=1):
 
 
 def markdown(data):
-    lines = ["# Aider Polyglot evaluation", "",
-             "Each agent got one session and could run the tests. Aider gives chat models two attempts. "
-             "The scorer restored the original, enabled tests in a fresh directory.", "",
-             f"Scored {data['scored']}/{data['total']} sessions. Command isolation: {data['isolation']}. "
-             f"Runtime hours per 100 scored sessions: {data['runtime_hours_per_100']}.", "",
+    excluded = len(data["exceptions"])
+    lines = ["# Aider Polyglot evaluation of coding-agent harnesses", "",
+             "**Protocol.** Each harness receives a single agentic session per exercise and may execute the exercise's "
+             "tests during that session. This differs from the Aider leaderboard protocol, which gives chat models two "
+             "attempts with test feedback in between. After the session, the scorer restores the original test files, "
+             "enables every test and runs the suite in a fresh directory. An exercise counts as passed only if the full "
+             f"suite passes. Commands issued by the agents run under {data['isolation']} isolation.", "",
+             f"**Coverage.** We scored {data['scored']} of {data['eligible']} eligible sessions ({data['total']} planned, "
+             f"of which {data['total'] - data['eligible']} fall on exercises excluded by the self-check described below). "
+             + ("No eligible session is missing, and none ended without a model reply. "
+                if not data["missing"] and not data["incomplete"] else
+                f"Missing eligible sessions: {data['missing']}; sessions without a model reply: {data['incomplete']}. ")
+             + f"Elapsed runtime was {data['runtime_hours_per_100']} hours per 100 scored sessions, with concurrent "
+             "sessions counted once.", "",
+             "**Table 1.** Outcomes by harness. The pass rate (in parentheses) is computed over eligible exercises and is "
+             "shown only when every eligible session was scored. Limit hits are terminations by the call cap or the context "
+             "limit. The column \"passes above reference count\" flags passing sessions that executed more tests than the "
+             "reference solution, which would indicate tests added by the agent.", "",
              "| Harness | Passed | Scored | Planned | Attempts | Interrupted attempts | Crashes (rate) | Session timeouts | Limit hits | Scorer failures | HTTP 502 | Edited tests | Passes above reference count | Calls | Input tokens | Output tokens | Malformed | Task hours per 100 |",
              "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for h, s in data["harnesses"].items():
-        rate = f'{s["malformed_rate"]:.2%}' if s["malformed_rate"] is not None else "—"
+        rate = f'{s["malformed_rate"]:.2%}' if s["malformed_rate"] is not None else "n/a"
         metrics = [s[k] for k in ("passed", "scored", "expected", "edited_tests", "above_reference", "calls", "prompt_tokens", "output_tokens")]
-        crashes = f'{s["crashes"]} ({s["crash_rate"]:.2%})' if s["scored"] else "—"
+        crashes = f'{s["crashes"]} ({s["crash_rate"]:.2%})' if s["scored"] else "n/a"
         metrics[3:3] = [s["attempts"], s["interrupted"], crashes, s["timeouts"], s["limit_hits"],
                         s["scorer_failures"], s["proxy_502"]]
-        if s["scored"] == s["expected"] and s["scored"]:
-            metrics[0] = f'{s["passed"]} ({s["passed"]/s["expected"]:.1%})'
-        lines.append("| " + " | ".join(str(x) if x is not None else "—" for x in [h, *metrics, rate, s["task_hours_per_100"]]) + " |")
-    lines.extend(["", "| Language | " + " | ".join(HARNESSES) + " |", "|---|---:|---:|---:|"])
+        eligible = s["expected"] - excluded
+        if s["scored"] == eligible and s["scored"]:
+            metrics[0] = f'{s["passed"]} ({s["passed"]/eligible:.1%})'
+        lines.append("| " + " | ".join(str(x) if x is not None else "n/a" for x in [h, *metrics, rate, s["task_hours_per_100"]]) + " |")
+    lines.extend(["", "**Table 2.** Passed exercises by language, as passed over scored sessions with the pass rate in "
+                  "parentheses. Excluded exercises are not counted.", "",
+                  "| Language | " + " | ".join(HARNESSES) + " |", "|---|" + "---:|" * len(HARNESSES)])
     for lang in COUNTS:
         vals = [s["languages"].get(lang) for s in data["harnesses"].values()]
         if all(vals):
-            lines.append(f"| {lang} | " + " | ".join(f'{v["passed"]}/{v["expected"]} ({v["scored"]} scored)' for v in vals) + " |")
+            lines.append(f"| {lang} | " + " | ".join(
+                f'{v["passed"]}/{v["scored"]} ({v["passed"]/v["scored"]:.1%})' if v["scored"] else "n/a" for v in vals) + " |")
     if data["selfcheck_exceptions"]:
-        lines.extend(["", "Self-check exclusions across the dataset, shared by every harness", ""])
-        lines.extend(f"- {key} — {reason}" for key, reason in sorted(data["selfcheck_exceptions"].items()))
-    lines.extend(["", "Paired differences use percentage points, with 95% bootstrap intervals over matched exercises (3,000 draws, seed 174)."])
+        lines.extend(["", "**Exclusions.** An exercise is eligible only if, under the benchmark's test command, its reference "
+                      "solution passes and its unmodified stub fails. The exercises below fail this check and are excluded "
+                      "for every harness. A stub that already passes typically marks a refactoring exercise.", ""])
+        lines.extend(f"- {key}: {reason}" for key, reason in sorted(data["selfcheck_exceptions"].items()))
+    lines.extend(["", "**Statistical analysis.** We report paired differences in pass rate in percentage points (pp), with "
+                  "95% percentile bootstrap intervals over matched exercises (3,000 resamples, seed 174)."])
     for h, s in data["paired"].items():
         if s["paired"]:
-            lines.append(f"- Local Coder minus {h}: {s['difference_pp']:+.2f} pp, {s['ci95_pp']}, {s['paired']} pairs.")
-    lines.extend(["", "Malformed rate counts responses with missing or invalid tool-call arguments per metered call. "
-                  "Task hours include scoring. Concurrent slots overlap in elapsed time. "
-                  "Interrupted attempts lost their runtime mid-session and were rerun from a fresh workspace. "
-                  "A scorer failure is a session whose scorer exited 125-127 three times; it counts as not passed."])
+            lo, hi = s["ci95_pp"]
+            lines.append(f"- Local Coder minus {h}: {s['difference_pp']:+.2f} pp, 95% CI [{lo:.2f}, {hi:.2f}], "
+                         f"n = {s['paired']} exercises.")
+    lines.extend(["", "**Definitions.** The malformed rate is the share of metered model calls whose tool-call arguments "
+                  "were missing or invalid. Task hours are summed session wall-clock times per 100 sessions, including "
+                  "scoring; because sessions run concurrently, task hours exceed elapsed runtime. An interrupted attempt "
+                  "is a session that lost its runtime and was restarted from a fresh workspace. A scorer failure is a "
+                  "session whose scorer exited with code 125 to 127 on three tries; it counts as not passed. Token totals "
+                  "are reported as n/a when any session lacks usage data."])
     return "\n".join(lines) + "\n"
 
 
