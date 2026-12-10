@@ -1,11 +1,12 @@
 # %% [markdown]
 # # a04 · Multi-step reasoning and planning: search, decompose, parallelize
-# **Local AI Lab** · CS329A Lecture 5 (Oct 6) · When one pass is not enough: explore a tree, split hard tasks only when needed, and run independent steps at once.
+# **Local AI Lab** · CS329A Lecture 5 (Oct 6) · Methods for tasks that a single pass does not solve: tree search, decomposition only when needed, and concurrent execution of independent steps.
 #
-# We use a small number puzzle with an exact checker: combine four numbers with + - * / to hit a target. A plain greedy chain
-# commits to its first idea. We then add **tree search with backtracking** (LATS), **decompose only on failure** (ADaPT),
-# **wider vs deeper** budget choices (AB-MCTS), **parallel independent steps** (SPRINT), and finally turn our logged runs into
-# **step-level training data** (SWiRL). No training here, just the inference-time ideas and the data they produce.
+# **Objective.** The test bed is a small number puzzle with an exact checker, in which four numbers are combined with + - * / to
+# reach a target. A greedy chain commits to its first idea. We then add tree search with backtracking (LATS), decomposition
+# only on failure (ADaPT), the allocation of a budget between wider and deeper search (AB-MCTS), concurrent execution of
+# independent steps (SPRINT), and finally the conversion of logged runs into step-level training data (SWiRL). The notebook
+# performs no training; it covers the inference-time methods and the data they produce.
 
 # %%
 import ast, json, math, random, re, time
@@ -35,9 +36,9 @@ def llm_struct(prompt, schema, **kw):
 
 # %% [markdown]
 # ## 1. The puzzle and its checker
-# Rules: use each number exactly once; + - * /; every intermediate result must be a whole number that is not negative.
-# The puzzles are generated with a fixed seed, and the generator only keeps targets that a brute-force solver can reach,
-# so every puzzle has an answer. The solver is our ground truth; the model never sees it.
+# Rules: each number is used exactly once with + - * /, and every intermediate result must be a non-negative integer.
+# The puzzles are generated with a fixed seed, and the generator keeps only targets that a brute-force solver can reach,
+# so every puzzle has a solution. The solver serves as ground truth and is never shown to the model.
 
 # %%
 OPS = {"+": lambda a, b: a + b, "-": lambda a, b: a - b if a >= b else None,
@@ -144,10 +145,10 @@ for p in PUZZLES:
 print(check_expr("(9 - 1) * 3 + 2", [1, 2, 3, 9], 26), check_expr("9 * 3", [1, 2, 3, 9], 27)[2])
 
 # %% [markdown]
-# ## 2. A step, a state, and a greedy chain
-# A **state** is the list of numbers still left (each remembers the expression that made it). A **step** combines two of them.
-# Four numbers need three steps. When two numbers are left, the last step is easy to check in code, like running a unit test,
-# so every method below gets that check for free. The greedy chain asks for one step at a time and never looks back.
+# ## 2. States, steps and a greedy chain
+# A **state** is the list of remaining numbers, each of which records the expression that produced it. A **step** combines
+# two of them, so four numbers require three steps. With two numbers left, code can verify the final step, analogous to a
+# unit test, and every method below receives this check at no model cost. The greedy chain requests one step at a time and never backtracks.
 
 # %%
 class Step(BaseModel):
@@ -217,18 +218,18 @@ print(CALLS[0], "calls so far")
 
 # %% [markdown]
 # ## 3. Tree search with backtracking (LATS, simplified)
-# **LATS** (Zhou et al. 2023, *Language Agent Tree Search Unifies Reasoning, Acting, and Planning in Language Models*) runs
-# Monte Carlo Tree Search over agent steps: **select** a promising node, **expand** it with n sampled actions (n = 5 in the paper),
-# **evaluate** children with a value V = λ·(LM score) + (1-λ)·(self-consistency score), **backpropagate**, and store a
-# **reflection** after a failed path. It reached 92.7% pass@1 on HumanEval with GPT-4; on Game of 24 it scored 0.44 against
+# LATS (Zhou et al. 2023, *Language Agent Tree Search Unifies Reasoning, Acting, and Planning in Language Models*) runs
+# Monte Carlo Tree Search over agent steps. It selects a promising node, expands it with n sampled actions (n = 5 in the paper),
+# evaluates the children with a value V = λ·(LM score) + (1-λ)·(self-consistency score), backpropagates the reward, and stores a
+# reflection after a failed path. It reached 92.7% pass@1 on HumanEval with GPT-4, and on Game of 24 it scored 0.44 against
 # 0.20 for Tree-of-Thoughts.
 #
-# Our version is a small best-first search, which is the "select the highest value and backtrack" core of MCTS without the
+# Our version is a small best-first search, which retains the "select the highest value and backtrack" core of MCTS without the
 # visit-count bonus:
-# - **expand**: one call returns k=3 candidate steps; code drops illegal ones;
-# - **evaluate**: one call rates the new states 1-10; self-consistency = how many proposals led to the same state;
+# - **expand**: one call returns k=3 candidate steps, and code removes illegal ones;
+# - **evaluate**: one call rates the new states 1-10, and self-consistency is the number of proposals that led to the same state;
 # - **terminal**: with two numbers left, code checks the last step (the environment's reward);
-# - **reflection**: dead ends are written into the next prompt (LATS asks the LM to write them; we let code write them, which is free).
+# - **reflection**: dead ends are written into the next prompt (LATS has the LM write them; here code writes them at no model cost).
 
 # %%
 class Scores(BaseModel):
@@ -288,17 +289,18 @@ print(f"greedy solved {sum(r['ok'] for r in greedy_runs)}/{len(P)}, tree solved 
       f"| {time.time()-t0:.0f}s, {CALLS[0]} calls so far")
 
 # %% [markdown]
-# The tree spends more calls, but on a dead end it can go back instead of failing. LATS's own limits apply here too: it costs
-# more than a single chain, and it needs states you can **go back to**. A puzzle can; an agent that already sent an email cannot.
+# **Interpretation.** The tree uses more calls, but at a dead end it can backtrack instead of failing. The limitations of LATS
+# apply here as well: it costs more than a single chain, and it requires states to which the search can **return**. A puzzle
+# satisfies this requirement; an agent that has already sent an email does not.
 
 # %% [markdown]
 # ## 4. ADaPT: decompose only when needed
-# **ADaPT** (Prasad et al. 2024, *ADaPT: As-Needed Decomposition and Planning with Language Models*) first lets an executor try
-# the whole task. Only if it fails does a planner split the task, and then ADaPT recurses on each piece, up to a max depth.
-# With GPT-3.5 it beat ReAct, Plan-and-Execute and Reflexion: 71.6% vs 43.3% for ReAct on ALFWorld, 52% vs 19% on TextCraft.
+# ADaPT (Prasad et al. 2024, *ADaPT: As-Needed Decomposition and Planning with Language Models*) first has an executor attempt
+# the whole task. Only on failure does a planner decompose the task, after which ADaPT recurses on each sub-task up to a maximum depth.
+# With GPT-3.5 it outperformed ReAct, Plan-and-Execute and Reflexion: 71.6% vs 43.3% for ReAct on ALFWorld, 52% vs 19% on TextCraft.
 #
-# Here the executor writes a whole expression in one go. If the checker rejects it, the planner picks one step, and we recurse
-# on the smaller puzzle. (ADaPT's executor judged its own success; our checker is stricter and more honest.)
+# Here the executor writes a complete expression in a single call. If the checker rejects it, the planner selects one step, and the
+# procedure recurses on the smaller puzzle. (ADaPT's executor judged its own success; our checker is stricter and not subject to self-report bias.)
 
 # %%
 def direct(state, target, temperature=0.0, extra=""):
@@ -346,17 +348,17 @@ direct_only = sum(r["log"][0]["ok"] for r in adapt_runs)
 print(f"direct only: {direct_only}/{len(P)} | ADaPT: {sum(r['ok'] for r in adapt_runs)}/{len(P)} | {CALLS[0]} calls so far")
 
 # %% [markdown]
-# The point is cost: easy puzzles stop after one call; only the hard ones pay for planning.
+# **Interpretation.** The relevant quantity is cost: easy puzzles stop after one call, and only hard puzzles incur planning calls.
 
 # %% [markdown]
-# ## 5. Wider or deeper? (AB-MCTS)
-# With a fixed budget of calls, you can sample **new** answers (wider) or **refine** the best one using feedback (deeper).
-# **AB-MCTS** (Inoue et al. 2025, *Wider or Deeper? Scaling LLM Inference-Time Compute with Adaptive Branching Tree Search*)
-# decides at every node, using Thompson sampling on the scores so far. With 128 calls of GPT-4o on CodeContests, pure
-# refinement scored 30.1%, repeated sampling 37.9%, and AB-MCTS 40.6%. Pure "deeper" can be worse than pure "wider".
+# ## 5. Wider or deeper (AB-MCTS)
+# A fixed budget of calls can be spent on sampling **new** answers (wider) or on **refining** the best answer with feedback (deeper).
+# AB-MCTS (Inoue et al. 2025, *Wider or Deeper? Scaling LLM Inference-Time Compute with Adaptive Branching Tree Search*)
+# makes this decision at every node by Thompson sampling on the scores observed so far. With 128 calls of GPT-4o on CodeContests,
+# pure refinement scored 30.1%, repeated sampling 37.9% and AB-MCTS 40.6%. Pure "deeper" can therefore be worse than pure "wider".
 #
-# We give each strategy the same budget of 3 calls per puzzle and score answers with the checker (1.0 if correct, partial
-# credit if it uses the right numbers and lands close).
+# Each strategy receives the same budget of 3 calls per puzzle, and the checker scores the answers (1.0 if correct, partial
+# credit for an answer that uses the correct numbers and lands close to the target).
 
 # %%
 BUDGET = 3
@@ -393,19 +395,19 @@ for name, ss in wd.items():
 print(CALLS[0], "calls so far")
 
 # %% [markdown]
-# Three puzzles and three calls each is far too little to pick a winner; the paper needed up to 128 calls per problem. What
-# you should take away is the knob itself: when feedback is informative ("it equals 30, not 24"), deeper helps; when the first
-# idea is wrong at the root, only wider escapes it. AB-MCTS learns which one is paying off.
+# **Interpretation.** Three puzzles with three calls each are far too few to determine a winner; the paper used up to 128 calls
+# per problem. The relevant observation is the trade-off itself. When feedback is informative ("it equals 30, not 24"), deeper
+# search helps. When the first idea is wrong at the root, only wider search recovers from it. AB-MCTS estimates which of the two is currently more productive.
 
 # %% [markdown]
-# ## 6. SPRINT: run independent steps at the same time
-# Reasoning models usually think in one long sequence. **SPRINT** (Biju et al. 2025, *SPRINT: Enabling Interleaved Planning and
+# ## 6. SPRINT: concurrent execution of independent steps
+# Reasoning models usually reason in one long sequence. SPRINT (Biju et al. 2025, *SPRINT: Enabling Interleaved Planning and
 # Parallelized Execution in Reasoning Models*) fine-tunes a model to alternate a **plan** (a list of independent subtasks) with
 # **parallel execution** of those subtasks. It matched its baselines on math while using up to 39% fewer sequential tokens on
 # long problems (and up to 45% on GPQA, 65% on Countdown).
 #
-# The same idea works at the agent level. A contract review plan has four independent rule checks, then one summary that needs
-# all four. Independent checks can run together.
+# The same principle applies at the agent level. A contract review plan contains four independent rule checks, followed by one
+# summary that depends on all four. The independent checks can run concurrently.
 
 # %%
 PB = playbook()
@@ -441,19 +443,19 @@ print(f"sequential {t_seq:.1f}s | parallel(2) {t_par:.1f}s | {summary}")
 print("truth issues:", [i["rule"] for i in labels()[cid]["issues"]], "|", CALLS[0], "calls so far")
 
 # %% [markdown]
-# With 2 parallel slots, 4 checks take about 2 rounds instead of 4. The planner's job is to find the **independent** steps;
-# here the plan was written by hand, SPRINT trains the model to write it.
+# **Interpretation.** With 2 parallel slots, 4 checks take about 2 rounds instead of 4. The planner must identify the
+# **independent** steps. Here the plan was written by hand, whereas SPRINT trains the model to write it.
 
 # %% [markdown]
-# ## 7. SWiRL: turn logged runs into step-level training data
-# **SWiRL** (Goldie et al. 2025, *Synthetic Data Generation & Multi-Step RL for Reasoning & Tool Use*) generates multi-step
-# trajectories, cuts each one with k actions into k **sub-trajectories** (context so far → next action), filters them, and trains
-# with RL where a model judges each step. Two findings worth knowing: with Gemma 2 27B it beat baselines by 21.5% (GSM8K) and
-# 12.3% (HotPotQA) relative accuracy; and **process-only filtering** (keep steps a judge calls reasonable, even when the final
-# answer was wrong) worked better for RL than keeping only trajectories with correct answers.
+# ## 7. SWiRL: step-level training data from logged runs
+# SWiRL (Goldie et al. 2025, *Synthetic Data Generation & Multi-Step RL for Reasoning & Tool Use*) generates multi-step
+# trajectories, splits each trajectory with k actions into k **sub-trajectories** (context so far → next action), filters them,
+# and trains with RL in which a model judges each step. Two findings are relevant here. With Gemma 2 27B, it exceeded baselines
+# by 21.5% (GSM8K) and 12.3% (HotPotQA) in relative accuracy. In addition, **process-only filtering** (retaining steps that a judge
+# rates reasonable, even when the final answer was wrong) was more effective for RL than retaining only trajectories with correct answers.
 #
-# We already logged trajectories in sections 2 and 3. Our "process judge" is the solver: a step is good if the target is
-# still reachable after it. (SWiRL used Gemini 1.5 Pro as the judge; a code judge is cheaper when you have one.)
+# Sections 2 and 3 already logged trajectories. Our "process judge" is the solver: a step is good if the target is
+# still reachable after it. (SWiRL used Gemini 1.5 Pro as the judge; a code judge is less expensive where one exists.)
 
 # %%
 trajectories = []
@@ -482,7 +484,7 @@ if examples:
     print("example:", json.dumps(examples[0]))
 
 # %% [markdown]
-# That last number is SWiRL's point in miniature: a failed run can still contain good steps, and step-level labels let you keep them.
+# **Interpretation.** The last number illustrates the central finding of SWiRL at small scale: a failed run can still contain good steps, and step-level labels retain them.
 
 # %%
 check("puzzle checker accepts a right answer and rejects a wrong one",
@@ -496,19 +498,19 @@ check("SPRINT: parallel run mostly gives the same verdicts as sequential", len(s
 check("SWiRL: built step-level examples from logged runs", len(examples) >= 3)
 
 # %% [markdown]
-# ## Your turn
-# 1. **Adaptive branching.** Write `adaptive(p)`: at each call, Thompson-sample between GEN (a new answer) and REFINE (fix the best
-#    answer), using Beta posteriors built from the scores each choice has produced. Same budget of 3. Compare with wider and deeper.
-# 2. **What does the filter keep?** Print the step examples that the process filter keeps but the outcome filter drops. Do they look
-#    like good steps?
-# 3. **Plan rounds.** A bigger review plan: extract parties and fees (no deps), check each of the 4 rules (each needs the
-#    extraction), compute the dollar cap (needs fees and the liability check), write the summary (needs everything). Use
+# ## Exercises
+# 1. **Adaptive branching.** Write `adaptive(p)`: at each call, Thompson-sample between GEN (a new answer) and REFINE (correct the
+#    best answer), using Beta posteriors built from the scores each choice has produced. Use the same budget of 3, and compare with wider and deeper.
+# 2. **Examples retained by the filter.** Print the step examples that the process filter keeps but the outcome filter drops, and
+#    assess whether they are good steps.
+# 3. **Plan rounds.** Construct a larger review plan: extract parties and fees (no deps), check each of the 4 rules (each needs the
+#    extraction), compute the dollar cap (needs fees and the liability check), and write the summary (needs everything). Use
 #    `stages()` to count rounds, and compute the best possible speedup = steps / rounds with unlimited parallel slots.
 #
-# **Next:** a05 · Train-time scaling and RL
+# **Next module:** a05 · Train-time scaling and RL
 
 # %% [markdown]
-# ## Solutions
+# ## Reference solutions
 
 # %%
 # Solution 1: a tiny AB-MCTS-style choice between wider (GEN) and deeper (REFINE) at each step.

@@ -1,9 +1,9 @@
-# How to write a notebook for this repo
+# Contributing notebooks
 
-Notebooks are written as Python files in "percent" format, and `scripts/build.py` turns them into `.ipynb` files. Never edit `.ipynb` files by hand.
+This document specifies how notebooks, page content and prose are written for this repository. Notebooks are written as Python files in "percent" format, and `scripts/build.py` converts them into `.ipynb` files. Never edit `.ipynb` files by hand.
 
-- Course part 1 (CS329Z): `scripts/src/notebooks/*.py` becomes `notebooks/`. Its projects: `scripts/src/projects/*.py` becomes `projects/`.
-- Course part 2 (CS329A, Self-Improving AI Agents): `scripts/src/cs329a/aNN_name.py` becomes `cs329a/`. Past-project rebuilds: `scripts/src/cs329a_projects/apN_name.py` becomes `cs329a_projects/`.
+- Course part 1 (CS329Z): `scripts/src/notebooks/*.py` is built into `notebooks/`, and its projects, `scripts/src/projects/*.py`, into `projects/`.
+- Course part 2 (CS329A, Self-Improving AI Agents): `scripts/src/cs329a/aNN_name.py` is built into `cs329a/`, and the past-project rebuilds, `scripts/src/cs329a_projects/apN_name.py`, into `cs329a_projects/`.
 
 ## Cell format
 
@@ -12,7 +12,7 @@ Notebooks are written as Python files in "percent" format, and `scripts/build.py
 # # a01 · Title of the notebook
 # **Local AI Lab** · CS329A Lecture 2 · one-line summary
 #
-# Two or three plain sentences: what you will build and why it matters.
+# Two or three sentences: the objective of the notebook and why it matters.
 
 # %%
 # EXTRA: rank-bm25            <- optional: extra pip packages for this notebook (setup installs them)
@@ -21,7 +21,7 @@ import ...
 
 # %% [markdown]
 # ## 1. Section title
-# Explanation in plain language.
+# Explanation in formal, precise prose (see "Writing style").
 
 # %%
 code...
@@ -30,11 +30,38 @@ code...
 - The first markdown cell is the title cell. The build inserts the shared setup cell right after it (see `SETUP` in `scripts/build.py`). After setup, the variable `MODEL` holds the main model name, Ollama is running at `http://localhost:11434/v1`, and the repo root is the working directory.
 - End every notebook with the same three parts, in this order:
   - a check cell that uses `from lal.checks import check` and prints PASS or FAIL;
-  - a `## Your turn` markdown cell with 2–3 exercises;
-  - a `## Solutions` markdown cell followed by code cells that solve each exercise, with a short comment on what to notice.
-- **Writing style:** very plain English, short sentences, no jargon unless you define it the first time you use it. Cite the paper behind each idea, for example "(Brown et al. 2024, *Large Language Monkeys*)".
+  - a `## Exercises` markdown cell with 2–3 exercises;
+  - a `## Reference solutions` markdown cell followed by code cells that solve each exercise, each with a short comment on what to observe.
+- A pointer to the following module, if any, is written as `**Next module:**`.
+- Prose follows the rules in "Writing style" below.
 
-## Helpers you can use (`lal/`)
+## Writing style
+
+All public prose in this repository (READMEs, pages, lessons, notebook markdown cells and product documentation) is written in the register of a research paper at venues such as NeurIPS or EMNLP.
+
+### Register
+- Use the authorial "we" for the lab's own work ("We evaluate", "We observe"). Do not use "I". Avoid "you" outside step-by-step instructions; procedural steps in tutorials may use the imperative ("Run the next cell.").
+- State claims impersonally and precisely: give the condition, the measurement and the number. Hedge in proportion to the evidence ("we observe", "this suggests", "on this benchmark"), and do not generalize beyond what was measured.
+- Use the present tense for general facts and for what a document contains ("Section 3 describes", "BM25 scores documents by term overlap"). Use the past tense for experiments that were run.
+- Define every term and abbreviation at first use, for example "retrieval-augmented generation (RAG)". Keep definitions short. Academic register does not require obscure wording.
+- Avoid marketing and conversational tone. Promotional adjectives and verbs, filler words such as "simply" and "just", exclamation marks, rhetorical questions and emoji do not appear.
+- Do not use em dashes. Use commas, colons, parentheses or two sentences instead.
+- Prefer specific nouns and verbs to abstractions: "the harness rejects calls with invalid JSON" says more than a general claim of robust handling.
+
+### Structure
+- Pages and READMEs about the lab's work open with a short abstract-style paragraph (what was built or measured, how, the main result and the main limitation), followed by sections in paper order where they apply: Overview or Introduction, Method or System, Evaluation or Results, Limitations, Reproducibility, References. A README for a code folder may instead use Overview, Installation, Usage, Reproducibility, Limitations, License.
+- Tables and figures carry a numbered caption ("Table 1. Accuracy by harness on the 62-question RAG set.") and are referred to in the text by number.
+- Use lists only for genuine enumerations (steps, settings, files). Write arguments as sentences.
+- Lessons (`site/lessons/*.md`) keep the slide format in `site/lessons/FORMAT.md` exactly. Only the register changes: terse, precise lecture-slide language as in a university course deck, formal one-line definitions and no casual asides.
+- Notebook markdown cells read like the methods section of a tutorial paper: objective, setup, procedure, expected observation and what the result shows.
+
+### Facts and references
+- Never change numbers, results, model names, code, commands, file names, paths, URLs, API names or quoted text when editing prose. Never invent a result, a number, a person, a date or a reference.
+- Cite the paper behind each idea, for example "(Brown et al. 2024, *Large Language Monkeys*)" in notebook text, or "Brown et al. (2024)" in running prose with a full entry under References.
+- Add a reference only after checking it at its source (arXiv, ACL Anthology, proceedings or official documentation): exact title, authors, venue, year and a URL. The cited claim must appear in the source.
+- Do not include private data: no user names, home or scratch paths, or keys.
+
+## Helper functions (`lal/`)
 
 | Function | What it does |
 |---|---|
@@ -46,7 +73,7 @@ code...
 | `lal.data` | `contract(cid)`, `labels()`, `playbook()`, `ids()`, `clauses(text)`, `sections(text)`. These are the 20 synthetic contracts from part 1. |
 | `lal.runtime.pull(model)` | Downloads another Ollama model. |
 
-You may add a small new helper module under `lal/` if several notebooks need it, for example `lal/tasks.py` with small verifiable task sets. Make it pure Python, generated with a fixed seed.
+A small new helper module may be added under `lal/` when several notebooks need it, for example `lal/tasks.py` with small verifiable task sets. Such a module is pure Python, and any data it generates use a fixed seed.
 
 ## Hard rules
 
@@ -72,17 +99,17 @@ Alongside each notebook, write `site/cs329a/<same-stem>.json`:
   "id": "a01",
   "title": "Test-time compute scaling",
   "lecture": "CS329A Lecture 2 (Sep 26)",
-  "big_idea": "One or two plain sentences.",
+  "big_idea": "One or two sentences stating the central idea.",
   "papers": [
     {"title": "...", "authors": "Brown et al.", "year": 2024, "url": "https://arxiv.org/abs/...",
      "what": "2-3 sentences: what they did.",
      "result": "the key numbers, concretely",
      "takeaway": "what a builder should do because of this paper"}
   ],
-  "terms": [["Term", "plain definition", "source"]],
+  "terms": [["Term", "formal one-line definition", "source"]],
   "traps": ["...", "..."],
   "check": [["question?", "answer."]]
 }
 ```
 
-Papers must be summarized from the actual paper (abstract plus the key results sections). Mark anything you infer as such, and never invent numbers.
+Each paper is summarized from the paper itself (the abstract and the key results sections). Mark any inference as such, and never invent numbers.

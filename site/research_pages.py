@@ -12,10 +12,10 @@ import markdown
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = [
-    ("harness-research.md", "harness.html", "Inside an agent harness",
-     "How Pi, Codex CLI, Gemini CLI and other agents handle tool calls, long outputs and user permissions."),
+    ("harness-research.md", "harness.html", "Design choices in open-source agent harnesses",
+     "A source-code review of how Pi, Codex CLI, Gemini CLI and other open-source agents parse tool calls, display long outputs and report permission decisions."),
     ("playbook.md", "playbook.html", "12 rules for building agents",
-     "Design choices from Stanford CS329Z, from writing the first test to deciding whether a model needs fine-tuning."),
+     "Design rules drawn from Stanford CS329Z, from writing the evaluation first to deciding whether a model requires fine-tuning."),
 ]
 
 CSS = """
@@ -50,7 +50,7 @@ def build() -> None:
                 "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Alegreya:wght@700&family=Inter:wght@400;600&display=swap\">\n"
                 f"<style>{CSS}</style>\n</head>\n<body><div class=\"w\">"
                 "<div class=\"top\"><a href=\"../index.html\">← The Local AI Lab</a><a href=\"../school/\">Agent Engineering School →</a></div>"
-                f"<p class=\"eyebrow\">Read</p><h1>{html.escape(title)}</h1><p class=\"lede\">{html.escape(lede)}</p>"
+                f"<p class=\"eyebrow\">Report</p><h1>{html.escape(title)}</h1><p class=\"lede\">{html.escape(lede)}</p>"
                 f"<article>{body}</article></div></body>\n</html>\n")
         (out_dir / dst).write_text(page)
         print(f"wrote docs/research/{dst}")

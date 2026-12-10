@@ -1,8 +1,8 @@
 # %% [markdown]
 # # a09 · Augmenting agents with memory: paging, KV-cache reuse and cartridges
-# **Local AI Lab** · CS329A Lecture 14 (Nov 7, guest Junchen Jiang, LMCache) · three ways to give an agent more memory than its context window
+# **Local AI Lab** · CS329A Lecture 14 (Nov 7, guest Junchen Jiang, LMCache) · three methods that give an agent more memory than its context window
 #
-# A model only "sees" what is in its context window, and a long context is slow and costly. This lecture covers three fixes at three layers. **MemGPT** lets the agent page facts in and out of a small window, like an operating system. **KV-cache reuse** (CacheBlend, LMCache) keeps the model's work on text it has already read, so it does not have to read it again. **Cartridges** compress a big document into a small, trained memory ahead of time. We build a small version of each and measure it.
+# A model only "sees" the contents of its context window, and a long context is slow and costly to process. The lecture covers three methods that operate at three different layers. **MemGPT** lets the agent page facts into and out of a small window, as an operating system pages memory. **KV-cache reuse** (CacheBlend, LMCache) stores the model's computation on text it has already processed, so the text need not be processed again. **Cartridges** compress a large document into a small, trained memory ahead of time. We implement a small version of each and measure it.
 
 # %%
 import json, re, time, math
@@ -16,13 +16,13 @@ LAB = labels()
 
 # %% [markdown]
 # ## 1. MemGPT: an agent that manages its own memory
-# MemGPT (Packer et al. 2023, *MemGPT: Towards LLMs as Operating Systems*) splits memory into tiers, like RAM and disk:
-# - **Main context** (what the model sees): fixed system instructions, a small **working context** the agent writes notes into, and a **FIFO queue** (first in, first out) of recent messages.
-# - **External context** (outside the window): **recall storage**, every message ever, and **archival storage**, a searchable store of documents.
+# MemGPT (Packer et al. 2023, *MemGPT: Towards LLMs as Operating Systems*) divides memory into tiers, analogous to RAM and disk:
+# - **Main context** (the content of the prompt): fixed system instructions, a small **working context** in which the agent writes notes, and a **FIFO queue** (first in, first out) of recent messages.
+# - **External context** (outside the window): **recall storage**, which holds every past message, and **archival storage**, a searchable document store.
 #
-# The agent moves data between tiers by calling functions. When the prompt reaches about 70% of the window, the system adds a "memory pressure" warning so the agent saves what matters. When it is full, old messages are evicted (they stay in recall storage). Search results come back in **pages**, so one search can never flood the window.
+# The agent moves data between tiers through function calls. When the prompt reaches about 70% of the window, the system inserts a "memory pressure" warning so that the agent saves important information. When the window is full, old messages are evicted (they remain in recall storage). Search results are returned in **pages**, so a single search cannot overflow the window.
 #
-# First the pure-Python parts: an archival store with a small TF-IDF search (a word-overlap score that weights rare words more), and a main context with a character budget.
+# We first implement the pure-Python components: an archival store with a small TF-IDF search (term frequency–inverse document frequency: a word-overlap score that gives rare words more weight), and a main context with a character budget.
 
 # %%
 def tokenize(s):
@@ -95,7 +95,7 @@ for i in range(10):
 print("size", mc.size(), "<= budget", mc.budget, "| evicted", mc.evicted, "| recall keeps", len(mc.recall), "messages")
 
 # %% [markdown]
-# Now the agent. It has three tools: `archival_search`, `working_context_append` and `finish`. The task needs facts from four different contracts, but the window budget (2,500 characters, about 600 tokens) is far smaller than the four contracts together (about 7,000 characters). So the agent must search, write a note, and let old results be evicted.
+# The agent has three tools: `archival_search`, `working_context_append` and `finish`. Although the task requires facts from four different contracts, the window budget (2,500 characters, about 600 tokens) is far smaller than the four contracts combined (about 7,000 characters). To succeed, the agent must search, record a note, and allow old results to be evicted.
 
 # %%
 TOOLS = [
@@ -165,19 +165,19 @@ print("answer:", out["answer"], "| truth:", TRUTH)
 print("the 4 contracts in full would be", sum(len(contract(c)) for c in TARGETS), "chars")
 
 # %% [markdown]
-# **What to notice:** the prompt never grew past the budget, yet the agent used facts from four contracts. The working-context notes are what made that work: when a search result was evicted, the number survived as a note. The weak spot is also clear: if the agent forgets to save a note, the fact is gone from its view (it is still in recall storage, but only a search would bring it back).
+# We expect the prompt to stay within the budget while the agent uses facts from four contracts. Working-context notes make this possible: when a search result is evicted, the number persists as a note. This design also exposes a failure mode: if the agent does not save a note, the fact leaves its view (it remains in recall storage, but only a new search would retrieve it).
 
 # %% [markdown]
-# ## 2. KV-cache reuse: why CacheBlend and LMCache matter
-# Before a model writes its first word it must read the whole prompt (the **prefill**). While reading, it builds a **KV cache**: key and value vectors for every token at every layer. Prefill time grows with prompt length, so a long prompt means a long wait for the first token (**time to first token, TTFT**).
+# ## 2. KV-cache reuse: the motivation for CacheBlend and LMCache
+# Before generating its first token, a model must process the entire prompt (the **prefill**). During prefill it builds a **KV cache**: the key and value vectors for every token at every layer. Prefill time grows with prompt length, so a long prompt delays the first output token (**time to first token, TTFT**).
 #
-# If the next request starts with the *exact same* text, the server can reuse the cached keys and values and skip that work. This is **prefix caching**. Ollama does it automatically within one model slot. We measure it:
+# If the next request begins with *exactly the same* text, the server can reuse the cached keys and values and skip that computation. This is **prefix caching**. Ollama applies it automatically within one model slot. We measure four conditions:
 # 1. a long shared prefix (8 contracts) + question A (cold: nothing cached);
 # 2. the same prefix + question B (warm: the prefix is reused);
 # 3. one changed word at the **start** of the prefix + question A (everything after the change must be recomputed);
-# 4. one changed word at the **end** of the prefix + question A (most of the prefix is still reusable).
+# 4. one changed word at the **end** of the prefix + question A (most of the prefix remains reusable).
 #
-# Caveat: Ollama runs 2 slots here. If a request lands in the other slot, it will look "cold". Run the cell twice if the numbers look odd.
+# Ollama runs 2 slots in this setup, so a request assigned to the other slot will appear "cold". Run the cell twice if the timings are inconsistent.
 
 # %%
 def ttft(prompt, max_tokens=8):
@@ -206,20 +206,20 @@ for k, v in results.items():
 print(f"prefix is about {len(PREFIX)//4} tokens")
 
 # %% [markdown]
-# **What to notice:** the warm request should be much faster than the cold one, and changing the very first word should make it slow again. Prefix caching is all or nothing from the point of change: one new word at the start throws away the whole cache.
+# The warm request should be much faster than the cold one, and changing the first word should make it slow again. Prefix caching is all-or-nothing from the point of change: one new word at the start invalidates the whole cache.
 #
-# That is the problem in RAG (retrieval-augmented generation), where each request glues together *different* retrieved chunks in a different order. Each chunk may have been seen before, but never with the same prefix, so prefix caching misses. **CacheBlend** (Yao et al. 2024, *CacheBlend: Fast LLM Serving for RAG with Cached Knowledge Fusion*) reuses each chunk's cached KV even when it is not at the start, and recomputes only a small share of tokens (15% per layer by default), the ones whose KV values would change most because of the text before them. It cut TTFT 2.2-3.3x versus full recompute with about the same quality. **LMCache** (Cheng et al. 2025, *LMCache: An Efficient KV Cache Layer for Enterprise-Scale LLM Inference*) is the open-source layer that stores these caches outside GPU memory (CPU, disk, network) and shares them across vLLM/SGLang engines and queries.
+# This property is a problem for RAG (retrieval-augmented generation), where each request concatenates *different* retrieved chunks in a different order. Each chunk may have been processed before, but never with the same prefix, so prefix caching misses. **CacheBlend** (Yao et al. 2024, *CacheBlend: Fast LLM Serving for RAG with Cached Knowledge Fusion*) reuses each chunk's cached KV even when the chunk is not at the start, and recomputes only a small fraction of tokens (15% per layer by default): those whose KV values would change most because of the preceding text. It reduced TTFT by 2.2-3.3x relative to full recomputation, with about the same quality. **LMCache** (Cheng et al. 2025, *LMCache: An Efficient KV Cache Layer for Enterprise-Scale LLM Inference*) is an open-source layer that stores these caches outside GPU memory (CPU, disk, network) and shares them across vLLM/SGLang engines and queries.
 #
-# Builder rule you can use today: **put stable text first** (system prompt, rules, documents) and changing text last (the question). Never put a timestamp at the top of a prompt.
+# The practical implication is to **put stable text first** (system prompt, rules, documents) and variable text last (the question). Do not place a timestamp at the top of a prompt.
 
 # %% [markdown]
-# ## 3. Cartridges: study the document once, answer many questions cheaply
-# Cartridges (Eyuboglu et al. 2025, *Cartridges: Lightweight and general-purpose long context representations via self-study*) train a **small KV cache** for one document collection, offline. At question time the model loads this small cache instead of the whole document. The training recipe is **self-study**:
+# ## 3. Cartridges: train once on a corpus, answer many questions at low cost
+# Cartridges (Eyuboglu et al. 2025, *Cartridges: Lightweight and general-purpose long context representations via self-study*) are **small KV caches** trained offline for one document collection. At question time the model loads this small cache instead of the whole document. The training procedure is **self-study**:
 # 1. split the corpus into chunks;
-# 2. the model talks to itself about each chunk: one copy asks (from generic seed prompts like "summarize", "structure", "ask a question"), another answers with the chunk in view;
-# 3. train the small cache with **context distillation**: make the model *with the cartridge* produce the same next-token probabilities as the model *with the full chunk* in context.
+# 2. the model holds a synthetic conversation about each chunk: one instance asks (from generic seed prompts such as "summarize", "structure", "ask a question"), and another answers with the chunk in context;
+# 3. train the small cache by **context distillation**: the model *with the cartridge* is trained to produce the same next-token probabilities as the model *with the full chunk* in context.
 #
-# The paper reports matching in-context quality with 38.6x less memory and 26.4x higher throughput. Training a cartridge needs gradient access to the KV vectors, which Ollama does not give us. So we build a **text analogy**: self-study generates Q&A, the Q&A becomes compact "study notes", and we compare answering from notes vs from the full document. The real method trains vectors, not text.
+# The paper reports quality matching in-context learning with 38.6x less memory and 26.4x higher throughput. Training a cartridge requires gradient access to the KV vectors, which Ollama does not provide. We therefore construct a **text analogue**: self-study generates question-answer (Q&A) pairs, the pairs become compact "study notes", and we compare answers from the notes with answers from the full document. The original method trains vectors, not text.
 
 # %%
 CORPUS = ids()[6:12]                           # 6 contracts, mostly ones with issues
@@ -245,7 +245,7 @@ print(CARTRIDGE[:800])
 print(f"\nfull document: {len(FULL_DOC)} chars | cartridge: {len(CARTRIDGE)} chars ({len(FULL_DOC)/max(len(CARTRIDGE),1):.1f}x smaller)")
 
 # %% [markdown]
-# Now the test. The questions come from the labels, not from the study step, so the notes cannot "know" the questions in advance.
+# For the evaluation, the questions are derived from the labels, not from the study step, so the notes cannot "know" the questions in advance.
 
 # %%
 QS = ([(f"What state's law governs {c}? Answer with the state name only.", LAB[c]["terms"]["governing_law"].lower()) for c in CORPUS[:4]]
@@ -271,12 +271,12 @@ for (q, g), p in zip(QS, preds_cart):
     print(f"  {'ok ' if grade(p, g) else 'MISS'} {q[:55]:55} -> {p[:25]!r} (truth {g})")
 
 # %% [markdown]
-# **What to notice:** the notes are several times smaller, and on facts that the generic seeds happened to cover, they do about as well. Facts that self-study never touched are simply missing. The paper saw the same thing in a sharper form: training on the raw text with plain next-token prediction memorized it but generalized poorly, and the varied synthetic conversations of self-study were what made cartridges work across question types. Composition also works there: two cartridges can be loaded together without retraining.
+# We expect the notes to be several times smaller than the document and, on facts that the generic seeds happened to cover, to perform about as well. Facts that self-study never addressed are absent. The paper reports a stronger form of the same effect: training on the raw text with plain next-token prediction memorized it but generalized poorly, and the varied synthetic conversations of self-study were what allowed cartridges to work across question types. The paper also shows that cartridges compose: two cartridges can be loaded together without retraining.
 #
-# When is each tool right?
-# - **MemGPT-style paging:** many documents, the agent decides what to look at, and you want an audit trail of what it read.
-# - **Prefix / KV caching:** the same long text is sent again and again (system prompt, playbook, a contract under review). Free speed-up; just keep stable text first.
-# - **Cartridges:** one large corpus queried thousands of times (a codebase, a company's contract archive). Pay once to train, then serve cheaply.
+# Each method suits a different setting:
+# - **MemGPT-style paging:** many documents, the agent decides what to read, and an audit trail of what it read is required.
+# - **Prefix / KV caching:** the same long text is sent repeatedly (system prompt, playbook, a contract under review). The speed-up costs nothing, provided stable text comes first.
+# - **Cartridges:** one large corpus queried thousands of times (a codebase, a company's contract archive). The training cost is paid once, and serving is inexpensive thereafter.
 
 # %%
 check("archival search finds the right contract section", "msa_07" in store.search("msa_07 fees per month").split("\n")[0])
@@ -287,15 +287,15 @@ check("cartridge is at least 2x smaller than the document", len(FULL_DOC) >= 2 *
 check("cartridge keeps at least half the accuracy of the full document", acc_cart >= 0.5 * acc_full)
 
 # %% [markdown]
-# ## Your turn
-# 1. Shrink the MemGPT budget to 1,500 characters. Does the agent still get the right total? Look at how many units were evicted and whether its notes were complete.
-# 2. Move the question to the *start* of the prompt (question, then the 8 contracts) and re-time two different questions. What happens to the cache, and why?
-# 3. Add a third self-study seed ("summarize the risks for the customer") and re-run the cartridge test. Does broader self-study raise accuracy?
+# ## Exercises
+# 1. Reduce the MemGPT budget to 1,500 characters. Determine whether the agent still computes the right total, and inspect how many units were evicted and whether its notes were complete.
+# 2. Move the question to the *start* of the prompt (question, then the 8 contracts) and re-time two different questions. Explain what happens to the cache, and why.
+# 3. Add a third self-study seed ("summarize the risks for the customer") and re-run the cartridge test. Determine whether broader self-study raises accuracy.
 #
-# **Next:** a10 · Agentic evaluations and long-horizon tasks
+# **Next module:** a10 · Agentic evaluations and long-horizon tasks
 
 # %% [markdown]
-# ## Solutions
+# ## Reference solutions
 
 # %%
 # Solution 1: a tighter budget

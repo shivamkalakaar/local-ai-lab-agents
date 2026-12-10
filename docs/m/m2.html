@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LLMs for builders · Agent Engineering School</title>
-<meta name="description" content="Follow a language model from training to token generation, then use a schema to extract fields from a contract.">
+<meta name="description" content="This module covers language model architecture, training and decoding, then extracts schema-constrained contract fields and validates their values against the source.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: lab-manual — sticky module rail on the left, one long reading column, code and "check yourself" blocks inline */
+/* Layout: lab-manual; sticky module rail on the left, one long reading column, code and "check your understanding" blocks inline */
 :root{
   --bg:#f3f5f7; --paper:#ffffff; --ink:#17202a; --muted:#56626f; --line:#d9dee4;
   --accent:#0d6e6a; --accent-soft:#e1f0ef; --mark:#f6dc6b; --warn:#a4421d; --warn-soft:#fbeae2;
@@ -91,7 +91,7 @@ code{font-family:var(--f-mono);font-size:.9em;background:var(--accent-soft);padd
 .hljs-number{color:var(--c-num)}
 .hljs-title,.hljs-title.function_,.hljs-title.class_{color:var(--c-fn)}
 .hljs-attr,.hljs-params,.hljs-meta{color:#c9d6e2}
-/* check yourself */
+/* check your understanding */
 .check{margin:22px 0 10px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 18px 10px;max-width:74ch}
 .check h4{font:600 12px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:12px 0 4px}
 details{border-top:1px solid var(--line);padding:8px 0}
@@ -214,16 +214,16 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <body data-total="34">
 <div class="wrap"><nav class="rail" aria-label="Modules">
   <p class="brand"><a href="../school/index.html" style="color:inherit;text-decoration:none">Agent Engineering School</a></p><p style="margin:-4px 0 10px;font-size:13px"><a href="../index.html" style="text-decoration:none">← The Local AI Lab</a></p>
-  <p class="brand-sub">From Stanford CS329Z, for the Local AI Lab team</p>
+  <p class="brand-sub">Based on Stanford CS329Z, for the Local AI Lab team</p>
   <div class="progress" id="progLabel"></div>
   <div class="bar"><i id="progBar"></i></div>
   <ol class="list" id="toc">
-    <li class="part">Basics</li>
-    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Start here</a></li>
+    <li class="part">Foundations</li>
+    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Introduction and setup</a></li>
     <li><a href="m1.html" data-mod-link="m1"><span class="n">01</span>What an agent is</a></li>
     <li><a href="m2.html" data-mod-link="m2" aria-current="page" style="background:var(--accent-soft);font-weight:600"><span class="n">02</span>LLMs for builders</a></li>
     <li><a href="m3.html" data-mod-link="m3"><span class="n">03</span>Context engineering</a></li>
-    <li class="part">Building blocks</li>
+    <li class="part">Components</li>
     <li><a href="m4.html" data-mod-link="m4"><span class="n">04</span>Retrieval (RAG)</a></li>
     <li><a href="m5.html" data-mod-link="m5"><span class="n">05</span>Tools</a></li>
     <li><a href="m6.html" data-mod-link="m6"><span class="n">06</span>Design patterns</a></li>
@@ -236,7 +236,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="m12.html" data-mod-link="m12"><span class="n">12</span>Data and flywheels</a></li>
     <li><a href="m13.html" data-mod-link="m13"><span class="n">13</span>Safety</a></li>
     <li><a href="m14.html" data-mod-link="m14"><span class="n">14</span>Long-running agents</a></li>
-    <li class="part">Put it together</li>
+    <li class="part">Integration</li>
     <li><a href="m15.html" data-mod-link="m15"><span class="n">15</span>Capstone: contract review</a></li>
     <li class="part">Projects</li>
     <li><a href="p1.html" data-mod-link="p1"><span class="n">P1</span>Build your own harness</a></li>
@@ -262,13 +262,13 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="ap5.html" data-mod-link="ap5"><span class="n">AP5</span>ARCHON Augmented</a></li>
     <li><a href="glossary.html" data-mod-link="glossary"><span class="n">··</span>Glossary</a></li>
   </ol>
-</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Module 02</span></div><section class="mod" id="m2" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Module 02</div><h2>LLMs for builders</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/02_llms_for_builders.ipynb">Open in Colab</a><button class="done-btn" data-done="m2" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>32 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">Follow a language model from training to token generation, then use a schema to extract fields from a contract.</p><article class="lesson"><p class="deck-src">Based on CS329Z Lecture 2 · LLMs for Builders · <a href="https://web.stanford.edu/class/cs329z/slides/lecture02.pdf" target="_blank" rel="noopener">original slides (PDF)</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (93 slides)</b><ol><li><a href="#sec-1">What is a Language Model?</a> <span>11 slides</span></li><li><a href="#sec-2">Language Model Architecture</a> <span>19 slides</span></li><li><a href="#sec-3">Training</a> <span>18 slides</span></li><li><a href="#sec-4">Inference</a> <span>23 slides</span></li><li><a href="#sec-5">LLMs for Agents: Structured I/O</a> <span>14 slides</span></li><li><a href="#sec-6">How this applies to us</a> <span>5 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/93</span></div><ul>
-<li>Explain how model architecture, training and decoding affect inference. Check both the format and the values of a model’s output.</li>
+</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Module 02</span></div><section class="mod" id="m2" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Module 02</div><h2>LLMs for builders</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/02_llms_for_builders.ipynb">Open in Colab</a><button class="done-btn" data-done="m2" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>32 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">This module covers language model architecture, training and decoding, then extracts schema-constrained contract fields and validates their values against the source.</p><article class="lesson"><p class="deck-src">Based on CS329Z Lecture 2 · LLMs for Builders · <a href="https://web.stanford.edu/class/cs329z/slides/lecture02.pdf" target="_blank" rel="noopener">original slides (PDF)</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (93 slides)</b><ol><li><a href="#sec-1">Definition of a Language Model</a> <span>11 slides</span></li><li><a href="#sec-2">Language Model Architecture</a> <span>19 slides</span></li><li><a href="#sec-3">Training</a> <span>18 slides</span></li><li><a href="#sec-4">Inference</a> <span>23 slides</span></li><li><a href="#sec-5">LLMs for Agents: Structured I/O</a> <span>14 slides</span></li><li><a href="#sec-6">How this applies to us</a> <span>5 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/93</span></div><ul>
+<li>Explain how model architecture, training and decoding affect inference, and validate both the format and the values of a model’s output.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The LLM stack</h3><span class="slide-no">2/93</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Layer</th>
-<th>What lives there</th>
+<th>Contents</th>
 <th>Course</th>
 </tr>
 </thead>
@@ -291,19 +291,19 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>We work at the top layer. But how the model works below shapes what it can do for an agent.</li>
+<li>This course operates at the top layer. The layers below determine what a model can do for an agent.</li>
 </ul>
 <figure class="lecture-fig"><img src="../img/lectures/llm-stack.jpg" alt="The LLM stack: engineering at the base, adaptation in the middle, applications such as agents at the top" loading="lazy"><figcaption>Lecture slide · CS329Z Lecture 2</figcaption></figure></div><div class="slide"><div class="slide-top"><h3>Lecture goals</h3><span class="slide-no">3/93</span></div><ul>
-<li>Understand the core design decisions in training and running (inferencing) modern LLMs.</li>
-<li>See how those decisions create limits that change how applications use LLMs.</li>
-<li>Five parts: what an LM is, architecture, training, inference, LLMs for agents.</li>
-<li>Context engineering, the last part of this lecture, is in module 03.</li>
-</ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>What is a Language Model?</div><div class="slide"><div class="slide-top"><h3>A language model is a probability</h3><span class="slide-no">4/93</span></div><ul>
-<li>Language model: gives the probability of a sequence of tokens.</li>
-<li>Token: a word or piece of a word, the unit the model reads and writes.</li>
+<li>Core design decisions in training and running (inference) modern LLMs.</li>
+<li>How those decisions impose limits that shape how applications use LLMs.</li>
+<li>Five parts: what an LM is, architecture, training, inference, and LLMs for agents.</li>
+<li>Context engineering, the final part of this lecture, is covered in module 03.</li>
+</ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>Definition of a Language Model</div><div class="slide"><div class="slide-top"><h3>A language model as a probability distribution</h3><span class="slide-no">4/93</span></div><ul>
+<li>Language model: assigns a probability to a sequence of tokens.</li>
+<li>Token: a word or word fragment, the unit the model reads and writes.</li>
 <li>Formula: <code>P(x_1..x_T) = P(x_1) × P(x_2 | x_1) × ... × P(x_T | x_1..x_T-1)</code><ul>
-<li>Left side: probability of the whole sequence.</li>
-<li>Right side: product, from first to last token, of each token's probability given the tokens before it.</li>
+<li>Left side: the probability of the full sequence.</li>
+<li>Right side: the product, from first to last token, of each token's probability conditioned on all preceding tokens.</li>
 </ul>
 </li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Worked example: &quot;The class was about agents.&quot;</h3><span class="slide-no">5/93</span></div><div class="tbl"><table>
@@ -341,7 +341,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Numbers this small underflow. In practice we add log probabilities instead of multiplying.</li>
+<li>Products this small underflow (fall below the smallest representable floating-point value). In practice, log probabilities are summed instead.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Generative vs discriminative models</h3><span class="slide-no">6/93</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -351,7 +351,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </thead>
 <tbody>
 <tr>
-<td>Learns to tell classes apart (draws a boundary)</td>
+<td>Learns to separate classes (a decision boundary)</td>
 <td>Learns the distribution of the data itself</td>
 </tr>
 <tr>
@@ -363,10 +363,10 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <ul>
 <li>Knowledge check: is a model of <code>P(x_1..x_T)</code> generative or discriminative?</li>
 </ul>
-<figure class="lecture-fig"><img src="../img/lectures/discriminative-generative.jpg" alt="Discriminative models draw a boundary between classes; generative models learn the distribution of the data" loading="lazy"><figcaption>Lecture slide · CS329Z Lecture 2 · image: Akanksha Malhotra</figcaption></figure></div><div class="slide"><div class="slide-top"><h3>LMs are generative</h3><span class="slide-no">7/93</span></div><ul>
-<li><code>P(x_1..x_T)</code> is a joint probability over all tokens: a distribution over text.</li>
-<li>So a language model is generative.</li>
-<li>Generative means we can sample from it: draw new text one token at a time.</li>
+<figure class="lecture-fig"><img src="../img/lectures/discriminative-generative.jpg" alt="Discriminative models draw a boundary between classes; generative models learn the distribution of the data" loading="lazy"><figcaption>Lecture slide · CS329Z Lecture 2 · image: Akanksha Malhotra</figcaption></figure></div><div class="slide"><div class="slide-top"><h3>Language models are generative</h3><span class="slide-no">7/93</span></div><ul>
+<li><code>P(x_1..x_T)</code> is a joint probability over all tokens, that is, a distribution over text.</li>
+<li>A language model is therefore generative.</li>
+<li>Generative: new samples can be drawn from the model, here one token at a time.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Sampling the next token</h3><span class="slide-no">8/93</span></div><p>"The class was about ___"</p>
 <div class="tbl"><table>
 <thead>
@@ -419,8 +419,8 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>The model scores every token in its vocabulary. Here "to" is most likely.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>You don&#x27;t have to pick the most likely token</h3><span class="slide-no">9/93</span></div><p>"The class was about to ___"</p>
+<li>The model assigns a score to every token in its vocabulary. Here "to" is the most likely.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Sampling beyond the most likely token</h3><span class="slide-no">9/93</span></div><p>"The class was about to ___"</p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -452,23 +452,23 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>The slide samples "begin", the second choice, then "." → "The class was about to begin."</li>
-<li>How you pick is the sampling (decoding) strategy.</li>
+<li>The slide samples "begin", the second-ranked token, then "." → "The class was about to begin."</li>
+<li>Sampling (decoding) strategy: the rule that selects the next token from the distribution.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Decoding strategies</h3><span class="slide-no">10/93</span></div><ul>
-<li>Greedy: always take the most likely token.</li>
-<li>Top-k: sample only from the k most likely tokens.</li>
-<li>Nucleus (top-p): sample from the smallest set of tokens whose probabilities add up to p.</li>
-<li>Beam search: keep several partial sentences at once (next slide).</li>
+<li>Greedy: always selects the most likely token.</li>
+<li>Top-k: samples only from the k most likely tokens.</li>
+<li>Nucleus (top-p): samples from the smallest set of tokens whose probabilities sum to p.</li>
+<li>Beam search: maintains several partial sequences at once (next slide).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Temperature</h3><span class="slide-no">11/93</span></div><ul>
-<li>Temperature T: divide the scores by T, then renormalize so they sum to 1.</li>
-<li>Example: next token for "I am tired, I will take a ___" (nap, break, rest, bath, shower).</li>
+<li>Temperature T: the scores are divided by T and then renormalized to sum to 1.</li>
+<li>Example: the next token for "I am tired, I will take a ___" (nap, break, rest, bath, shower).</li>
 </ul>
 <div class="tbl"><table>
 <thead>
 <tr>
 <th>T</th>
 <th>"nap"</th>
-<th>Shape</th>
+<th>Distribution</th>
 </tr>
 </thead>
 <tbody>
@@ -480,7 +480,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <tr>
 <td>0.5</td>
 <td>about 75%</td>
-<td>"break" about 18%, rest tiny</td>
+<td>"break" about 18%, all others small</td>
 </tr>
 <tr>
 <td>1.0</td>
@@ -495,27 +495,27 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Low T = predictable. High T = varied.</li>
+<li>Low T: predictable output. High T: varied output.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Beam search</h3><span class="slide-no">12/93</span></div><ul>
-<li>Keep the best few partial sequences ("beams") at each step, not just one.</li>
-<li>Each beam grows by its likely next tokens; keep the top few overall.</li>
-<li>Slide example: from "start", beams "the" and "arrived" grow into "the green witch", "the witch who", ...</li>
-<li>Finds higher-probability sentences than greedy, but costs more time and memory.</li>
+<li>Beams: the few best partial sequences retained at each step, instead of a single sequence.</li>
+<li>Each beam is extended by its likely next tokens, and the top few overall are retained.</li>
+<li>Slide example: from "start", beams "the" and "arrived" extend into "the green witch", "the witch who", ...</li>
+<li>Beam search finds higher-probability sequences than greedy decoding, at greater time and memory cost.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Considerations for sampling</h3><span class="slide-no">13/93</span></div><ul>
-<li>Each strategy has trade-offs.</li>
-<li>Temperature changes how sharply probabilities favor the leading token. Top-p and top-k limit which tokens can be sampled.</li>
-<li>Pick by task:<ul>
-<li>Math and code are predictable: use lower temperature.</li>
-<li>Creative writing may benefit from more diversity.</li>
+<li>Every strategy involves trade-offs.</li>
+<li>Temperature changes how sharply probabilities favor the leading token. Top-p and top-k restrict which tokens can be sampled.</li>
+<li>Selection by task:<ul>
+<li>Math and code are predictable: lower temperature.</li>
+<li>Creative writing may benefit from greater diversity.</li>
 </ul>
 </li>
-<li>Pick by budget: beam search costs more time and memory.</li>
-<li>Our rule: temperature 0–0.3 for extraction and structured output.</li>
+<li>Selection by budget: beam search costs more time and memory.</li>
+<li>Course convention: temperature 0–0.3 for extraction and structured output.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Further reading</h3><span class="slide-no">14/93</span></div><ul>
 <li>Decoding strategies: huggingface.co/blog/mlabonne/decoding-strategies</li>
 <li>Tokenizers: huggingface.co/learn/llm-course/en/chapter2/4</li>
 <li>Generative models: deepgenerativemodels.github.io/notes/introduction/</li>
-</ul></div><div class="deck-sec" id="sec-2"><span>Part 2</span>Language Model Architecture</div><div class="slide"><div class="slide-top"><h3>A brief history of LM architectures</h3><span class="slide-no">15/93</span></div><div class="tbl"><table>
+</ul></div><div class="deck-sec" id="sec-2"><span>Part 2</span>Language Model Architecture</div><div class="slide"><div class="slide-top"><h3>A brief history of language model architectures</h3><span class="slide-no">15/93</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Model</th>
@@ -546,36 +546,36 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>Transformers: Attention Is All You Need (2017)</h3><span class="slide-no">16/93</span></div><ul>
 <li>Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez, Kaiser, Polosukhin.</li>
-<li>The original has an encoder (reads input) and a decoder (writes output).</li>
-<li>Decoder parts: masked multi-head attention, feed forward, "add &amp; norm", repeated N times, then linear + softmax → output probabilities.</li>
-<li>Today's LLMs keep only the decoder: a decoder-only transformer.</li>
+<li>The original architecture has an encoder (reads the input) and a decoder (generates the output).</li>
+<li>Decoder components: masked multi-head attention, feed-forward, "add &amp; norm", repeated N times, then linear + softmax → output probabilities.</li>
+<li>Current LLMs retain only the decoder: the decoder-only transformer.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Decoder-only: from tokens to vectors</h3><span class="slide-no">17/93</span></div><ul>
 <li>Input: "The class was about".</li>
-<li>Embedding: each token becomes a vector (a list of numbers).</li>
+<li>Embedding: maps each token to a vector (a list of numbers).</li>
 <li>Positional embedding: a second vector that encodes the token's position.</li>
-<li>Add the two. Each token is now one vector that knows "what" and "where".</li>
-<li>The lecture warns: pay close attention to the next part, the rest depends on it.</li>
+<li>The two vectors are summed, so each token is represented by one vector that encodes both "what" and "where".</li>
+<li>The lecture stresses this next part, since the remainder of the architecture builds on it.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Attention, step 1: queries, keys, values</h3><span class="slide-no">18/93</span></div><ul>
-<li>Layer norm: rescale each token's vector first.</li>
-<li>Multiply by three weight matrices to get three activations per token:<ul>
-<li>Query (Q = x·W_Q): what this token is looking for.</li>
-<li>Key (K = x·W_K): what this token offers.</li>
-<li>Value (V = x·W_V): the content it passes on.</li>
+<li>Layer norm: each token's vector is rescaled first.</li>
+<li>Three weight matrices produce three activations per token:<ul>
+<li>Query (Q = x·W_Q): what the token is looking for.</li>
+<li>Key (K = x·W_K): what the token offers.</li>
+<li>Value (V = x·W_V): the content the token passes on.</li>
 </ul>
 </li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Attention, step 2: mix information across tokens</h3><span class="slide-no">19/93</span></div><ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>Attention, step 2: mixing information across tokens</h3><span class="slide-no">19/93</span></div><ul>
 <li>Formula: <code>Attention(Q, K, V) = softmax(Q·Kᵀ / √d_k) · V</code><ul>
-<li><code>Q·Kᵀ</code>: how well each query matches each key; one score per token pair.</li>
-<li>Causal mask: a token may only look at itself and earlier tokens, never later ones.</li>
-<li><code>÷ √d_k</code>: scale scores by the key size so they don't get too large.</li>
-<li><code>softmax</code>: turn each row of scores into weights that sum to 1.</li>
-<li><code>· V</code>: each token's output is a weighted mix of earlier tokens' values.</li>
+<li><code>Q·Kᵀ</code>: how well each query matches each key, one score per token pair.</li>
+<li>Causal mask: a token may attend only to itself and earlier tokens, never to later ones.</li>
+<li><code>÷ √d_k</code>: scales the scores by the key dimension so they do not grow too large.</li>
+<li><code>softmax</code>: converts each row of scores into weights that sum to 1.</li>
+<li><code>· V</code>: each token's output is a weighted combination of earlier tokens' values.</li>
 </ul>
 </li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Attention, step 3: project back and add</h3><span class="slide-no">20/93</span></div><ul>
-<li>W_O: multiply to project back to the model's vector size.</li>
-<li>Residual connection: add the result to the token's original vector.<ul>
-<li>The layer only adds new information; nothing is overwritten.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Attention, step 3: projection and residual addition</h3><span class="slide-no">20/93</span></div><ul>
+<li>W_O: projects the result back to the model's vector size.</li>
+<li>Residual connection: adds the result to the token's original vector.<ul>
+<li>The layer only adds information. Nothing is overwritten.</li>
 </ul>
 </li>
 </ul>
@@ -587,28 +587,28 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </li>
 <li>
 <ol>
-<li>Concatenate the heads' outputs.</li>
+<li>The heads' outputs are concatenated.</li>
 </ol>
 </li>
 <li>
 <ol>
-<li>A bigger projection matrix W_O maps them back to model size.</li>
+<li>A larger projection matrix W_O maps them back to the model size.</li>
 </ol>
 </li>
-<li>Result: a multi-head, causal self-attention layer.</li>
+<li>Result: a multi-head causal self-attention layer.</li>
 </ul>
 <figure class="lecture-fig"><img src="../img/lectures/multi-head-attention.jpg" alt="Multi-head attention: several weight matrices, outputs concatenated, then a larger projection" loading="lazy"><figcaption>Lecture slide · CS329Z Lecture 2</figcaption></figure></div><div class="slide"><div class="slide-top"><h3>The transformer block</h3><span class="slide-no">22/93</span></div><ul>
 <li>Layer norm → multi-head causal self-attention → add (residual).</li>
-<li>Layer norm → feed forward → add (residual).<ul>
-<li>Feed forward: a small network applied to each token on its own.</li>
+<li>Layer norm → feed-forward → add (residual).<ul>
+<li>Feed-forward: a small network applied to each token independently.</li>
 </ul>
 </li>
-<li>Stack the block N times.</li>
+<li>The block is stacked N times.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>From vectors to next-token probabilities</h3><span class="slide-no">23/93</span></div><ul>
 <li>Final layer norm, then the LM head: a matrix that maps each vector to one score per vocabulary token.</li>
-<li>Softmax turns the scores into probabilities.</li>
-<li>This happens at every position at once: each token predicts the token after it.</li>
-<li>The last position gives the distribution we sample from ("to" 0.3171, ...).</li>
+<li>Softmax converts the scores into probabilities.</li>
+<li>This occurs at every position simultaneously: each token predicts the token that follows it.</li>
+<li>The last position yields the distribution that is sampled ("to" 0.3171, ...).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Attention vs recurrence</h3><span class="slide-no">24/93</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -647,9 +647,9 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div>
 <ul>
 <li>n = sequence length, d = vector size. Table from Attention Is All You Need.</li>
-<li>O(1) sequential steps: all tokens train in parallel on GPUs. A huge deal.</li>
-<li>O(n²) in length: long context becomes expensive.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Transformers were better and cheaper</h3><span class="slide-no">25/93</span></div><div class="tbl"><table>
+<li>O(1) sequential steps: all tokens are trained in parallel on GPUs, a decisive advantage.</li>
+<li>O(n²) in length: long contexts become expensive.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Transformers: higher quality at lower cost</h3><span class="slide-no">25/93</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Model</th>
@@ -698,22 +698,22 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>BLEU: translation quality score, higher is better.</li>
-<li>The big transformer had the best scores; the base model was the cheapest to train.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Linear attention: drop the softmax</h3><span class="slide-no">26/93</span></div><ul>
+<li>BLEU: a translation quality score, higher is better.</li>
+<li>The big transformer achieved the best scores. The base model was the cheapest to train.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Linear attention: removing the softmax</h3><span class="slide-no">26/93</span></div><ul>
 <li>Idea: remove the softmax from attention.</li>
-<li>Then everything is linear, so we can change the order of multiplication.<ul>
+<li>The computation then becomes linear, so the order of multiplication can be changed.<ul>
 <li>Softmax attention: <code>(Q·Kᵀ)·V</code>, an n × n score table.</li>
-<li>Linear attention: <code>Q·(Kᵀ·V)</code>, multiply K and V first.</li>
+<li>Linear attention: <code>Q·(Kᵀ·V)</code>, with K and V multiplied first.</li>
 </ul>
 </li>
-<li><code>Kᵀ·V</code> is a fixed-size matrix, the state S, no matter how long the text is.</li>
+<li><code>Kᵀ·V</code> is a fixed-size matrix, the state S, regardless of text length.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Linear attention: the update rule</h3><span class="slide-no">27/93</span></div><ul>
-<li>Process tokens one at a time, like an RNN (recurrent network).</li>
-<li>Each new token adds its key × value into the state: S1 → S2 → S3 → S4.</li>
-<li>The query reads from the state to make the output.</li>
-<li>Clear unimportant memory: the update can fade or overwrite old content in S.</li>
-<li>Save the state and carry it to the next token. Memory stays constant.</li>
+<li>Tokens are processed one at a time, as in a recurrent neural network (RNN).</li>
+<li>Each new token adds its key × value product to the state: S1 → S2 → S3 → S4.</li>
+<li>The query reads from the state to produce the output.</li>
+<li>Clearing unimportant memory: the update can decay or overwrite old content in S.</li>
+<li>The state is saved and carried to the next token, so memory use stays constant.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Linear attention is faster and uses less memory</h3><span class="slide-no">28/93</span></div><ul>
 <li>Figure (Transformers are RNNs): forward + backward pass time and GPU memory vs sequence length, 2^9 to 2^16 tokens, log scale.</li>
 </ul>
@@ -728,7 +728,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <tbody>
 <tr>
 <td>Growth with length</td>
-<td>Square (time and memory)</td>
+<td>Quadratic (time and memory)</td>
 <td>Linear</td>
 </tr>
 <tr>
@@ -744,7 +744,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Reformer (lsh-X, another efficient method) also scales linearly but sits above linear attention.</li>
+<li>Reformer (lsh-X, another efficient method) also scales linearly, but its curve lies above linear attention.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Full softmax attention vs linear attention</h3><span class="slide-no">29/93</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -758,26 +758,26 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>O(n) in context length</td>
 </tr>
 <tr>
-<td>Every token can refer back to every earlier token</td>
+<td>Every token can attend to every earlier token</td>
 <td>New tokens interact with a compressed state</td>
 </tr>
 <tr>
-<td>Helps long context</td>
-<td>Harder for long context (results in module 03)</td>
+<td>Supports long context</td>
+<td>Weaker on long context (results in module 03)</td>
 </tr>
 <tr>
 <td>KV cache (memory) grows O(n)</td>
 <td>State uses constant memory</td>
 </tr>
 </tbody>
-</table></div></div><div class="slide"><div class="slide-top"><h3>In practice: mix global and linear attention</h3><span class="slide-no">30/93</span></div><ul>
+</table></div></div><div class="slide"><div class="slide-top"><h3>In practice: hybrid global and linear attention</h3><span class="slide-no">30/93</span></div><ul>
 <li>Figure (DeltaNet Explained, Songlin Yang): two hybrid stacks.<ul>
-<li>Alternate SWA and DeltaNet layers. SWA = sliding-window attention, each token sees only nearby tokens.</li>
+<li>Alternating SWA and DeltaNet layers. SWA (sliding-window attention): each token attends only to nearby tokens.</li>
 <li>Mostly DeltaNet layers, with a global (full) attention layer every few layers.</li>
 </ul>
 </li>
-<li>DeltaNet: a linear-attention layer with a smarter state update.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Hybrids help retrieval most</h3><span class="slide-no">31/93</span></div><div class="tbl"><table>
+<li>DeltaNet: a linear-attention layer with an improved state update.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Hybrids improve retrieval most</h3><span class="slide-no">31/93</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Model</th>
@@ -808,46 +808,46 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Perplexity: how surprised the model is by real text, lower is better.</li>
-<li>Common sense stays the same. Retrieval (finding facts in the context) gains the most from a little full attention.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Kimi K3: a real hybrid</h3><span class="slide-no">32/93</span></div><ul>
+<li>Perplexity: a measure of how surprised the model is by real text, lower is better.</li>
+<li>Common-sense scores are unchanged. Retrieval (locating facts in the context) gains the most from a small amount of full attention.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Kimi K3: a production hybrid</h3><span class="slide-no">32/93</span></div><ul>
 <li>Each repeating unit (figure from the Kimi K3 paper):<ul>
-<li>3× linear attention (Kimi Delta Attention) + feed forward.</li>
-<li>1× multi-head latent attention (Gated MLA, a full-attention layer) + feed forward.</li>
+<li>3× linear attention (Kimi Delta Attention) + feed-forward.</li>
+<li>1× multi-head latent attention (Gated MLA, a full-attention layer) + feed-forward.</li>
 </ul>
 </li>
-<li>Feed forward is a mixture of experts (MoE): a router sends each token to a few expert networks, plus shared experts.</li>
-<li>So most layers are cheap linear attention; a few are full attention.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Why does architecture matter for agents?</h3><span class="slide-no">33/93</span></div><ul>
-<li>Agents deal with extremely long contexts.</li>
-<li>Inference efficiency is a design choice when building agentic systems.</li>
-<li>Knowing the architecture helps you pick the right model for your agent.</li>
-<li>Build the harness and scaffolding around your model's strengths and weaknesses.</li>
+<li>The feed-forward layer is a mixture of experts (MoE): a router sends each token to a few expert networks, plus shared experts.</li>
+<li>Most layers are therefore inexpensive linear attention, and a few are full attention.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Relevance of architecture to agents</h3><span class="slide-no">33/93</span></div><ul>
+<li>Agents process extremely long contexts.</li>
+<li>Inference efficiency is a design choice in agentic systems.</li>
+<li>Knowledge of the architecture informs the choice of model for an agent.</li>
+<li>The harness and scaffolding should be built around the model's strengths and weaknesses.</li>
 </ul></div><div class="deck-sec" id="sec-3"><span>Part 3</span>Training</div><div class="slide"><div class="slide-top"><h3>Defining the loss: the data</h3><span class="slide-no">34/93</span></div><ul>
 <li>Training data example: "The class was about how agents work, and how to build AI systems that use tools, retrieve information, and carry out tasks across multiple steps…"</li>
-<li>Feed "The class was about" and ask the model for the next token.</li>
-<li>The model predicts its distribution: "to" 0.3171, "as" 0.0491, ..., "how" 0.0124.</li>
+<li>The prefix "The class was about" is given to the model, which predicts the next token.</li>
+<li>The model's predicted distribution: "to" 0.3171, "as" 0.0491, ..., "how" 0.0124.</li>
 <li>In the training example, the next token is “how.”</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Defining the loss: one token</h3><span class="slide-no">35/93</span></div><ul>
-<li>Look only at the probability the model gave the true token: "how" = 0.0124.</li>
-<li>Loss = −log(0.0124) = 1.907 on the slide (that value uses log base 10).</li>
-<li>Low probability on the true token → high loss. Training pushes it up.</li>
+<li>Only the probability assigned to the true token is used: "how" = 0.0124.</li>
+<li>Loss = −log(0.0124) = 1.907 on the slide (this value uses log base 10).</li>
+<li>Low probability on the true token → high loss. Training increases that probability.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Cross-entropy loss</h3><span class="slide-no">36/93</span></div><ul>
 <li>Formula: <code>L = − Σ_{i=1..V} y_i · log(p_i)</code><ul>
-<li><code>Σ over V</code>: for every token in the vocabulary.</li>
-<li><code>y_i</code>: 1 if this is the token in the data, 0 if not.</li>
-<li><code>log(p_i)</code>: the log probability the model gave that token.</li>
+<li><code>Σ over V</code>: a sum over every token in the vocabulary.</li>
+<li><code>y_i</code>: 1 for the token in the data, 0 otherwise.</li>
+<li><code>log(p_i)</code>: the log probability the model assigned to that token.</li>
 </ul>
 </li>
-<li>Only the true token's term survives, so <code>L = −log(p_true)</code>.</li>
+<li>Only the true token's term is nonzero, so <code>L = −log(p_true)</code>.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Pretraining data pipeline</h3><span class="slide-no">37/93</span></div><pre><code>HTML → text extraction → language ID → rule-based filters → quality filters → deduplication → final training data
 </code></pre>
 <ul>
-<li>Language ID: keep the languages you want.</li>
-<li>Rule-based filters: drop pages by simple rules (length, repetition, bad words).</li>
-<li>Quality filters: a model scores how useful a page is.</li>
-<li>Deduplication: remove repeated documents.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>DCLM: how little web data survives</h3><span class="slide-no">38/93</span></div><div class="tbl"><table>
+<li>Language ID: retains documents in the target languages.</li>
+<li>Rule-based filters: remove pages by simple rules (length, repetition, bad words).</li>
+<li>Quality filters: a model scores the usefulness of each page.</li>
+<li>Deduplication: removes repeated documents.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>DCLM: the fraction of web data retained</h3><span class="slide-no">38/93</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Stage (DataComp-LM, arXiv 2406.11794)</th>
@@ -884,23 +884,23 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Percentages are of the original documents. DCLM-Baseline keeps 1.4%.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>What raw web data looks like</h3><span class="slide-no">39/93</span></div><ul>
+<li>Percentages are relative to the original documents. DCLM-Baseline retains 1.4%.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Raw web data before filtering</h3><span class="slide-no">39/93</span></div><ul>
 <li>Examples from DCLM, before cleaning:<ul>
 <li>An anime forum thread with usernames, dates and "Register to view this Article".</li>
 <li>A Fortran manual page: "8.48 EOSHIFT — End-off shift function".</li>
 <li>A newspaper story about a baking class at the Culinary Institute of America.</li>
 </ul>
 </li>
-<li>Navigation text, sign-up prompts and mixed topics are everywhere. Hence the filters.</li>
+<li>Navigation text, sign-up prompts and mixed topics are pervasive, which motivates the filters.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Domain data: Nemotron-CC-Math</h3><span class="slide-no">40/93</span></div><ul>
-<li>Start from Common Crawl (98 snapshots).</li>
-<li>Pick math pages using URL lists from existing math datasets: 229.54M docs.</li>
-<li>Render pages with Lynx (a text browser) instead of the usual extractors.</li>
-<li>An LLM cleans the text; then deduplicate and decontaminate (remove test questions).</li>
+<li>Source: Common Crawl (98 snapshots).</li>
+<li>Math pages are selected using URL lists from existing math datasets: 229.54M docs.</li>
+<li>Pages are rendered with Lynx (a text-mode browser) instead of the usual extractors.</li>
+<li>An LLM cleans the text, followed by deduplication and decontamination (removal of test questions).</li>
 <li>Result: 101.15M docs, 133.26B tokens.</li>
 <li>Topics: mathematics 60.28%, computer science 11.99%, physics 11.22%, statistics 7.50%, other 4.12%, economics 3.18%, chemistry 1.71%.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Data comes from many sources: The Pile</h3><span class="slide-no">41/93</span></div><ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>Data from many sources: The Pile</h3><span class="slide-no">41/93</span></div><ul>
 <li>The Pile: an 800GB dataset of diverse text (arXiv 2101.00027).</li>
 </ul>
 <div class="tbl"><table>
@@ -932,84 +932,84 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>GitHub, DM Math</td>
 </tr>
 </tbody>
-</table></div></div><div class="slide"><div class="slide-top"><h3>Data mixing: how much of each source?</h3><span class="slide-no">42/93</span></div><ul>
+</table></div></div><div class="slide"><div class="slide-top"><h3>Data mixing: the proportion of each source</h3><span class="slide-no">42/93</span></div><ul>
 <li>Olmix (arXiv 2602.12237), three steps:<ul>
 <li>
 <ol>
-<li>Swarm: train many small proxy models, each on a different mix p; record performance.</li>
+<li>Swarm: many small proxy models are trained, each on a different mix p, and their performance is recorded.</li>
 </ol>
 </li>
 <li>
 <ol>
-<li>Regression: fit a model that predicts performance f(p) from the mix.</li>
+<li>Regression: a model is fitted to predict performance f(p) from the mix.</li>
 </ol>
 </li>
 <li>
 <ol>
-<li>Optimization: pick the mix p* that the fitted model says is best.</li>
+<li>Optimization: the mix p* that the fitted model predicts to be best is selected.</li>
 </ol>
 </li>
 </ul>
 </li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Midtraining</h3><span class="slide-no">43/93</span></div><ul>
-<li>Midtraining: late in pretraining, shift the data mix toward your target domains (math, code, etc.).</li>
+<li>Midtraining: late in pretraining, the data mix is shifted toward the target domains (math, code, etc.).</li>
 <li>Example (OpenAthena, "Curating 25 Trillion Tokens"): data sorted by domain and quality band Q0–Q4.<ul>
 <li>The pretraining mix and the cooldown (final phase) mix weight each domain and quality band differently.</li>
 </ul>
 </li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Put domain data into pretraining</h3><span class="slide-no">44/93</span></div><ul>
-<li>The Finetuner's Fallacy (arXiv 2603.16177): mix 10–50× repeats of the domain dataset into general pretraining data.</li>
-<li>Test: base models with 200B pretraining tokens, then finetune.<ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>Domain data in pretraining</h3><span class="slide-no">44/93</span></div><ul>
+<li>The Finetuner's Fallacy (arXiv 2603.16177): 10–50× repeats of the domain dataset are mixed into general pretraining data.</li>
+<li>Experiment: base models with 200B pretraining tokens, then finetuned.<ul>
 <li>Specialized pretraining (33× domain data) vs general pretraining.</li>
 </ul>
 </li>
 <li>The specialized model reaches a lower domain test loss and forgets less general skill during finetuning.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Why midtraining helps</h3><span class="slide-no">45/93</span></div><ul>
 <li>Midtraining Bridges Pretraining and Posttraining Distributions (arXiv 2510.14865).</li>
-<li>Schematic: standard finetuning jumps straight from the pretrained model to the target, across a region where the training signals conflict.</li>
-<li>Midtraining takes a path through a middle point (θ_mid) where they agree.</li>
+<li>Schematic: standard finetuning moves directly from the pretrained model to the target, across a region where the training signals conflict.</li>
+<li>Midtraining follows a path through an intermediate point (θ_mid) where the signals agree.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Posttraining: instruction finetuning</h3><span class="slide-no">46/93</span></div><ul>
-<li>Instruction finetuning: train on (instruction, good answer) pairs.</li>
+<li>Instruction finetuning: training on (instruction, good answer) pairs.</li>
 <li>Flan (Scaling Instruction-Finetuned LMs, arXiv 2210.11416): 1.8K tasks.<ul>
 <li>"What is the boiling point of Nitrogen?" → "-320.4F"</li>
-<li>Chain-of-thought finetuning: answers with step-by-step reasoning.</li>
+<li>Chain-of-thought finetuning: answers that include step-by-step reasoning.</li>
 </ul>
 </li>
-<li>The model then generalizes to unseen tasks, e.g. "Can Geoffrey Hinton have a conversation with George Washington?" → reasons → "no".</li>
+<li>The model then generalizes to unseen tasks, e.g., "Can Geoffrey Hinton have a conversation with George Washington?" → reasons → "no".</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Learning from human preferences (RLHF)</h3><span class="slide-no">47/93</span></div><ul>
-<li>InstructGPT (arXiv 2203.02155), three steps:<ul>
+<li>Reinforcement learning from human feedback (RLHF). InstructGPT (arXiv 2203.02155), three steps:<ul>
 <li>
 <ol>
-<li>Labelers write good answers; finetune with supervised learning (SFT).</li>
+<li>Labelers write good answers, and the model is finetuned with supervised learning (SFT).</li>
 </ol>
 </li>
 <li>
 <ol>
-<li>Labelers rank several model outputs (D &gt; C &gt; A = B); train a reward model.</li>
+<li>Labelers rank several model outputs (D &gt; C &gt; A = B), and a reward model is trained on the rankings.</li>
 </ol>
 </li>
 <li>
 <ol>
-<li>Optimize the model against the reward model with reinforcement learning (PPO).</li>
+<li>The model is optimized against the reward model with reinforcement learning (PPO).</li>
 </ol>
 </li>
 </ul>
 </li>
 <li>PPO: a standard RL algorithm that updates the model in small steps.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Problems with human feedback</h3><span class="slide-no">48/93</span></div><ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>Limitations of human feedback</h3><span class="slide-no">48/93</span></div><ul>
 <li>Human annotators can be unreliable.</li>
-<li>Everyone has different preferences.</li>
-<li>It creates bad incentives: sycophancy (agreeing with the user) and sounding authoritative.</li>
+<li>Preferences differ across individuals.</li>
+<li>It creates adverse incentives: sycophancy (agreeing with the user) and an authoritative-sounding style.</li>
 <li>The data itself can be sourced unethically.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>RL with verifiable rewards (RLVR)</h3><span class="slide-no">49/93</span></div><ul>
-<li>Make the reward checkable by a program, not a person.</li>
+<li>The reward is checked by a program rather than a person.</li>
 <li>Verifiable rewards: unit tests, Lean proofs, exact match, system state, ...</li>
-<li>Great for math and code. Be careful how you design the verifier.</li>
-<li>GRPO (DeepSeekMath, arXiv 2402.03300): sample a group of outputs per question, score each, and push up the ones that beat the group average. A KL term keeps the model close to a reference.</li>
+<li>Well suited to math and code. Verifier design requires care.</li>
+<li>GRPO (DeepSeekMath, arXiv 2402.03300): samples a group of outputs per question, scores each, and reinforces those that exceed the group average. A KL (Kullback–Leibler divergence) term keeps the model close to a reference.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Agent-specific training: SWE-smith</h3><span class="slide-no">50/93</span></div><ul>
-<li>SWE-smith (arXiv 2504.21798) makes training tasks for coding agents.<ul>
+<li>SWE-smith (arXiv 2504.21798) generates training tasks for coding agents.<ul>
 <li>Real repositories with passing unit tests.</li>
-<li>Environment: SWE-agent installs the repo and runs tests; a developer writes a Dockerfile.</li>
+<li>Environment: SWE-agent installs the repository and runs the tests, and a developer writes a Dockerfile.</li>
 <li>Task generation: procedural changes, LM-generated bugs, combined bugs, PR mirroring.</li>
 <li>Output: environment image + synthetic tasks (generated issue, bugged patch, verified tests).</li>
 </ul>
@@ -1077,13 +1077,13 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>5k synthetic tasks lifted an open 32B model to the best open-weight score in the table.</li>
+<li>5k synthetic tasks raised an open 32B model to the best open-weight score in the table.</li>
 </ul></div><div class="deck-sec" id="sec-4"><span>Part 4</span>Inference</div><div class="slide"><div class="slide-top"><h3>Prefill and decode</h3><span class="slide-no">52/93</span></div><ul>
-<li>Prefill: read the whole prompt at once and store each token's key and value vectors.<ul>
+<li>Prefill: processes the whole prompt at once and stores each token's key and value vectors.<ul>
 <li>"The quick brown fox" → first output "jumps".</li>
 </ul>
 </li>
-<li>Decode: write one new token at a time, reusing the stored (cached) vectors.<ul>
+<li>Decode: generates one new token at a time, reusing the stored (cached) vectors.<ul>
 <li>"jumps" → "over" → ...</li>
 </ul>
 </li>
@@ -1105,32 +1105,32 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>Little control logic per unit</td>
 </tr>
 <tr>
-<td>Good at varied, sequential work</td>
-<td>Good at the same math on lots of data at once</td>
+<td>Suited to varied, sequential work</td>
+<td>Suited to the same arithmetic over large amounts of data in parallel</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>Both read from DRAM (main memory). Moving data from memory is often the bottleneck.</li>
+<li>Both read from DRAM (main memory). Data movement from memory is often the bottleneck.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Roofline performance model</h3><span class="slide-no">54/93</span></div><ul>
-<li>X axis: arithmetic intensity, FLOPs done per byte read from memory.</li>
+<li>X axis: arithmetic intensity, FLOPs performed per byte read from memory.</li>
 <li>Y axis: attainable FLOPs per second.</li>
 <li>Low intensity: bandwidth-bound. Speed is limited by memory reads (sloped line).</li>
-<li>High intensity: compute-bound. Speed hits the chip's peak FLOP/s (flat line).</li>
+<li>High intensity: compute-bound. Speed reaches the chip's peak FLOP/s (flat line).</li>
 </ul>
 <figure class="lecture-fig"><img src="../img/lectures/roofline.jpg" alt="Roofline model: below the ridge a workload is limited by memory bandwidth, above it by peak compute" loading="lazy"><figcaption>Lecture slide · CS329Z Lecture 2 · image: NERSC</figcaption></figure></div><div class="slide"><div class="slide-top"><h3>Prefill: all prompt tokens in parallel</h3><span class="slide-no">55/93</span></div><ul>
-<li>All prompt tokens go through attention together as big matrix multiplications.</li>
-<li>The causal mask makes each token see only earlier tokens.</li>
-<li>Lots of math per byte loaded → compute-bound.</li>
+<li>All prompt tokens pass through attention together as large matrix multiplications.</li>
+<li>The causal mask restricts each token to earlier tokens.</li>
+<li>High arithmetic per byte loaded → compute-bound.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Decode: one token at a time</h3><span class="slide-no">56/93</span></div><ul>
-<li>Only the newest token runs through the layers.</li>
+<li>Only the newest token passes through the layers.</li>
 <li>Its query attends over the keys and values of all earlier tokens.</li>
-<li>Queries and outputs for earlier tokens are no longer needed: clear them.</li>
-<li>Repeat for each new token: "The" → "class" → "was" → "about".</li>
+<li>Queries and outputs for earlier tokens are no longer needed and are discarded.</li>
+<li>The process repeats for each new token: "The" → "class" → "was" → "about".</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The KV cache</h3><span class="slide-no">57/93</span></div><ul>
-<li>KV cache: the stored keys and values of every earlier token, kept on the GPU.</li>
-<li>Decode reads the whole cache for every new token, but computes only one row.</li>
-<li>It grows with context length: longer prompts use more GPU memory.</li>
+<li>KV (key–value) cache: the stored keys and values of every earlier token, held on the GPU.</li>
+<li>Decode reads the entire cache for each new token but computes only one row.</li>
+<li>The cache grows with context length, so longer prompts use more GPU memory.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Prefill vs decode on the roofline</h3><span class="slide-no">58/93</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -1148,19 +1148,19 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>Bandwidth-bound (reads weights and KV cache for little math)</td>
 </tr>
 <tr>
-<td>Sets time to first token</td>
-<td>Sets time per output token</td>
+<td>Determines time to first token</td>
+<td>Determines time per output token</td>
 </tr>
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>Metrics</h3><span class="slide-no">59/93</span></div><ul>
-<li>Time to first token (TTFT): how long prefill takes. Grows with prompt length.</li>
-<li>Time per output token (TPOT): the gap between decoded tokens.</li>
+<li>Time to first token (TTFT): the duration of prefill. Grows with prompt length.</li>
+<li>Time per output token (TPOT): the interval between decoded tokens.</li>
 <li>Total time ≈ TTFT + (output tokens × TPOT).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Speculative decoding</h3><span class="slide-no">60/93</span></div><ul>
-<li>A small draft model guesses several tokens: "Once" → "upon a time there".</li>
-<li>The big target model checks all the guesses in one parallel pass (like prefill).</li>
-<li>Keep the guesses until the first one it rejects: "upon", "a", "time" ✓, "there" ✗.</li>
-<li>Same output as the big model alone, in fewer slow steps.</li>
+<li>A small draft model proposes several tokens: "Once" → "upon a time there".</li>
+<li>The large target model verifies all proposals in one parallel pass (as in prefill).</li>
+<li>Proposals are accepted up to the first rejection: "upon", "a", "time" ✓, "there" ✗.</li>
+<li>The output is identical to that of the large model alone, with fewer slow steps.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Some domains are more predictable</h3><span class="slide-no">61/93</span></div><ul>
 <li>Accelerating LLM Decoding with Speculative Sampling (arXiv 2302.01318), draft length K = 0–7:</li>
 </ul>
@@ -1191,10 +1191,10 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Each loop costs more as K grows (about 14 ms → 28 ms). Code is easier to guess than summaries.</li>
+<li>Each loop costs more as K grows (about 14 ms → 28 ms). Code is easier to predict than summaries.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Inference-time scaling</h3><span class="slide-no">62/93</span></div><ul>
-<li>Inference-time (test-time) scaling: spend more compute when answering, not when training.</li>
-<li>Ways: write out reasoning, reason longer, or sample many answers and pick one.</li>
+<li>Inference-time (test-time) scaling: spending more compute at answer time rather than at training time.</li>
+<li>Methods: writing out reasoning, reasoning for longer, or sampling many answers and selecting one.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Chain of thought</h3><span class="slide-no">63/93</span></div><ul>
 <li>Chain-of-Thought Prompting (Wei et al., arXiv 2201.11903).</li>
 </ul>
@@ -1231,16 +1231,16 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>A reasoning model writes a long chain of thought before answering, and checks itself.</li>
+<li>A reasoning model generates a long chain of thought before answering and checks its own work.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>&quot;Aha&quot; moments</h3><span class="slide-no">65/93</span></div><ul>
 <li>Prompt: a ticket and a popcorn cost $18; the ticket costs $6 more. Ticket price?</li>
 <li>Inside <code>&lt;think&gt;</code>: sets p + 6 = 18 → ticket 18. "Wait, that can't be right."</li>
-<li>Fixes it: p + (p + 6) = 18 → p = 6 → ticket = 12. Answer: 12.</li>
-<li>The model learns to self-correct during training.</li>
+<li>Correction: p + (p + 6) = 18 → p = 6 → ticket = 12. Answer: 12.</li>
+<li>The model acquires this self-correction behavior during training.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Reasoning effort trades cost for score</h3><span class="slide-no">66/93</span></div><ul>
 <li>Chart (Agents' Last Exam): score vs cost per task. Each model's effort levels form a line.</li>
 <li>GPT-6 Astra: Low ≈ 53%, Medium and High higher, Max ≈ 59%. Each step up costs more per task.</li>
-<li>Apps expose this as an effort setting (Low / Medium / High / Max).</li>
+<li>Applications expose this as an effort setting (Low / Medium / High / Max).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Setting the reasoning level (GPT-OSS)</h3><span class="slide-no">67/93</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -1264,7 +1264,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>One line in the system prompt sets how long the model thinks.</li>
+<li>One line in the system prompt sets the length of the model's reasoning.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>How effort control is trained</h3><span class="slide-no">68/93</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -1278,18 +1278,18 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>Reward 1 if correct, 0 if wrong, −1 if wrong and over budget</td>
 </tr>
 <tr>
-<td>Penalty per token used; λ higher for low effort, lower for high effort</td>
+<td>Penalty per token used: λ higher for low effort, lower for high effort</td>
 <td>Multi-teacher distillation: 9 teachers (general task, general agent, coding agent × high, medium, low) train one student</td>
 </tr>
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>Scaling with repeated sampling</h3><span class="slide-no">69/93</span></div><ul>
 <li>Large Language Monkeys (arXiv 2407.21787).</li>
 <li>Step 1: generate many candidate solutions.</li>
-<li>Step 2: a verifier picks the final answer (unit tests, proof checkers, majority voting).</li>
-<li>Coverage: can we generate a correct answer at all?</li>
-<li>Precision: can we pick the correct one out of the samples?</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Small models + many samples beat one big answer</h3><span class="slide-no">70/93</span></div><ul>
-<li>Coverage (pass@k: at least one of k samples correct) for Llama-3-8B and -70B vs a single GPT-4o attempt:</li>
+<li>Step 2: a verifier selects the final answer (unit tests, proof checkers, majority voting).</li>
+<li>Coverage: whether any sample contains a correct answer.</li>
+<li>Precision: whether the correct answer can be selected from the samples.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Small models with many samples versus one large-model answer</h3><span class="slide-no">70/93</span></div><ul>
+<li>Coverage (pass@k: at least one of k samples is correct) for Llama-3-8B and -70B vs a single GPT-4o attempt:</li>
 </ul>
 <div class="tbl"><table>
 <thead>
@@ -1321,10 +1321,10 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>Both reach near 1.0</td>
 </tr>
 </tbody>
-</table></div></div><div class="slide"><div class="slide-top"><h3>No verifier? Self-consistency</h3><span class="slide-no">71/93</span></div><ul>
+</table></div></div><div class="slide"><div class="slide-top"><h3>Without a verifier: self-consistency</h3><span class="slide-no">71/93</span></div><ul>
 <li>Self-Consistency (Wang et al., arXiv 2203.11171).</li>
 <li>Greedy chain of thought on Janet's ducks: "3 + 4 = 7 eggs ... $14." ✗</li>
-<li>Self-consistency: sample many reasoning paths, then take the majority answer.<ul>
+<li>Self-consistency: many reasoning paths are sampled, and the majority answer is selected.<ul>
 <li>"$18", "$26", "$18" → majority: "The answer is $18." ✓</li>
 </ul>
 </li>
@@ -1365,12 +1365,12 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Majority vote beats ranking samples by the model's own probability.</li>
+<li>Majority voting outperforms ranking samples by the model's own probability.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Best-of-n vs majority vote (in the notebook)</h3><span class="slide-no">73/93</span></div><div class="tbl"><table>
 <thead>
 <tr>
-<th>You have...</th>
-<th>Use</th>
+<th>Available signal</th>
+<th>Method</th>
 <th>In the notebook</th>
 </tr>
 </thead>
@@ -1388,8 +1388,8 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Agreement rate = confidence. Low agreement → send to a person.</li>
-<li>Nothing passes best-of-n → escalate, don't guess.</li>
+<li>Agreement rate = confidence. Low agreement → refer to a person.</li>
+<li>No candidate passes best-of-n → escalate instead of guessing.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Best-of-n in code</h3><span class="slide-no">74/93</span></div><pre><code class="language-python">def best_of_n(cid, n=4):
     for i in range(n):
         t = structured([{&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: SYSTEM}, {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: contract(cid)}], Terms, temperature=0.7)
@@ -1398,21 +1398,21 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     return None, n   # nothing passed: escalate to a person instead of guessing
 </code></pre>
 <ul>
-<li>Line 2: try up to n times.</li>
-<li>Line 3: one extraction at temperature 0.7, so each try can differ.</li>
-<li>Lines 4–5: keep the first answer whose quote is really in the contract.</li>
-<li>Line 6: none passed, so hand it to a person.</li>
-</ul></div><div class="deck-sec" id="sec-5"><span>Part 5</span>LLMs for Agents: Structured I/O</div><div class="slide"><div class="slide-top"><h3>The LLM is the core of an agent</h3><span class="slide-no">75/93</span></div><ul>
-<li>Agent parts: planning &amp; reasoning, memory, tools (retrieval, calculator, code, search, file operations).</li>
-<li>All feed the LLM core, which picks actions: tool calls, interactions, responses to users.</li>
+<li>Line 2: up to n attempts.</li>
+<li>Line 3: one extraction at temperature 0.7, so attempts can differ.</li>
+<li>Lines 4–5: returns the first answer whose quote actually appears in the contract.</li>
+<li>Line 6: no attempt passed, so the case is referred to a person.</li>
+</ul></div><div class="deck-sec" id="sec-5"><span>Part 5</span>LLMs for Agents: Structured I/O</div><div class="slide"><div class="slide-top"><h3>The LLM as the core of an agent</h3><span class="slide-no">75/93</span></div><ul>
+<li>Agent components: planning &amp; reasoning, memory, tools (retrieval, calculator, code, search, file operations).</li>
+<li>All feed the LLM core, which selects actions: tool calls, interactions, responses to users.</li>
 <li>The agent observes the environment (desktop OS, browser, apps, games, databases) and acts on it.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Motivating structured I/O</h3><span class="slide-no">76/93</span></div><ul>
-<li>More and more AI results come from compound systems: model calls, retrievers, databases, calculators, terminals working together.</li>
-<li>Those parts need a shared contract for how they talk to each other.</li>
-<li>Free text breaks the next step. Typed fields don't.</li>
+<li>An increasing share of AI results come from compound systems: model calls, retrievers, databases, calculators and terminals operating together.</li>
+<li>These components require a shared contract for how they communicate.</li>
+<li>Free text breaks the next step. Typed fields do not.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Constrained decoding</h3><span class="slide-no">77/93</span></div><ul>
-<li>Constrained decoding: the server forces the model to output a set structure.</li>
-<li>SGLang (arXiv 2312.07104) turns the structure into a finite state machine (FSM): a map of which characters may come next.</li>
+<li>Constrained decoding: the server forces the model's output to follow a fixed structure.</li>
+<li>SGLang (arXiv 2312.07104) compiles the structure into a finite state machine (FSM): a map of which characters may come next.</li>
 <li>Example: the fixed text <code>{"summary": "</code></li>
 </ul>
 <div class="tbl"><table>
@@ -1435,7 +1435,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div></div><div class="slide"><div class="slide-top"><h3>SGLang throughput</h3><span class="slide-no">78/93</span></div><ul>
 <li>Normalized throughput on Llama-7B, higher is better (SGLang = 1.0).</li>
 <li>Compared with vLLM, Guidance and LMQL on 11 workloads (MMLU, ReAct agents, JSON decoding, DSPy RAG, multi-turn chat, ...).</li>
-<li>SGLang was fastest on every workload; vLLM came close only on Generative Agents and long multi-turn chat.</li>
+<li>SGLang was fastest on every workload. vLLM came close only on Generative Agents and long multi-turn chat.</li>
 <li>FSM decoding is one of several SGLang optimizations.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>DSPy signatures</h3><span class="slide-no">79/93</span></div><pre><code class="language-python">class Extract(dspy.Signature):
     &quot;&quot;&quot;Extract contact info.&quot;&quot;&quot;
@@ -1445,11 +1445,11 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     intent: Literal[&quot;meeting&quot;, &quot;intro&quot;, &quot;follow-up&quot;] = dspy.OutputField()
 </code></pre>
 <ul>
-<li>Signature: declares the task's inputs and typed outputs. DSPy writes the prompt.</li>
+<li>Signature: declares a task's inputs and typed outputs, from which DSPy generates the prompt.</li>
 <li><code>extract(message="I'm Sarah(sarah@acme.co). Meet Thursday?")</code> → <code>name="Sarah", email="sarah@acme.co", intent="meeting"</code>.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>DSPy signatures: peek inside</h3><span class="slide-no">80/93</span></div><ul>
-<li>The system prompt DSPy builds lists the input and output fields with types.</li>
-<li>It sets a format with markers: <code>[[ ## message ## ]]</code>, <code>[[ ## name ## ]]</code>, ..., <code>[[ ## completed ## ]]</code>.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>DSPy signatures: the generated prompt</h3><span class="slide-no">80/93</span></div><ul>
+<li>The system prompt that DSPy generates lists the input and output fields with their types.</li>
+<li>It defines a format with markers: <code>[[ ## message ## ]]</code>, <code>[[ ## name ## ]]</code>, ..., <code>[[ ## completed ## ]]</code>.</li>
 <li>Per-field notes: email "must adhere to the JSON schema" string or null; intent "must exactly match one of: meeting; intro; follow-up".</li>
 <li>It ends with the objective: "Extract contact info."</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>A typed contract with Pydantic (our notebook)</h3><span class="slide-no">81/93</span></div><pre><code class="language-python">class Terms(BaseModel):
@@ -1460,11 +1460,11 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     cap_quote: str | None = Field(description=&quot;Exact sentence from the contract stating the liability cap&quot;)
 </code></pre>
 <ul>
-<li>Line 1: a schema named <code>Terms</code>. Pydantic: Python library for typed data.</li>
-<li>Lines 2–5: each field has a type; <code>| None</code> = may be empty.</li>
-<li><code>description</code> tells the model what to write.</li>
-<li>Line 6: an exact quote, so code can check it.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Always give an &quot;absent&quot; option</h3><span class="slide-no">82/93</span></div><div class="tbl"><table>
+<li>Line 1: a schema named <code>Terms</code>. Pydantic: a Python library for typed data.</li>
+<li>Lines 2–5: each field has a type. <code>| None</code>: the field may be empty.</li>
+<li><code>description</code>: tells the model what to write in the field.</li>
+<li>Line 6: an exact quote, so code can verify it.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Always provide an &quot;absent&quot; option</h3><span class="slide-no">82/93</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Schema allows null</th>
@@ -1478,7 +1478,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 <tr>
 <td>msa_16 → null is a valid answer</td>
-<td>msa_16 → the model has to invent a cap</td>
+<td>msa_16 → the model must invent a cap</td>
 </tr>
 </tbody>
 </table></div>
@@ -1486,8 +1486,8 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>msa_16, clause 7.1: "IN NO EVENT SHALL EITHER PARTY'S TOTAL LIABILITY UNDER THIS AGREEMENT BE LIMITED..."</li>
 <li>System prompt: "If a term is absent, use null. Never guess."</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Valid format is not correct content</h3><span class="slide-no">83/93</span></div><ul>
-<li>Constrained decoding: output is always valid JSON. Parsing never fails.</li>
-<li>The value can still be wrong, made up, or in the wrong unit.</li>
+<li>Constrained decoding: the output is always valid JSON, so parsing never fails.</li>
+<li>The value can still be wrong, fabricated, or in the wrong unit.</li>
 </ul>
 <div class="tbl"><table>
 <thead>
@@ -1502,14 +1502,14 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>True only if it matches the contract text</td>
 </tr>
 <tr>
-<td>"Liability is capped at $1 million." (made up)</td>
+<td>"Liability is capped at $1 million." (fabricated)</td>
 <td>False</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
 <li>The notebook also scores each field on 8 contracts against the known answers.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Fixed choices: use a list, not free text</h3><span class="slide-no">84/93</span></div><div class="tbl"><table>
+</ul></div><div class="slide"><div class="slide-top"><h3>Fixed choices: an enumerated list instead of free text</h3><span class="slide-no">84/93</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Free text</th>
@@ -1529,15 +1529,15 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div>
 <ul>
 <li><code>Literal["California", "Delaware", "New York", "Texas", "Florida", "Nevada", "Other"]</code></li>
-<li>Off-menu answers become impossible.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Constrain the model: classifiers</h3><span class="slide-no">85/93</span></div><ul>
-<li>Train a small head on top of embeddings to map text to class labels.</li>
+<li>Answers outside the list become impossible.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Constraining the model: classifiers</h3><span class="slide-no">85/93</span></div><ul>
+<li>A small head is trained on top of embeddings to map text to class labels.</li>
 <li>Slide example: DistilBERT turns "a visually stunning rumination on love" into a vector; logistic regression on top outputs 85% positive, 15% negative → positive.</li>
-<li>The output can only be one of the labels.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Constrain the model: &quot;System One&quot; models</h3><span class="slide-no">86/93</span></div><ul>
-<li>A popular term, but roughly: classifiers with adaptable options, for fast decisions.</li>
-<li>Contrastive state-action pretraining: a state encoder and an action encoder learn to match states with the right actions.</li>
-<li>At use time, write the options as text ("Mario should {action}") and score each against the current state.</li>
+<li>The output is restricted to one of the labels.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Constraining the model: &quot;System One&quot; models</h3><span class="slide-no">86/93</span></div><ul>
+<li>A popular but loosely defined term: roughly, classifiers with adaptable options, used for fast decisions.</li>
+<li>Contrastive state-action pretraining: a state encoder and an action encoder learn to match states with the correct actions.</li>
+<li>At inference time, the options are written as text ("Mario should {action}") and each is scored against the current state.</li>
 <li>Mario example: left 5%, jump 80%, right run 15% → "Mario should jump!"</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Example: tool calling</h3><span class="slide-no">87/93</span></div><ul>
 <li>Toolformer (arXiv 2302.04761): the model writes tool calls inside its own text.</li>
@@ -1569,71 +1569,71 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>A tool call is structured output: a name plus arguments that code can run.</li>
+<li>A tool call is structured output: a name plus arguments that code can execute.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Lecture summary</h3><span class="slide-no">88/93</span></div><ul>
-<li>What language models are: probabilities over token sequences you can sample from.</li>
+<li>Language models: probability distributions over token sequences, from which text can be sampled.</li>
 <li>Architecture: transformers and linear attention.</li>
 <li>Training: pretraining, midtraining, posttraining, agent training.</li>
 <li>Inference: prefill/decode, inference-time scaling.</li>
 <li>LLMs for agents: structured I/O (this module) and context engineering (module 03).</li>
-</ul></div><div class="deck-sec" id="sec-6"><span>Part 6</span>How this applies to us</div><div class="slide"><div class="slide-top"><h3>Running it on the firm&#x27;s own machine</h3><span class="slide-no">89/93</span></div><ul>
+</ul></div><div class="deck-sec" id="sec-6"><span>Part 6</span>How this applies to us</div><div class="slide"><div class="slide-top"><h3>Running on the firm&#x27;s own machine</h3><span class="slide-no">89/93</span></div><ul>
 <li>A local GPU has limited memory. The KV cache grows with the prompt, so long contracts cost memory and time to first token.</li>
-<li>Decode is bandwidth-bound: output tokens come at a steady pace, so short structured answers are faster than prose.</li>
-<li>Hybrid (linear + full attention) models are cheaper on long inputs; test their retrieval on your own contracts.</li>
+<li>Decode is bandwidth-bound: output tokens arrive at a steady rate, so short structured answers complete faster than prose.</li>
+<li>Hybrid (linear + full attention) models are cheaper on long inputs, but their retrieval should be tested on the firm's own contracts.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Sampling settings for contract review</h3><span class="slide-no">90/93</span></div><ul>
 <li>Extraction and yes/no checks: temperature 0–0.3.</li>
-<li>Generating candidates for best-of-n: higher temperature (0.7 in the notebook), so tries differ.</li>
-<li>Reasoning effort: start low; raise it only where the eval shows a gain.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Typed output the next step can use</h3><span class="slide-no">91/93</span></div><ul>
-<li>A review is only useful if the next step can rely on it: a number, not prose.</li>
-<li><code>liability_cap_months</code> = 24 for msa_07 ("TWENTY-FOUR (24) MONTHS"). Code can compare it to our 12-month rule.</li>
-<li>The quote check gives the lawyer a sentence they can find in the contract.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Small local models + a checker</h3><span class="slide-no">92/93</span></div><ul>
-<li>Small local models make more mistakes. Sampling plus a checker closes much of the gap (Large Language Monkeys).</li>
-<li>Our checker: the quote must appear in the contract text.</li>
-<li>No checker for a judgment call ("is this clause favorable?"): majority vote, and send low agreement to a person.</li>
+<li>Candidate generation for best-of-n: higher temperature (0.7 in the notebook), so attempts differ.</li>
+<li>Reasoning effort: start low and raise it only where the evaluation shows a gain.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Typed output for the next step</h3><span class="slide-no">91/93</span></div><ul>
+<li>A review is useful only if the next step can rely on it: a number, not prose.</li>
+<li><code>liability_cap_months</code> = 24 for msa_07 ("TWENTY-FOUR (24) MONTHS"). Code can compare it with the 12-month rule.</li>
+<li>The quote check gives the lawyer a sentence that can be located in the contract.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Small local models with a checker</h3><span class="slide-no">92/93</span></div><ul>
+<li>Small local models make more errors. Sampling with a checker closes much of the gap (Large Language Monkeys).</li>
+<li>The course's checker: the quote must appear in the contract text.</li>
+<li>No checker for a judgment call ("is this clause favorable?"): majority vote, with low-agreement cases referred to a person.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Common mistakes</h3><span class="slide-no">93/93</span></div><ul>
-<li>Asking for JSON in the prompt and hoping → use the server's schema mode.</li>
-<li>No "absent" option → the model invents values. See msa_16.</li>
+<li>Requesting JSON in the prompt without enforcement → use the server's schema mode.</li>
+<li>No "absent" option → the model invents values (see msa_16). Allow null for every field.</li>
 <li>Free text for fixed choices → use <code>Literal</code>.</li>
-<li>Trusting the model's own confidence → use agreement across samples or a code check.</li>
+<li>Trusting the model's self-reported confidence → use agreement across samples or a code check.</li>
 <li>High temperature for extraction → keep it at 0–0.3.</li>
-</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>Why can we sample from a language model at all?</summary><p>It models the probability of whole token sequences, so it is generative. We draw each next token from its predicted distribution.</p></details>
+</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>Why is sampling from a language model possible?</summary><p>It models the probability of entire token sequences, so it is generative. Each next token is drawn from the predicted distribution.</p></details>
 
-<details><summary>What does the causal mask do in attention?</summary><p>It stops a token from looking at later tokens. Each token&#x27;s output mixes only itself and earlier tokens.</p></details>
+<details><summary>What does the causal mask do in attention?</summary><p>It prevents a token from attending to later tokens. Each token&#x27;s output combines only itself and earlier tokens.</p></details>
 
-<details><summary>Why is decode slower per token than prefill?</summary><p>Prefill processes all prompt tokens in parallel and is compute-bound. Decode makes one token at a time and must re-read the weights and KV cache each step, so it is bandwidth-bound.</p></details>
+<details><summary>Why is decode slower per token than prefill?</summary><p>Prefill processes all prompt tokens in parallel and is compute-bound. Decode generates one token at a time and must re-read the weights and KV cache at each step, so it is bandwidth-bound.</p></details>
 
-<details><summary>What does linear attention give up for its speed?</summary><p>New tokens see only a compressed, fixed-size state, not every earlier token. That makes long-context recall harder, so real models mix in some full attention.</p></details>
+<details><summary>What does linear attention give up in exchange for speed?</summary><p>New tokens see only a compressed, fixed-size state rather than every earlier token. This makes long-context recall harder, so production models add some full attention.</p></details>
 
-<details><summary>A completed response matches the JSON schema. Why check its contents?</summary><p>Valid format is not correct content. Check it against the source, for example that the quote is really in the document.</p></details>
+<details><summary>A completed response conforms to the JSON schema. Why check its contents?</summary><p>Valid format is not correct content. The values must be checked against the source, for example by confirming that the quote appears in the document.</p></details>
 
-<details><summary>When do you use majority vote instead of best-of-n?</summary><p>When you have no checker. Majority vote works for short answers you can compare, like yes/no or a number.</p></details>
+<details><summary>When is majority vote preferable to best-of-n?</summary><p>When no checker is available. Majority vote works for short, comparable answers such as yes/no or a number.</p></details>
 
-<details><summary>Why can every field in <code>Terms</code> be null?</summary><p>So the model has an honest way to say &quot;not in this contract&quot; instead of inventing a value.</p></details></div><h2>Try it in Colab</h2><ul>
-<li>Run <code>extract("msa_07")</code> and compare it to the printed truth.</li>
-<li>Read the field scores across 8 contracts and the "cap quote verified" count.</li>
-<li>Run the solution that forces a number on msa_16 and watch the model invent a cap.</li>
-</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Read the notebook one cell at a time and explore the references below.</p>
+<details><summary>Why can every field in <code>Terms</code> be null?</summary><p>So the model has a legitimate way to report &quot;not in this contract&quot; instead of inventing a value.</p></details></div><h2>Try it in Colab</h2><ul>
+<li>Run <code>extract("msa_07")</code> and compare the result with the printed ground truth.</li>
+<li>Inspect the field scores across 8 contracts and the "cap quote verified" count.</li>
+<li>Run the solution that forces a number on msa_16 and observe whether the model invents a cap.</li>
+</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">This section presents the notebook cell by cell, together with the supporting references.</p>
   
   <p class="src">Lecture 2 · DSPy · SGLang and vLLM structured output</p>
-  <p class="big">Use a schema to specify the fields an extraction must return. Then check the values against the document. If several candidates are available, the same check can help select one.</p>
-  <div class="terms"><h4>Key terms</h4><dl><div><dt>Temperature</dt><dd>A setting that controls how sharply the model favors likely next tokens. Zero usually selects the highest-scoring token. Higher values allow more variation.<span class="from">Source: CS329Z Lecture 2</span></dd></div><div><dt>Structured output</dt><dd>Asking the model to return data in a fixed schema (fields, types, allowed values) instead of free text, so code can use it.<span class="from">Source: CS329Z Lecture 2; DSPy signatures (Khattab et al., ICLR 2024)</span></dd></div><div><dt>Constrained decoding</dt><dd>At each step the server limits token choices to those allowed by a grammar or schema. A completed response can have the expected format and still contain an incorrect value.<span class="from">Source: CS329Z Lecture 2 (xgrammar / SGLang / vLLM structured outputs)</span></dd></div><div><dt>Test-time scaling</dt><dd>Spending more compute when answering (more samples, longer reasoning) instead of using a bigger model. With a checker, sampling many answers and verifying can beat a much larger model.<span class="from">Source: CS329Z Lecture 2</span></dd></div><div><dt>Self-consistency</dt><dd>Sample several reasoning paths and take the majority answer. Useful when no checker exists.<span class="from">Source: Wang et al., &quot;Self-Consistency&quot; (2023), cited in Lecture 2</span></dd></div></dl></div>
-  <h3>Four things every builder should know</h3>
+  <p class="big">A schema specifies the fields that an extraction must return, and the returned values are then checked against the document. When several candidates are available, the same check can help select among them.</p>
+  <div class="terms"><h4>Key terms</h4><dl><div><dt>Temperature</dt><dd>A sampling parameter that controls how sharply the model favors likely next tokens. A value of zero usually selects the highest-scoring token, and higher values allow more variation.<span class="from">Source: CS329Z Lecture 2</span></dd></div><div><dt>Structured output</dt><dd>Requesting model output in a fixed schema (fields, types, allowed values) instead of free text, so that code can consume it.<span class="from">Source: CS329Z Lecture 2; DSPy signatures (Khattab et al., ICLR 2024)</span></dd></div><div><dt>Constrained decoding</dt><dd>Decoding in which the server restricts each token choice to those permitted by a grammar or schema. A completed response can have the expected format and still contain an incorrect value.<span class="from">Source: CS329Z Lecture 2 (xgrammar / SGLang / vLLM structured outputs)</span></dd></div><div><dt>Test-time scaling</dt><dd>Allocating more computation at answer time (more samples, longer reasoning) instead of using a larger model. With a checker, sampling many answers and verifying them can outperform a much larger model.<span class="from">Source: CS329Z Lecture 2</span></dd></div><div><dt>Self-consistency</dt><dd>Sampling several reasoning paths and selecting the majority answer, a method useful when no checker exists.<span class="from">Source: Wang et al., &quot;Self-Consistency&quot; (2023), cited in Lecture 2</span></dd></div></dl></div>
+  <h3>Four core concepts</h3>
   <ol>
-    <li><b>Temperature.</b> Use low temperature (0–0.3) for extraction, code and structured output. Use higher temperature only when you want variety, such as generating several candidates to check.</li>
-    <li><b>Structured output.</b> Give every component a typed contract: fields, types and fixed choice lists. Then the next step can rely on it.</li>
-    <li><b>Constrained decoding.</b> The server can force the model to produce valid JSON matching your schema, token by token (vLLM uses xgrammar for this). Parsing never fails. The content can still be wrong, so you still validate it.</li>
-    <li><b>Test-time scaling.</b> Spending more compute at answer time often beats a bigger model. With a checker, sample many answers and verify. Without a checker, take a majority vote.</li>
+    <li><b>Temperature.</b> A sampling parameter: higher values produce more varied output. Low temperature (0–0.3) suits extraction, code and structured output. Higher temperature is useful only when variety is desired, for example when generating several candidates to check.</li>
+    <li><b>Structured output.</b> Every component has a typed contract (fields, types and fixed choice lists), on which the next step can rely.</li>
+    <li><b>Constrained decoding.</b> The server can restrict generation, token by token, to valid JSON that matches the schema (vLLM uses xgrammar for this). Parsing therefore never fails. The content can still be wrong, so it must still be validated.</li>
+    <li><b>Test-time scaling.</b> Spending more compute at inference time often outperforms a larger model. With a checker, many answers are sampled and verified; without a checker, a majority vote is taken.</li>
   </ol>
   <div class="evidence">
-    <div class="ev"><div class="num">8B &gt; GPT-4o</div><p>With enough samples and a checker, small Llama models beat GPT-4o's single answer on math (L2 s.145).</p></div>
-    <div class="ev"><div class="num">43% → 53%</div><p>Majority vote over 40 reasoning paths on ARC, with no checker needed (L2 s.148).</p></div>
+    <div class="ev"><div class="num">8B &gt; GPT-4o</div><p>With enough samples and a checker, small Llama models outperformed a single GPT-4o answer on math (L2 s.145).</p></div>
+    <div class="ev"><div class="num">43% → 53%</div><p>Majority vote over 40 reasoning paths on ARC, without a checker (L2 s.148).</p></div>
   </div>
-<p>Note the explicit "null if absent" option. Without it, models invent values to fill required fields.</p>
-<div class="nbhead"><h4>Notebook walkthrough</h4><p>Follow the cells in <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/02_llms_for_builders.ipynb" target="_blank" rel="noopener">02_llms_for_builders.ipynb</a>, in order. Start with the shared setup cell (shown in Module 00), then run the cells below.</p></div>
+<p>The schema in the notebook gives every field an explicit "null if absent" option. Without it, models invent values to fill required fields.</p>
+<div class="nbhead"><h4>Notebook walkthrough</h4><p>This walkthrough follows the cells of <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/02_llms_for_builders.ipynb" target="_blank" rel="noopener">02_llms_for_builders.ipynb</a> in order. The shared setup cell (shown in Module 00) runs first, followed by the cells below.</p></div>
 <div class="nb-md"><h3>1. A typed contract with Pydantic</h3>
-<p>Note the "null if absent" option. Without it, models invent values to fill required fields.</p></div>
+<p>Every field in the schema has a "null if absent" option. Without it, models invent values to fill required fields.</p></div>
 <div class="code"><div class="cap"><span class="cell">02_llms_for_builders.ipynb · cell 2</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">from typing import Literal
 from pydantic import BaseModel, Field
 # lal.llm = the OpenAI client pointed at the local Ollama server, http://localhost:11434/v1 (see notebook 00)
@@ -1657,10 +1657,12 @@ t = extract(&quot;msa_07&quot;)
 print(t.model_dump_json(indent=2))
 print(&quot;Truth:&quot;, labels()[&quot;msa_07&quot;][&quot;terms&quot;])</code></pre></div>
 <div class="nb-md"><h3>2. Valid JSON is not correct content</h3>
-<p>The server guarantees the <em>format</em>. We still check the <em>content</em>: is the quote really in the document?</p></div>
+<p>The server guarantees the <em>format</em>. The <em>content</em> is checked separately by testing whether the extracted quote appears in the document.</p>
+<p><strong>Expected observation.</strong> The fabricated quote returns <code>False</code>. The extracted quote returns <code>True</code> only if the model copied it exactly.</p></div>
 <div class="code"><div class="cap"><span class="cell">02_llms_for_builders.ipynb · cell 3</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">print(&quot;cap quote really in the contract?&quot;, quote_is_in_doc(t.cap_quote, contract(&quot;msa_07&quot;)))
 print(&quot;made-up quote in the contract?   &quot;, quote_is_in_doc(&quot;Liability is capped at $1 million.&quot;, contract(&quot;msa_07&quot;)))</code></pre></div>
-<div class="nb-md"><h3>3. Field accuracy on 8 contracts</h3></div>
+<div class="nb-md"><h3>3. Field accuracy on 8 contracts</h3>
+<p>Each extracted field is compared with the labels on the first four and last four contracts, and each cap quote is checked against its contract.</p></div>
 <div class="code"><div class="cap"><span class="cell">02_llms_for_builders.ipynb · cell 4</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">FIELDS = [&quot;governing_law&quot;, &quot;liability_cap_months&quot;, &quot;renewal_years&quot;, &quot;notice_days&quot;]
 sample = ids()[:4] + ids()[-4:]
 right = {f: 0 for f in FIELDS}
@@ -1674,8 +1676,8 @@ for cid in sample:
 for f in FIELDS:
     print(f&quot;{f:22} {right[f]}/{len(sample)}&quot;)
 print(f&quot;{&#x27;cap quote verified&#x27;:22} {quotes_ok}/{len(sample)}&quot;)</code></pre></div>
-<div class="nb-md"><h3>4. Majority vote: when you have no checker</h3>
-<p>Ask several times at a higher temperature and take the most common answer. The agreement rate is a useful confidence signal; low agreement means "send to a human".</p></div>
+<div class="nb-md"><h3>4. Majority vote: when no checker is available</h3>
+<p>The same question is asked several times at a higher temperature, and the most common answer is selected. The agreement rate is a useful confidence signal: low agreement means "send to a human".</p></div>
 <div class="code"><div class="cap"><span class="cell">02_llms_for_builders.ipynb · cell 5</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">from collections import Counter
 def vote(question, n=5):
     answers = [ask(question, temperature=0.8).strip().lower().rstrip(&quot;.&quot;) for _ in range(n)]
@@ -1686,8 +1688,8 @@ q = (&quot;Is this clause favorable to the customer? Answer only &#x27;yes&#x27;
      + contract(&quot;msa_08&quot;).split(&quot;7.1 &quot;)[1].split(&quot;\n&quot;)[0])
 label, agree, answers = vote(q)
 print(f&quot;vote: {label} (agreement {agree:.0%}) from {answers}&quot;)</code></pre></div>
-<div class="nb-md"><h3>5. Best-of-n: when you do have a checker</h3>
-<p>Sample until an answer passes a check. Here the check is code: the quote must be in the document.</p></div>
+<div class="nb-md"><h3>5. Best-of-n: when a checker is available</h3>
+<p>Samples are drawn until one passes a check. Here the check is code: the quote must appear in the document.</p></div>
 <div class="code"><div class="cap"><span class="cell">02_llms_for_builders.ipynb · cell 6</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def best_of_n(cid, n=4):
     for i in range(n):
         t = structured([{&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: SYSTEM}, {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: contract(cid)}], Terms, temperature=0.7)
@@ -1699,12 +1701,12 @@ t, tries = best_of_n(&quot;msa_12&quot;)
 print(f&quot;passed after {tries} tries:&quot; if t else &quot;no sample passed&quot;, t.cap_quote if t else &quot;&quot;)</code></pre></div>
 <div class="code"><div class="cap"><span class="cell">02_llms_for_builders.ipynb · cell 7</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">check(&quot;extraction returns a valid Terms object&quot;, isinstance(extract(&quot;msa_01&quot;), Terms))
 check(&quot;governing law right on at least 6 of 8&quot;, right[&quot;governing_law&quot;] &gt;= 6)</code></pre></div>
-<div class="nb-md"><h3>Your turn</h3>
+<div class="nb-md"><h3>Exercises</h3>
 <ol>
-<li>Remove "use null" from the system prompt and run <code>extract</code> on a contract with unlimited liability (<code>msa_16</code>). Does the model invent a cap?</li>
-<li>Change <code>governing_law</code> to a <code>Literal[...]</code> of US states. Does accuracy change?</li>
+<li>Remove "use null" from the system prompt and run <code>extract</code> on a contract with unlimited liability (<code>msa_16</code>). Record whether the model invents a cap.</li>
+<li>Change <code>governing_law</code> to a <code>Literal[...]</code> of US states and compare the accuracy with the free-text version.</li>
 </ol></div>
-<details class="solutions"><summary>Show worked solutions (try the exercises first)</summary><div class="code"><div class="cap"><span class="cell">02_llms_for_builders.ipynb · cell 8</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># Solution 1: remove the &quot;use null&quot; escape hatch and force an integer cap on an UNLIMITED contract
+<details class="solutions"><summary>Show reference solutions (attempt the exercises first)</summary><div class="code"><div class="cap"><span class="cell">02_llms_for_builders.ipynb · cell 8</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># Solution 1: remove the &quot;use null&quot; escape hatch and force an integer cap on an UNLIMITED contract
 class CapForced(BaseModel):
     liability_cap_months: int          # no None allowed
     cap_quote: str
@@ -1722,16 +1724,16 @@ hits = sum(structured([{&quot;role&quot;: &quot;system&quot;, &quot;content&quot
            == labels()[c][&quot;terms&quot;][&quot;governing_law&quot;] for c in sample)
 print(f&quot;governing law with a fixed list: {hits}/{len(sample)}  (free text was {right[&#x27;governing_law&#x27;]}/{len(sample)})&quot;)
 # A fixed list makes off-menu answers impossible (&quot;State of Delaware&quot;, &quot;DE&quot;, &quot;Delaware law&quot;) and makes grading exact.</code></pre></div></details>
-  <div class="pit"><strong>Traps</strong><ul>
-    <li>Asking for JSON in the prompt and hoping. Use the server's schema mode.</li>
-    <li>Free-text answers for fixed choices. Use an enum (<code>Literal</code>) or a small classifier, so the model can't answer off the menu.</li>
-    <li>Trusting the model's own confidence score. Use agreement across samples or an outside check instead.</li>
+  <div class="pit"><strong>Common pitfalls</strong><ul>
+    <li>Requesting JSON in the prompt without enforcing it. The server's schema mode should be used instead.</li>
+    <li>Free-text answers for fixed choices. An enum (<code>Literal</code>) or a small classifier prevents answers outside the allowed set.</li>
+    <li>Trusting the model's self-reported confidence. Agreement across samples or an external check should be used instead.</li>
   </ul></div>
-  <div class="check"><h4>Check yourself</h4>
-    <details><summary>A completed response matches the JSON schema. Why check its contents?</summary><p>Valid format is not correct content. The value can still be wrong, made up, or in the wrong unit. Check values against the source (for example, the quote must really appear in the document).</p></details>
-    <details><summary>When does majority vote help and when does best-of-n help?</summary><p>Best-of-n needs a checker (tests, rules, a schema plus source match). Majority vote works without a checker, but only for short answers you can compare, like labels or numbers.</p></details>
+  <div class="check"><h4>Check your understanding</h4>
+    <details><summary>A completed response matches the JSON schema. Why must its contents still be checked?</summary><p>A valid format does not imply correct content. A value can still be wrong, fabricated or in the wrong unit. Values are therefore checked against the source; for example, a quotation must appear verbatim in the document.</p></details>
+    <details><summary>When does majority vote help, and when does best-of-n help?</summary><p>Best-of-n (sampling n answers and keeping the one a checker accepts) requires a checker: tests, rules, or a schema plus a source match. Majority vote works without a checker, but only for short answers that can be compared directly, such as labels or numbers.</p></details>
   </div>
-</div></section><nav class="pager"><a class="prev" href="m1.html"><small>← Previous</small>What an agent is, and when you don&#x27;t need one</a><a class="next" href="m3.html"><small>Next →</small>Context engineering</a></nav></main></div>
+</div></section><nav class="pager"><a class="prev" href="m1.html"><small>← Previous</small>What an agent is, and when one is not needed</a><a class="next" href="m3.html"><small>Next →</small>Context engineering</a></nav></main></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>
 (function(){

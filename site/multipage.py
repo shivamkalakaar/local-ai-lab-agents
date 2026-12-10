@@ -2,8 +2,11 @@
 
     uv run --no-project --with markdown --with nbformat python site/multipage.py
 
-docs/index.html          home: what the course is, then one short card per module
-docs/m/<id>.html         lesson in plain English (site/lessons/<id>.md), then the deeper material
+docs/school/index.html   course home: a short introduction, then one card per module
+docs/m/<id>.html         slide lesson (site/lessons/<id>.md), then the notebook walkthrough and reference material
+
+It then runs site/product_agent_studio.py, site/research_pages.py and site/lab_home.py;
+lab_home.py writes docs/index.html (the Local AI Lab home page).
 """
 import html
 import re
@@ -18,15 +21,15 @@ import make_page  # noqa: E402
 
 GROUPS = [
     ("Part 1 · Engineering AI agents", [
-        ("Basics", ["m0", "m1", "m2", "m3"]),
-        ("Building blocks", ["m4", "m5", "m6", "m7", "m8", "m9"]),
+        ("Foundations", ["m0", "m1", "m2", "m3"]),
+        ("Components", ["m4", "m5", "m6", "m7", "m8", "m9"]),
         ("Evaluation and reliability", ["m10", "m11", "m12", "m13", "m14"]),
-        ("Put it together", ["m15", "p1", "p2"]),
+        ("Integration and projects", ["m15", "p1", "p2"]),
     ]),
     ("Part 2 · Self-improving agents", [
-        ("Start here", ["part2-lessons"]),
+        ("Overview", ["part2-lessons"]),
         ("Lectures", ["a01", "a02", "a03", "a04", "a05", "a06", "a07", "a08", "a09", "a10", "a11"]),
-        ("Student projects at notebook scale", ["ap1", "ap2", "ap3", "ap4", "ap5"]),
+        ("Past student projects at notebook scale", ["ap1", "ap2", "ap3", "ap4", "ap5"]),
     ]),
     ("Reference", [("", ["glossary"])]),
 ]
@@ -265,13 +268,13 @@ def build():
             head = f"<h3>{html.escape(gname)}</h3>" if gname else ""
             cards.append(f'<div class="cards-group">{head}<div class="cards">{"".join(cs)}</div></div>')
     howto = ('<div class="howto"><b>How to use this course</b><ol>'
-             '<li>Choose a lesson. Start with the slides and work through the examples.</li>'
-             '<li>Try the questions at the end before revealing the answers.</li>'
+             '<li>Select a lesson. Read the slides first, then work through the examples.</li>'
+             '<li>Attempt the review questions at the end before revealing the answers.</li>'
              '<li>Open the notebook in Colab. Its setup cell downloads an open-weight model to the runtime.</li>'
-             '<li>Under “Go deeper” you can read the notebook code alongside the supporting material.</li></ol></div>')
+             '<li>The “Go deeper” section presents the notebook code alongside the supporting material.</li></ol></div>')
     hero_home = re.sub(r"<p><b>For one-click Colab, use the team site:</b>.*?</p>", "", hero, flags=re.S)
     hero_home = re.sub(r'<p class="eyebrow">.*?</p>', '<p class="eyebrow">Self-paced course · 34 lessons and projects</p>', hero_home, flags=re.S)
-    hero_home = re.sub(r'<p class="lede">.*?</p>', '<p class="lede">Build an agent that can search documents, use tools and check its answers. The lessons pair Colab notebooks with slides from Stanford CS329Z (Engineering AI Agents) or readings for CS329A (Self-Improving AI Agents).</p>', hero_home, flags=re.S)
+    hero_home = re.sub(r'<p class="lede">.*?</p>', '<p class="lede">This course covers the construction of agents that search documents, use tools and check their answers. The lessons pair Colab notebooks with slides from Stanford CS329Z (Engineering AI Agents) or readings for CS329A (Self-Improving AI Agents).</p>', hero_home, flags=re.S)
     hero_home = re.sub(r'<div class="meta">.*?</div>', '', hero_home, flags=re.S)
     hero_home = fix_links(hero_home, False).replace("</header>", howto + "</header>")
     home_body = (f'<div class="wrap">{rail_for(None, False)}<main>{hero_home}{"".join(cards)}'
@@ -280,7 +283,7 @@ def build():
     home_body = home_body.replace('href="m/', 'href="../m/')
     (ROOT / "docs/school").mkdir(parents=True, exist_ok=True)
     (ROOT / "docs/school/index.html").write_text(page("Agent Engineering School · The Local AI Lab", home_body, False,
-                                                desc="Local AI Lab: a hands-on course on building AI agents that run on a local model, with Colab notebooks."))
+                                                desc="Local AI Lab: a practical course on building AI agents that run on a local model, with Colab notebooks."))
 
     # ---------- one page per module
     (ROOT / "docs/m").mkdir(exist_ok=True)
@@ -300,7 +303,7 @@ def build():
             meta = f'<div class="lesson-meta">{("<span>" + i["minutes"] + " min read</span>") if i["minutes"] else ""}<span>Lesson slides and notebook</span></div>'
             body = (f'{head_html}{meta}<p class="lesson-summary">{html.escape(i["summary"])}</p>'
                     f'<article class="lesson">{les[1]}</article>'
-                    f'<div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Read the notebook one cell at a time and explore the references below.</p>{inner}</div>')
+                    f'<div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">This section presents the notebook cell by cell, together with the supporting references.</p>{inner}</div>')
         else:
             body = head_html + inner
         prev_l = f'<a class="prev" href="{ORDER[k-1]}.html"><small>← Previous</small>{html.escape(INFO[ORDER[k-1]]["title"])}</a>' if k > 0 else ""

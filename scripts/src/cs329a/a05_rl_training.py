@@ -1,10 +1,10 @@
 # %% [markdown]
 # # a05 · Train-time scaling: STaR, GRPO and DAPO on a real (tiny) model
-# **Local AI Lab** · CS329A Lecture 6 · make a model better by training on its own checked answers
+# **Local AI Lab** · CS329A Lecture 6 · improving a model by training on its own verified answers
 #
-# So far we spent more compute at answer time. Here we spend it at training time. The model tries problems, a checker grades the answers, and we train on what worked.
-# You will (1) build a STaR dataset with a local Llama model, (2) compute GRPO advantages by hand, (3) see what DAPO changes, and (4) run a real GRPO training run with LoRA on SmolLM2-360M, with accuracy before and after.
-# The whole notebook takes about 15 minutes on a free Colab T4. The training run is about 8-10 minutes of that.
+# **Objective.** Modules a01–a04 spent additional compute at inference. This module spends it during training: the model attempts problems, a verifier grades the answers, and the model is trained on the successful attempts.
+# The procedure has four parts: (1) build a STaR dataset with a local Llama model, (2) compute GRPO advantages by hand, (3) examine the changes DAPO introduces, and (4) run a real GRPO training run with LoRA on SmolLM2-360M, with accuracy measured before and after.
+# The notebook takes about 15 minutes on a free Colab T4, of which the training run takes about 8-10 minutes.
 
 # %%
 # EXTRA: trl peft datasets
@@ -20,8 +20,8 @@ RUN_LONG = False            # True = a longer GRPO run (about 30-40 minutes on a
 
 # %% [markdown]
 # ## 1. A task with exact answers
-# RL from rewards only works when a program can grade the answer. We generate arithmetic problems with a fixed seed, so every run sees the same problems and every answer is either right or wrong.
-# The model must end with a line `Answer: <number>`. We read that line with a regex. If it is missing we fall back to the last number in the text.
+# Reinforcement learning (RL) from rewards requires a program that can grade the answer. We generate arithmetic problems with a fixed seed, so that every run sees the same problems and every answer is either correct or incorrect.
+# The model must end with a line `Answer: <number>`, which we parse with a regular expression. If the line is missing, the parser falls back to the last number in the text.
 
 # %%
 def make_problems(n, seed, hard=False):
@@ -61,15 +61,15 @@ INSTR = "Think step by step in one or two short lines, then finish with the line
 print(make_problems(3, seed=0), extract_int("so 12*3=36. Answer: 36"), extract_int("I think 41"))
 
 # %% [markdown]
-# ## 2. STaR: the model writes its own training data
+# ## 2. STaR: the model generates its own training data
 # STaR (Zelikman et al. 2022, *STaR: Bootstrapping Reasoning With Reasoning*) is a simple loop:
-# 1. Ask the model to reason and answer many problems.
-# 2. Keep the reasoning only when the final answer is right.
-# 3. For the problems it got wrong, show it the correct answer as a **hint** and ask it to explain. This is called **rationalization**. If the explanation now ends at the right answer, keep it, but **store it without the hint**, as if the model had found it alone.
-# 4. Fine-tune on the kept examples and repeat.
+# 1. Prompt the model to reason about and answer many problems.
+# 2. Retain the reasoning only when the final answer is correct.
+# 3. For incorrectly answered problems, provide the correct answer as a **hint** and ask the model to explain it. This step is called **rationalization**. If the explanation now reaches the correct answer, it is retained but **stored without the hint**, as if the model had found it unaided.
+# 4. Fine-tune on the retained examples and repeat.
 #
-# In the paper, GPT-J (6B) with STaR reached 72.5% on CommonsenseQA, close to 73.0% for a fine-tuned GPT-3 that is 30 times larger.
-# Here we do steps 1-3 with the 3B Ollama model and save the dataset. Step 4 is the same supervised fine-tuning you would do with any chat dataset.
+# In the paper, GPT-J (6B) with STaR reached 72.5% on CommonsenseQA, close to the 73.0% of a fine-tuned GPT-3 that is 30 times larger.
+# We perform steps 1-3 with the 3B Ollama model and save the dataset. Step 4 is standard supervised fine-tuning, as for any chat dataset.
 
 # %%
 star_problems = make_problems(16, seed=1, hard=True)
@@ -110,21 +110,21 @@ if sft:
     print("\nexample:", sft[0]["messages"][1]["content"][:300])
 
 # %% [markdown]
-# Two things to notice:
-# - **The checker is the teacher.** No human wrote any of these explanations. We only kept the ones whose final number was right.
-# - **A right answer can still have a wrong explanation.** Rationalized examples are the riskiest: the model knew the answer and may have bent the steps to fit. We drop any reply that mentions the hint, and in real use you would also check the steps (for arithmetic you can recompute each line).
+# Two observations:
+# - **The verifier is the teacher.** No human wrote any of these explanations; only those whose final number was correct were retained.
+# - **A correct answer can still have an incorrect explanation.** Rationalized examples carry the highest risk, because the model knew the answer and may have adjusted the steps to fit it. We discard any reply that mentions the hint. A production pipeline would also check the steps (for arithmetic, each line can be recomputed).
 
 # %% [markdown]
-# ## 3. GRPO by hand: grade against the group, not against a critic
-# GRPO (Shao et al. 2024, *DeepSeekMath*) is the RL method behind many recent reasoning models. For each prompt:
+# ## 3. GRPO by hand: grading against the group rather than a critic
+# GRPO (Group Relative Policy Optimization; Shao et al. 2024, *DeepSeekMath*) is the RL method used by many recent reasoning models. For each prompt:
 # 1. Sample a **group** of G answers (the paper used G = 64).
-# 2. Score each one with the reward.
-# 3. The **advantage** of an answer is how much better it did than its group: `(reward - group mean) / group std`.
-# 4. Raise the probability of tokens in answers with positive advantage, lower it for negative ones.
+# 2. Score each answer with the reward.
+# 3. Compute the **advantage** of each answer, i.e. how much better it scored than its group: `(reward - group mean) / group std`.
+# 4. Increase the probability of tokens in answers with positive advantage, and decrease it for answers with negative advantage.
 #
-# PPO needs a second network (a "critic" or value model) to guess the expected reward. GRPO uses the group mean instead, which saves a lot of memory. In the paper, GRPO lifted DeepSeekMath-Instruct 7B from 82.9% to 88.2% on GSM8K and from 46.8% to 51.7% on MATH.
+# PPO (Proximal Policy Optimization) requires a second network (a "critic" or value model) to estimate the expected reward. GRPO uses the group mean instead, which saves substantial memory. In the paper, GRPO raised DeepSeekMath-Instruct 7B from 82.9% to 88.2% on GSM8K and from 46.8% to 51.7% on MATH.
 #
-# Let us get real rewards: 4 samples each for 3 problems from the 3B model (12 calls).
+# We next collect real rewards: 4 samples each for 3 problems from the 3B model (12 calls).
 
 # %%
 REWARD_CORRECT, REWARD_FORMAT = 1.0, 0.2
@@ -148,11 +148,11 @@ for p, r in zip(group_problems, groups):
     print(f"{p['question']:<32} rewards {r}  ->  advantages {grpo_advantages(r).round(2)}")
 
 # %% [markdown]
-# Read the output like this: a group where every answer got the same reward has advantage 0 for all of them. That prompt teaches the model **nothing**, even though we paid to generate it. DAPO fixes exactly this.
+# **Interpretation.** In a group where every answer received the same reward, all advantages are 0. Such a prompt teaches the model **nothing**, although its generation was paid for. DAPO addresses exactly this case.
 
 # %% [markdown]
-# ## 4. What DAPO changes (Yu et al. 2025, *DAPO*)
-# DAPO starts from GRPO and adds four fixes. In their ablation on AIME 2024 with Qwen2.5-32B, plain GRPO scored 30, and the full DAPO recipe scored 50. That beat DeepSeek-R1-Zero-Qwen-32B (47) with 50% of its training steps. DAPO also drops the KL penalty.
+# ## 4. Modifications introduced by DAPO (Yu et al. 2025, *DAPO*)
+# DAPO starts from GRPO and adds four modifications. In the authors' ablation on AIME 2024 with Qwen2.5-32B, plain GRPO scored 30 and the full DAPO recipe scored 50, exceeding DeepSeek-R1-Zero-Qwen-32B (47) with 50% of its training steps. DAPO also removes the KL penalty.
 #
 # | Fix | Problem it solves | In TRL's `GRPOConfig` |
 # |---|---|---|
@@ -161,7 +161,7 @@ for p, r in zip(group_problems, groups):
 # | **Token-level loss**: average the loss over all tokens in the batch, not per answer first | Per-answer averaging lets a long bad answer count the same as a short one | `loss_type="dapo"` (TRL's default now) |
 # | **Overlong reward shaping**: soft penalty that grows as an answer nears the length limit | Cut-off answers get a reward of 0 for the wrong reason, which adds noise | a reward function, below; or `mask_truncated_completions=True` |
 #
-# Here is dynamic sampling on the rewards we just collected, and the soft overlong penalty as a function.
+# The next cell applies dynamic sampling to the rewards collected above and implements the soft overlong penalty as a function.
 
 # %%
 def dynamic_sampling(groups):
@@ -182,13 +182,13 @@ print("overlong penalty at 40, 70, 90, 96 tokens:", [round(overlong_penalty(n), 
 
 # %% [markdown]
 # ## 5. A real GRPO run: SmolLM2-360M + LoRA on a T4
-# Now we train for real with Hugging Face TRL's `GRPOTrainer`.
-# - **Model:** `HuggingFaceTB/SmolLM2-360M-Instruct`, a small open model. We train only a **LoRA** adapter (low-rank extra weights, about 1% of the model), so memory stays small.
+# We now train with Hugging Face TRL's `GRPOTrainer`.
+# - **Model:** `HuggingFaceTB/SmolLM2-360M-Instruct`, a small open model. Only a **LoRA** adapter (low-rank additional weights, about 1% of the model) is trained, which keeps memory usage low.
 # - **Rewards:** +1.0 for the exact answer, +0.2 for the `Answer:` line, and DAPO's soft overlong penalty (scaled by 0.5).
 # - **Group size 8**, completions of at most 96 tokens, 120 steps of 2 prompts each.
-# - **Precision:** the T4 has no bfloat16, so we keep the weights in float32 and use float16 mixed precision. TRL's config turns `bf16` on by default, so we switch it off explicitly.
+# - **Precision:** the T4 lacks bfloat16 support, so the weights are kept in float32 with float16 mixed precision. TRL's config enables `bf16` by default, so we disable it explicitly.
 #
-# First we free the GPU: Ollama keeps the Llama models loaded, and we no longer need them.
+# We first free the GPU memory, since Ollama keeps the Llama models loaded and they are no longer needed.
 
 # %%
 def unload_ollama(models):
@@ -232,7 +232,7 @@ train_ds = Dataset.from_list([{"prompt": to_prompt(r["question"]), "answer": r["
                               for r in train_rows])
 
 # %% [markdown]
-# A greedy evaluation on the held-out problems, so we can compare before and after.
+# A greedy evaluation on the held-out problems provides the baseline for the before-and-after comparison.
 
 # %%
 @torch.no_grad()
@@ -254,9 +254,9 @@ acc_before, fmt_before = evaluate(policy, test_rows)
 print(f"BEFORE training: accuracy {acc_before:.0%}, uses 'Answer:' line {fmt_before:.0%}")
 
 # %% [markdown]
-# The reward functions. TRL calls each one with the batch of `completions` and every extra dataset column (here `answer` and `question`) as keyword arguments, and expects one float per completion.
-# Our prompts are chat messages, so each completion arrives as a list of messages. The helper handles both shapes.
-# We also log every reward with its question so we can study the groups afterwards.
+# The reward functions follow. TRL calls each one with the batch of `completions` and every extra dataset column (here `answer` and `question`) as keyword arguments, and expects one float per completion.
+# The prompts are chat messages, so each completion arrives as a list of messages; the helper handles both formats.
+# Every reward is also logged with its question, so that the groups can be analyzed afterwards.
 
 # %%
 reward_log = []          # (question, total reward) for every completion TRL generates
@@ -330,10 +330,10 @@ if hist:
     print("mean training reward every 10 steps:", [round(h["reward"], 2) for h in hist])
 
 # %% [markdown]
-# What to expect: the format reward is learned first (the `Answer:` rate jumps), and accuracy moves a few points. 120 steps of 2 prompts is a very small run. The point is that the whole loop, sample, grade, compare to the group, update, fits on a free GPU.
+# **Expected observation.** The format reward is learned first (the `Answer:` rate rises sharply), and accuracy changes by a few points, since 120 steps of 2 prompts is a very small run. The run demonstrates that the complete loop (sample, grade, compare to the group, update) fits on a free GPU.
 #
 # ## 6. Dynamic sampling on the real training data
-# How much of our training batch was wasted on groups where all 8 answers scored the same? TRL also logs this as `frac_reward_zero_std`.
+# We measure the fraction of the training batch spent on groups in which all 8 answers received the same score. TRL also logs this quantity as `frac_reward_zero_std`.
 
 # %%
 from collections import defaultdict
@@ -352,15 +352,15 @@ check("training ran and logged rewards", len(reward_log) > 0)
 check("held-out accuracy did not drop by more than 5 points", acc_after >= acc_before - 0.05)
 
 # %% [markdown]
-# ## Your turn
-# 1. Turn off the format reward (remove `format_reward` and set `REWARD_FORMAT = 0`). Does accuracy still rise, or does the model never learn the `Answer:` line?
-# 2. Change the training problems so they are all very easy (only `+` with one-digit numbers). What happens to the share of zero-variance groups, and why does that matter?
-# 3. Fine-tune SmolLM2 on `star_sft.jsonl` with TRL's `SFTTrainer`. That is the last step of the STaR loop.
+# ## Exercises
+# 1. Disable the format reward (remove `format_reward` and set `REWARD_FORMAT = 0`). Determine whether accuracy still rises or whether the model fails to learn the `Answer:` line.
+# 2. Make all training problems very easy (only `+` with one-digit numbers). Report the change in the fraction of zero-variance groups, and explain why it matters.
+# 3. Fine-tune SmolLM2 on `star_sft.jsonl` with TRL's `SFTTrainer`, which is the final step of the STaR loop.
 #
-# **Next:** a06 · Open-ended evolution of self-improving agents
+# **Next module:** a06 · Open-ended evolution of self-improving agents
 
 # %% [markdown]
-# ## Solutions
+# ## Reference solutions
 
 # %%
 # Solution 1: correctness reward only. Retrains the model, so it is off by default (~8 minutes).

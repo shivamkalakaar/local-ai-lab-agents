@@ -2,7 +2,7 @@
 # # 04 · Retrieval (RAG): hybrid search with checked citations
 # **Local AI Lab** · CS329Z Lecture 3 · [Module 04](https://claude.ai/artifact/41sHaxGwFWf7SjJWDdtK5w#m4)
 #
-# The default that works: split on structure, add a short context note to each chunk, search two ways (keywords and meaning), merge with reciprocal rank fusion, and check every citation in code. Everything runs locally, including the embedding model.
+# **Objective.** We build a retrieval-augmented generation (RAG) pipeline over the contract set and measure each stage separately. The pipeline is a robust default configuration: chunk on document structure, prepend a short context note to each chunk, search in two ways (keyword and semantic), merge the rankings with reciprocal rank fusion (RRF), and verify every citation in code. All components run locally, including the embedding model.
 
 # %%
 # EXTRA: rank-bm25
@@ -16,8 +16,8 @@ from lal.llm import structured
 from lal.checks import quote_is_in_doc, check
 
 # %% [markdown]
-# ## 1. Chunk on structure, with context
-# Each chunk is one section of one contract. We prepend a short note saying where it came from (Anthropic's "contextual retrieval"), which helps both search methods.
+# ## 1. Structural chunking with context
+# Each chunk is one section of one contract. We prepend a short note that states its source contract and section (Anthropic's "contextual retrieval"), which benefits both search methods.
 
 # %%
 chunks = []
@@ -29,6 +29,9 @@ print(len(chunks), "chunks. Example:", chunks[6])
 
 # %% [markdown]
 # ## 2. Two searches, merged with RRF
+# - **Keyword search**: BM25, which scores chunks by shared words.
+# - **Semantic search**: cosine similarity between `bge-small-en-v1.5` embeddings of the query and each chunk.
+# - **RRF**: each chunk receives 1 / (k + rank) from each ranking, with k = 60, and the sums determine the final order.
 
 # %%
 embedder = SentenceTransformer("BAAI/bge-small-en-v1.5")      # small, local embedding model
@@ -63,8 +66,10 @@ for c in index.search("msa_15 cap on damages", k=3):
     print(c["id"], "|", c["text"][:80])
 
 # %% [markdown]
-# ## 3. Measure retrieval on its own: recall@k
-# Did the right chunk come back? We test with questions that use different words from the contract ("cap on damages" vs. "limitation of liability"), and questions with exact IDs.
+# ## 3. Retrieval evaluated in isolation: recall@k
+# Recall@k: the fraction of queries whose gold chunk appears among the top k results. The 30 test queries (3 per contract for 10 contracts) use wording that differs from the contract text ("cap on damages" vs. "limitation of liability") and contain exact contract IDs.
+#
+# **Expected observation.** The check below requires hybrid recall@3 to be at least as high as keyword-only recall@3.
 
 # %%
 QUERIES = []
@@ -79,7 +84,8 @@ for mode in ("keyword", "semantic", "hybrid"):
     print(f"{mode:9} recall@3 = {recall_at_k(mode):.0%}")
 
 # %% [markdown]
-# ## 4. Answer from retrieved chunks, with citations checked in code
+# ## 4. Answers from retrieved chunks, with citations verified in code
+# The model answers only from the top 4 chunks and returns a chunk id and an exact quote. Code then confirms that the cited chunk was retrieved and that the quote occurs in its text.
 
 # %%
 from pydantic import BaseModel
@@ -106,14 +112,14 @@ check("hybrid recall@3 is at least as good as keyword-only", recall_at_k("hybrid
 check("RAG answer cites a real quote", ok)
 
 # %% [markdown]
-# ## Your turn
-# 1. Remove the context note from each chunk and rerun recall@k. What drops?
+# ## Exercises
+# 1. Remove the context note from each chunk and rerun recall@k. Identify which recall values drop.
 # 2. Add a reranker: `from sentence_transformers import CrossEncoder; CrossEncoder("cross-encoder/ms-marco-MiniLM-L-6-v2")`, score the top 20, keep 4.
 #
-# **Next:** 05 · Tools
+# **Next module:** 05 · Tools
 
 # %% [markdown]
-# ## Solutions
+# ## Reference solutions
 
 # %%
 # Solution 1: the same index WITHOUT the context note on each chunk

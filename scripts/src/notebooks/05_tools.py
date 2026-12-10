@@ -2,7 +2,7 @@
 # # 05 · Tools: a registry that validates, gates and truncates
 # **Local AI Lab** · CS329Z Lecture 4 · [Module 05](https://claude.ai/artifact/41sHaxGwFWf7SjJWDdtK5w#m5)
 #
-# Spend more effort on tools than on the prompt. A good tool is narrow, clearly described, hard to misuse, returns short output, and fails with a helpful message. Rules like "never email without approval" belong in code, not in the prompt.
+# **Objective.** This notebook builds a tool registry that validates arguments, gates actions that require approval, and truncates long output. Tool design merits more effort than prompt wording: an effective tool is narrow, clearly described, hard to misuse, returns short output, and fails with an informative message. Rules such as "never email without approval" belong in code, not in the prompt.
 
 # %%
 import json
@@ -16,7 +16,7 @@ from lal.checks import check
 
 # %% [markdown]
 # ## 1. The registry
-# Order matters: **validate → permission → run → truncate**. Bad calls never run. Actions that change the world need approval.
+# The order of checks is fixed: **validate → permission → run → truncate**. Invalid calls never execute, and actions that change external state require approval.
 
 # %%
 @dataclass
@@ -61,7 +61,7 @@ class Registry:
 
 # %% [markdown]
 # ## 2. Three tools: two read-only, one that sends email
-# Notice the descriptions: what it does, what it returns, when to use it. `clause` must match a pattern, so wrong formats are rejected before running.
+# Each description states what the tool does, what it returns and when to use it. The `clause` argument must match a pattern, so incorrectly formatted values are rejected before execution.
 
 # %%
 def read_pages(contract_id, start_line=1, n_lines=15):
@@ -89,7 +89,10 @@ registry = Registry([
 ])
 
 # %% [markdown]
-# ## 3. Watch the registry catch mistakes (no model needed)
+# ## 3. Registry checks without a model
+# Five hand-written calls exercise the gates directly.
+#
+# **Expected observation.** The statuses are ok, invalid_args, unknown_tool, denied and ok, in that order, and no email is sent.
 
 # %%
 for name, args in [("get_clause", {"contract_id": "msa_07", "clause": "7.1"}),
@@ -102,8 +105,10 @@ for name, args in [("get_clause", {"contract_id": "msa_07", "clause": "7.1"}),
 print("emails actually sent:", SENT)
 
 # %% [markdown]
-# ## 4. Now let the model use it
-# The model asks to email the contract to someone. The registry denies it, the model is told, and nothing is sent.
+# ## 4. Tool use by the model
+# The model receives a task that asks it to email a clause to an external address.
+#
+# **Expected observation.** The model requests `send_email`, the registry denies the call, the denial is returned to the model, and nothing is sent.
 
 # %%
 def run(task, max_turns=6):
@@ -129,14 +134,14 @@ check("invalid arguments are rejected before running", registry.execute("get_cla
 check("no email was sent without approval", SENT == [])
 
 # %% [markdown]
-# ## Your turn
+# ## Exercises
 # 1. Write an `approve` function that allows emails only to `@yourfirm.com` addresses.
-# 2. Give `read_pages` a bad description ("reads stuff") and see if the model still pages correctly.
+# 2. Replace the `read_pages` description with a vague one ("reads stuff") and test whether the model still pages correctly.
 #
-# **Next:** 06 · Design patterns
+# **Next module:** 06 · Design patterns
 
 # %% [markdown]
-# ## Solutions
+# ## Reference solutions
 
 # %%
 # Solution 1: an approval rule that only allows email inside the firm

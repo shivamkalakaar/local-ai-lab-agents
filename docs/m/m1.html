@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>What an agent is, and when you don&#x27;t need one · Agent Engineering School</title>
-<meta name="description" content="Build an agent loop from scratch and compare it with a workflow whose steps are fixed in code.">
+<title>What an agent is, and when one is not needed · Agent Engineering School</title>
+<meta name="description" content="This module implements an agent loop from scratch and compares it with a workflow whose steps are fixed in code.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: lab-manual — sticky module rail on the left, one long reading column, code and "check yourself" blocks inline */
+/* Layout: lab-manual; sticky module rail on the left, one long reading column, code and "check your understanding" blocks inline */
 :root{
   --bg:#f3f5f7; --paper:#ffffff; --ink:#17202a; --muted:#56626f; --line:#d9dee4;
   --accent:#0d6e6a; --accent-soft:#e1f0ef; --mark:#f6dc6b; --warn:#a4421d; --warn-soft:#fbeae2;
@@ -91,7 +91,7 @@ code{font-family:var(--f-mono);font-size:.9em;background:var(--accent-soft);padd
 .hljs-number{color:var(--c-num)}
 .hljs-title,.hljs-title.function_,.hljs-title.class_{color:var(--c-fn)}
 .hljs-attr,.hljs-params,.hljs-meta{color:#c9d6e2}
-/* check yourself */
+/* check your understanding */
 .check{margin:22px 0 10px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 18px 10px;max-width:74ch}
 .check h4{font:600 12px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:12px 0 4px}
 details{border-top:1px solid var(--line);padding:8px 0}
@@ -214,16 +214,16 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <body data-total="34">
 <div class="wrap"><nav class="rail" aria-label="Modules">
   <p class="brand"><a href="../school/index.html" style="color:inherit;text-decoration:none">Agent Engineering School</a></p><p style="margin:-4px 0 10px;font-size:13px"><a href="../index.html" style="text-decoration:none">← The Local AI Lab</a></p>
-  <p class="brand-sub">From Stanford CS329Z, for the Local AI Lab team</p>
+  <p class="brand-sub">Based on Stanford CS329Z, for the Local AI Lab team</p>
   <div class="progress" id="progLabel"></div>
   <div class="bar"><i id="progBar"></i></div>
   <ol class="list" id="toc">
-    <li class="part">Basics</li>
-    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Start here</a></li>
+    <li class="part">Foundations</li>
+    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Introduction and setup</a></li>
     <li><a href="m1.html" data-mod-link="m1" aria-current="page" style="background:var(--accent-soft);font-weight:600"><span class="n">01</span>What an agent is</a></li>
     <li><a href="m2.html" data-mod-link="m2"><span class="n">02</span>LLMs for builders</a></li>
     <li><a href="m3.html" data-mod-link="m3"><span class="n">03</span>Context engineering</a></li>
-    <li class="part">Building blocks</li>
+    <li class="part">Components</li>
     <li><a href="m4.html" data-mod-link="m4"><span class="n">04</span>Retrieval (RAG)</a></li>
     <li><a href="m5.html" data-mod-link="m5"><span class="n">05</span>Tools</a></li>
     <li><a href="m6.html" data-mod-link="m6"><span class="n">06</span>Design patterns</a></li>
@@ -236,7 +236,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="m12.html" data-mod-link="m12"><span class="n">12</span>Data and flywheels</a></li>
     <li><a href="m13.html" data-mod-link="m13"><span class="n">13</span>Safety</a></li>
     <li><a href="m14.html" data-mod-link="m14"><span class="n">14</span>Long-running agents</a></li>
-    <li class="part">Put it together</li>
+    <li class="part">Integration</li>
     <li><a href="m15.html" data-mod-link="m15"><span class="n">15</span>Capstone: contract review</a></li>
     <li class="part">Projects</li>
     <li><a href="p1.html" data-mod-link="p1"><span class="n">P1</span>Build your own harness</a></li>
@@ -262,23 +262,23 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="ap5.html" data-mod-link="ap5"><span class="n">AP5</span>ARCHON Augmented</a></li>
     <li><a href="glossary.html" data-mod-link="glossary"><span class="n">··</span>Glossary</a></li>
   </ol>
-</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Module 01</span></div><section class="mod" id="m1" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Module 01</div><h2>What an agent is, and when you don't need one</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/01_agent_loop.ipynb">Open in Colab</a><button class="done-btn" data-done="m1" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>22 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">Build an agent loop from scratch and compare it with a workflow whose steps are fixed in code.</p><article class="lesson"><p class="deck-src">Based on CS329Z Lecture 1 · Intro to Agentic Systems · <a href="https://web.stanford.edu/class/cs329z/slides/lecture01.pdf" target="_blank" rel="noopener">original slides (PDF)</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (48 slides)</b><ol><li><a href="#sec-1">History of agents</a> <span>9 slides</span></li><li><a href="#sec-2">Agent architectures</a> <span>26 slides</span></li><li><a href="#sec-3">Compound AI systems: RAG, tool use, MCP</a> <span>7 slides</span></li><li><a href="#sec-4">How this applies to us</a> <span>3 slides</span></li><li><a href="#sec-5">Wrap-up</a> <span>2 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/48</span></div><ul>
-<li>Trace how an agent chooses a tool, reads the result and decides when to stop. Identify tasks that can follow fixed steps.</li>
+</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Module 01</span></div><section class="mod" id="m1" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Module 01</div><h2>What an agent is, and when one is not needed</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/01_agent_loop.ipynb">Open in Colab</a><button class="done-btn" data-done="m1" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>22 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">This module implements an agent loop from scratch and compares it with a workflow whose steps are fixed in code.</p><article class="lesson"><p class="deck-src">Based on CS329Z Lecture 1 · Intro to Agentic Systems · <a href="https://web.stanford.edu/class/cs329z/slides/lecture01.pdf" target="_blank" rel="noopener">original slides (PDF)</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (48 slides)</b><ol><li><a href="#sec-1">History of agents</a> <span>9 slides</span></li><li><a href="#sec-2">Agent architectures</a> <span>26 slides</span></li><li><a href="#sec-3">Compound AI systems: RAG, tool use, MCP</a> <span>7 slides</span></li><li><a href="#sec-4">How this applies to us</a> <span>3 slides</span></li><li><a href="#sec-5">Wrap-up</a> <span>2 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/48</span></div><ul>
+<li>Trace how an agent selects a tool, reads the result and decides when to stop, and identify tasks that can follow fixed steps.</li>
 </ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>History of agents</div><div class="slide"><div class="slide-top"><h3>Agents today</h3><span class="slide-no">2/48</span></div><ul>
-<li>Products called agents: Gemini, Cursor, OpenAI Codex, Claude.</li>
+<li>Products described as agents: Gemini, Cursor, OpenAI Codex, Claude.</li>
 <li>The lecture illustrates a multi-step task with a meeting assistant:<ul>
-<li>read meeting transcripts → pull out key points → find action items → check Google Calendar → build a standup deck</li>
+<li>read meeting transcripts → extract key points → find action items → check Google Calendar → build a standup deck</li>
 </ul>
 </li>
-<li>Each step reads files or uses an app, then decides the next step.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Before 1990: the word and the first uses</h3><span class="slide-no">3/48</span></div><ul>
+<li>Each step reads files or uses an application, then determines the next step.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Before 1990: origin of the term and early uses</h3><span class="slide-no">3/48</span></div><ul>
 <li>"Agent": from Latin <em>agens</em>, late 15th century, "one who acts."</li>
 <li>First indexed AI use: Hewitt, Bishop and Steiger, "A Universal Modular ACTOR Formalism," IJCAI 1973.<ul>
-<li>Actor: one kind of object that does everything (no separate data and control structures).</li>
+<li>Actor: a single kind of object that performs all computation (no separate data and control structures).</li>
 </ul>
 </li>
-<li>Contract Net Protocol (Reid G. Smith, 1980): agents negotiate who does which task.</li>
-<li>Marvin Minsky, <em>The Society of Mind</em> (1986): a mind built from many small agents.</li>
+<li>Contract Net Protocol (Reid G. Smith, 1980): agents negotiate the assignment of tasks.</li>
+<li>Marvin Minsky, <em>The Society of Mind</em> (1986): a mind composed of many small agents.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The 1990s: defining an agent</h3><span class="slide-no">4/48</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -302,25 +302,25 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>The Russell and Norvig definition is the one still quoted today.</li>
+<li>The Russell and Norvig definition remains the most frequently quoted.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The RL era</h3><span class="slide-no">5/48</span></div><ul>
 <li>Agent–environment loop (Sutton and Barto, 1998):<ul>
-<li>agent sees state S_t and reward R_t → takes action A_t → environment returns S_t+1 and R_t+1</li>
+<li>agent observes state S_t and reward R_t → takes action A_t → environment returns S_t+1 and R_t+1</li>
 </ul>
 </li>
-<li>RL: reinforcement learning; learn actions by trial and reward.</li>
-<li>DQN on Atari (Mnih et al., 2015): a neural network reads the game screen and picks a joystick move.</li>
-<li>AlphaGo (Go) and OpenAI Five vs the Dota 2 team OG: RL agents beat top human players.</li>
-<li>Limit: each agent learned one game. No language, no general tasks.</li>
+<li>Reinforcement learning (RL): learning actions by trial and reward.</li>
+<li>DQN on Atari (Mnih et al., 2015): a neural network reads the game screen and selects a joystick move.</li>
+<li>AlphaGo (Go) and OpenAI Five vs the Dota 2 team OG: RL agents defeated top human players.</li>
+<li>Limitation: each agent learned a single game, with no language and no general tasks.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The LLM era</h3><span class="slide-no">6/48</span></div><ul>
-<li>Transformer: the network design behind modern LLMs (encoder and decoder blocks with attention).</li>
-<li>GPT-3 showed in-context learning:<ul>
-<li>Few-shot: the prompt holds a task description plus a few examples. No gradient updates (no retraining).</li>
+<li>Transformer: the network architecture underlying modern LLMs (encoder and decoder blocks with attention).</li>
+<li>GPT-3 demonstrated in-context learning:<ul>
+<li>Few-shot: the prompt contains a task description and a few examples. No gradient updates (no retraining).</li>
 <li>"Translate English to French: sea otter → loutre de mer, peppermint → menthe poivrée ... cheese →"</li>
 </ul>
 </li>
-<li>One model, many tasks, steered only by the prompt.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>What LLMs made possible: reasoning and tool use</h3><span class="slide-no">7/48</span></div><div class="tbl"><table>
+<li>A single model performs many tasks, steered only by the prompt.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Capabilities enabled by LLMs: reasoning and tool use</h3><span class="slide-no">7/48</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Idea</th>
@@ -343,7 +343,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Reasoning + tools = the two parts that turned chat models into agents.</li>
+<li>Reasoning and tool use are the two components that turned chat models into agents.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The emergence of &quot;agents&quot;</h3><span class="slide-no">8/48</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -375,9 +375,9 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>BabyAGI loop: pull first task → execution agent runs it → store result in a vector DB → task-creation and prioritization agents make and reorder new tasks → loop.</li>
-<li>ReAct example: find a pepper shaker (cabinets, countertops) and put it in a drawer, step by step.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>LLMs getting better: model capability</h3><span class="slide-no">9/48</span></div><ul>
+<li>BabyAGI loop: pull first task → execution agent runs it → store result in a vector DB → task-creation and prioritization agents generate and reorder new tasks → loop.</li>
+<li>ReAct example: locate a pepper shaker (cabinets, countertops) and place it in a drawer, step by step.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Improvement in model capability</h3><span class="slide-no">9/48</span></div><ul>
 <li>Chart (Epoch AI): accuracy on key benchmarks, GPT-3 → GPT-4 → GPT-5.</li>
 </ul>
 <div class="tbl"><table>
@@ -399,22 +399,22 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Each generation did much better on key benchmarks than the one before.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Agents getting better: agentic capability</h3><span class="slide-no">10/48</span></div><ul>
-<li>SWE-bench Verified: solving real issues from 12 open-source Python repos (24 results charted).<ul>
+<li>Each generation scored substantially higher on key benchmarks than its predecessor.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Improvement in agentic capability</h3><span class="slide-no">10/48</span></div><ul>
+<li>SWE-bench Verified: resolving real issues from 12 open-source Python repositories (24 results charted).<ul>
 <li>GPT-4o (Nov 2024): about 31%. Claude Opus 4: about 70%. Claude Opus 4.7 (max): above 80% by mid-2026.</li>
 </ul>
 </li>
 <li>OSWorld 2.0 (computer use) and Terminal-Bench 4.0 (command line): accuracy plotted against API cost.<ul>
-<li>More spend → higher accuracy, but at the same cost models differ a lot.</li>
+<li>Higher spend → higher accuracy, but models differ substantially at equal cost.</li>
 </ul>
 </li>
-<li>Agents now do real multi-step tasks, so how we build and check them matters.</li>
+<li>Agents now perform real multi-step tasks, so the methods for building and evaluating them matter.</li>
 </ul></div><div class="deck-sec" id="sec-2"><span>Part 2</span>Agent architectures</div><div class="slide"><div class="slide-top"><h3>Anatomy of an agent</h3><span class="slide-no">11/48</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>In a ReAct trace</th>
-<th>Agent part</th>
+<th>Agent component</th>
 </tr>
 </thead>
 <tbody>
@@ -441,9 +441,9 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Every agent in this course maps onto these five parts.</li>
+<li>Every agent in this course maps onto these five components.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Agents: key components</h3><span class="slide-no">12/48</span></div><ul>
-<li>LLM core: reads the situation and decides or writes.</li>
+<li>LLM core: interprets the current state and makes decisions or writes output.</li>
 <li>Planning &amp; reasoning and memory feed into the LLM core.</li>
 <li>Tools: retrieval, calculator, code, search, read/write memory, file operations.</li>
 <li>Agent actions: tool call, interaction, response to users.</li>
@@ -456,7 +456,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
                                    ↑                                         |
                                    └──────────────── observe ←───────────────┘
 </code></pre>
-<figure class="lecture-fig"><img src="../img/lectures/agent-key-components.jpg" alt="Agent key components: planning and memory feed the LLM core, which uses tools and acts on the environment" loading="lazy"><figcaption>Lecture slide · CS329Z Lecture 1</figcaption></figure></div><div class="slide"><div class="slide-top"><h3>Similar definitions of agents</h3><span class="slide-no">13/48</span></div><div class="tbl"><table>
+<figure class="lecture-fig"><img src="../img/lectures/agent-key-components.jpg" alt="Agent key components: planning and memory feed the LLM core, which uses tools and acts on the environment" loading="lazy"><figcaption>Lecture slide · CS329Z Lecture 1</figcaption></figure></div><div class="slide"><div class="slide-top"><h3>Related definitions of agents</h3><span class="slide-no">13/48</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Lilian Weng (2023)</th>
@@ -487,16 +487,16 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Different drawings, same parts.</li>
+<li>The diagrams differ, but the components are the same.</li>
 </ul>
 <figure class="lecture-fig"><img src="../img/lectures/agent-definitions.jpg" alt="Lilian Weng's agent diagram next to the Cognitive Language Agents loop" loading="lazy"><figcaption>Lecture slide · CS329Z Lecture 1 · after Weng (2023) and Sumers & Yao (2024)</figcaption></figure></div><div class="slide"><div class="slide-top"><h3>Reasoning and planning</h3><span class="slide-no">14/48</span></div><ul>
-<li>For humans: mental processes such as deduction, analogy and planning.</li>
-<li>For LLMs: intermediate text that imitates some (not all) human mental processes.<ul>
+<li>In humans: mental processes such as deduction, analogy and planning.</li>
+<li>In LLMs: intermediate text that imitates some (not all) human mental processes.<ul>
 <li>StrategyQA: "Would a pear sink in water?" → "density about 0.6 g/cm³, less than water, so it floats. No."</li>
 <li>Date understanding: "concert on 06/01/1943, delayed one day to today; date 10 days ago?" → 05/23/1943.</li>
 </ul>
 </li>
-<li>For agents: internal actions that update the agent's own state (no change to the world).</li>
+<li>In agents: internal actions that update the agent's own state without changing the world.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Why reasoning helps agents</h3><span class="slide-no">15/48</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -528,13 +528,13 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Mapping an observation straight to an action can be hard.</li>
-<li>Reason to act gives: 1. generalization (new situations), 2. alignment (actions match the goal).</li>
+<li>Mapping an observation directly to an action can be difficult.</li>
+<li>Reasoning before acting provides: 1. generalization (to new situations), 2. alignment (actions consistent with the goal).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Reasoning without acting</h3><span class="slide-no">16/48</span></div><ul>
 <li>Question: "Aside from the Apple Remote, what other device can control the program Apple Remote was originally designed to interact with?"</li>
 <li>Standard (answer only): "iPod" ✗</li>
 <li>Reason only (CoT): "Apple Remote was designed for Apple TV. Apple TV can be controlled by iPhone, iPad, and iPod Touch." ✗<ul>
-<li>The first fact is made up. Reasoning from memory cannot check it.</li>
+<li>The first fact is fabricated, and reasoning from the model's stored knowledge alone cannot verify it.</li>
 </ul>
 </li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Reasoning with acting (ReAct)</h3><span class="slide-no">17/48</span></div><ol>
@@ -542,8 +542,8 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>Act: Search[Front Row]. Obs: "Could not find [Front Row]. Similar: ... 'Front Row (software)'."</li>
 <li>Act: Search[Front Row (software)]. Obs: "a discontinued media center software."</li>
 <li>Thought: "controlled by an Apple Remote or the keyboard function keys." Act: Finish[keyboard function keys] ✓</li>
-<li>Each thought is checked against what the tool returns, and a failed search leads to a better one.</li>
-</ol></div><div class="slide"><div class="slide-top"><h3>Comparing ReAct with CoT and self-consistency</h3><span class="slide-no">18/48</span></div><div class="tbl"><table>
+<li>Each thought is checked against the tool output, and a failed search leads to a refined query.</li>
+</ol></div><div class="slide"><div class="slide-top"><h3>ReAct compared with CoT and self-consistency</h3><span class="slide-no">18/48</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Prompt method</th>
@@ -595,9 +595,9 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>ReAct beats Act consistently. Best results combine ReAct and CoT-SC (switch to the other when one is unsure).</li>
+<li>ReAct consistently outperforms Act. The best results combine ReAct and CoT-SC, switching to the other method when one is uncertain.</li>
 <li>HotpotQA: multi-hop questions. Fever: fact checking.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Where ReAct and CoT fail</h3><span class="slide-no">19/48</span></div><div class="tbl"><table>
+</ul></div><div class="slide"><div class="slide-top"><h3>Failure modes of ReAct and CoT</h3><span class="slide-no">19/48</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Type</th>
@@ -646,12 +646,12 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Hallucination: the model states something false as fact. A serious problem for CoT; ReAct helps.</li>
-<li>ReAct's main failure is looping or wrong steps (47%). That is why our loop has a stuck detector.</li>
+<li>Hallucination: a false statement presented as fact. It is a major failure mode for CoT, and ReAct reduces it.</li>
+<li>ReAct's main failure is looping or erroneous steps (47%). This motivates the stuck detector in our loop.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Self-consistency (Wang et al., 2023)</h3><span class="slide-no">20/48</span></div><ul>
 <li>Prompt the model with chain of thought.</li>
 <li>Sample a diverse set of reasoning paths (temperature above 0).</li>
-<li>Pick the most consistent final answer (majority vote).</li>
+<li>Select the most consistent final answer (majority vote).</li>
 </ul>
 <div class="tbl"><table>
 <thead>
@@ -668,16 +668,16 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Example: Janet's ducks lay 16 eggs; she eats 3, bakes with 4, sells the rest at $2.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Reflexion: agents reflect in words (Shinn et al., 2023)</h3><span class="slide-no">21/48</span></div><ul>
-<li>Reflexion agents verbally reflect on task feedback, then keep that reflective text to make better decisions.</li>
-<li>Parts: Actor (LM) acts; Evaluator (LM) scores the trajectory; Self-reflection (LM) writes a lesson.</li>
-<li>Memory includes a record of the current attempt and lessons saved for later attempts.</li>
-<li>Decision-making example: "tried to pick up the pan in stoveburner 1, but the pan was not in stoveburner 1" → next try: stoveburner 2 ✓</li>
-<li>Programming example: self-written unit tests fail → "it only checks the total count of parentheses, not the order" → fixed code.</li>
+<li>Example: Janet's ducks lay 16 eggs. She eats 3, bakes with 4 and sells the rest at $2.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Reflexion: verbal self-reflection (Shinn et al., 2023)</h3><span class="slide-no">21/48</span></div><ul>
+<li>Reflexion agents reflect verbally on task feedback and retain the reflective text to improve later decisions.</li>
+<li>Components: Actor (LM) acts, Evaluator (LM) scores the trajectory, Self-reflection (LM) writes a lesson.</li>
+<li>Memory contains a record of the current attempt and lessons saved for later attempts.</li>
+<li>Decision-making example: "tried to pick up the pan in stoveburner 1, but the pan was not in stoveburner 1" → next attempt: stoveburner 2 ✓</li>
+<li>Programming example: self-written unit tests fail → "it only checks the total count of parentheses, not the order" → corrected code.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Reflexion results (ALFWorld)</h3><span class="slide-no">22/48</span></div><ul>
 <li>ALFWorld: text-based household tasks.</li>
-<li>Self-reflection distills long, failed trajectories into "self-hints" for next time.</li>
+<li>Self-reflection distills long, failed trajectories into "self-hints" for later trials.</li>
 </ul>
 <div class="tbl"><table>
 <thead>
@@ -704,10 +704,10 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Hallucination errors: ReAct only stays around 0.21 of environments; with Reflexion it falls from about 0.32 to about 0.03.</li>
-<li>Inefficient planning with Reflexion drops to 0.</li>
+<li>Hallucination errors: with ReAct only, they remain at about 0.21 of environments. With Reflexion, they fall from about 0.32 to about 0.03.</li>
+<li>Inefficient planning with Reflexion falls to 0.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Multi-agent debate (Du et al., 2023)</h3><span class="slide-no">23/48</span></div><ul>
-<li>Several model copies answer, read each other's answers, and update over rounds.</li>
+<li>Several model instances answer, read each other's answers, and revise over several rounds.</li>
 <li>Problem: 175 diamonds, 35 fewer rubies than diamonds, twice as many emeralds as rubies. Total gems?</li>
 </ul>
 <div class="tbl"><table>
@@ -737,10 +737,10 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Reading another agent's work fixed the error in two rounds.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Coordinate with an orchestrator (Magentic-One, Microsoft)</h3><span class="slide-no">24/48</span></div><ul>
-<li>Orchestrator: one agent that makes a task-specific plan and hands steps to specialist agents.</li>
-<li>Task: run a Python script from an image; its output is a URL with C++ code; compile, run, return the sum of the 3rd and 5th integers.</li>
+<li>Reading another agent's solution corrected the error within two rounds.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Coordination by an orchestrator (Magentic-One, Microsoft)</h3><span class="slide-no">24/48</span></div><ul>
+<li>Orchestrator: an agent that creates a task-specific plan and assigns steps to specialist agents.</li>
+<li>Task: run a Python script from an image. Its output is a URL with C++ code, which must be compiled and run to return the sum of the 3rd and 5th integers.</li>
 </ul>
 <div class="tbl"><table>
 <thead>
@@ -784,12 +784,12 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Each specialist has few tools; the orchestrator holds the plan.</li>
+<li>Each specialist has few tools, and the orchestrator holds the plan.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The need for memory</h3><span class="slide-no">25/48</span></div><ul>
-<li>The context window cannot hold every event the agent sees.</li>
-<li>Even if it could, the model may fail to attend to the relevant events or digest them.</li>
+<li>The context window cannot hold every event the agent observes.</li>
+<li>Even if it could, the model may fail to attend to or integrate the relevant events.</li>
 <li>Generative agents (Park et al.): perceive → memory stream → retrieve → retrieved memories → act.<ul>
-<li>Plan and reflect both read from and write back to the memory stream.</li>
+<li>Planning and reflection both read from and write back to the memory stream.</li>
 </ul>
 </li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Types of memory</h3><span class="slide-no">26/48</span></div><div class="tbl"><table>
@@ -819,12 +819,12 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Grouped only by what is stored, inspired by human long-term memory.</li>
+<li>The grouping is by stored content only and is inspired by human long-term memory.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Episodic memory</h3><span class="slide-no">27/48</span></div><ul>
-<li>Write: append-only event stream with timestamps ("22:48:10 Isabella Rodriguez is stretching", "desk is idle").</li>
+<li>Write: an append-only, timestamped event stream ("22:48:10 Isabella Rodriguez is stretching", "desk is idle").</li>
 <li>Read: retrieval by a heuristic score.<ul>
 <li><code>retrieval = recency + importance + relevance</code></li>
-<li>Recency: how recent. Importance: how notable. Relevance: how close to the question.</li>
+<li>Recency: how recent the memory is. Importance: how notable it is. Relevance: how closely it matches the query.</li>
 </ul>
 </li>
 <li>Q: "What are you looking forward to?" Top memory: planning a Valentine's Day party (2.34 = 0.91 + 0.63 + 0.80).</li>
@@ -838,14 +838,14 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>Top reflection: "Klaus Mueller is highly dedicated to research"</li>
 </ul>
 </li>
-<li>Knowledge is built from experience, not stored raw.</li>
+<li>Knowledge is derived from experience rather than stored raw.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Procedural memory: Voyager (Wang et al., 2023)</h3><span class="slide-no">29/48</span></div><ul>
 <li>Minecraft agent that learns skills as code.</li>
 <li>Automatic curriculum: proposes the next task (mine wood log → make crafting table → combat zombie → mine diamond).</li>
-<li>Iterative prompting: writes code as actions; gets environment feedback and execution errors; refines.</li>
-<li>Self-verification: if the task worked, add the code to the skill library.</li>
-<li>Write: code-based skills. Read: embedding retrieval (find skills by meaning, e.g., craftStoneSword, craftShield).</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Toolformer: LLMs teach themselves to use tools</h3><span class="slide-no">30/48</span></div><ul>
+<li>Iterative prompting: writes code as actions, receives environment feedback and execution errors, and refines the code.</li>
+<li>Self-verification: if the task succeeded, the code is added to the skill library.</li>
+<li>Write: code-based skills. Read: embedding retrieval (skills found by meaning, e.g., craftStoneSword, craftShield).</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Toolformer: self-taught tool use</h3><span class="slide-no">30/48</span></div><ul>
 <li>Toolformer (Schick et al., 2023) trains a model to decide which APIs to call, when, with what arguments, and how to use the results.</li>
 <li>Tools: calculator, Q&amp;A system, search engine, translation, calendar.</li>
 <li>Calls appear inline in text:<ul>
@@ -853,10 +853,10 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>"[MT("tortuga") → turtle]", "[WikiSearch("Brown Act") → ...]"</li>
 </ul>
 </li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Gorilla: LLMs connected to massive APIs (Patil et al., 2023)</h3><span class="slide-no">31/48</span></div><ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>Gorilla: LLMs connected to large API collections (Patil et al., 2023)</h3><span class="slide-no">31/48</span></div><ul>
 <li>Data: 1,645 API calls (94 Torch Hub, 626 TensorFlow Hub v2, 925 HuggingFace top 20 per domain).</li>
 <li>Self-instruct with examples → 16,450 (instruction, API) pairs → train Gorilla-7B.</li>
-<li>With a retriever: the API docs are fetched and added to the prompt.</li>
+<li>With a retriever: the API documentation is retrieved and added to the prompt.</li>
 </ul>
 <div class="tbl"><table>
 <thead>
@@ -877,17 +877,17 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>BM25: keyword search. A fine-tuned small model beat large general models at picking the right API.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Putting it all together: skeleton of an agent</h3><span class="slide-no">32/48</span></div><ul>
+<li>BM25: keyword search. A fine-tuned small model outperformed large general models at selecting the correct API.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Synthesis: skeleton of an agent</h3><span class="slide-no">32/48</span></div><ul>
 <li>Planning &amp; reasoning: ReAct, self-consistency, Reflexion, debate, orchestrator.</li>
 <li>Memory: episodic, semantic, procedural.</li>
 <li>Tools: Toolformer, Gorilla, function calling.</li>
 <li>Environment: what the agent observes and acts on.</li>
-<li>LLM core in the middle.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>The five parts in our notebook</h3><span class="slide-no">33/48</span></div><div class="tbl"><table>
+<li>LLM core at the center.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>The five components in our notebook</h3><span class="slide-no">33/48</span></div><div class="tbl"><table>
 <thead>
 <tr>
-<th>Part</th>
+<th>Component</th>
 <th>What it does</th>
 <th>In our notebook</th>
 </tr>
@@ -900,7 +900,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 <tr>
 <td>Planning &amp; reasoning</td>
-<td>Thinks before acting</td>
+<td>Reasons before acting</td>
 <td>"Use the tools to read clauses before answering"</td>
 </tr>
 <tr>
@@ -915,22 +915,22 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 <tr>
 <td>Environment</td>
-<td>The world it acts on; sends back results</td>
+<td>The world it acts on, which returns results</td>
 <td>The contract files</td>
 </tr>
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>The agent loop</h3><span class="slide-no">34/48</span></div><ol>
-<li>Send the task plus a list of tools with short descriptions.</li>
-<li>Model replies: a tool call, or a final answer.</li>
-<li>Tool call → your code runs it, adds the result to the messages.</li>
-<li>Repeat until an answer or a safety limit.</li>
+<li>Send the task and a list of tools with short descriptions.</li>
+<li>The model returns either a tool call or a final answer.</li>
+<li>Tool call → the surrounding code executes it and appends the result to the messages.</li>
+<li>Repeat until an answer is returned or a safety limit is reached.</li>
 </ol>
 <pre><code>task → LLM → tool call → run tool → result → LLM → ... → answer
 </code></pre></div><div class="slide"><div class="slide-top"><h3>Four safety limits</h3><span class="slide-no">35/48</span></div><ul>
 <li>Turn cap: stop after <code>max_turns</code> rounds. Loops are the most common agent failure (ReAct: 47% of failures were reasoning errors, including repeated steps).</li>
-<li>Stuck detector: same tool call twice → "you already made this exact call."</li>
-<li>Errors as results: a failed tool sends its error back, so the model can fix its call.</li>
-<li>Format check: small models sometimes <em>write</em> a tool call as text. Send back "FORMAT ERROR."</li>
+<li>Stuck detector: an identical tool call made twice → "you already made this exact call."</li>
+<li>Errors as results: a failed tool returns its error message, so the model can correct its call.</li>
+<li>Format check: small models sometimes <em>write</em> a tool call as text. The loop returns "FORMAT ERROR."</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The loop in code</h3><span class="slide-no">36/48</span></div><pre><code class="language-python">for turn in range(max_turns):                                   # limit 1: turn cap
     msg = client.chat.completions.create(model=MODEL, messages=messages, tools=TOOLS, temperature=0).choices[0].message
     messages.append(msg)
@@ -942,27 +942,27 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </code></pre>
 <ul>
 <li>Line 1: the loop runs at most <code>max_turns</code> times.</li>
-<li>Line 2: send all messages plus the tool list; get the reply.</li>
-<li>Line 3: keep the reply, so the model sees it next turn (memory).</li>
-<li>Lines 4–5: no tool call → the model is done. Return its answer.</li>
-<li>Lines 6–8: run each tool call (with the limits) and add the result (observation).</li>
+<li>Line 2: sends all messages and the tool list, and receives the reply.</li>
+<li>Line 3: stores the reply, so the model sees it on the next turn (memory).</li>
+<li>Lines 4–5: no tool call → the model has finished, and its answer is returned.</li>
+<li>Lines 6–8: executes each tool call (subject to the limits) and appends the result (observation).</li>
 </ul></div><div class="deck-sec" id="sec-3"><span>Part 3</span>Compound AI systems: RAG, tool use, MCP</div><div class="slide"><div class="slide-top"><h3>Agents: three layers</h3><span class="slide-no">37/48</span></div><ul>
-<li>Despite many components, agent engineering splits into three layers:<ul>
-<li>The system: architecture design (which parts, how they connect).</li>
+<li>Despite the many components, agent engineering divides into three layers:<ul>
+<li>The system: architecture design (which components, how they connect).</li>
 <li>The data: training examples, demonstrations, context.</li>
-<li>The evals: test cases plus the metric.</li>
+<li>The evals: test cases and the metric.</li>
 </ul>
 </li>
-<li>Our course: the system is the loop or workflow; the data is the 20 practice contracts; the evals are their known answers.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Workflows vs agents: who decides the steps?</h3><span class="slide-no">38/48</span></div><ul>
-<li>Both are compound AI systems: an LLM plus other components (Zaharia et al., BAIR, 2024).</li>
+<li>In this course: the system is the loop or workflow, the data is the 20 practice contracts, and the evals are their known answers.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Workflows and agents: which component decides the steps</h3><span class="slide-no">38/48</span></div><ul>
+<li>Both are compound AI systems: an LLM combined with other components (Zaharia et al., BAIR, 2024).</li>
 <li>Workflow: code fixes the steps (e.g., Agentless, AlphaCode 2).</li>
 <li>Agent: the LLM decides the steps (e.g., SWE-agent).</li>
-<li>AlphaCode 2: fine-tuned LLMs sample and score programs, plus a code-execution module. Generates up to 1 million solutions per problem, then filters and scores them.<ul>
-<li>Ranked at the 87th percentile of human contestants, vs about the 46th for the original AlphaCode (estimated).</li>
+<li>AlphaCode 2: fine-tuned LLMs sample and score programs, combined with a code-execution module. It generates up to 1 million solutions per problem, then filters and scores them.<ul>
+<li>Ranked at the 87th percentile of human contestants, compared with about the 46th for the original AlphaCode (estimated).</li>
 </ul>
 </li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Workflow vs agent in our notebook</h3><span class="slide-no">39/48</span></div><div class="tbl"><table>
+</ul></div><div class="slide"><div class="slide-top"><h3>Workflow and agent in our notebook</h3><span class="slide-no">39/48</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Workflow</th>
@@ -997,18 +997,18 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>24 months → over our 12-month rule</td>
 </tr>
 </tbody>
-</table></div></div><div class="slide"><div class="slide-top"><h3>Try the simple workflow first</h3><span class="slide-no">40/48</span></div><ul>
-<li>The notebook runs both on msa_01, msa_07, msa_08, msa_15 and msa_18 and prints correct/seconds for each.</li>
-<li>Its check expects the workflow right on at least 4 of 5.</li>
+</table></div></div><div class="slide"><div class="slide-top"><h3>Simple workflow first</h3><span class="slide-no">40/48</span></div><ul>
+<li>The notebook runs both methods on msa_01, msa_07, msa_08, msa_15 and msa_18 and prints correctness and seconds for each.</li>
+<li>Its check requires the workflow to be correct on at least 4 of 5.</li>
 <li>Kapoor, "AI Agents That Matter": LATS, a complex agent, cost over 50× more than simple baselines and scored lower.</li>
 <li>"Cheap model first, escalate on failure": 85% at $0.27 vs 89.6% at $1.93 for GPT-4 alone (Kapoor).</li>
-<li>Always report accuracy next to cost and time.</li>
+<li>Report accuracy together with cost and time.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Retrieval-augmented generation (RAG)</h3><span class="slide-no">41/48</span></div><ul>
-<li>RAG connects an LLM to outside knowledge at answer time.</li>
-<li>Retrieve: search your documents for relevant text.</li>
+<li>RAG connects an LLM to external knowledge at answer time.</li>
+<li>Retrieve: search the document collection for relevant text.</li>
 <li>Augment: add that text to the user's question.</li>
-<li>Generate: the LLM answers using the retrieved facts.</li>
-<li>Example: "What protects the digestive system against infection?" → retriever finds a Wikipedia passage → reader answers "gastric acid and proteases [1]", with its source.</li>
+<li>Generate: the LLM answers from the retrieved facts.</li>
+<li>Example: "What protects the digestive system against infection?" → the retriever finds a Wikipedia passage → the reader answers "gastric acid and proteases [1]", with its source.</li>
 <li>Full pipeline: Module 4.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Tool use: anatomy of a call</h3><span class="slide-no">42/48</span></div><div class="tbl"><table>
 <thead>
@@ -1035,11 +1035,11 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Constrained decoding: the server only allows tokens that fit the schema, so the format can't break.</li>
-<li>Sandboxed: runs where it can't harm the machine.</li>
-<li>Ours: <code>get_clause</code> → <code>{"contract_id": "msa_07", "clause": "7.1"}</code> → both strings → clause text back. Full detail: Module 5.</li>
+<li>Constrained decoding: the server permits only tokens that conform to the schema, so the output format cannot break.</li>
+<li>Sandboxed: executed in an environment where it cannot harm the machine.</li>
+<li>In our notebook: <code>get_clause</code> → <code>{"contract_id": "msa_07", "clause": "7.1"}</code> → both strings → clause text returned. Full detail: Module 5.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Model Context Protocol (MCP)</h3><span class="slide-no">43/48</span></div><ul>
-<li>MCP: one standard protocol between AI apps and tools or data, with data flowing both ways.</li>
+<li>MCP: a standard protocol between AI applications and tools or data sources, with data flowing in both directions.</li>
 </ul>
 <div class="tbl"><table>
 <thead>
@@ -1064,17 +1064,17 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Write a tool once as an MCP server; any MCP app can use it.</li>
-<li>On a local box, an MCP server can expose the firm's document store without any cloud service.</li>
+<li>A tool implemented once as an MCP server is usable by any MCP application.</li>
+<li>On a local machine, an MCP server can expose the firm's document store without any cloud service.</li>
 </ul></div><div class="deck-sec" id="sec-4"><span>Part 4</span>How this applies to us</div><div class="slide"><div class="slide-top"><h3>Workflow first for contract review</h3><span class="slide-no">44/48</span></div><ul>
-<li>Checking a contract against a playbook has known steps: find the clause, read the cap, compare to 12 months. That is a workflow.</li>
-<li>Keep agents for tasks where the next step depends on what you find ("research this counterparty").</li>
-<li>Same three layers: system (workflow), data (practice contracts), evals (known answers).</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Small local models need a tight harness</h3><span class="slide-no">45/48</span></div><ul>
-<li>Local models are small. Every choice handed to them is a chance to fail.</li>
-<li>ReAct's top failure was looping (47%). Turn caps and stuck detectors matter more for an 8B model.</li>
-<li>Tools should return clear errors ("NOT FOUND. Valid clauses: ...") so the model can recover.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Pick ideas from the lecture that fit a firm&#x27;s box</h3><span class="slide-no">46/48</span></div><div class="tbl"><table>
+<li>Checking a contract against a playbook has known steps: locate the clause, read the cap, compare it with 12 months. This is a workflow.</li>
+<li>Reserve agents for tasks in which the next step depends on intermediate findings ("research this counterparty").</li>
+<li>The same three layers apply: system (workflow), data (practice contracts), evals (known answers).</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Small local models require a tight harness</h3><span class="slide-no">45/48</span></div><ul>
+<li>Harness: the code around the model. Local models are small, and every decision delegated to them is an opportunity to fail.</li>
+<li>ReAct's most frequent failure was looping (47%). Turn caps and stuck detectors matter more for an 8B model.</li>
+<li>Tools should return explicit errors ("NOT FOUND. Valid clauses: ...") so the model can recover.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Lecture methods suited to a firm&#x27;s machine</h3><span class="slide-no">46/48</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Lecture idea</th>
@@ -1100,61 +1100,62 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 </tbody>
 </table></div></div><div class="deck-sec" id="sec-5"><span>Part 5</span>Wrap-up</div><div class="slide"><div class="slide-top"><h3>Common mistakes</h3><span class="slide-no">47/48</span></div><ul>
-<li>Agent because it sounds impressive → if you know the steps, write a workflow.</li>
-<li>No turn limit → a confused agent rereads the same clauses forever.</li>
-<li>Crashing on tool errors → return "NOT FOUND. Valid clauses: ..." so it can recover.</li>
-<li>Reasoning only, no tools → made-up facts (56% of CoT failures). Make the model read the source.</li>
-<li>Accuracy without cost → retries buy accuracy. Show time and cost too.</li>
+<li>Choosing an agent because it appears more capable → when the steps are known, write a workflow.</li>
+<li>No turn limit → a confused agent rereads the same clauses indefinitely.</li>
+<li>Crashing on tool errors → return "NOT FOUND. Valid clauses: ..." so the model can recover.</li>
+<li>Reasoning only, without tools → fabricated facts (56% of CoT failures). Require the model to read the source.</li>
+<li>Accuracy reported without cost → retries buy accuracy. Report time and cost as well.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Lecture summary</h3><span class="slide-no">48/48</span></div><ul>
 <li>History: Latin <em>agens</em> → actors (1973) → definitions (1990s) → RL agents → LLM agents (ReAct, 2022).</li>
 <li>Architecture: LLM core, planning &amp; reasoning, memory, tools, environment.</li>
-<li>Compound AI systems: workflows vs agents; RAG, tool use, MCP.</li>
+<li>Compound AI systems: workflows and agents, plus RAG, tool use and MCP.</li>
 <li>Key challenges (reliability, training, long horizon, safety, evaluation): Module 13.</li>
-</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>A firm wants every NDA checked against its 12-point playbook. Agent or workflow?</summary><p>Workflow. The steps are known and the same every time; use the model to read clauses and do the checks in code.</p></details>
+</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>A firm wants every NDA checked against its 12-point playbook. Agent or workflow?</summary><p>Workflow. The steps are known and identical each time, so the model reads clauses and code performs the checks.</p></details>
 
-<details><summary>What are the five parts of an agent, and which one is the <code>messages</code> list in our loop?</summary><p>LLM core, planning &amp; reasoning, memory, tools, environment. The growing <code>messages</code> list is the memory: the traces so far.</p></details>
+<details><summary>What are the five components of an agent, and which one is the <code>messages</code> list in our loop?</summary><p>LLM core, planning &amp; reasoning, memory, tools, environment. The growing <code>messages</code> list is the memory: the traces so far.</p></details>
 
-<details><summary>Why did ReAct have 0% hallucination failures while CoT had 56%?</summary><p>ReAct checks each step against what a search tool returns. CoT reasons only from what the model remembers, so it can&#x27;t catch a false fact.</p></details>
+<details><summary>Why did ReAct have 0% hallucination failures while CoT had 56%?</summary><p>ReAct checks each step against the output of a search tool. CoT reasons only from the model&#x27;s stored knowledge, so it cannot detect a false fact.</p></details>
 
-<details><summary>What does self-consistency do?</summary><p>It samples several chain-of-thought answers and picks the one that appears most often.</p></details>
+<details><summary>What does self-consistency do?</summary><p>It samples several chain-of-thought answers and selects the most frequent one.</p></details>
 
-<details><summary>Name the three memory types by content and an example of each.</summary><p>Episodic stores experience and semantic stores knowledge (both in generative agents); procedural stores skills (Voyager&#x27;s code skill library).</p></details>
+<details><summary>Name the three memory types by content, with an example of each.</summary><p>Episodic memory stores experience and semantic memory stores knowledge (both in generative agents). Procedural memory stores skills (Voyager&#x27;s code skill library).</p></details>
 
-<details><summary>What does the stuck detector do?</summary><p>It spots the exact same tool call made twice and, instead of running it, tells the model to use what it has or answer.</p></details>
+<details><summary>What does the stuck detector do?</summary><p>It detects an identical tool call made twice and, instead of executing it, instructs the model to use the result it has or to answer.</p></details>
 
-<details><summary>What problem does MCP solve?</summary><p>One standard protocol between AI apps and tools, so a tool written once as an MCP server works with any MCP app.</p></details></div><h2>Try it in Colab</h2><ul>
-<li>Run the agent on msa_07 and watch each turn print: Think, Act, Obs in practice.</li>
-<li>Run the five-contract comparison. Look at the "ok" columns and the seconds.</li>
-<li>Remove the stuck detector and ask for the vendor's tax ID (not in the contract). Watch it loop.</li>
-</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Read the notebook one cell at a time and explore the references below.</p>
+<details><summary>What problem does MCP solve?</summary><p>It provides one standard protocol between AI applications and tools, so a tool implemented once as an MCP server works with any MCP application.</p></details></div><h2>Try it in Colab</h2><ul>
+<li>Run the agent on msa_07 and observe each turn as it prints: Think, Act and Obs in practice.</li>
+<li>Run the five-contract comparison. Examine the "ok" columns and the seconds.</li>
+<li>Remove the stuck detector and ask for the vendor's tax ID (not in the contract). Observe the loop.</li>
+</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">This section presents the notebook cell by cell, together with the supporting references.</p>
   
   <p class="src">Lecture 1 · Zaharia et al., "Compound AI Systems" · Weng, "LLM Powered Autonomous Agents" · Kapoor et al., "AI Agents That Matter"</p>
   <p class="big">In an agent loop, the model chooses its next action after seeing the last result. In a workflow, code determines the order and calls a model for steps such as reading a clause.</p>
-  <div class="terms"><h4>Key terms</h4><dl><div><dt>Agent</dt><dd>An LLM running in a loop that chooses its own next action, calls tools, observes the results, and stops when it decides the task is done.<span class="from">Source: Weng, &quot;LLM Powered Autonomous Agents&quot; (2023); CS329Z Lecture 1</span></dd></div><div><dt>Compound AI system</dt><dd>A system that gets its results from several interacting parts (model calls, retrievers, tools, code) rather than one model call. Most production AI is built this way.<span class="from">Source: Zaharia et al., &quot;The Shift from Models to Compound AI Systems&quot;, BAIR (2024)</span></dd></div><div><dt>Workflow</dt><dd>A system whose sequence of steps is defined in code. Individual steps can call a language model to read, classify or draft text.<span class="from">Source: Schluntz &amp; Zhang, &quot;Building Effective Agents&quot;, Anthropic (2024)</span></dd></div><div><dt>ReAct</dt><dd>Reason + Act: the model alternates a short thought, an action (tool call) and an observation. Grounding reasoning in actions cut made-up facts compared with reasoning alone.<span class="from">Source: Yao et al., &quot;ReAct&quot;, ICLR (2023)</span></dd></div><div><dt>Cost-controlled evaluation</dt><dd>Reporting accuracy together with cost, because retries can buy accuracy. Simple baselines (retry, escalate to a stronger model) often match complex agents.<span class="from">Source: Kapoor et al., &quot;AI Agents That Matter&quot;, TMLR (2025)</span></dd></div></dl></div>
-  <h3>The anatomy</h3>
+  <div class="terms"><h4>Key terms</h4><dl><div><dt>Agent</dt><dd>A large language model (LLM) that runs in a loop, selecting its own next action, calling tools, observing the results and stopping when it judges the task complete.<span class="from">Source: Weng, &quot;LLM Powered Autonomous Agents&quot; (2023); CS329Z Lecture 1</span></dd></div><div><dt>Compound AI system</dt><dd>A system that produces its results through several interacting components (model calls, retrievers, tools, code) rather than a single model call. Most production AI systems take this form.<span class="from">Source: Zaharia et al., &quot;The Shift from Models to Compound AI Systems&quot;, BAIR (2024)</span></dd></div><div><dt>Workflow</dt><dd>A system whose sequence of steps is defined in code. Individual steps may call a language model to read, classify or draft text.<span class="from">Source: Schluntz &amp; Zhang, &quot;Building Effective Agents&quot;, Anthropic (2024)</span></dd></div><div><dt>ReAct</dt><dd>Reasoning and acting: the model alternates a short reasoning step, an action (tool call) and an observation. Grounding reasoning in actions reduced fabricated facts relative to reasoning alone.<span class="from">Source: Yao et al., &quot;ReAct&quot;, ICLR (2023)</span></dd></div><div><dt>Cost-controlled evaluation</dt><dd>Reporting accuracy jointly with cost, since additional attempts can raise accuracy. Simple baselines (retrying, escalating to a stronger model) often match complex agents.<span class="from">Source: Kapoor et al., &quot;AI Agents That Matter&quot;, TMLR (2025)</span></dd></div></dl></div>
+  <h3>Components of an agent</h3>
   <ul>
-    <li><b>LLM core</b>: reads the situation and decides or writes.</li>
-    <li><b>Reasoning</b>: thinking before acting (chain of thought, planning).</li>
-    <li><b>Tools</b>: functions it can call, such as search, a database, or code.</li>
-    <li><b>Memory</b>: what it keeps between steps and between sessions.</li>
-    <li><b>Environment</b>: the world it acts on, which sends back results.</li>
+    <li><b>LLM core</b>: the large language model (LLM), which interprets the current state and then decides on an action or writes text.</li>
+    <li><b>Reasoning</b>: intermediate reasoning before an action (chain of thought, planning).</li>
+    <li><b>Tools</b>: functions the model can call, such as search, a database or code.</li>
+    <li><b>Memory</b>: information retained between steps and between sessions.</li>
+    <li><b>Environment</b>: the external system on which the agent acts and which returns results.</li>
   </ul>
-  <h3>The spectrum</h3>
+  <h3>A spectrum of autonomy</h3>
   <div class="tbl"><table>
-    <tr><th>Level</th><th>Who decides the steps</th><th>Use it when</th><th>Example</th></tr>
-    <tr><td>Single call</td><td>Nobody, one shot</td><td>The task fits in one prompt</td><td>Summarize one clause</td></tr>
-    <tr><td>Workflow (compound AI system)</td><td>Your code</td><td>You know the steps</td><td>Parse contract → extract terms → check against playbook → draft redlines</td></tr>
-    <tr><td>Agent</td><td>The LLM</td><td>The steps depend on what it finds</td><td>"Research this counterparty and tell me what to worry about"</td></tr>
+    <tr><th>Level</th><th>Who decides the steps</th><th>Appropriate when</th><th>Example</th></tr>
+    <tr><td>Single call</td><td>No one (a single call)</td><td>The task fits in one prompt</td><td>Summarize one clause</td></tr>
+    <tr><td>Workflow (compound AI system)</td><td>Application code</td><td>The steps are known in advance</td><td>Parse contract → extract terms → check against playbook → draft redlines (proposed edits to the contract text)</td></tr>
+    <tr><td>Agent</td><td>The LLM</td><td>The steps depend on what the model finds</td><td>"Research this counterparty and tell me what to worry about"</td></tr>
   </table></div>
   <h3>Evidence</h3>
   <div class="evidence">
-    <div class="ev"><div class="num">50×</div><p>LATS, a complex agent, cost over 50 times more than simple baselines and scored lower (Kapoor).</p></div>
-    <div class="ev"><div class="num">85% / $0.27</div><p>"Cheap model first, escalate on failure" vs. 89.6% at $1.93 for GPT-4 alone (Kapoor).</p></div>
-    <div class="ev"><div class="num">56% → 0%</div><p>Share of failures that were made-up facts: reasoning alone vs. reasoning plus actions (ReAct, L1).</p></div>
+    <div class="ev"><div class="num">50×</div><p>LATS, a complex agent design, cost more than 50 times as much as simple baselines and scored lower (Kapoor et al.).</p></div>
+    <div class="ev"><div class="num">85% / $0.27</div><p>The strategy "Cheap model first, escalate on failure", compared with 89.6% at $1.93 for GPT-4 alone (Kapoor et al.).</p></div>
+    <div class="ev"><div class="num">56% → 0%</div><p>Share of failures that involved fabricated facts: reasoning alone compared with reasoning plus actions (ReAct, L1).</p></div>
   </div>
 
-<div class="nbhead"><h4>Notebook walkthrough</h4><p>Follow the cells in <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/01_agent_loop.ipynb" target="_blank" rel="noopener">01_agent_loop.ipynb</a>, in order. Start with the shared setup cell (shown in Module 00), then run the cells below.</p></div>
-<div class="nb-md"><h3>1. Tools the agent can use</h3></div>
+<div class="nbhead"><h4>Notebook walkthrough</h4><p>This walkthrough follows the cells of <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/01_agent_loop.ipynb" target="_blank" rel="noopener">01_agent_loop.ipynb</a> in order. The shared setup cell (shown in Module 00) runs first, followed by the cells below.</p></div>
+<div class="nb-md"><h3>1. Tools available to the agent</h3>
+<p>Two tools expose the contract to the model: <code>list_sections</code> returns the section headings, and <code>get_clause</code> returns one numbered clause.</p></div>
 <div class="code"><div class="cap"><span class="cell">01_agent_loop.ipynb · cell 2</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">import json, re, time
 # lal.llm = the OpenAI client pointed at the local Ollama server, http://localhost:11434/v1 (see notebook 00)
 from lal.llm import client, ask
@@ -1181,7 +1182,7 @@ TOOLS = [
 IMPL = {&quot;get_clause&quot;: get_clause, &quot;list_sections&quot;: list_sections}
 print(list_sections(&quot;msa_07&quot;))</code></pre></div>
 <div class="nb-md"><h3>2. The agent loop</h3>
-<p>Four safety limits matter most: a <strong>turn cap</strong>, a <strong>stuck detector</strong> (the same call twice), <strong>errors returned as results</strong> so the model can fix its own mistakes, and a <strong>format check</strong>: small local models sometimes <em>write</em> a tool call as text instead of making it, so we send that back as an error.</p></div>
+<p>The loop enforces four safety limits: a <strong>turn cap</strong>, a <strong>stuck detector</strong> (an identical call made twice), <strong>errors returned as results</strong> so that the model can correct its own calls, and a <strong>format check</strong>. Small local models sometimes <em>write</em> a tool call as text instead of issuing it, so the format check returns such text to the model as an error.</p></div>
 <div class="code"><div class="cap"><span class="cell">01_agent_loop.ipynb · cell 3</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def run_agent(task, max_turns=8, verbose=True):
     messages = [{&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;You review contracts. Use the tools to read clauses before answering. Cite clause numbers.&quot;},
                 {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: task}]
@@ -1216,7 +1217,7 @@ out = run_agent(&quot;In contract msa_07, what is the liability cap? Quote the c
 print(&quot;\nANSWER:&quot;, out[&quot;answer&quot;])
 print(f&quot;{out[&#x27;turns&#x27;]} turns, {out[&#x27;tool_calls&#x27;]} tool calls, {time.time()-t0:.1f}s&quot;)</code></pre></div>
 <div class="nb-md"><h3>3. The same task as a workflow</h3>
-<p>We already know where the liability clause is, so code fetches it and the model only reads one clause. Fewer decisions for the model means fewer ways to fail.</p></div>
+<p>The location of the liability clause is known in advance, so code retrieves it and the model reads a single clause. Fewer model decisions leave fewer opportunities for failure.</p></div>
 <div class="code"><div class="cap"><span class="cell">01_agent_loop.ipynb · cell 4</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def cap_workflow(cid):
     sec = next(s for s in sections(contract(cid)) if &quot;Liability&quot; in s[&quot;title&quot;])     # code finds the clause
     return ask(f&quot;{sec[&#x27;text&#x27;]}\n\nWhat is the liability cap, in months of fees? &quot;
@@ -1225,8 +1226,9 @@ print(f&quot;{out[&#x27;turns&#x27;]} turns, {out[&#x27;tool_calls&#x27;]} tool 
 t0 = time.time()
 print(cap_workflow(&quot;msa_07&quot;), f&quot;({time.time()-t0:.1f}s)&quot;)
 print(&quot;Truth:&quot;, labels()[&quot;msa_07&quot;][&quot;terms&quot;][&quot;liability_cap_months&quot;])</code></pre></div>
-<div class="nb-md"><h3>4. Compare on five contracts</h3>
-<p>This is the course's main lesson in miniature: <strong>try the simple workflow first.</strong></p></div>
+<div class="nb-md"><h3>4. Comparison on five contracts</h3>
+<p>This comparison illustrates the course's central principle: <strong>try the simple workflow first.</strong></p>
+<p><strong>Expected observation.</strong> The check below requires the workflow to be correct on at least 4 of the 5 contracts. Compare the "ok" columns and the seconds for the two methods.</p></div>
 <div class="code"><div class="cap"><span class="cell">01_agent_loop.ipynb · cell 5</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def to_months(text):
     if not text: return &quot;?&quot;
     if re.search(r&quot;\b(none|unlimited|no cap|not limited)\b&quot;, text.lower()): return None
@@ -1247,12 +1249,12 @@ for r in rows:
 <div class="code"><div class="cap"><span class="cell">01_agent_loop.ipynb · cell 6</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">from lal.checks import check
 check(&quot;agent loop returns an answer&quot;, bool(out[&quot;answer&quot;]))
 check(&quot;workflow correct on at least 4 of 5&quot;, sum(r[4] for r in rows) &gt;= 4)</code></pre></div>
-<div class="nb-md"><h3>Your turn</h3>
+<div class="nb-md"><h3>Exercises</h3>
 <ol>
-<li>Remove the stuck detector and ask something the tools can't answer ("What is the vendor's tax ID?"). What happens?</li>
-<li>Add a <code>search_text(contract_id, phrase)</code> tool. Does the agent use it?</li>
+<li>Remove the stuck detector and ask a question the tools cannot answer ("What is the vendor's tax ID?"). Describe the resulting behavior.</li>
+<li>Add a <code>search_text(contract_id, phrase)</code> tool, and determine whether the agent uses it.</li>
 </ol></div>
-<details class="solutions"><summary>Show worked solutions (try the exercises first)</summary><div class="code"><div class="cap"><span class="cell">01_agent_loop.ipynb · cell 7</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># Solution 1: the same loop WITHOUT the stuck detector, on a question the tools can&#x27;t answer
+<details class="solutions"><summary>Show reference solutions (attempt the exercises first)</summary><div class="code"><div class="cap"><span class="cell">01_agent_loop.ipynb · cell 7</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># Solution 1: the same loop WITHOUT the stuck detector, on a question the tools can&#x27;t answer
 def run_agent_no_stuck(task, max_turns=8):
     messages = [{&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;You review contracts. Use the tools to read clauses before answering. Cite clause numbers.&quot;},
                 {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: task}]
@@ -1290,17 +1292,17 @@ IMPL[&quot;search_text&quot;] = search_text
 
 out = run_agent(&quot;In contract msa_13, how many days of notice are needed to stop the renewal?&quot;)
 print(&quot;\nANSWER:&quot;, out[&quot;answer&quot;], &quot;| truth:&quot;, labels()[&quot;msa_13&quot;][&quot;terms&quot;][&quot;notice_days&quot;])</code></pre></div></details>
-  <div class="pit"><strong>Traps</strong><ul>
-    <li>Building an agent because it sounds impressive when a workflow would do.</li>
-    <li>Reporting accuracy without cost. Retries can buy accuracy, so always show both.</li>
-    <li>No turn limit. Loops are the most common agent failure (47% of ReAct's failures involved repeated or wrong reasoning steps).</li>
+  <div class="pit"><strong>Common pitfalls</strong><ul>
+    <li>Building an agent for its apparent sophistication when a workflow would suffice.</li>
+    <li>Reporting accuracy without cost. Retries can raise accuracy at additional cost, so both should always be reported.</li>
+    <li>Omitting a turn limit. Loops are the most common agent failure (47% of ReAct's failures involved repeated or incorrect reasoning steps).</li>
   </ul></div>
-  <div class="check"><h4>Check yourself</h4>
-    <details><summary>A law firm wants every NDA checked against its 12-point playbook. Agent or workflow?</summary><p>Workflow. The steps are known and the same every time. Use the LLM only to read clauses and spot unusual wording, and do the 12 checks in code wherever possible.</p></details>
-    <details><summary>What should you try before building a complex agent?</summary><p>Simple baselines: retrying, and running a cheap model first and escalating to a stronger one only when a check fails. They often match complex agents at a fraction of the cost.</p></details>
+  <div class="check"><h4>Check your understanding</h4>
+    <details><summary>A law firm requires every NDA (non-disclosure agreement) to be checked against its 12-point playbook. Is an agent or a workflow appropriate?</summary><p>A workflow. The steps are known and identical for every contract. The LLM is used only to read clauses and identify unusual wording, and the 12 checks are implemented in code wherever possible.</p></details>
+    <details><summary>What should be tested before a complex agent is built?</summary><p>Simple baselines: retrying, and running a cheap model first and escalating to a stronger one only when a check fails. These baselines often match complex agents at a fraction of the cost.</p></details>
   </div>
-  <div class="try"><b>Try it</b><p>Take one task from the Release Desk or the contract-review pilot. Write it as a list of steps, then mark each step C (code can do it) or L (needs an LLM). Most teams find 60–80% of steps are C.</p></div>
-</div></section><nav class="pager"><a class="prev" href="m0.html"><small>← Previous</small>Start here</a><a class="next" href="m2.html"><small>Next →</small>LLMs for builders</a></nav></main></div>
+  <div class="try"><b>Try it</b><p>Select one task from the Release Desk or the contract-review pilot. Write it as a list of steps, then label each step C (implementable in code) or L (requires an LLM). Most teams find that 60–80% of the steps are C.</p></div>
+</div></section><nav class="pager"><a class="prev" href="m0.html"><small>← Previous</small>Introduction and setup</a><a class="next" href="m2.html"><small>Next →</small>LLMs for builders</a></nav></main></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>
 (function(){

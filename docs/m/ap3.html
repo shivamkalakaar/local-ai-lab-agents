@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Enhancing Mathematical Reasoning in LLMs through Reasoning Distillation, GRPO, and Multi-agent PRM Reranking · Agent Engineering School</title>
-<meta name="description" content="Trace a math model’s gains through distillation, GRPO training and reranking. Compare how much each stage added on the reported benchmark.">
+<meta name="description" content="A math reasoning pipeline combines distillation, GRPO training and reward-model reranking; ablations attribute AIME&#x27;24 accuracy and token use to each stage.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: lab-manual — sticky module rail on the left, one long reading column, code and "check yourself" blocks inline */
+/* Layout: lab-manual; sticky module rail on the left, one long reading column, code and "check your understanding" blocks inline */
 :root{
   --bg:#f3f5f7; --paper:#ffffff; --ink:#17202a; --muted:#56626f; --line:#d9dee4;
   --accent:#0d6e6a; --accent-soft:#e1f0ef; --mark:#f6dc6b; --warn:#a4421d; --warn-soft:#fbeae2;
@@ -91,7 +91,7 @@ code{font-family:var(--f-mono);font-size:.9em;background:var(--accent-soft);padd
 .hljs-number{color:var(--c-num)}
 .hljs-title,.hljs-title.function_,.hljs-title.class_{color:var(--c-fn)}
 .hljs-attr,.hljs-params,.hljs-meta{color:#c9d6e2}
-/* check yourself */
+/* check your understanding */
 .check{margin:22px 0 10px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 18px 10px;max-width:74ch}
 .check h4{font:600 12px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:12px 0 4px}
 details{border-top:1px solid var(--line);padding:8px 0}
@@ -214,16 +214,16 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <body data-total="34">
 <div class="wrap"><nav class="rail" aria-label="Modules">
   <p class="brand"><a href="../school/index.html" style="color:inherit;text-decoration:none">Agent Engineering School</a></p><p style="margin:-4px 0 10px;font-size:13px"><a href="../index.html" style="text-decoration:none">← The Local AI Lab</a></p>
-  <p class="brand-sub">From Stanford CS329Z, for the Local AI Lab team</p>
+  <p class="brand-sub">Based on Stanford CS329Z, for the Local AI Lab team</p>
   <div class="progress" id="progLabel"></div>
   <div class="bar"><i id="progBar"></i></div>
   <ol class="list" id="toc">
-    <li class="part">Basics</li>
-    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Start here</a></li>
+    <li class="part">Foundations</li>
+    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Introduction and setup</a></li>
     <li><a href="m1.html" data-mod-link="m1"><span class="n">01</span>What an agent is</a></li>
     <li><a href="m2.html" data-mod-link="m2"><span class="n">02</span>LLMs for builders</a></li>
     <li><a href="m3.html" data-mod-link="m3"><span class="n">03</span>Context engineering</a></li>
-    <li class="part">Building blocks</li>
+    <li class="part">Components</li>
     <li><a href="m4.html" data-mod-link="m4"><span class="n">04</span>Retrieval (RAG)</a></li>
     <li><a href="m5.html" data-mod-link="m5"><span class="n">05</span>Tools</a></li>
     <li><a href="m6.html" data-mod-link="m6"><span class="n">06</span>Design patterns</a></li>
@@ -236,7 +236,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="m12.html" data-mod-link="m12"><span class="n">12</span>Data and flywheels</a></li>
     <li><a href="m13.html" data-mod-link="m13"><span class="n">13</span>Safety</a></li>
     <li><a href="m14.html" data-mod-link="m14"><span class="n">14</span>Long-running agents</a></li>
-    <li class="part">Put it together</li>
+    <li class="part">Integration</li>
     <li><a href="m15.html" data-mod-link="m15"><span class="n">15</span>Capstone: contract review</a></li>
     <li class="part">Projects</li>
     <li><a href="p1.html" data-mod-link="p1"><span class="n">P1</span>Build your own harness</a></li>
@@ -262,113 +262,113 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="ap5.html" data-mod-link="ap5"><span class="n">AP5</span>ARCHON Augmented</a></li>
     <li><a href="glossary.html" data-mod-link="glossary"><span class="n">··</span>Glossary</a></li>
   </ol>
-</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Past project · AP3</span></div><section class="mod" id="ap3" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Past project · AP3</div><h2>Enhancing Mathematical Reasoning in LLMs through Reasoning Distillation, GRPO, and Multi-agent PRM Reranking</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a_projects/ap3_math_reasoning.ipynb">Open in Colab</a><button class="done-btn" data-done="ap3" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>16 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">Trace a math model’s gains through distillation, GRPO training and reranking. Compare how much each stage added on the reported benchmark.</p><article class="lesson"><p class="deck-src">Based on CS329A past project · Enhancing Mathematical Reasoning · <a href="https://cs329a.stanford.edu/winter2025projects/enhancing.pdf" target="_blank" rel="noopener">main paper</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (47 slides)</b><ol><li><a href="#sec-1">The problem and why it matters</a> <span>5 slides</span></li><li><a href="#sec-2">Background they build on</a> <span>5 slides</span></li><li><a href="#sec-3">The method, step by step</a> <span>12 slides</span></li><li><a href="#sec-4">Results</a> <span>11 slides</span></li><li><a href="#sec-5">Reading the numbers with care</a> <span>1 slides</span></li><li><a href="#sec-6">Limitations and future work</a> <span>2 slides</span></li><li><a href="#sec-7">Our smaller Colab rebuild</a> <span>6 slides</span></li><li><a href="#sec-8">How this applies to us</a> <span>4 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/47</span></div><ul>
-<li>Rebuild the three stages on a small scale and use the study’s ablations to attribute changes in accuracy and token use.</li>
+</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Past project · AP3</span></div><section class="mod" id="ap3" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Past project · AP3</div><h2>Enhancing Mathematical Reasoning in LLMs through Reasoning Distillation, GRPO, and Multi-agent PRM Reranking</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a_projects/ap3_math_reasoning.ipynb">Open in Colab</a><button class="done-btn" data-done="ap3" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>16 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">A math reasoning pipeline combines distillation, GRPO training and reward-model reranking; ablations attribute AIME&#x27;24 accuracy and token use to each stage.</p><article class="lesson"><p class="deck-src">Based on CS329A past project · Enhancing Mathematical Reasoning · <a href="https://cs329a.stanford.edu/winter2025projects/enhancing.pdf" target="_blank" rel="noopener">main paper</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (47 slides)</b><ol><li><a href="#sec-1">The problem and why it matters</a> <span>5 slides</span></li><li><a href="#sec-2">Background they build on</a> <span>5 slides</span></li><li><a href="#sec-3">The method, step by step</a> <span>12 slides</span></li><li><a href="#sec-4">Results</a> <span>11 slides</span></li><li><a href="#sec-5">Reading the numbers with care</a> <span>1 slides</span></li><li><a href="#sec-6">Limitations and future work</a> <span>2 slides</span></li><li><a href="#sec-7">Our smaller Colab rebuild</a> <span>6 slides</span></li><li><a href="#sec-8">How this applies to us</a> <span>4 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/47</span></div><ul>
+<li>Rebuild the three stages at small scale and use the study’s ablations to attribute changes in accuracy and token use.</li>
 </ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>The problem and why it matters</div><div class="slide"><div class="slide-top"><h3>The project at a glance</h3><span class="slide-no">2/47</span></div><ul>
 <li>Enhancing Mathematical Reasoning in LLMs through Reasoning Distillation, GRPO, and Multi-agent PRM Reranking.</li>
-<li>Team: Abhinav Agarwal, Carlo Baronio, Shree Reddy, Shubhra Mishra (CS329A, Winter 2025).</li>
+<li>Authors: Abhinav Agarwal, Carlo Baronio, Shree Reddy, Shubhra Mishra (CS329A, Winter 2025).</li>
 <li>Sources: the 10-page report and the poster.</li>
 <li>Code: github.com/abhinav30219/math_reasoner. Model: huggingface.co/abhinav302019/Math-Reasoning-Model-32B.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The target: olympiad math</h3><span class="slide-no">3/47</span></div><ul>
-<li>AIMO Progress Prize: an AI contest on national-olympiad-level problems.</li>
-<li>Needs careful reasoning, creativity and exact computing.</li>
-<li>Today's LLMs are inconsistent on such problems and use a lot of compute.</li>
-<li>Token: a small chunk of text the model reads or writes. More tokens = more time and cost.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Three challenges they name</h3><span class="slide-no">4/47</span></div><ul>
-<li>Keep reasoning coherent across many steps.</li>
-<li>Balance compute cost against answer quality.</li>
-<li>Stay consistent across very different problem types.</li>
-<li>The poster adds: "cold start" problems in RL for reasoning, and robust checking of solutions.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Their five contributions</h3><span class="slide-no">5/47</span></div><ul>
-<li>A curated set of 387K math problems, olympiad-focused.</li>
-<li>A distillation method that moves reasoning from a big model to a smaller one.</li>
-<li>A memory-saving GRPO setup that scales to 32B models.</li>
+<li>AIMO Progress Prize: an AI competition on national-olympiad-level problems.</li>
+<li>Requires careful reasoning, creativity and exact computation.</li>
+<li>Current LLMs are inconsistent on such problems and consume substantial compute.</li>
+<li>Token: a unit of text the model reads or writes; more tokens imply more time and cost.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Stated challenges</h3><span class="slide-no">4/47</span></div><ul>
+<li>Maintaining coherent reasoning across many steps.</li>
+<li>Balancing compute cost against answer quality.</li>
+<li>Remaining consistent across heterogeneous problem types.</li>
+<li>The poster adds "cold start" problems in RL for reasoning, and robust verification of solutions.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Stated contributions</h3><span class="slide-no">5/47</span></div><ul>
+<li>A curated set of 387K math problems with an olympiad focus.</li>
+<li>A distillation method that transfers reasoning from a large model to a smaller one.</li>
+<li>A memory-efficient GRPO setup that scales to 32B models.</li>
 <li>Multi-agent reranking with a reward model.</li>
-<li>Top AIME'24 results with far fewer tokens.</li>
+<li>Leading AIME'24 results with substantially fewer tokens.</li>
 <li>AIME'24: the 2024 American Invitational Mathematics Examination; 30 problems with integer answers.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The recipe at a glance</h3><span class="slide-no">6/47</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Stage</th>
-<th>What happens</th>
-<th>In short</th>
+<th>Procedure</th>
+<th>Summary</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>1. Distillation</td>
 <td>Teacher (DeepSeek R1) writes full reasoning; student (Qwen2.5) learns it</td>
-<td>Copy a master's worked solutions</td>
+<td>Imitation of worked solutions</td>
 </tr>
 <tr>
 <td>2. GRPO</td>
-<td>Sample a group of answers, reward right ones, push above-average ones up</td>
-<td>Practice with a grader</td>
+<td>Sample a group of answers, reward correct ones, reinforce above-average ones</td>
+<td>Practice against a grader</td>
 </tr>
 <tr>
 <td>3. Reranking</td>
-<td>Write several answers at test time; a reward model picks the best</td>
-<td>Pick your best draft</td>
+<td>Generate several answers at test time; a reward model selects the best</td>
+<td>Selection among drafts</td>
 </tr>
 </tbody>
 </table></div></div><div class="deck-sec" id="sec-2"><span>Part 2</span>Background they build on</div><div class="slide"><div class="slide-top"><h3>Math LLMs and RL</h3><span class="slide-no">7/47</span></div><ul>
-<li>DeepSeek-Math, MAmmoTH: special pretraining and fine-tuning for math.</li>
-<li>Tool-augmented reasoning: the model calls a calculator or code.</li>
-<li>Plain supervised fine-tuning often copies surface patterns, not reasoning.</li>
-<li>PPO (Schulman et al., 2017): standard RL; heavy on compute; hard with sparse rewards (right/wrong only at the end).</li>
-<li>Other routes: DPO (learn from preferred vs. rejected answers), RL from language feedback.</li>
+<li>DeepSeek-Math, MAmmoTH: math-specific pretraining and fine-tuning.</li>
+<li>Tool-augmented reasoning: the model calls a calculator or executes code.</li>
+<li>Plain supervised fine-tuning often reproduces surface patterns rather than reasoning.</li>
+<li>PPO (Schulman et al., 2017): standard RL; compute-intensive; difficult with sparse rewards (correct/incorrect only at the end).</li>
+<li>Alternatives: DPO (learning from preferred vs. rejected answers), RL from language feedback.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>GRPO (Shao et al., 2024, DeepSeekMath)</h3><span class="slide-no">8/47</span></div><ul>
 <li>GRPO: Group Relative Policy Optimization.</li>
-<li>PPO needs a separate critic (value network) to estimate a baseline.</li>
-<li>GRPO drops it: sample a group of answers to one question; the group's mean reward is the baseline.</li>
-<li>Advantage: how much better one answer is than its group, normalized.</li>
-<li>Result: much less memory, stable updates.</li>
+<li>PPO requires a separate critic (value network) to estimate a baseline.</li>
+<li>GRPO removes the critic: it samples a group of answers to one question and uses the group's mean reward as the baseline.</li>
+<li>Advantage: the normalized amount by which one answer exceeds its group.</li>
+<li>Outcome: substantially lower memory use and stable updates.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The GRPO objective (Eq. 2)</h3><span class="slide-no">9/47</span></div><ul>
 <li><code>J(θ) = (1/G) Σ_i (1/|o_i|) Σ_t [ π_θ(o_i,t | q, o_i,&lt;t) / [π_θ(o_i,t | q, o_i,&lt;t)]_stopgrad ] · Â_i,t − β · KL(π_θ ‖ π_ref)</code>.</li>
-<li>G: number of answers in the group. o_i: answer i; |o_i| its length in tokens.</li>
-<li>π_θ: the model being trained. The ratio over its own stop-gradient copy equals 1 but passes the gradient.</li>
+<li>G: number of answers in the group. o_i: answer i; |o_i|: its length in tokens.</li>
+<li>π_θ: the model under training. The ratio over its own stop-gradient copy equals 1 but passes the gradient.</li>
 <li>Â_i,t: the normalized advantage for token t of answer i.</li>
-<li>β · KL: a penalty for drifting from a frozen reference model π_ref.</li>
+<li>β · KL: a penalty on divergence from a frozen reference model π_ref.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Checking answers: votes vs. verifiers</h3><span class="slide-no">10/47</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Method</th>
-<th>How it picks</th>
-<th>Weak spot</th>
+<th>Selection rule</th>
+<th>Weakness</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Self-consistency (Wang et al., 2023)</td>
 <td>Most common final answer</td>
-<td>Fails when the right answer is rare</td>
+<td>Fails when the correct answer is rare</td>
 </tr>
 <tr>
 <td>Verifiers (Lightman et al., 2023, "Let's Verify Step by Step")</td>
 <td>A model scores each solution or step</td>
-<td>Needs a trained scorer</td>
+<td>Requires a trained scorer</td>
 </tr>
 <tr>
 <td>Math-Shepherd (Wang et al., 2023)</td>
 <td>Step-level checking, agent roles</td>
-<td>Extra calls</td>
+<td>Additional calls</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>Their reranker combines these without relying only on majority vote.</li>
+<li>Their reranker combines these approaches without relying solely on majority vote.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Knowledge distillation</h3><span class="slide-no">11/47</span></div><ul>
-<li>Distillation: train a small student to match a big teacher.</li>
+<li>Distillation: training a small student to match a large teacher.</li>
 <li>Response-based (Hinton et al., 2015): match the teacher's softened output probabilities.</li>
 <li>Sequence-level (Kim and Rush, 2016): train on the teacher's full outputs.</li>
-<li>Chain-of-thought distillation: copy the teacher's reasoning steps, not just answers.</li>
-<li>They adapt CoT distillation to math with a mixed KL + CE loss.</li>
+<li>Chain-of-thought distillation: imitate the teacher's reasoning steps, not only its answers.</li>
+<li>The authors adapt CoT distillation to math with a mixed KL + CE loss.</li>
 </ul></div><div class="deck-sec" id="sec-3"><span>Part 3</span>The method, step by step</div><div class="slide"><div class="slide-top"><h3>Stage 0: the dataset (387K problems)</h3><span class="slide-no">12/47</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Source</th>
 <th>Share</th>
-<th>What it brings</th>
+<th>Contribution</th>
 </tr>
 </thead>
 <tbody>
@@ -390,24 +390,24 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Poster: the 150K came from NuminaMath 1.5 (860K+ competition problems), minus those in OpenR1 and Bespoke.</li>
+<li>Poster: the 150K came from NuminaMath 1.5 (860K+ competition problems), excluding those in OpenR1 and Bespoke.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Cleaning the data</h3><span class="slide-no">13/47</span></div><ul>
-<li>Removed overlapping problems (stops test leakage, "contamination").</li>
-<li>Dropped K-12 school-level problems.</li>
-<li>Selected by validity tags and math topics.</li>
-<li>Balanced across difficulty levels.</li>
+<li>Removal of overlapping problems (prevents test leakage, "contamination").</li>
+<li>Removal of K-12 school-level problems.</li>
+<li>Selection by validity tags and math topics.</li>
+<li>Balancing across difficulty levels.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Generating and checking 150K solutions</h3><span class="slide-no">14/47</span></div><ul>
 <li>A faster pipeline: 10 minutes per batch → 3 minutes per batch.</li>
 <li>GPT-4o-mini as a judge of mathematical validity.</li>
-<li>Auto-filter of problems with invalid tags.</li>
+<li>Automatic filtering of problems with invalid tags.</li>
 <li>Checks on correctness, reasoning validity and format.</li>
 <li>About 15% of generated solutions rejected.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Stage 1: distillation loss (Eq. 1)</h3><span class="slide-no">15/47</span></div><ul>
 <li><code>L = α · L_KL + (1 − α) · L_CE</code>.</li>
-<li>L_KL: gap between teacher's and student's softened token probabilities.</li>
+<li>L_KL: divergence between the teacher's and the student's softened token probabilities.</li>
 <li>L_CE: cross-entropy between the student's predictions and the ground truth.</li>
-<li>α: how much weight goes to copying the teacher vs. matching the answer.</li>
-<li>Teacher: DeepSeek R1. Student: Qwen2.5 (the poster says Qwen2.5-32B).</li>
+<li>α: weight on imitating the teacher relative to matching the reference answer.</li>
+<li>Teacher: DeepSeek R1. Student: Qwen2.5 (the poster specifies Qwen2.5-32B).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Why KL + CE (their table, Section 4.1)</h3><span class="slide-no">16/47</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -439,59 +439,59 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>This is a qualitative table; no measured numbers are given.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Distillation tricks</h3><span class="slide-no">17/47</span></div><ul>
-<li>Adaptive temperature: start high (soft, broad patterns), end low (precise tokens, right answers).</li>
-<li>Temperature: how much the probabilities are softened; high = flatter.</li>
+<li>The table is qualitative; no measured values are given.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Distillation techniques</h3><span class="slide-no">17/47</span></div><ul>
+<li>Adaptive temperature: high at the start (soft targets, broad patterns), low at the end (precise tokens, correct answers).</li>
+<li>Temperature: the degree to which probabilities are softened; higher values give a flatter distribution.</li>
 <li>Weighted masking: more weight on reasoning steps than on the problem text.</li>
-<li>Speed: mixed precision (AMP) with gradient accumulation.</li>
+<li>Throughput: mixed precision (AMP) with gradient accumulation.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Stage 2: GRPO with β = 0</h3><span class="slide-no">18/47</span></div><ul>
-<li>Their key change: set the KL penalty β to 0.</li>
-<li>Faster learning, especially with the format reward.</li>
+<li>Key modification: the KL penalty β is set to 0.</li>
+<li>Faster learning, particularly with the format reward.</li>
 <li>No reference model in memory.</li>
-<li>No extra forward passes through a reference model.</li>
-<li>Poster test: on Qwen2.5-1.5B with GSM8K, a smaller KL coefficient learned better.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>A curious fact (poster)</h3><span class="slide-no">19/47</span></div><ul>
+<li>No additional forward passes through a reference model.</li>
+<li>Poster experiment: on Qwen2.5-1.5B with GSM8K, a smaller KL coefficient learned better.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>A counterintuitive property (poster)</h3><span class="slide-no">19/47</span></div><ul>
 <li>With β = 0, one gradient step per batch, and normalized advantages:<ul>
 <li>The GRPO loss is always 0.</li>
-<li>Yet the gradients are not 0, so the model still learns.</li>
+<li>The gradients are not 0, so the model still learns.</li>
 </ul>
 </li>
-<li>Why: the ratio is exactly 1 and normalized advantages sum to 0, but each token's gradient still points its own way.</li>
+<li>Explanation: the ratio is exactly 1 and normalized advantages sum to 0, but each token's gradient retains its own direction.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The reward</h3><span class="slide-no">20/47</span></div><ul>
 <li><code>R = 1.0</code> if the final answer is correct.</li>
 <li><code>R = 0.2</code> if the output uses the correct format.</li>
-<li>Format reward: keeps structured reasoning. Correctness reward: gets the answer right.</li>
+<li>Format reward: preserves structured reasoning. Correctness reward: targets the correct answer.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Systems work to reach 32B</h3><span class="slide-no">21/47</span></div><ul>
 <li>8 vLLM inference engines, each with its own prompts.</li>
-<li>vLLM: a fast serving library for LLMs.</li>
-<li>vLLM engines moved to CPU memory during policy updates.</li>
-<li>DeepSpeed ZeRO-3: splits weights, gradients and optimizer state across GPUs.</li>
-<li>Poster: forked OpenRLHF to put inference and training on the same GPUs.</li>
+<li>vLLM: a high-throughput serving library for LLMs.</li>
+<li>vLLM engines offloaded to CPU memory during policy updates.</li>
+<li>DeepSpeed ZeRO-3: partitions weights, gradients and optimizer state across GPUs.</li>
+<li>Poster: a fork of OpenRLHF that colocates inference and training on the same GPUs.</li>
 <li>Later runs: rollout batch 48, curriculum (easy to hard), 16,384-token context, weighted rewards.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Stage 3: multi-agent reranking</h3><span class="slide-no">22/47</span></div><ul>
 <li>Diverse generation: several agents with different settings write solutions.</li>
 <li>Self-reflection and verification: each solution is checked for correctness.</li>
-<li>PRM: here "Preference Reward Model"; ranks by correctness, clarity, fit of technique.</li>
-<li>Selection: the top-scored solution wins.</li>
-<li>A post-GRPO fine-tuning phase steadies the model for contest-style problems.</li>
+<li>PRM: here "Preference Reward Model"; ranks by correctness, clarity and suitability of technique.</li>
+<li>Selection: the highest-scored solution is returned.</li>
+<li>A post-GRPO fine-tuning phase stabilizes the model for competition-style problems.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Why rerank (Section 6.2)</h3><span class="slide-no">23/47</span></div><ul>
-<li>Robustness: one bad sample doesn't sink the answer.</li>
-<li>Diversity: several valid methods for hard problems.</li>
-<li>Cross-checking: solutions validate each other.</li>
-<li>Quality: the reward model picks the best reasoning path.</li>
+<li>Robustness: a single poor sample does not determine the answer.</li>
+<li>Diversity: several valid methods for difficult problems.</li>
+<li>Cross-checking: solutions validate one another.</li>
+<li>Quality: the reward model selects the strongest reasoning path.</li>
 </ul></div><div class="deck-sec" id="sec-4"><span>Part 4</span>Results</div><div class="slide"><div class="slide-top"><h3>Training observations (Section 7.1)</h3><span class="slide-no">24/47</span></div><ul>
-<li>Context window: after about 320 steps on 7B, hard problems got cut off and scores fell.<ul>
-<li>Raising the context from 8,192 to 16,384 tokens restored and improved them.</li>
+<li>Context window: after about 320 steps on 7B, hard problems were truncated and scores declined.<ul>
+<li>Raising the context from 8,192 to 16,384 tokens restored and then improved them.</li>
 </ul>
 </li>
-<li>Token use: answers first got shorter, then grew again only on harder problems.</li>
-<li>The 1.0 + 0.2 reward gave a useful training signal.</li>
+<li>Token use: answers first became shorter, then lengthened again only on harder problems.</li>
+<li>The 1.0 + 0.2 reward provided a useful training signal.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Training curves (poster)</h3><span class="slide-no">25/47</span></div><ul>
-<li>Training reward over ~550 steps: noisy, rising overall.</li>
-<li>Response length: falls from near 6,000 tokens to about 3,500, then climbs again late in training.</li>
+<li>Training reward over ~550 steps: noisy, increasing overall.</li>
+<li>Response length: decreases from near 6,000 tokens to about 3,500, then increases again late in training.</li>
 <li>KL vs. no-KL run on the same setup: the no-KL run reaches a higher reward.</li>
-<li>These are read from plots; exact values aren't printed.</li>
+<li>These values are read from plots; exact values are not printed.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Model scale (Section 7.2)</h3><span class="slide-no">26/47</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -558,9 +558,9 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div>
 <ul>
 <li>Distillation +22.1; GRPO +4.6; reranking +3.2.</li>
-<li>GRPO's bigger effect: tokens fell from 31,764 to 5,048.</li>
+<li>GRPO's larger effect is on length: tokens fell from 31,764 to 5,048.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The 7B pipeline</h3><span class="slide-no">28/47</span></div><ul>
-<li>Same relative gains, lower scores.</li>
+<li>Same relative gains at lower absolute scores.</li>
 <li>65.2% accuracy with 5,137 tokens.</li>
 <li>Baseline: 58.7% with 32K tokens.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Comparison with baselines (Section 9.1)</h3><span class="slide-no">29/47</span></div><div class="tbl"><table>
@@ -610,11 +610,11 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>TIR: tool-integrated reasoning; the model runs code to compute.</li>
+<li>TIR (tool-integrated reasoning): the model executes code to compute.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Token efficiency (Section 8.2, B.1)</h3><span class="slide-no">30/47</span></div><ul>
 <li>32,000 / 5,048 ≈ 6.3× fewer tokens.</li>
-<li>Simple problems: 2,184 tokens on average. Hard ones: up to 7,912.</li>
-<li>The model drops redundant explanation and focuses on the right technique.</li>
+<li>Simple problems: 2,184 tokens on average. Hard problems: up to 7,912.</li>
+<li>The model omits redundant explanation and concentrates on the relevant technique.</li>
 <li>2.1× faster inference on their test set.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Holdout check (poster)</h3><span class="slide-no">31/47</span></div><ul>
 <li>1,000 held-out tasks from OpenR1-Math-220K.</li>
@@ -686,44 +686,44 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>maj@64: majority vote over 64 samples. rm@64: reward model picks among 64.</li>
+<li>maj@64: majority vote over 64 samples. rm@64: reward-model selection among 64.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>What Figure 1 shows</h3><span class="slide-no">33/47</span></div><ul>
-<li>TIR helps at every size; the smallest model gains most in relative terms.</li>
-<li>More samples help: single → maj@64/256 → rm@64/256.</li>
-<li>The reward model beats majority vote at every size.<ul>
+<li>TIR improves accuracy at every size; the smallest model gains most in relative terms.</li>
+<li>More samples improve accuracy: single → maj@64/256 → rm@64/256.</li>
+<li>The reward model outperforms majority vote at every size.<ul>
 <li>7B: 70.0% (rm@64) vs. 43.3% (maj@64).</li>
 </ul>
 </li>
-<li>Their reading: a scorer that judges quality beats a simple consensus.</li>
+<li>Authors' interpretation: a scorer that judges quality outperforms simple consensus.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Their trade-off summary (Section 9.2, 10.3)</h3><span class="slide-no">34/47</span></div><ul>
 <li>Single inference (76.7%): best balance of accuracy and cost.</li>
-<li>Multi-agent (79.9%): peak accuracy, 4× the compute.</li>
-<li>Small models (1.5B, 7B): tools remain an effective boost.</li>
-<li>Best of both, they suggest: a GRPO-trained model that calls tools only when needed.</li>
+<li>Multi-agent (79.9%): peak accuracy at 4× the compute.</li>
+<li>Small models (1.5B, 7B): tools remain an effective improvement.</li>
+<li>Suggested combination: a GRPO-trained model that calls tools only when needed.</li>
 </ul></div><div class="deck-sec" id="sec-5"><span>Part 5</span>Reading the numbers with care</div><div class="slide"><div class="slide-top"><h3>Caveats we found</h3><span class="slide-no">35/47</span></div><ul>
-<li>AIME'24 has 30 problems; scores move in steps of 3.3 points.<ul>
-<li>79.9%, 72.1% and 65.2% are not multiples of 1/30. The report doesn't say they are averages.</li>
+<li>AIME'24 has 30 problems; scores change in steps of 3.3 points.<ul>
+<li>79.9%, 72.1% and 65.2% are not multiples of 1/30. The report does not state that they are averages.</li>
 </ul>
 </li>
 <li>The 1.5B and 7B "GRPO" scores (10.0%, 16.7%) equal the "Standard" Qwen2.5-Math scores in Figure 1.<ul>
-<li>So it's unclear whether they are their own GRPO runs.</li>
+<li>It is therefore unclear whether they are the authors' own GRPO runs.</li>
 </ul>
 </li>
 <li>The 7B pipeline is 65.2% in Section 8.1 but "Qwen2.5-7B GRPO" is 16.7% in Section 7.2.</li>
-<li>The poster's bar for R1-Distill reads 70.0%; the report's table says 73.3%.</li>
-<li>Baselines got a 32K budget; R1-style models are built to use it, so token comparisons mix model types.</li>
+<li>The poster's bar for R1-Distill reads 70.0%; the report's table gives 73.3%.</li>
+<li>Baselines received a 32K budget; R1-style models are designed to use it, so token comparisons mix model types.</li>
 </ul></div><div class="deck-sec" id="sec-6"><span>Part 6</span>Limitations and future work</div><div class="slide"><div class="slide-top"><h3>Limitations</h3><span class="slide-no">36/47</span></div><ul>
-<li>Stated: truncation hurt training until the context grew.</li>
+<li>Stated: truncation degraded training until the context was enlarged.</li>
 <li>Stated: multi-agent reranking costs 4× the compute.</li>
 <li>Our notes:<ul>
-<li>One benchmark of 30 problems; no error bars or repeat runs.</li>
-<li>The distillation table is qualitative; α and temperatures not given.</li>
-<li>Reranker details (models, prompts) are thin.</li>
+<li>One benchmark of 30 problems; no error bars or repeated runs.</li>
+<li>The distillation table is qualitative; α and temperatures are not given.</li>
+<li>Reranker details (models, prompts) are sparse.</li>
 </ul>
 </li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Future work they list</h3><span class="slide-no">37/47</span></div><ul>
-<li>Other reasoning domains beyond math.</li>
-<li>Hybrids: token-efficient models plus special tools.</li>
+<li>Reasoning domains beyond math.</li>
+<li>Hybrids: token-efficient models combined with specialized tools.</li>
 <li>Multi-agent systems with more specialized roles.</li>
 <li>Poster: token efficiency for longer problems; training on Chain of Draft (CoD) data.</li>
 </ul></div><div class="deck-sec" id="sec-7"><span>Part 7</span>Our smaller Colab rebuild</div><div class="slide"><div class="slide-top"><h3>What we change</h3><span class="slide-no">38/47</span></div><div class="tbl"><table>
@@ -748,7 +748,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 <tr>
 <td>Reward model reranks</td>
-<td>llama3.2:3b writes 4 answers; 5 ways to pick</td>
+<td>llama3.2:3b writes 4 answers; 5 selection methods</td>
 </tr>
 <tr>
 <td>GRPO on up to 32B</td>
@@ -759,52 +759,52 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </code></pre>
 <ul>
 <li>Input: a three-step solution.</li>
-<li>Step 1: 12 × 7 = 84 is right → 1.0.</li>
+<li>Step 1: 12 × 7 = 84 is correct → 1.0.</li>
 <li>Step 2: 84 − 9 is 75, not 76 → 0.0.</li>
-<li>Step 3: 76 ÷ 4 = 19 is right as written → 1.0.</li>
-<li>Output: <code>[1.0, 0.0, 1.0]</code>. Code recomputes every "a op b = c".</li>
+<li>Step 3: 76 ÷ 4 = 19 is correct as written → 1.0.</li>
+<li>Output: <code>[1.0, 0.0, 1.0]</code>. The code recomputes every "a op b = c".</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Stage 1: filter the teacher&#x27;s answers</h3><span class="slide-no">40/47</span></div><ul>
-<li>Teacher writes 2 answers per problem (20 calls).</li>
-<li>Keep only: right final number and no wrong step.</li>
-<li>Among those, keep the shortest (pushes toward fewer tokens, like the paper).</li>
-<li>Write a ready-to-train SFT file (<code>ap3_distill.jsonl</code>).</li>
+<li>The teacher writes 2 answers per problem (20 calls).</li>
+<li>Retention criteria: correct final number and no incorrect step.</li>
+<li>Among retained answers, the shortest is kept (a bias toward fewer tokens, as in the paper).</li>
+<li>Output: a ready-to-train SFT file (<code>ap3_distill.jsonl</code>).</li>
 </ul>
 <div class="tbl"><table>
 <thead>
 <tr>
-<th>Right answer, wrong step</th>
-<th>Right answer, all steps right</th>
+<th>Correct answer, incorrect step</th>
+<th>Correct answer, all steps correct</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Rejected: teaches bad habits</td>
+<td>Rejected: reinforces faulty reasoning</td>
 <td>Kept, if shortest</td>
 </tr>
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>Stage 3: five ways to pick among 4 answers</h3><span class="slide-no">41/47</span></div><ul>
-<li>First sample: what one call gives you.</li>
-<li>Majority vote: most common answer.</li>
+<li>First sample: the output of a single call.</li>
+<li>Majority vote: the most common answer.</li>
 <li>Code step-checker: score = weakest step (min), as in "Let's Verify Step by Step".</li>
-<li>LLM judge: the 8B model names the first wrong step.</li>
-<li>Oracle (pass@4): was any of the 4 right? The ceiling for any picker.</li>
+<li>LLM judge: the 8B model identifies the first incorrect step.</li>
+<li>Oracle (pass@4): whether any of the 4 answers is correct; the upper bound for any selector.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Stage 2 in code: the paper&#x27;s reward</h3><span class="slide-no">42/47</span></div><pre><code class="language-python">def format_reward(completions, **kwargs):
     return [0.2 if re.search(r&quot;&lt;answer&gt;.*?&lt;/answer&gt;&quot;, _text(c), re.S) else 0.0 for c in completions]
 </code></pre>
 <ul>
 <li>One reward per sampled answer in the group.</li>
-<li>0.2 if the answer sits inside <code>&lt;answer&gt;&lt;/answer&gt;</code> tags, as in the paper.</li>
-<li>A second function gives 1.0 when the number inside is right.</li>
+<li>0.2 if the answer appears inside <code>&lt;answer&gt;&lt;/answer&gt;</code> tags, as in the paper.</li>
+<li>A second function returns 1.0 when the number inside is correct.</li>
 <li>Training uses <code>beta=0.0</code>, 8 answers per prompt, fp32 on a T4.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Solutions: three experiments</h3><span class="slide-no">43/47</span></div><ul>
-<li>Rerank with only 2 of the 4 samples: the oracle drops too.</li>
-<li>Mean vs. min step score: mean lets a long answer with one wrong step win.</li>
-<li>SFT on the distilled file (RUN_LONG): see the full pipeline run end to end.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Reference solutions: three experiments</h3><span class="slide-no">43/47</span></div><ul>
+<li>Reranking with only 2 of the 4 samples: the oracle also declines.</li>
+<li>Mean vs. min step score: the mean allows a long answer with one incorrect step to be selected.</li>
+<li>SFT on the distilled file (RUN_LONG): an end-to-end run of the full pipeline.</li>
 </ul></div><div class="deck-sec" id="sec-8"><span>Part 8</span>How this applies to us</div><div class="slide"><div class="slide-top"><h3>Distill on the firm&#x27;s machine</h3><span class="slide-no">44/47</span></div><ul>
 <li>A large local model writes careful reasoning for many clauses.</li>
-<li>Keep only reasoning a checker accepts.</li>
-<li>A smaller, faster model learns from those; no data leaves the building.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Check each step, not just the verdict</h3><span class="slide-no">45/47</span></div><div class="tbl"><table>
+<li>Only reasoning that a checker accepts is retained.</li>
+<li>A smaller, faster model learns from the retained examples; no data leaves the building.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Check each step, not only the verdict</h3><span class="slide-no">45/47</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Final-answer check</th>
@@ -817,77 +817,78 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>"12 months × $10,000 = $120,000" recomputed</td>
 </tr>
 <tr>
-<td>Lucky right answers slip in</td>
-<td>Right answer with a wrong step rejected</td>
+<td>Correct answers reached by chance are accepted</td>
+<td>Correct answer with an incorrect step rejected</td>
 </tr>
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>Pick the right stage to invest in</h3><span class="slide-no">46/47</span></div><ul>
-<li>Their biggest gain was good teacher data (+22.1), not RL (+4.6).</li>
-<li>For a firm: spend effort on clean, checked examples first.</li>
-<li>Use reranking with a scorer when the right answer is rare; skip majority vote there.</li>
+<li>Their largest gain came from teacher data (+22.1), not from RL (+4.6).</li>
+<li>For a firm: invest first in clean, verified examples.</li>
+<li>When the correct answer is rare, rerank with a scorer rather than by majority vote.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Common mistakes</h3><span class="slide-no">47/47</span></div><ul>
-<li>RL first → get good teacher data first; it gave +22.1 vs. +4.6.</li>
+<li>RL first → obtain good teacher data first; it contributed +22.1 vs. +4.6.</li>
 <li>Checking only the final answer → check every step.</li>
-<li>Majority vote when the right answer is rare → use a step checker.</li>
-<li>Ignoring cut-off answers in training → watch length; raise the limit.</li>
-<li>Quoting scores without the test size → on 30 problems, one question is 3.3 points.</li>
-</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>Which stage gave the biggest gain in the ablation?</summary><p>In the reported ablation, distillation raised accuracy from 50.0% to 72.1%. GRPO and reranking added smaller gains.</p></details>
+<li>Majority vote when the correct answer is rare → use a step checker.</li>
+<li>Ignoring truncated answers during training → monitor length; raise the limit.</li>
+<li>Reporting scores without the test size → on 30 problems, one question is 3.3 points.</li>
+</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>Which stage gave the largest gain in the ablation?</summary><p>In the reported ablation, distillation raised accuracy from 50.0% to 72.1%. GRPO and reranking added smaller gains.</p></details>
 
-<details><summary>What did GRPO mainly buy?</summary><p>Token efficiency: from 31,764 to 5,048 tokens per problem, plus +4.6 points.</p></details>
+<details><summary>What was the main effect of GRPO?</summary><p>Token efficiency: from 31,764 to 5,048 tokens per problem, plus +4.6 points.</p></details>
 
-<details><summary>Why score a solution by its weakest step instead of the average?</summary><p>One wrong step usually ruins the answer. An average lets a long solution with one bad step beat a short correct one.</p></details>
+<details><summary>Why score a solution by its weakest step instead of the average?</summary><p>One incorrect step usually invalidates the answer. An average allows a long solution with one incorrect step to outrank a short correct one.</p></details>
 
-<details><summary>What does setting the KL penalty to 0 save?</summary><p>The frozen reference model is no longer needed, which saves a whole model&#x27;s memory and its forward passes.</p></details>
+<details><summary>What does setting the KL penalty to 0 save?</summary><p>The frozen reference model is no longer needed, which saves an entire model&#x27;s memory and its forward passes.</p></details>
 
 <details><summary>How does GRPO avoid a value network?</summary><p>It samples a group of answers per question and uses the group&#x27;s mean reward as the baseline.</p></details>
 
-<details><summary>Why should you doubt the 79.9% figure a little?</summary><p>AIME&#x27;24 has 30 problems, so scores are multiples of 3.3 points. 79.9% isn&#x27;t one, and the report doesn&#x27;t explain it.</p></details>
+<details><summary>Why does the 79.9% figure warrant some caution?</summary><p>AIME&#x27;24 has 30 problems, so scores are multiples of 3.3 points. 79.9% is not a multiple, and the report does not explain it.</p></details>
 
-<details><summary>What fixed the drop after about 320 GRPO steps on 7B?</summary><p>Raising the context window from 8,192 to 16,384 tokens, so hard answers were no longer cut off.</p></details></div><h2>Try it in Colab</h2><ul>
-<li>Build the distillation file; count rejected answers, including right answers with a wrong step.</li>
-<li>Compare the five pickers; look at the gap between first sample and oracle.</li>
+<details><summary>What resolved the decline after about 320 GRPO steps on 7B?</summary><p>Raising the context window from 8,192 to 16,384 tokens, so hard answers were no longer truncated.</p></details></div><h2>Try it in Colab</h2><ul>
+<li>Build the distillation file; count rejected answers, including correct answers with an incorrect step.</li>
+<li>Compare the five selection methods; note the gap between the first sample and the oracle.</li>
 <li>On a GPU, set <code>RUN_LONG = True</code> and compare the small model’s mean reward before and after GRPO training.</li>
-</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Read the notebook one cell at a time and explore the references below.</p>
+</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">This section presents the notebook cell by cell, together with the supporting references.</p>
   
   <p class="src">CS329A Winter 2025 · Abhinav Agarwal, Shree Reddy, Carlo Baronio, Shubhra Mishra</p>
 
   <p class="src"><a href="https://cs329a.stanford.edu/winter2025projects/enhancing.pdf">Paper</a> · <a href="https://cs329a.stanford.edu/winter2025projects/enhancingposter.pdf">Poster</a></p>
-<div class="paper"><dl><dt>Problem</dt><dd>Olympiad-level math (the AIMO prize) needs long, consistent reasoning, and models spend many tokens getting there.</dd><dt>Method</dt><dd>A 387K-problem dataset (OpenR1-Math-220K 55%, 150K newly generated 37.5%, Bespoke-Stratos-17K 7.5%; a GPT-4o-mini judge rejected about 15% of generated solutions). Chain-of-thought distillation from DeepSeek R1 into Qwen2.5 with a KL + cross-entropy loss and a falling temperature. GRPO with KL penalty beta = 0 (no reference model), reward 1.0 for correctness + 0.2 for format, DeepSpeed ZeRO-3 and colocated vLLM, scaled to 32B. At test time, several solvers, self-verification, and a (preference) reward model reranks candidates.</dd><dt>Results</dt><dd>AIME&#x27;24: 32B GRPO model 76.7% with 5,048 tokens per problem vs. 32K for baselines (reported as a 6.3x reduction); 79.9% with multi-agent reranking over 4 passes. Ablation: base 50.0%, distillation only 72.1% (+22.1), + GRPO 76.7% (+4.6), + reranking 79.9% (+3.2). Baselines: Qwen2.5-32B Instruct 26.7%, Qwen2.5-Math-72B 30.0% (40.0% with tool-integrated reasoning), R1-Distill-Qwen-32B 73.3%. Qwen2.5-1.5B GRPO 10.0%, 7B GRPO 16.7%; their 7B pipeline 65.2% (5,137 tokens) vs. 58.7% baseline. 2.1x faster inference. Context window had to grow from 8,192 to 16,384 tokens after about 320 GRPO steps on 7B. Reward-model selection beat majority voting at every size (e.g., Qwen2.5-Math-7B 70.0% rm@64 vs. 43.3% maj@64). Note: AIME&#x27;24 has 30 problems, and 79.9% is not a multiple of 1/30; the paper does not explain this.</dd><dt>Lessons</dt><dd>Distillation produced the largest measured accuracy gain. GRPO mainly reduced token use in this study. Inspect the reasoning in training examples, check for truncated answers, and compare reranking with a vote on the same candidates. The zero-KL setting reduced memory use in this experiment.</dd><dt>Our rebuild</dt><dd>Seeded word problems from lal.tasks. Distillation data: llama3.1:8b samples 2 rationales per problem; we keep only those with the right answer and no wrong calculation, and choose the shortest, writing a ready-to-train SFT JSONL. Reranking: llama3.2:3b writes 4 solutions per test problem; we compare first sample, majority vote, a code step-checker used as a process reward (min over steps), an LLM judge that names the first wrong step, and the pass@4 oracle. Behind RUN_LONG: GRPO with TRL on SmolLM2-135M-Instruct using the paper&#x27;s 1.0 + 0.2 reward and beta = 0 (fp32 on T4), and SFT on the distilled file.</dd></dl></div>
-<div class="nbhead"><h4>Notebook walkthrough</h4><p>Follow the cells in <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a_projects/ap3_math_reasoning.ipynb" target="_blank" rel="noopener">ap3_math_reasoning.ipynb</a>, in order. Start with the shared setup cell (shown in Module 00), then run the cells below.</p></div>
+<div class="paper"><dl><dt>Problem</dt><dd>Olympiad-level mathematics (the AIMO prize) requires long, consistent reasoning, and models consume many tokens to produce it.</dd><dt>Method</dt><dd>The authors build a 387K-problem dataset (OpenR1-Math-220K 55%, 150K newly generated 37.5%, Bespoke-Stratos-17K 7.5%; a GPT-4o-mini judge rejected about 15% of generated solutions). They distill chain-of-thought from DeepSeek R1 into Qwen2.5 with a KL + cross-entropy loss and a decreasing temperature, then apply GRPO with KL penalty beta = 0 (no reference model), a reward of 1.0 for correctness + 0.2 for format, DeepSpeed ZeRO-3 and colocated vLLM, scaled to 32B. Inference combines several solvers, self-verification, and a (preference) reward model that reranks candidates.</dd><dt>Results</dt><dd>AIME&#x27;24: the 32B GRPO model reached 76.7% with 5,048 tokens per problem vs. 32K for baselines (reported as a 6.3x reduction), and 79.9% with multi-agent reranking over 4 passes. Ablation: base 50.0%, distillation only 72.1% (+22.1), + GRPO 76.7% (+4.6), + reranking 79.9% (+3.2). Baselines: Qwen2.5-32B Instruct 26.7%, Qwen2.5-Math-72B 30.0% (40.0% with tool-integrated reasoning), R1-Distill-Qwen-32B 73.3%. Qwen2.5-1.5B GRPO 10.0%, 7B GRPO 16.7%; the authors&#x27; 7B pipeline 65.2% (5,137 tokens) vs. a 58.7% baseline. Inference was 2.1x faster. The context window had to be extended from 8,192 to 16,384 tokens after about 320 GRPO steps on 7B. Reward-model selection outperformed majority voting at every size (e.g., Qwen2.5-Math-7B 70.0% rm@64 vs. 43.3% maj@64). Note: AIME&#x27;24 has 30 problems, and 79.9% is not a multiple of 1/30; the paper does not explain this.</dd><dt>Lessons</dt><dd>Distillation produced the largest measured accuracy gain, whereas GRPO mainly reduced token use in this study. Training examples should be inspected for reasoning quality and truncated answers, and reranking should be compared with a majority vote over the same candidates. The zero-KL setting reduced memory use in this experiment.</dd><dt>Our reimplementation</dt><dd>Task: seeded word problems from lal.tasks. Distillation data: llama3.1:8b samples 2 rationales per problem; we keep only those with the correct answer and no incorrect calculation, select the shortest, and write a ready-to-train SFT JSONL. Reranking: llama3.2:3b writes 4 solutions per test problem; we compare the first sample, majority vote, a code step-checker used as a process reward (minimum over steps), an LLM judge that identifies the first incorrect step, and the pass@4 oracle. Behind RUN_LONG: GRPO with TRL on SmolLM2-135M-Instruct using the paper&#x27;s 1.0 + 0.2 reward and beta = 0 (fp32 on T4), and SFT on the distilled file.</dd></dl></div>
+<div class="nbhead"><h4>Notebook walkthrough</h4><p>This walkthrough follows the cells of <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a_projects/ap3_math_reasoning.ipynb" target="_blank" rel="noopener">ap3_math_reasoning.ipynb</a> in order. The shared setup cell (shown in Module 00) runs first, followed by the cells below.</p></div>
 <div class="nb-md"><h3>The original project</h3>
 <p><strong>Enhancing Mathematical Reasoning in Large Language Models through Reasoning Distillation, GRPO, and Multi-agent PRM
 Reranking</strong> by Abhinav Agarwal, Shree Reddy, Carlo Baronio and Shubhra Mishra (Stanford CS329A, Winter 2025).
 <a href="https://cs329a.stanford.edu/winter2025projects/enhancing.pdf">Paper</a> · <a href="https://cs329a.stanford.edu/winter2025projects/enhancingposter.pdf">Poster</a> ·
 code: github.com/abhinav30219/math_reasoner</p>
-<p><strong>Problem.</strong> Olympiad-level math (the AIMO prize) needs long, consistent reasoning, and today's models spend a lot of
-tokens getting there.</p>
+<p><strong>Problem.</strong> Olympiad-level mathematics (the AIMO prize) requires long, consistent reasoning, and current models
+consume many tokens to produce it.</p>
 <p><strong>Method.</strong>
 1. <strong>Data:</strong> 387K problems: OpenR1-Math-220K (55%), 150K newly generated (37.5%), Bespoke-Stratos-17K (7.5%).
-   A GPT-4o-mini judge plus format checks rejected about 15% of generated solutions.
-2. <strong>Distillation:</strong> DeepSeek R1 as teacher, Qwen2.5 as student, loss L = α·KL(teacher‖student) + (1−α)·CE, with
-   a temperature that starts high and drops, and extra weight on reasoning tokens.
-3. <strong>GRPO</strong> (Shao et al. 2024, <em>DeepSeekMath</em>): sample a group of answers per problem and use the group's average reward
-   as the baseline, so no separate value network is needed. Their key choice: <strong>KL penalty β = 0</strong>, so the reference
-   model can be dropped from memory. Reward = 1.0 for a correct answer + 0.2 for the right format.
-4. <strong>Multi-agent "PRM" reranking:</strong> several solvers with different settings, self-verification, then a reward model
-   ranks the candidates and the best one is kept. (In this paper PRM stands for <em>Preference</em> Reward Model.)</p>
+   A GPT-4o-mini judge combined with format checks rejected about 15% of generated solutions.
+2. <strong>Distillation:</strong> DeepSeek R1 as teacher and Qwen2.5 as student, with loss L = α·KL(teacher‖student) + (1−α)·CE
+   (KL: Kullback–Leibler divergence; CE: cross-entropy), a temperature that starts high and decreases, and additional
+   weight on reasoning tokens.
+3. <strong>GRPO</strong> (Shao et al. 2024, <em>DeepSeekMath</em>): a group of answers is sampled per problem and the group's mean reward
+   serves as the baseline, so no separate value network is required. The key design choice is a <strong>KL penalty β = 0</strong>,
+   which allows the reference model to be removed from memory. Reward = 1.0 for a correct answer + 0.2 for the correct format.
+4. <strong>Multi-agent "PRM" reranking:</strong> several solvers with different settings, followed by self-verification; a reward
+   model then ranks the candidates and the highest-ranked one is kept. (In this paper PRM stands for <em>Preference</em> Reward Model.)</p>
 <p><strong>Key results (as reported, AIME'24).</strong>
-- 32B model after GRPO: <strong>76.7%</strong> with 5,048 tokens per problem, vs. 32K tokens for baselines (a "6.3× reduction").
+- 32B model after GRPO: <strong>76.7%</strong> with 5,048 tokens per problem, compared with 32K tokens for the baselines (a "6.3× reduction").
 - With multi-agent reranking over 4 inference passes: <strong>79.9%</strong>.
 - Ablation: base model 50.0% → distillation only 72.1% (+22.1) → + GRPO 76.7% (+4.6) → + reranking 79.9% (+3.2).
 - Baselines: Qwen2.5-32B Instruct 26.7%, Qwen2.5-Math-72B 30.0% (40.0% with tool-integrated reasoning), R1-Distill-Qwen-32B 73.3%.
 - Scale: Qwen2.5-1.5B GRPO 10.0%, 7B GRPO 16.7%. Their 7B pipeline: 65.2% with 5,137 tokens vs. 58.7% baseline.
-- 2.1× faster inference. After about 320 GRPO steps on 7B, truncated answers hurt accuracy until they raised the
-  context window from 8,192 to 16,384 tokens.
-- Reward-model selection beat majority voting at every size (for example Qwen2.5-Math-7B: 70.0% rm@64 vs. 43.3% maj@64).</p>
-<p><strong>Read with care (our note).</strong> AIME'24 has 30 problems, so scores move in steps of 3.3 points. 79.9% is not a
-multiple of 1/30; it may be an average over runs, but the paper doesn't say. Also, some baselines (such as
-R1-Distill) are known to be reasoning models given a 32K budget, so the token comparison mixes model types.
-The poster adds a neat fact: with β = 0, one gradient step per batch and normalized advantages, the GRPO loss is
+- Inference was 2.1× faster. After about 320 GRPO steps on the 7B model, truncated answers reduced accuracy until the
+  authors raised the context window from 8,192 to 16,384 tokens.
+- Reward-model selection outperformed majority voting at every model size (for example, Qwen2.5-Math-7B: 70.0% rm@64 vs. 43.3% maj@64).</p>
+<p><strong>Caveats (our note).</strong> AIME'24 has 30 problems, so scores change in steps of 3.3 points. 79.9% is not a multiple
+of 1/30; it may be an average over runs, but the paper does not state this. In addition, some baselines (such as
+R1-Distill) are reasoning models evaluated with a 32K budget, so the token comparison mixes model types.
+The poster adds one observation: with β = 0, one gradient step per batch and normalized advantages, the GRPO loss is
 always 0 while the gradient is not.</p>
-<p><strong>Our mini version.</strong> This repo does not use Qwen or DeepSeek models, so: <code>llama3.1:8b</code> is the teacher,
-<code>llama3.2:3b</code> is the student at test time, and <code>SmolLM2-135M-Instruct</code> is the model we train with GRPO (optional).
-Problems come from <code>lal.tasks</code> (generated with a seed), so every answer is exact.</p></div>
+<p><strong>Our small-scale version.</strong> This repository does not use Qwen or DeepSeek models. Instead, <code>llama3.1:8b</code> is the
+teacher, <code>llama3.2:3b</code> is the student at test time, and <code>SmolLM2-135M-Instruct</code> is the model trained with GRPO
+(optional). Problems come from <code>lal.tasks</code> (generated with a seed), so every answer is exact.</p></div>
 <div class="code"><div class="cap"><span class="cell">ap3_math_reasoning.ipynb · cell 2</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">import ast, json, random, re
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -900,16 +901,17 @@ from lal.checks import check, pass_at_k
 RUN_LONG = False          # True: also run the GRPO training (about 10 minutes on a T4)
 TEACHER, STUDENT = MODEL, &quot;llama3.2:3b&quot;           # MODEL is llama3.1:8b on a GPU runtime</code></pre></div>
 <div class="nb-md"><h3>1. Problems with exact answers</h3>
-<p>We reuse the repo's seeded word problems (<code>lal.tasks</code>): "easy" ones take 2 steps, "hard" ones 3–5 steps.
-Training (for the teacher) and test (for the student) mix both.</p></div>
+<p>We reuse the repository's seeded word problems (<code>lal.tasks</code>): "easy" problems take 2 steps and "hard" problems take
+3–5 steps. Both the training set (for the teacher) and the test set (for the student) mix the two.</p></div>
 <div class="code"><div class="cap"><span class="cell">ap3_math_reasoning.ipynb · cell 3</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">from lal.tasks import math_problems, extract_int
 to_pairs = lambda ps: [(p[&quot;question&quot;], p[&quot;answer&quot;]) for p in ps]
 TRAIN = to_pairs(math_problems(5, seed=31, difficulty=&quot;easy&quot;) + math_problems(5, seed=31, difficulty=&quot;hard&quot;))
 TEST = to_pairs(math_problems(3, seed=32, difficulty=&quot;easy&quot;) + math_problems(3, seed=32, difficulty=&quot;hard&quot;))
 for q, a in TRAIN[4:7]:
     print(a, &quot;←&quot;, q)</code></pre></div>
-<div class="nb-md"><p>A <strong>step checker</strong> made of code: it recomputes every <code>a op b = c</code> it finds in a step. We use it twice:
-to filter teacher data, and later as a process reward for reranking.</p></div>
+<div class="nb-md"><p>A <strong>step checker</strong> implemented in code recomputes every <code>a op b = c</code> it finds in a step. It is used twice: to filter
+teacher data, and later as a process reward (a reward assigned to individual reasoning steps rather than only to the
+final answer) for reranking.</p></div>
 <div class="code"><div class="cap"><span class="cell">ap3_math_reasoning.ipynb · cell 4</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def safe_eval(expr):
     node = ast.parse(expr.replace(&quot;×&quot;, &quot;*&quot;).replace(&quot;÷&quot;, &quot;/&quot;).replace(&quot;−&quot;, &quot;-&quot;).strip(), mode=&quot;eval&quot;)
     def ev(n):
@@ -943,11 +945,12 @@ def step_scores(solution):
 
 print(step_scores(&quot;Step 1: 12 * 7 = 84\nStep 2: 84 - 9 = 76\nStep 3: 76 / 4 = 19\nANSWER: 19&quot;))   # step 2 is wrong</code></pre></div>
 <div class="nb-md"><h3>2. Stage 1: reasoning distillation data</h3>
-<p>The real recipe trains the student on the teacher's <em>full reasoning</em>. The data step is what we can do here:
-sample 2 rationales per problem from the teacher, <strong>keep only the correct ones</strong> (rejection sampling, like the
-paper's ~15% reject rate). "Correct" means the right final answer <em>and</em> no wrong calculation in any step: a right
-answer reached through a wrong step teaches the student bad habits. Among the correct ones keep the <strong>shortest</strong>. That last step pushes toward the token
-efficiency the paper reports. The output is a ready-to-train SFT file (20 calls).</p></div>
+<p>The full recipe trains the student on the teacher's <em>complete reasoning</em>. Here we implement the data step: sample 2
+rationales per problem from the teacher and <strong>keep only the correct ones</strong> (rejection sampling, analogous to the
+paper's ~15% rejection rate). "Correct" requires the right final answer <em>and</em> no incorrect calculation in any step,
+because a right answer reached through a wrong step trains the student on faulty reasoning. Among the correct
+rationales we keep the <strong>shortest</strong>, which favors the token efficiency the paper reports. The output is a
+supervised fine-tuning (SFT) file ready for training (20 calls).</p></div>
 <div class="code"><div class="cap"><span class="cell">ap3_math_reasoning.ipynb · cell 5</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">STEP_PROMPT = (&quot;Solve the problem step by step. Put each step on its own line as &#x27;Step k: ...&#x27; and write every &quot;
                &quot;calculation as &#x27;a op b = c&#x27;. End with a line &#x27;ANSWER: &lt;integer&gt;&#x27;.\n\nProblem: {q}&quot;)
 
@@ -983,14 +986,14 @@ DATA = Path(&quot;cs329a_projects/ap3_distill.jsonl&quot;); DATA.parent.mkdir(ex
 DATA.write_text(&quot;\n&quot;.join(json.dumps(r) for r in sft))
 print(&quot;wrote&quot;, DATA, &quot;\n\nexample:\n&quot;, sft[0][&quot;completion&quot;][0][&quot;content&quot;][:400] if sft else &quot;(none)&quot;)</code></pre></div>
 <div class="nb-md"><h3>3. Stage 3: sample N answers, then rerank with step scores</h3>
-<p>The student (<code>llama3.2:3b</code>) writes N = 4 solutions per test problem (24 calls). We compare five ways to pick one:
-- <strong>first sample</strong>: what a single call gives you;
+<p>The student (<code>llama3.2:3b</code>) writes N = 4 solutions per test problem (24 calls). We compare five selection methods:
+- <strong>first sample</strong>: the output of a single call;
 - <strong>majority vote</strong> (self-consistency, Wang et al. 2023);
-- <strong>code step-checker</strong>: a process reward made by code. Every <code>a op b = c</code> in a step is recomputed; a step
-  scores 1 if all its calculations are right. A solution's score is its <strong>weakest step</strong> (min), as in
+- <strong>code step-checker</strong>: a process reward computed by code. Every <code>a op b = c</code> in a step is recomputed, and a step
+  scores 1 if all its calculations are correct. A solution's score is the score of its <strong>weakest step</strong> (min), as in
   Lightman et al. 2023, <em>Let's Verify Step by Step</em>;
-- <strong>LLM judge</strong>: the 8B model reads all 4 solutions and names the first wrong step in each (1 call per problem);
-- <strong>oracle</strong> (pass@4): is any of the 4 right? This is the ceiling for any reranker.</p></div>
+- <strong>LLM judge</strong>: the 8B model reads all 4 solutions and identifies the first incorrect step in each (1 call per problem);
+- <strong>oracle</strong> (pass@4): whether any of the 4 solutions is correct. This is the upper bound for any reranker.</p></div>
 <div class="code"><div class="cap"><span class="cell">ap3_math_reasoning.ipynb · cell 6</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">N = 4
 with ThreadPoolExecutor(2) as ex:
     cand = list(ex.map(lambda qi: sample(TEST[qi[0]][0], STUDENT, 0.8), [(i, j) for i in range(len(TEST)) for j in range(N)]))
@@ -1039,14 +1042,16 @@ for k, v in ACC.items():
     print(f&quot;{k:18s} {v:.0%}&quot;)
 correct = [sum(extract_int(s) == g for s in sols) for (q, g), sols in zip(TEST, CANDS)]
 print(&quot;unbiased pass@1 over all samples:&quot;, f&quot;{sum(pass_at_k(N, c, 1) for c in correct) / len(TEST):.0%}&quot;)</code></pre></div>
-<div class="nb-md"><p><strong>What to notice.</strong> The gap between <em>first sample</em> and <em>oracle</em> is the room a reranker has. Majority vote needs the
-right answer to be common; a step checker can rescue a right answer that appears only once. The paper's reranker
-added +3.2 points on top of a much stronger model; on easy problems with a weak model, the gap here can be bigger.</p></div>
+<div class="nb-md"><p><strong>Expected observation.</strong> The gap between <em>first sample</em> and <em>oracle</em> is the margin available to a reranker. Majority
+voting requires the correct answer to be frequent; a step checker can recover a correct answer that appears only once.
+The paper's reranker added +3.2 points on top of a much stronger model; with easy problems and a weak model, the gap
+here can be larger.</p></div>
 <div class="nb-md"><h3>4. Stage 2 (optional, <code>RUN_LONG</code>): GRPO on a tiny model</h3>
-<p>GRPO samples a <em>group</em> of answers per prompt (here 8), scores them, and pushes up the ones above the group average.
-We use the paper's reward weights (1.0 correct + 0.2 format) and its β = 0 (no KL penalty, no reference model).
-The task is easy on purpose (two-number sums) so a 135M model can visibly learn in a few minutes. The T4 has no
-bf16, so we train in fp32. TRL API checked against the current GRPOTrainer docs.</p></div>
+<p>GRPO samples a <em>group</em> of answers per prompt (here 8), scores them, and increases the probability of the answers that
+score above the group mean. We use the paper's reward weights (1.0 correct + 0.2 format) and its β = 0 (no KL penalty,
+no reference model). The task is deliberately easy (two-number sums) so that a 135M model shows visible learning
+within a few minutes. The T4 GPU has no bf16 (bfloat16) support, so training uses fp32. The TRL API calls were
+checked against the current GRPOTrainer documentation.</p></div>
 <div class="code"><div class="cap"><span class="cell">ap3_math_reasoning.ipynb · cell 8</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">SMALL = &quot;HuggingFaceTB/SmolLM2-135M-Instruct&quot;
 grng = random.Random(7)
 def sum_prompt():
@@ -1112,14 +1117,14 @@ check(&quot;code step-checker catches a wrong step&quot;, step_scores(&quot;Step
 check(&quot;some reranker gets at least 2 of 6 test problems&quot;, max(ACC.values()) &gt;= 2 / 6)
 if RUN_LONG:
     check(&quot;GRPO raised the mean reward&quot;, GRPO_LOG[&quot;after&quot;] &gt; GRPO_LOG[&quot;before&quot;])</code></pre></div>
-<div class="nb-md"><h3>Your turn</h3>
+<div class="nb-md"><h3>Exercises</h3>
 <ol>
-<li><strong>Fewer samples.</strong> Rerank using only the first 2 of the 4 candidates. How much of the gain is left? (No new calls.)</li>
-<li><strong>Min vs. mean.</strong> Score each solution by the <em>average</em> step score instead of the weakest step. Which picks better here, and why might min be safer?</li>
-<li><strong>Close the loop (RUN_LONG).</strong> Fine-tune <code>SmolLM2-135M-Instruct</code> on <code>ap3_distill.jsonl</code> with TRL's <code>SFTTrainer</code>,
-   then ask it one test problem. With 10 examples it won't get good at math; the point is to see the full pipeline run.</li>
+<li><strong>Fewer samples.</strong> Rerank using only the first 2 of the 4 candidates and report how much of the gain remains. (No new calls.)</li>
+<li><strong>Minimum vs. mean.</strong> Score each solution by the <em>mean</em> step score instead of the weakest step. Report which aggregation selects better here, and explain why the minimum may be the safer choice.</li>
+<li><strong>Closing the loop (RUN_LONG).</strong> Fine-tune <code>SmolLM2-135M-Instruct</code> on <code>ap3_distill.jsonl</code> with TRL's <code>SFTTrainer</code>,
+   then query it on one test problem. With 10 examples the model will not become proficient at arithmetic; the purpose is to run the full pipeline end to end.</li>
 </ol></div>
-<details class="solutions"><summary>Show worked solutions (try the exercises first)</summary><div class="code"><div class="cap"><span class="cell">ap3_math_reasoning.ipynb · cell 10</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># 1. N = 2. Notice the oracle drops too: reranking can only pick from what was sampled.
+<details class="solutions"><summary>Show reference solutions (attempt the exercises first)</summary><div class="code"><div class="cap"><span class="cell">ap3_math_reasoning.ipynb · cell 10</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># 1. N = 2. Notice the oracle drops too: reranking can only pick from what was sampled.
 two = evaluate([c[:2] for c in CANDS], [j[:2] for j in JUDGE])
 for k in ACC:
     print(f&quot;{k:18s} N=4 {ACC[k]:.0%}   N=2 {two[k]:.0%}&quot;)</code></pre></div><div class="code"><div class="cap"><span class="cell">ap3_math_reasoning.ipynb · cell 11</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># 2. Mean aggregation. Notice: mean lets a long solution with one wrong step outscore a short correct one;

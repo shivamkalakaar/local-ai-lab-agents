@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Agentic frameworks for software engineering · Agent Engineering School</title>
-<meta name="description" content="Select among candidate bug fixes with tests, then check whether a faster GPU kernel still computes the right result.">
+<meta name="description" content="This module covers test-based patch selection (CodeMonkeys), the fast_p metric for correct and fast GPU kernels (KernelBench), and agent-system interfaces for mapper generation.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: lab-manual — sticky module rail on the left, one long reading column, code and "check yourself" blocks inline */
+/* Layout: lab-manual; sticky module rail on the left, one long reading column, code and "check your understanding" blocks inline */
 :root{
   --bg:#f3f5f7; --paper:#ffffff; --ink:#17202a; --muted:#56626f; --line:#d9dee4;
   --accent:#0d6e6a; --accent-soft:#e1f0ef; --mark:#f6dc6b; --warn:#a4421d; --warn-soft:#fbeae2;
@@ -91,7 +91,7 @@ code{font-family:var(--f-mono);font-size:.9em;background:var(--accent-soft);padd
 .hljs-number{color:var(--c-num)}
 .hljs-title,.hljs-title.function_,.hljs-title.class_{color:var(--c-fn)}
 .hljs-attr,.hljs-params,.hljs-meta{color:#c9d6e2}
-/* check yourself */
+/* check your understanding */
 .check{margin:22px 0 10px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 18px 10px;max-width:74ch}
 .check h4{font:600 12px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:12px 0 4px}
 details{border-top:1px solid var(--line);padding:8px 0}
@@ -214,16 +214,16 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <body data-total="34">
 <div class="wrap"><nav class="rail" aria-label="Modules">
   <p class="brand"><a href="../school/index.html" style="color:inherit;text-decoration:none">Agent Engineering School</a></p><p style="margin:-4px 0 10px;font-size:13px"><a href="../index.html" style="text-decoration:none">← The Local AI Lab</a></p>
-  <p class="brand-sub">From Stanford CS329Z, for the Local AI Lab team</p>
+  <p class="brand-sub">Based on Stanford CS329Z, for the Local AI Lab team</p>
   <div class="progress" id="progLabel"></div>
   <div class="bar"><i id="progBar"></i></div>
   <ol class="list" id="toc">
-    <li class="part">Basics</li>
-    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Start here</a></li>
+    <li class="part">Foundations</li>
+    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Introduction and setup</a></li>
     <li><a href="m1.html" data-mod-link="m1"><span class="n">01</span>What an agent is</a></li>
     <li><a href="m2.html" data-mod-link="m2"><span class="n">02</span>LLMs for builders</a></li>
     <li><a href="m3.html" data-mod-link="m3"><span class="n">03</span>Context engineering</a></li>
-    <li class="part">Building blocks</li>
+    <li class="part">Components</li>
     <li><a href="m4.html" data-mod-link="m4"><span class="n">04</span>Retrieval (RAG)</a></li>
     <li><a href="m5.html" data-mod-link="m5"><span class="n">05</span>Tools</a></li>
     <li><a href="m6.html" data-mod-link="m6"><span class="n">06</span>Design patterns</a></li>
@@ -236,7 +236,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="m12.html" data-mod-link="m12"><span class="n">12</span>Data and flywheels</a></li>
     <li><a href="m13.html" data-mod-link="m13"><span class="n">13</span>Safety</a></li>
     <li><a href="m14.html" data-mod-link="m14"><span class="n">14</span>Long-running agents</a></li>
-    <li class="part">Put it together</li>
+    <li class="part">Integration</li>
     <li><a href="m15.html" data-mod-link="m15"><span class="n">15</span>Capstone: contract review</a></li>
     <li class="part">Projects</li>
     <li><a href="p1.html" data-mod-link="p1"><span class="n">P1</span>Build your own harness</a></li>
@@ -262,13 +262,13 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="ap5.html" data-mod-link="ap5"><span class="n">AP5</span>ARCHON Augmented</a></li>
     <li><a href="glossary.html" data-mod-link="glossary"><span class="n">··</span>Glossary</a></li>
   </ol>
-</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Part 2 · A08</span></div><section class="mod" id="a08" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Part 2 · A08</div><h2>Agentic frameworks for software engineering</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a08_agentic_swe.ipynb">Open in Colab</a><button class="done-btn" data-done="a08" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>20 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">Select among candidate bug fixes with tests, then check whether a faster GPU kernel still computes the right result.</p><article class="lesson"><p class="deck-src">Based on CS329A · Lecture 13 · Agentic frameworks for software engineering · <a href="https://arxiv.org/abs/2501.14723" target="_blank" rel="noopener">main paper</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (54 slides)</b><ol><li><a href="#sec-1">Why this lecture: code grades itself</a> <span>3 slides</span></li><li><a href="#sec-2">CodeMonkeys (Ehrlich et al. 2025)</a> <span>15 slides</span></li><li><a href="#sec-3">KernelBench (Ouyang et al. 2025)</a> <span>15 slides</span></li><li><a href="#sec-4">Agent-System Interfaces (Wei et al. 2025)</a> <span>11 slides</span></li><li><a href="#sec-5">Our notebook, Part A: CodeMonkeys at small scale</a> <span>3 slides</span></li><li><a href="#sec-6">Our notebook, Part B: KernelBench on a CPU</a> <span>2 slides</span></li><li><a href="#sec-7">How this applies to us</a> <span>4 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/54</span></div><ul>
-<li>Build a test-based patch selector, interpret KernelBench’s fast_p metric, and choose what test feedback a coding agent should see.</li>
-</ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>Why this lecture: code grades itself</div><div class="slide"><div class="slide-top"><h3>What tests and timings can tell you</h3><span class="slide-no">2/54</span></div><ul>
-<li>Tests check specified behavior. Timings measure how long the program takes on a given input and machine.</li>
-<li>Generate candidate patches and compare their test results.</li>
-<li>Give the agent clear feedback from the system (errors, a profiler), not a bare number.</li>
-<li>Profiler: reports which functions used the most time; Python's built-in one is cProfile.</li>
+</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Part 2 · A08</span></div><section class="mod" id="a08" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Part 2 · A08</div><h2>Agentic frameworks for software engineering</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a08_agentic_swe.ipynb">Open in Colab</a><button class="done-btn" data-done="a08" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>20 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">This module covers test-based patch selection (CodeMonkeys), the fast_p metric for correct and fast GPU kernels (KernelBench), and agent-system interfaces for mapper generation.</p><article class="lesson"><p class="deck-src">Based on CS329A · Lecture 13 · Agentic frameworks for software engineering · <a href="https://arxiv.org/abs/2501.14723" target="_blank" rel="noopener">main paper</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (54 slides)</b><ol><li><a href="#sec-1">Why this lecture: execution as an evaluation signal</a> <span>3 slides</span></li><li><a href="#sec-2">CodeMonkeys (Ehrlich et al. 2025)</a> <span>15 slides</span></li><li><a href="#sec-3">KernelBench (Ouyang et al. 2025)</a> <span>15 slides</span></li><li><a href="#sec-4">Agent-System Interfaces (Wei et al. 2025)</a> <span>11 slides</span></li><li><a href="#sec-5">Our notebook, Part A: CodeMonkeys at small scale</a> <span>3 slides</span></li><li><a href="#sec-6">Our notebook, Part B: KernelBench on a CPU</a> <span>2 slides</span></li><li><a href="#sec-7">How this applies to us</a> <span>4 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/54</span></div><ul>
+<li>Construct a test-based patch selector, interpret KernelBench’s fast_p metric, and specify the execution feedback a coding agent receives.</li>
+</ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>Why this lecture: execution as an evaluation signal</div><div class="slide"><div class="slide-top"><h3>What tests and timings measure</h3><span class="slide-no">2/54</span></div><ul>
+<li>Tests: check specified behavior. Timings: measure run time on a given input and machine.</li>
+<li>Candidate patches are generated and compared by their test results.</li>
+<li>The agent receives explicit feedback from the system (errors, profiler output), not a bare number.</li>
+<li>Profiler: a tool that reports which functions consume the most time; Python's built-in profiler is cProfile.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The three papers</h3><span class="slide-no">3/54</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -291,7 +291,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <tr>
 <td>Agent-System Interfaces (Wei, Nie et al., Stanford, ICML 2025)</td>
 <td>Write mappers for parallel programs</td>
-<td>A small language + AutoGuide feedback beat an RL autotuner</td>
+<td>A small language + AutoGuide feedback outperformed an RL autotuner</td>
 </tr>
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>Two ways to spend test-time compute</h3><span class="slide-no">4/54</span></div><div class="tbl"><table>
@@ -312,23 +312,23 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 <tr>
 <td>No selection problem</td>
-<td>Must pick one at the end</td>
+<td>Requires selecting one at the end</td>
 </tr>
 <tr>
-<td>Can get "stuck" after wrongly approving its work</td>
-<td>Each new attempt is a fresh start</td>
+<td>May become "stuck" after wrongly approving its own work</td>
+<td>Each attempt starts independently</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>Test-time compute: compute spent while answering, not while training.</li>
-<li>All three papers use feedback loops; CodeMonkeys also samples in parallel.</li>
+<li>Test-time compute: compute spent at inference, not during training.</li>
+<li>All three papers use feedback loops. CodeMonkeys additionally samples in parallel.</li>
 </ul></div><div class="deck-sec" id="sec-2"><span>Part 2</span>CodeMonkeys (Ehrlich et al. 2025)</div><div class="slide"><div class="slide-top"><h3>The problem: SWE-bench Verified</h3><span class="slide-no">5/54</span></div><ul>
-<li>SWE-bench instance: a GitHub issue + the code repository. Goal: edit files so the issue is fixed.</li>
-<li>Graded automatically by the repo's own test suite.</li>
-<li>Verified split: issues humans judged solvable (clear description, tests that don't reject correct fixes).</li>
-<li>Earlier work (Large Language Monkeys, same group): coverage rises log-linearly with samples, but no recipe for picking one.</li>
-<li>Question: how would you design a system if scaling test-time compute were the main goal?</li>
+<li>SWE-bench instance: a GitHub issue paired with its code repository. Goal: edit files so that the issue is resolved.</li>
+<li>Graded automatically by the repository's own test suite.</li>
+<li>Verified split: issues that human annotators judged solvable (clear description; tests that do not reject correct fixes).</li>
+<li>Prior work (Large Language Monkeys, same group): coverage rises log-linearly with the number of samples, but no method for selecting one.</li>
+<li>Research question: how to design a system when scaling test-time compute is the primary goal.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Three sub-tasks, three metrics</h3><span class="slide-no">6/54</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -350,13 +350,13 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 <tr>
 <td>Selection</td>
-<td>Did we submit a correct edit?</td>
+<td>Was a correct edit submitted?</td>
 <td>Score: share of problems resolved</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>Changing one step affects the others: more edits can raise coverage but make selection harder (Figure 2).</li>
+<li>The sub-tasks interact: more edits can raise coverage but make selection harder (Figure 2).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>System overview (Figure 1)</h3><span class="slide-no">7/54</span></div><pre><code>codebase → cheap model scans every file → rank → ~128k tokens of context
   → 10 parallel (testing state machine → editing state machine) → 10 (edit, test) pairs
   → run all tests on all edits → top-3 by votes → selection state machine → final edit
@@ -365,31 +365,31 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>Main model: Claude 3.5 Sonnet (claude-3-5-sonnet-20241022).</li>
 <li>File scanner: Qwen2.5-Coder-32B-Instruct, run locally.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Step 1: context by reading every file</h3><span class="slide-no">8/54</span></div><ul>
-<li>SWE-bench repos hold millions of tokens: too big and too costly for a frontier model.</li>
-<li>Trick: context is shared by all 10 downstream edits, so its cost is paid once.</li>
-<li>Qwen2.5-Coder-32B reads every Python file (not test folders) and says relevant or not.<ul>
+<li>SWE-bench repositories contain millions of tokens: too large and too costly for a frontier model.</li>
+<li>Key observation: context is shared by all 10 downstream edits, so its cost is incurred once.</li>
+<li>Qwen2.5-Coder-32B reads every Python file (excluding test folders) and labels it relevant or not.<ul>
 <li>On average 2.94M tokens scanned per problem</li>
 <li>Under 15% of total system cost</li>
 </ul>
 </li>
-<li>Rerunning it for each of 10 edits would make it the most expensive step.</li>
+<li>Rerunning the scan for each of the 10 edits would make it the most expensive step.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Step 1b: ranking files</h3><span class="slide-no">9/54</span></div><ul>
-<li>During the scan, write a short summary of how each relevant file relates to the issue.</li>
+<li>During the scan, the model writes a short summary of how each relevant file relates to the issue.</li>
 <li>Ranking prompt: each file's name, summary and token count; target about 60,000 tokens.</li>
-<li>Claude can be non-deterministic even at temperature 0: run the ranking 3 times, average the ranks.</li>
-<li>Include full files in rank order up to 128,000 tokens.</li>
-<li>Result: on average 74,570 tokens, a 50.5x reduction vs all relevant files.</li>
-<li>Recall at 128k limit: 92.6% of instances have all needed files (Figure 3).</li>
+<li>Claude can be non-deterministic even at temperature 0: the ranking runs 3 times and the ranks are averaged.</li>
+<li>Full files are included in rank order up to 128,000 tokens.</li>
+<li>Result: on average 74,570 tokens, a 50.5x reduction relative to all relevant files.</li>
+<li>Recall at the 128k limit: 92.6% of instances include all needed files (Figure 3).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Step 2: edits with their own tests</h3><span class="slide-no">10/54</span></div><ul>
-<li>State machine: a fixed multi-turn loop where the model acts on execution feedback.</li>
+<li>State machine: a fixed multi-turn loop in which the model acts on execution feedback.</li>
 <li>Each attempt writes an edit and a standalone Python test script that reproduces the issue (result via exit code).</li>
-<li>Why tests: richer feedback for iterating, and imperfect verifiers for selection later.</li>
-<li>Two back-to-back state machines:<ul>
-<li>Testing state machine: iterate until the test script works and flags the bug on unedited code</li>
-<li>Editing state machine: write an aider-style edit diff; may still revise the test</li>
+<li>Rationale for tests: richer feedback for iteration, and imperfect verifiers for later selection.</li>
+<li>Two consecutive state machines:<ul>
+<li>Testing state machine: iterates until the test script runs and flags the bug on unedited code</li>
+<li>Editing state machine: writes an aider-style edit diff; may still revise the test</li>
 </ul>
 </li>
-<li>Testing step skips the codebase files: shorter prompts, lower cache cost. Chat history cleared between the two.</li>
+<li>The testing step omits the codebase files: shorter prompts, lower cache cost. Chat history is cleared between the two.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Two-sided debugging</h3><span class="slide-no">11/54</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -405,14 +405,14 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Testing machine alone can produce tests that always fail, even on a correct fix.</li>
-<li>Letting the editing machine revise the test checks both sides.</li>
+<li>The testing machine alone can produce tests that always fail, even on a correct fix.</li>
+<li>Allowing the editing machine to revise the test enforces both conditions.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Serial vs parallel scaling (Figure 5)</h3><span class="slide-no">12/54</span></div><ul>
 <li>Setup: 10 state-machine pairs per issue, each capped at 8 iterations.</li>
-<li>Best: all 10 machines × 8 iterations → coverage 69.8%.</li>
-<li>First few serial iterations help a lot.</li>
-<li>After that: configurations with similar cost give similar coverage, however split.</li>
-<li>But equal coverage ≠ equal final score: more parallel candidates make selection harder.</li>
+<li>Maximum: all 10 machines × 8 iterations → coverage 69.8%.</li>
+<li>The first few serial iterations yield the largest gains.</li>
+<li>Beyond that, configurations of similar cost reach similar coverage, regardless of the serial/parallel split.</li>
+<li>Equal coverage ≠ equal final score: more parallel candidates make selection harder.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Cost breakdown (Table 1, USD)</h3><span class="slide-no">13/54</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -456,12 +456,12 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div>
 <ul>
 <li>Prices used: $3/M input, $0.3/M cache read, $3.75/M cache write, $15/M output tokens.</li>
-<li>Biggest single item: cache reads in edit generation (the codebase files in the prompt).</li>
+<li>Largest single item: cache reads during edit generation (the codebase files in the prompt).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Step 3: selection, four methods</h3><span class="slide-no">14/54</span></div><ul>
-<li>Majority voting with tests: run all 10 tests on all 10 edits; pick the edit passing most (ties → expected score of a random pick).</li>
-<li>Model selection: model sees issue, context and all candidate diffs; picks one.</li>
-<li>Model selection after top-3 filtering: same, but only the 3 edits passing most tests (ties → shorter diff).</li>
-<li>Selection state machine after top-3: the model may write new tests to tell candidates apart; sees each test's output on every candidate and on unedited code; then picks.</li>
+<li>Majority voting with tests: all 10 tests run on all 10 edits; the edit passing the most is selected (ties → expected score of a random pick).</li>
+<li>Model selection: the model sees the issue, the context and all candidate diffs, and selects one.</li>
+<li>Model selection after top-3 filtering: as above, restricted to the 3 edits passing the most tests (ties → shorter diff).</li>
+<li>Selection state machine after top-3: the model may write new tests to distinguish candidates; it sees each test's output on every candidate and on unedited code, then selects.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Selection results (Figure 6)</h3><span class="slide-no">15/54</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -497,8 +497,8 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>The model judge scored below voting when it saw every patch. It scored above voting when it chose among the three patches with the most passing tests.</li>
-<li>Best method closes about half the gap from random to oracle; costs under 10% of the system.</li>
+<li>The model judge scored below voting when shown every patch, and above voting when choosing among the three patches with the most passing tests.</li>
+<li>The best method closes about half the gap between random and oracle selection, at under 10% of system cost.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Final scores (Table 2, SWE-bench Verified)</h3><span class="slide-no">16/54</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -539,43 +539,43 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div></div><div class="slide"><div class="slide-top"><h3>Barrel of Monkeys: selecting across systems</h3><span class="slide-no">17/54</span></div><ul>
 <li>Pool: CodeMonkeys' final edit + the top-4 leaderboard submissions (Blackbox AI Agent, CodeStory, Learn-by-interact, devlo) as of January 15, 2025.</li>
 <li>5 candidates per problem; combined coverage 80.8%.</li>
-<li>Skip the voting filter; send all 5 to the selection state machine.</li>
+<li>The voting filter is skipped; all 5 candidates go to the selection state machine.</li>
 <li>Score 66.2%, above the best single member (62.8%).</li>
-<li>But random selection here already gives 60.9%, so a smaller share of the gap is closed.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Cheaper model check (Appendix A)</h3><span class="slide-no">18/54</span></div><ul>
+<li>Random selection in this pool already yields 60.9%, so a smaller share of the gap is closed.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Cheaper-model comparison (Appendix A)</h3><span class="slide-no">18/54</span></div><ul>
 <li>DeepSeek-V3 on a random 100-issue subset, same context files.</li>
 <li>Claude 3.5 Sonnet: 45.74% (voting), 6.02% higher than DeepSeek-V3's best.</li>
 <li>DeepSeek-V3 reaches 86.8% of Claude's score at a fraction of the cost (API over 10x cheaper).</li>
-<li>Coverage for DeepSeek-V3 keeps rising with more compute.</li>
-<li>Lesson: many cheap samples can work, if selection is good.</li>
+<li>DeepSeek-V3 coverage continues to rise with more compute.</li>
+<li>Implication: many inexpensive samples can suffice when selection is effective.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Limitations (Section 3)</h3><span class="slide-no">19/54</span></div><ul>
 <li>Context: the file filter still misses needed files for 7.4% of instances.<ul>
-<li>Assumes the model already knows the repo; private or new repos may need a different retrieval step</li>
+<li>Assumes the model already knows the repository; private or new repositories may require a different retrieval step</li>
 </ul>
 </li>
-<li>Generation: feedback comes only from the model's own reproduction test, not regression tests.<ul>
-<li>Diversity only from temperature; parallel attempts don't know about each other</li>
+<li>Generation: feedback comes only from the model's own reproduction test, not from regression tests.<ul>
+<li>Diversity comes only from temperature; parallel attempts are unaware of each other</li>
 </ul>
 </li>
-<li>Selection: recovers only about half of the random-to-oracle gap; ignores the repo's existing tests.</li>
-</ul></div><div class="deck-sec" id="sec-3"><span>Part 3</span>KernelBench (Ouyang et al. 2025)</div><div class="slide"><div class="slide-top"><h3>The problem: fast GPU kernels are hard to write</h3><span class="slide-no">20/54</span></div><ul>
-<li>Kernel: a function that runs on the GPU; speed depends on hardware and tensor sizes.</li>
-<li>FlashAttention: released in 2022, 5 years after the Transformer; 2 more years to move it to Hopper GPUs.</li>
-<li>Experts use compiler feedback, profilers, hardware specs, tricks like tiling and fusion.</li>
+<li>Selection: recovers only about half of the random-to-oracle gap; does not use the repository's existing tests.</li>
+</ul></div><div class="deck-sec" id="sec-3"><span>Part 3</span>KernelBench (Ouyang et al. 2025)</div><div class="slide"><div class="slide-top"><h3>The problem: writing fast GPU kernels</h3><span class="slide-no">20/54</span></div><ul>
+<li>Kernel: a function that runs on the GPU; its speed depends on hardware and tensor sizes.</li>
+<li>FlashAttention: released in 2022, 5 years after the Transformer; 2 more years to port it to Hopper GPUs.</li>
+<li>Experts rely on compiler feedback, profilers, hardware specifications, and techniques such as tiling and fusion.</li>
 <li>CUDA is low-resource: only 0.073% of The Stack v1.2 code corpus.</li>
-<li>Question: can language models write correct and fast kernels?</li>
+<li>Research question: whether language models can write kernels that are both correct and fast.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Task format (Figure 1)</h3><span class="slide-no">21/54</span></div><ul>
-<li>Input: PyTorch reference <code>Model</code> (an nn.Module) plus <code>get_inputs()</code> and <code>get_init_inputs()</code> for exact tensor shapes and types.</li>
+<li>Input: PyTorch reference <code>Model</code> (an nn.Module) plus <code>get_inputs()</code> and <code>get_init_inputs()</code>, which fix exact tensor shapes and types.</li>
 <li>Output: <code>ModelNew</code> with custom kernels (e.g. inline CUDA via the PyTorch CUDA-C extension).</li>
 <li>The model chooses which operations to optimize and how.</li>
-<li>Any tool allowed: CUDA, PTX, CUTLASS, Triton, ThunderKittens.</li>
+<li>Any tool is permitted: CUDA, PTX, CUTLASS, Triton, ThunderKittens.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Three levels, 250 tasks</h3><span class="slide-no">22/54</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Level</th>
 <th>Tasks</th>
-<th>What</th>
-<th>Hard because</th>
+<th>Content</th>
+<th>Source of difficulty</th>
 </tr>
 </thead>
 <tbody>
@@ -589,19 +589,19 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>2</td>
 <td>100</td>
 <td>Sequences of 3–6 operations (e.g. conv + ReLU + bias)</td>
-<td>Compilers are already good at fusion</td>
+<td>Compilers already perform fusion well</td>
 </tr>
 <tr>
 <td>3</td>
 <td>50</td>
 <td>Full architectures (e.g. AlexNet, MiniGPT) from GitHub</td>
-<td>Needs algorithm changes beyond a compiler</td>
+<td>Requires algorithmic changes beyond a compiler's scope</td>
 </tr>
 </tbody>
-</table></div></div><div class="slide"><div class="slide-top"><h3>How it grades</h3><span class="slide-no">23/54</span></div><ul>
+</table></div></div><div class="slide"><div class="slide-top"><h3>Evaluation protocol</h3><span class="slide-no">23/54</span></div><ul>
 <li>Evaluation only: no reference kernels provided (users test on their own hardware).</li>
-<li>Correctness: compare <code>Model</code> and <code>ModelNew</code> outputs on 5 random inputs.</li>
-<li>Performance: wall-clock time of both, repeated trials.</li>
+<li>Correctness: outputs of <code>Model</code> and <code>ModelNew</code> compared on 5 random inputs.</li>
+<li>Performance: wall-clock time of both, over repeated trials.</li>
 <li>Speedup = PyTorch time ÷ generated kernel time.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The metric: fast_p</h3><span class="slide-no">24/54</span></div><ul>
 <li>Formula: fast_p = (1/N) · Σ 1(correct_i AND speedup_i &gt; p)<ul>
@@ -609,9 +609,9 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>1(...): 1 if the task's kernel is correct and more than p times faster, else 0</li>
 </ul>
 </li>
-<li>fast_0 = plain correctness rate.</li>
+<li>fast_0 = correctness rate.</li>
 <li>fast_1 = correct and faster than PyTorch. The paper's main setting.</li>
-<li>Raise p as methods improve; p &lt; 1 is useful for training (matching part of PyTorch's speed still counts).</li>
+<li>p is raised as methods improve; p &lt; 1 is useful for training (partial PyTorch speed still counts).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>One-shot baseline (Table 1, fast_1 vs PyTorch Eager, L40S)</h3><span class="slide-no">25/54</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -669,35 +669,35 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <ul>
 <li>One example in the prompt (a simple add), greedy decoding.</li>
 <li>Speedup over PyTorch Eager in fewer than 20% of tasks on average.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Why kernels fail (Figure 2)</h3><span class="slide-no">26/54</span></div><ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>Failure modes (Figure 2)</h3><span class="slide-no">26/54</span></div><ul>
 <li>Execution failures: compile errors, CUDA memory violations, runtime errors.</li>
 <li>Correctness errors: wrong output shape or values.</li>
-<li>Reasoning models (o1, R1): under 55% incorrect; others: over 70%.</li>
-<li>The gap is mostly fewer execution failures. All models struggle similarly with correctness.</li>
+<li>Reasoning models (o1, R1): under 55% incorrect; other models: over 70%.</li>
+<li>The difference comes mostly from fewer execution failures. All models struggle similarly with correctness.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Speed and hardware (Figure 3, Section 4.4)</h3><span class="slide-no">27/54</span></div><ul>
-<li>fast_p falls as p rises; at p = 1, under 15% of kernels beat PyTorch at every level.</li>
-<li>Reasoning models give more speedups.</li>
-<li>Level 1 winners transfer across GPUs; Level 2 varies more.<ul>
+<li>fast_p falls as p rises; at p = 1, under 15% of kernels outperform PyTorch at every level.</li>
+<li>Reasoning models produce more speedups.</li>
+<li>Level 1 speedups transfer across GPUs; Level 2 varies more.<ul>
 <li>DeepSeek R1 Level 2 fast_1: 36% on L40S, 47% on A10G</li>
 </ul>
 </li>
-<li>So one-shot kernels may not generalize across hardware.</li>
+<li>One-shot kernels therefore may not generalize across hardware.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Repeated sampling (Figure 4)</h3><span class="slide-no">28/54</span></div><ul>
 <li>fast_p@k: share of tasks with at least one correct kernel p times faster, among k samples.</li>
-<li>High temperature helps explore: DeepSeek-V3 Level 2 fast_1 goes from 4% (one-shot) to 37% at k = 100.</li>
-<li>Limit: if the model almost never solves a task, more samples don't help.<ul>
+<li>High temperature aids exploration: DeepSeek-V3 Level 2 fast_1 rises from 4% (one-shot) to 37% at k = 100.</li>
+<li>Limitation: if the model almost never solves a task, additional samples do not help.<ul>
 <li>DeepSeek-V3 never solved a group of 34 Level 1 convolution variants, even with 100 samples</li>
 </ul>
 </li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Iterative refinement with feedback (Figure 5)</h3><span class="slide-no">29/54</span></div><ul>
-<li>Each turn, the model gets:<ul>
+<li>Each turn, the model receives:<ul>
 <li>G: its previous generation</li>
 <li>E: compiler/execution feedback (errors, correctness, wall-clock time)</li>
 <li>P: PyTorch profiler output (time per operator)</li>
 </ul>
 </li>
-<li>Run N = 10 turns; fast_p@N = best kernel so far.</li>
-<li>Headline: DeepSeek-R1 Level 2 fast_1 from 36% to 72% with E + P (Figure 6).</li>
+<li>N = 10 turns; fast_p@N = best kernel so far.</li>
+<li>Main result: DeepSeek-R1 Level 2 fast_1 rises from 36% to 72% with E + P (Figure 6).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Sampling vs refinement, 10 calls each (Table 2, fast_1)</h3><span class="slide-no">30/54</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -759,28 +759,28 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Refinement beats sampling in 5 of 6 cases (R1 not sampled: its API had no temperature).</li>
-<li>Depends on the base model: R1 keeps gaining from E and P; V3 and Llama-3.1 70B don't always.</li>
+<li>Refinement outperforms sampling in 5 of 6 cases (Llama-3.1 70B and V3 at three levels; Llama columns not shown). Exception: V3 at Level 2. R1 not sampled: its API offered no temperature setting.</li>
+<li>Gains depend on the base model: R1 continues to improve with E and P; V3 and Llama-3.1 70B do not always.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>What feedback fixes (Table 9)</h3><span class="slide-no">31/54</span></div><ul>
-<li>Execution feedback mostly fixes execution errors.</li>
-<li>DeepSeek-R1 gets a correct kernel on over 90% of Level 1 and 2 tasks within 10 turns (fast_0: 95% and 92% with G+E+P).</li>
+<li>Execution feedback mainly resolves execution errors.</li>
+<li>DeepSeek-R1 produces a correct kernel on over 90% of Level 1 and 2 tasks within 10 turns (fast_0: 95% and 92% with G+E+P).</li>
 <li>Remaining failures: almost all functional incorrectness.</li>
-<li>Likely reason: "wrong output" is less specific feedback than a compiler error message.</li>
+<li>Probable cause: "wrong output" is less specific feedback than a compiler error message.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Hardware knowledge in the prompt (Section 5.2)</h3><span class="slide-no">32/54</span></div><ul>
 <li>Few-shot examples of fusion (GeLU), tiling (matmul), and a minimal FlashAttention:<ul>
-<li>Overall fast_1 drops: models try bolder tricks and fail more; o1's outputs 25% longer</li>
-<li>But o1 applies tiling on 77% of Level 1 GEMM variants; on Level 2 beats PyTorch on 11 problems with shared-memory tricks</li>
+<li>Overall fast_1 drops: models attempt more aggressive optimizations and fail more often; o1's outputs 25% longer</li>
+<li>However, o1 applies tiling on 77% of Level 1 GEMM variants and, on Level 2, outperforms PyTorch on 11 problems with shared-memory techniques</li>
 </ul>
 </li>
-<li>Hardware specs (GPU type, bandwidth, TFLOPS, warps):<ul>
+<li>Hardware specifications (GPU type, bandwidth, TFLOPS, warps):<ul>
 <li>Little effect on Llama 3.1 70B and DeepSeek-V3</li>
-<li>R1 tries tensor-core wmma instructions on about 50% of Level 1 matmuls; most fail to compile</li>
+<li>R1 attempts tensor-core wmma instructions on about 50% of Level 1 matmuls; most fail to compile</li>
 </ul>
 </li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Interesting kernels found (Section 6.1)</h3><span class="slide-no">33/54</span></div><div class="tbl"><table>
+</ul></div><div class="slide"><div class="slide-top"><h3>Notable kernels (Section 6.1)</h3><span class="slide-no">33/54</span></div><div class="tbl"><table>
 <thead>
 <tr>
-<th>Trick</th>
+<th>Technique</th>
 <th>Example</th>
 <th>Speedup</th>
 </tr>
@@ -812,25 +812,25 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>2.0x</td>
 </tr>
 <tr>
-<td>Algorithm change</td>
+<td>Algorithmic change</td>
 <td>Dense × diagonal matrix: scale rows, skip zeros</td>
 <td>13x</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>No successful tensor-core use found. Many fusion chances missed.</li>
+<li>No successful tensor-core use observed. Many fusion opportunities missed.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Limitations and future work</h3><span class="slide-no">34/54</span></div><ul>
 <li>Refinement experiments sample at temperature 0 (stated limitation, Appendix C.3).</li>
-<li>Models write raw CUDA; higher-level tools (ThunderKittens, CUTLASS, Triton) might make tensor cores easier.</li>
-<li>GPUs only so far; other accelerators next.</li>
-<li>CUDA data is scarce: more open, high-quality kernel data would help.</li>
+<li>Models write raw CUDA; higher-level tools (ThunderKittens, CUTLASS, Triton) might make tensor cores more accessible.</li>
+<li>GPUs only so far; other accelerators are future work.</li>
+<li>CUDA data is scarce: additional open, high-quality kernel data would help.</li>
 </ul></div><div class="deck-sec" id="sec-4"><span>Part 4</span>Agent-System Interfaces (Wei et al. 2025)</div><div class="slide"><div class="slide-top"><h3>The problem: writing mappers</h3><span class="slide-no">35/54</span></div><ul>
-<li>Task-based programs (Legion framework): computation split into tasks; a separate mapper decides placement.</li>
+<li>Task-based programs (Legion framework): computation is divided into tasks; a separate mapper decides placement.</li>
 <li>Mapper: code that assigns tasks to processors and data to memories.</li>
-<li>Good mappers can give order-of-magnitude speedups.</li>
-<li>Writing one: hundreds of lines of low-level C++, days of expert tuning per application, input and machine.</li>
-<li>Search space grows exponentially with tasks and data arguments.</li>
+<li>Good mappers can yield order-of-magnitude speedups.</li>
+<li>Writing one: hundreds of lines of low-level C++ and days of expert tuning per application, input and machine.</li>
+<li>The search space grows exponentially with the number of tasks and data arguments.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The mapper search space</h3><span class="slide-no">36/54</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -857,10 +857,10 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>Agent-system interface (Figure 1)</h3><span class="slide-no">37/54</span></div><ul>
-<li>Agent-system interface (ASI): the layer between the agent and the system; what the agent writes and what feedback it gets.</li>
-<li>Two parts:<ul>
-<li>DSL (domain-specific language): high-level, declarative; a compiler turns it into C++</li>
-<li>AutoGuide: turns raw execution output into explanations and suggestions</li>
+<li>Agent-system interface (ASI): the layer between the agent and the system; it defines what the agent writes and what feedback it receives.</li>
+<li>Two components:<ul>
+<li>DSL (domain-specific language): high-level and declarative; a compiler translates it into C++</li>
+<li>AutoGuide: converts raw execution output into explanations and suggestions</li>
 </ul>
 </li>
 <li>The DSL also defines the search space.</li>
@@ -885,14 +885,14 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>Imperative API calls for each constraint</td>
 </tr>
 <tr>
-<td>Says what, not how</td>
-<td>Says how, step by step</td>
+<td>Declarative: what, not how</td>
+<td>Imperative: how, step by step</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
 <li>Average 14x fewer lines of code with the DSL.</li>
-<li>Every agent mapper that beat the experts was expressible in the DSL.</li>
+<li>Every agent mapper that outperformed the expert mappers was expressible in the DSL.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>AutoGuide (Table 1)</h3><span class="slide-no">39/54</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -916,28 +916,28 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div>
 <ul>
 <li>Implemented by keyword matching over the raw output.</li>
-<li>Why: language feedback beats scalars; raw output is opaque; expert heuristics are easy to say in words.</li>
+<li>Rationale: language feedback is more informative than scalars; raw output is opaque; expert heuristics are easily stated in words.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Generative optimization</h3><span class="slide-no">40/54</span></div><ul>
-<li>Problem: triplet (Θ, ω, T).<ul>
-<li>Θ: all possible mappers (program text)</li>
-<li>ω: the objective, written as text</li>
-<li>T: runs a mapper, returns feedback f (measured performance) and g (a trace of how it was made)</li>
+<li>Problem: a triplet (Θ, ω, T).<ul>
+<li>Θ: the set of all possible mappers (program text)</li>
+<li>ω: the objective, stated as text</li>
+<li>T: executes a mapper and returns feedback f (measured performance) and g (a trace of how it was produced)</li>
 </ul>
 </li>
-<li>Bandits, RL or Bayesian optimization struggle when Θ is huge and discrete (text).</li>
+<li>Bandits, RL or Bayesian optimization struggle when Θ is very large and discrete (text).</li>
 <li>Generative optimization: an LLM proposes the next program from text feedback.</li>
-<li>Agent built in Trace; mapper split into independent code segments (like least-to-most prompting).</li>
+<li>The agent is built in Trace; the mapper is split into independent code segments (similar to least-to-most prompting).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Setup</h3><span class="slide-no">41/54</span></div><ul>
 <li>9 benchmarks: Circuit, Stencil, Pennant (scientific), and 6 parallel matrix multiplication algorithms (Cannon's, SUMMA, PUMMA, Johnson's, Solomonik's, COSMA).</li>
-<li>Baselines: expert-written mappers; random mappers (10 seeds); Trace and OPRO (10 iterations, 5 runs); OpenTuner (RL autotuner, scalar time feedback, big penalty for failures).</li>
+<li>Baselines: expert-written mappers; random mappers (10 seeds); Trace and OPRO (10 iterations, 5 runs); OpenTuner (RL autotuner, scalar time feedback, large penalty for failures).</li>
 <li>Hardware: one node, two 10-core Intel E5-2640 v4 CPUs, 256G memory, four NVIDIA Tesla P100 GPUs.</li>
-<li>LLM: gpt-4o-2024-08-06. Crashing mappers score throughput 0.</li>
+<li>LLM: gpt-4o-2024-08-06. Crashing mappers receive throughput 0.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Results (Figures 4, 5)</h3><span class="slide-no">42/54</span></div><ul>
-<li>Best Trace mappers match or beat the expert mappers on all 9 benchmarks.</li>
+<li>The best Trace mappers match or exceed the expert mappers on all 9 benchmarks.</li>
 <li>Up to 1.34x faster than experts (Circuit): two data collections moved from ZeroCopy to FrameBuffer memory.</li>
-<li>COSMA: 1.31x, from better index mapping (less inter-GPU communication).</li>
+<li>COSMA: 1.31x, from improved index mapping (less inter-GPU communication).</li>
 <li>Random mappers: 74 of 90 (82.2%) crash with invalid mappings.</li>
-<li>Trace ≈ OPRO, both far ahead of OpenTuner.</li>
+<li>Trace ≈ OPRO, both substantially ahead of OpenTuner.</li>
 <li>Trace vs OpenTuner: 11x at 10 iterations each; still 3.8x when OpenTuner runs 1000 iterations.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>DSL ablation (Table 2)</h3><span class="slide-no">43/54</span></div><div class="tbl"><table>
 <thead>
@@ -966,10 +966,10 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Same docs, examples and starting code for both; built with DSPy.</li>
-<li>Refinement fixed four C++ compile errors and two DSL ones, but no C++ mapper passed.</li>
-<li>The DSL has no training data at all; C++ has plenty. Still the DSL wins.</li>
-<li>Why: smaller gap from English to code ("align to 64 bytes, Fortran order" = one DSL line), and 14x less code.</li>
+<li>Same documentation, examples and starting code for both; built with DSPy.</li>
+<li>Refinement fixed four C++ compile errors and two DSL errors, but no C++ mapper passed.</li>
+<li>The DSL has no training data; C++ has abundant data. The DSL still performs better.</li>
+<li>Proposed explanation: a smaller gap from English to code ("align to 64 bytes, Fortran order" = one DSL line), and 14x less code.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>AutoGuide ablation (Figure 6)</h3><span class="slide-no">44/54</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -980,29 +980,29 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <tbody>
 <tr>
 <td>0-shot, 5-shot (no feedback)</td>
-<td>Worst</td>
+<td>Lowest</td>
 </tr>
 <tr>
 <td>Execution output only</td>
-<td>Better</td>
+<td>Higher</td>
 </tr>
 <tr>
 <td>+ Explain</td>
-<td>Better still</td>
+<td>Higher still</td>
 </tr>
 <tr>
 <td>+ Explain + Suggest (full AutoGuide)</td>
-<td>Best, consistently</td>
+<td>Highest, consistently</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>Gains come from the feedback loop, not just from prompting.</li>
+<li>The gains are attributable to the feedback loop, not to prompting alone.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Limits</h3><span class="slide-no">45/54</span></div><ul>
 <li>One framework (Legion), one node, 9 benchmarks.</li>
-<li>Results report the best mapper across runs (normal for offline tuning, but optimistic).</li>
-<li>The DSL might not express every optimization; the authors say they have not hit one.</li>
-<li>AutoGuide's rules are hand-written keyword matches: someone must know the domain.</li>
+<li>Results report the best mapper across runs (standard for offline tuning, but optimistic).</li>
+<li>The DSL may not express every optimization. The authors report not having encountered such a case.</li>
+<li>AutoGuide's rules are hand-written keyword matches and require domain expertise.</li>
 </ul></div><div class="deck-sec" id="sec-5"><span>Part 5</span>Our notebook, Part A: CodeMonkeys at small scale</div><div class="slide"><div class="slide-top"><h3>Coverage vs score</h3><span class="slide-no">46/54</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -1012,8 +1012,8 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </thead>
 <tbody>
 <tr>
-<td>Did any attempt fix the bug?</td>
-<td>Did the attempt we picked fix it?</td>
+<td>Whether any attempt fixed the bug</td>
+<td>Whether the selected attempt fixed it</td>
 </tr>
 <tr>
 <td>CodeMonkeys: 69.8% on SWE-bench Verified</td>
@@ -1026,8 +1026,8 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>The gap between them is the selection problem.</li>
-<li>Our notebook: 4 tiny buggy repos, 4 edits each, sampled in parallel.</li>
+<li>The gap between the two is the selection problem.</li>
+<li>Our notebook: 4 small buggy repositories, 4 edits each, sampled in parallel.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Filtering model-written tests</h3><span class="slide-no">47/54</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -1038,11 +1038,11 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <tbody>
 <tr>
 <td>Reproduces the issue</td>
-<td>Doesn't reproduce the issue</td>
+<td>Does not reproduce the issue</td>
 </tr>
 <tr>
-<td>Keep it</td>
-<td>Drop it</td>
+<td>Retained</td>
+<td>Discarded</td>
 </tr>
 <tr>
 <td>e.g. <code>assert word_count("hello  world") == 2</code> (bug gives 3)</td>
@@ -1051,7 +1051,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Model tests can be wrong. Never trust a single one.</li>
+<li>Model-written tests can be wrong. No single test is treated as reliable.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Selection in code</h3><span class="slide-no">48/54</span></div><pre><code class="language-python">v = votes(ri)
 order = sorted(range(len(v)), key=lambda i: -v[i])
 top3 = order[:3]
@@ -1060,15 +1060,15 @@ SEL[ri] = {&quot;votes&quot;: order[0], &quot;votes + judge&quot;: judge(ri, top
 </code></pre>
 <ul>
 <li>Line 1: for each edit, count the model tests it passes.</li>
-<li>Line 2: sort edits by votes; ties keep sampling order.</li>
-<li>Line 3: keep the 3 best.</li>
-<li>Line 4: are the top 3 actually different files?</li>
-<li>Line 5: vote pick vs judge pick (judge only if there is a real choice).</li>
+<li>Line 2: sort edits by votes; ties preserve sampling order.</li>
+<li>Line 3: retain the top 3.</li>
+<li>Line 4: check whether the top 3 are distinct files.</li>
+<li>Line 5: vote selection vs judge selection (the judge is called only when the choice is non-trivial).</li>
 </ul></div><div class="deck-sec" id="sec-6"><span>Part 6</span>Our notebook, Part B: KernelBench on a CPU</div><div class="slide"><div class="slide-top"><h3>Our version of KernelBench</h3><span class="slide-no">49/54</span></div><ul>
-<li>4 slow Python/NumPy functions instead of 250 GPU workloads.</li>
+<li>4 slow Python/NumPy functions in place of 250 GPU workloads.</li>
 <li>Correctness: 5 random inputs, <code>np.allclose</code> (relative 1e-5, absolute 1e-6), same shape.</li>
 <li>Speed: best of 3 runs on one large input, in a subprocess with a timeout.</li>
-<li>Report fast_p for p = 0, 1, 2, 10, one-shot and after feedback.</li>
+<li>Reported: fast_p for p = 0, 1, 2, 10, one-shot and after feedback.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Scalar vs profiler feedback</h3><span class="slide-no">50/54</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -1082,59 +1082,59 @@ SEL[ri] = {&quot;votes&quot;: order[0], &quot;votes + judge&quot;: judge(ri, top
 <td>Profile table of the code, plus a hint</td>
 </tr>
 <tr>
-<td>Like a classic autotuner (OpenTuner)</td>
+<td>Analogous to a classic autotuner (OpenTuner)</td>
 <td>"Hot spot: <code>per_user_totals</code> takes ...% of the time"</td>
 </tr>
 <tr>
-<td>Says how good, not why</td>
-<td>Says where the time goes and what to change</td>
+<td>Reports quality, not cause</td>
+<td>Reports where time is spent and what to change</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>Our <code>guide()</code> is a tiny AutoGuide: crash → "fix this error first"; wrong → "compare on edge cases"; correct → profile + hot spot.</li>
+<li>Our <code>guide()</code> is a minimal AutoGuide: crash → "fix this error first"; wrong → "compare on edge cases"; correct → profile + hot spot.</li>
 </ul></div><div class="deck-sec" id="sec-7"><span>Part 7</span>How this applies to us</div><div class="slide"><div class="slide-top"><h3>Sample and select on the firm&#x27;s machine</h3><span class="slide-no">51/54</span></div><ul>
-<li>The firm's own scripts have bugs. A local agent can try several fixes and let tests choose.</li>
-<li>Small local models make more mistakes per try. Fine, if a cheap exact check sorts good from bad.</li>
-<li>CodeMonkeys' DeepSeek-V3 check: a cheaper model got 86.8% of the score. Selection matters more than the model.</li>
+<li>The firm's own scripts contain bugs. A local agent can attempt several fixes and let tests select among them.</li>
+<li>Small local models make more errors per attempt. This is acceptable when an inexpensive exact check separates correct from incorrect outputs.</li>
+<li>CodeMonkeys' DeepSeek-V3 comparison: a cheaper model reached 86.8% of the score. This suggests selection can matter more than the model.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Context once, reuse many times</h3><span class="slide-no">52/54</span></div><ul>
-<li>CodeMonkeys scanned every file once with a local 32B model, then shared it across 10 attempts.</li>
-<li>Same for the firm: index the contract set once, reuse it for every question.</li>
-<li>Prompt caching makes the shared part cheap on repeated calls.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Design the interface, not just the prompt</h3><span class="slide-no">53/54</span></div><ul>
-<li>Clear feedback can matter more than a bigger model: good news for small models on the firm's machine.</li>
-<li>A narrow language helps: e.g. let the agent output <code>{"clause": "liability_cap", "months": 12}</code> instead of free text, then check it with code.</li>
-<li>Write an AutoGuide for the firm: turn "check failed" into "the cap quote is not in the contract text; copy it exactly."</li>
+<li>CodeMonkeys scanned every file once with a local 32B model, then shared the result across 10 attempts.</li>
+<li>The firm's analogue: index the contract set once and reuse the index for every question.</li>
+<li>Prompt caching reduces the cost of the shared prefix on repeated calls.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Design the interface, not only the prompt</h3><span class="slide-no">53/54</span></div><ul>
+<li>Explicit feedback can matter more than a larger model, which favors small models on the firm's machine.</li>
+<li>A narrow output language helps: e.g. the agent outputs <code>{"clause": "liability_cap", "months": 12}</code> instead of free text, and code checks it.</li>
+<li>An AutoGuide for the firm converts "check failed" into "the cap quote is not in the contract text; copy it exactly."</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Common mistakes</h3><span class="slide-no">54/54</span></div><ul>
-<li>Coverage = score → more samples raise coverage but can make selection harder. Measure both.</li>
-<li>Model judge on the whole pool → cut to a top-3 short list with votes first.</li>
-<li>Checking speed on one input → the agent can game it. Check correctness on several random inputs.</li>
+<li>Equating coverage with score → more samples raise coverage but can make selection harder. Measure both.</li>
+<li>Model judge on the whole pool → first reduce to a top-3 short list by votes.</li>
+<li>Measuring speed on one input → the agent can exploit it. Verify correctness on several random inputs.</li>
 <li>Bare scalar feedback → explain the error and suggest a change (AutoGuide).</li>
-<li>Running model code in your own process → subprocess, timeout, fresh folder.</li>
+<li>Running model-generated code in the host process → subprocess, timeout, fresh folder.</li>
 </ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>What are CodeMonkeys&#x27; three steps and their metrics?</summary><p>Context (recall), generation (coverage), and selection (final score).</p></details>
 
-<details><summary>Why could CodeMonkeys afford to have a model read every file?</summary><p>The context is shared by all 10 attempts, so the scan is paid once. It was under 15% of total cost.</p></details>
+<details><summary>Why was it affordable for CodeMonkeys to have a model read every file?</summary><p>The context is shared by all 10 attempts, so the scan cost is incurred once. It was under 15% of total cost.</p></details>
 
-<details><summary>Why cut to a top-3 short list before asking a model judge?</summary><p>A judge on the whole pool (52.0%) did worse than plain test voting (53.0%). With the vote-filtered short list it did better (55.6%, or 57.4% with the selection state machine).</p></details>
+<details><summary>Why reduce the pool to a top-3 short list before querying a model judge?</summary><p>A judge on the whole pool (52.0%) scored below test voting (53.0%). On the vote-filtered short list it scored higher (55.6%, or 57.4% with the selection state machine).</p></details>
 
-<details><summary>What does fast_1 measure?</summary><p>The share of tasks where the new code is correct and faster than the reference.</p></details>
+<details><summary>What does fast_1 measure?</summary><p>The share of tasks for which the generated code is correct and faster than the reference.</p></details>
 
-<details><summary>In KernelBench, what did execution feedback mostly fix, and what stayed hard?</summary><p>It mostly fixed execution errors like compile and runtime failures. Functional correctness stayed hard.</p></details>
+<details><summary>In KernelBench, what did execution feedback mainly fix, and what remained difficult?</summary><p>It mainly fixed execution errors such as compile and runtime failures. Functional correctness remained difficult.</p></details>
 
-<details><summary>What are the two parts of the agent-system interface in Wei et al.?</summary><p>A small DSL that hides low-level C++ and defines the search space, and AutoGuide, which turns raw output into explanations and suggestions.</p></details>
+<details><summary>What are the two parts of the agent-system interface in Wei et al.?</summary><p>A small DSL that abstracts away low-level C++ and defines the search space, and AutoGuide, which converts raw output into explanations and suggestions.</p></details>
 
-<details><summary>Why did the DSL beat C++ for code generation even with no training data?</summary><p>It is much closer to the plain-English strategy and needs about 14x less code.</p></details></div><h2>Try it in Colab</h2><ul>
-<li>Part A: fix four tiny buggy repos (<code>textstats</code>, <code>late_fee</code>, <code>dates_util</code>, <code>lru</code>); compare coverage with the vote and judge picks.</li>
-<li>Part B: speed up four slow functions; read the fast_p table for scalar vs profiler feedback.</li>
-<li>Solution 3: a <code>moving_average</code> that only works for <code>w == 25</code>. See the random inputs catch it.</li>
-</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Read the notebook one cell at a time and explore the references below.</p>
+<details><summary>Why did the DSL outperform C++ for code generation despite having no training data?</summary><p>It is much closer to the natural-language strategy and requires about 14x less code.</p></details></div><h2>Try it in Colab</h2><ul>
+<li>Part A: fix four small buggy repositories (<code>textstats</code>, <code>late_fee</code>, <code>dates_util</code>, <code>lru</code>); compare coverage with the vote and judge selections.</li>
+<li>Part B: accelerate four slow functions; compare the fast_p table for scalar versus profiler feedback.</li>
+<li>Solution 3: a <code>moving_average</code> that is correct only for <code>w == 25</code>. Observe that the random inputs detect it.</li>
+</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">This section presents the notebook cell by cell, together with the supporting references.</p>
   
   <p class="src">CS329A Lecture 13 (Nov 3)</p>
 
-  <p class="big">Software tasks supply two distinct signals. Tests check whether a candidate behaves as expected. A profiler helps locate slow code. Run correctness checks before crediting a speedup.</p>
-<div class="terms"><h4>Key terms</h4><dl><div><dt>Coverage</dt><dd>Fraction of problems where at least one generated attempt is correct; the best any selector can do.<span class="from">Source: Ehrlich et al. 2025</span></dd></div><div><dt>Serial vs parallel test-time compute</dt><dd>Serial: more turns of fixing one attempt. Parallel: more independent attempts.<span class="from">Source: Ehrlich et al. 2025</span></dd></div><div><dt>Test-based voting</dt><dd>Run every model-written test on every candidate edit; the edit that passes the most tests wins.<span class="from">Source: Ehrlich et al. 2025</span></dd></div><div><dt>fast_p</dt><dd>Fraction of tasks where the new code is correct AND more than p times faster than the reference; fast_0 is plain correctness.<span class="from">Source: Ouyang et al. 2025</span></dd></div><div><dt>Agent-system interface</dt><dd>The layer between the agent and the system: what actions the agent can write and what feedback it gets back.<span class="from">Source: Wei et al. 2024</span></dd></div><div><dt>AutoGuide</dt><dd>A step that turns raw system output (errors, timings) into plain explanations and suggested changes for the agent.<span class="from">Source: Wei et al. 2024</span></dd></div><div><dt>Profiler</dt><dd>A tool that reports which functions used the most time; Python&#x27;s built-in one is cProfile.<span class="from">Source: Python standard library</span></dd></div></dl></div>
-<h3>The papers</h3><div class="papers"><div class="paper"><h4><a href="https://arxiv.org/abs/2501.14723">CodeMonkeys: Scaling Test-Time Compute for Software Engineering</a></h4><p class="by">Ehrlich, Brown, Juravsky et al. · 2025</p><dl><dt>What</dt><dd>A SWE-bench system in three steps: find relevant files (a cheap model scans every file), generate 10 parallel multi-turn attempts that each write a code edit and a test script and iterate on execution feedback, then select by running all model-written tests on all edits, keeping the top 3 by votes, and letting a model (which can write more tests) choose.</dd><dt>Result</dt><dd>57.4% of SWE-bench Verified resolved for about 2,300 USD, with 69.8% coverage (some attempt was correct). Selecting over an ensemble of edits from top leaderboard submissions reached 66.2%, above the best single member (62.8%). Different splits between serial and parallel compute often gave similar coverage. Model selection without the top-3 vote filter did worse than plain voting; with the filter it did better.</dd><dt>Takeaway</dt><dd>Treat generation and selection as separate problems and measure both (coverage vs final score). Cheap test-based voting to cut the pool, then a model judge on the short list, closes much of the gap.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2502.10517">KernelBench: Can LLMs Write Efficient GPU Kernels?</a></h4><p class="by">Ouyang, Guo et al. · 2025</p><dl><dt>What</dt><dd>250 PyTorch workloads in three levels. The model rewrites each as faster GPU code. Outputs are compared with the reference on 5 random inputs and both are timed. The metric fast_p is the fraction of tasks that are correct and faster than the reference by more than a factor p.</dd><dt>Result</dt><dd>One-shot, frontier reasoning models matched the PyTorch baseline in fewer than 20% of cases. With execution and profiler feedback over 10 refinement turns, the paper reports fast_1 rising from 12%, 36% and 12% to 43%, 72% and 18% across the three levels (the paper&#x27;s Table 1 lists 2% as the Level 3 starting value; its introduction says 12%); the headline case is DeepSeek-R1 on Level 2, from 36% to 72%. Execution feedback mostly fixed execution errors; functional correctness stayed hard.</dd><dt>Takeaway</dt><dd>Grade speed and correctness together with one number (fast_p), check on several random inputs, and feed the model real execution and profiling output each turn.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2410.15625">Improving Parallel Program Performance with LLM Optimizers via Agent-System Interfaces</a></h4><p class="by">Wei, Nie et al. · 2024</p><dl><dt>What</dt><dd>An LLM optimizer (via the Trace framework, with GPT-4o) writes mappers that decide where tasks and data go in parallel programs. The agent-system interface has a small domain-specific language that hides low-level C++ and defines the search space, and AutoGuide, which turns raw execution output into explanations and suggested changes.</dd><dt>Result</dt><dd>Within 10 iterations it beat OpenTuner run for 1000 iterations, by 3.8x. Its mappers beat expert-written ones by up to 1.34x across nine benchmarks, cutting tuning from days to minutes. The DSL gave much higher code-generation success than raw C++.</dd><dt>Takeaway</dt><dd>Design what the agent sees and writes. A narrow action language plus feedback that explains errors and suggests fixes can matter more than a bigger model or more iterations.</dd></dl></div></div>
-<div class="nbhead"><h4>Notebook walkthrough</h4><p>Follow the cells in <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a08_agentic_swe.ipynb" target="_blank" rel="noopener">a08_agentic_swe.ipynb</a>, in order. Start with the shared setup cell (shown in Module 00), then run the cells below.</p></div>
+  <p class="big">Software tasks supply two distinct signals: tests check whether a candidate behaves as expected, and a profiler locates slow code. A speedup counts only after the correctness checks pass.</p>
+<div class="terms"><h4>Key terms</h4><dl><div><dt>Coverage</dt><dd>Fraction of problems for which at least one generated attempt is correct; the upper bound for any selector.<span class="from">Source: Ehrlich et al. 2025</span></dd></div><div><dt>Serial vs parallel test-time compute</dt><dd>Serial: additional turns of revising one attempt. Parallel: additional independent attempts.<span class="from">Source: Ehrlich et al. 2025</span></dd></div><div><dt>Test-based voting</dt><dd>Every model-written test is run on every candidate edit; the edit that passes the most tests is selected.<span class="from">Source: Ehrlich et al. 2025</span></dd></div><div><dt>fast_p</dt><dd>Fraction of tasks for which the new code is correct AND more than p times faster than the reference; fast_0 is plain correctness.<span class="from">Source: Ouyang et al. 2025</span></dd></div><div><dt>Agent-system interface</dt><dd>The layer between the agent and the system: the actions the agent can express and the feedback it receives.<span class="from">Source: Wei et al. 2024</span></dd></div><div><dt>AutoGuide</dt><dd>A step that converts raw system output (errors, timings) into plain explanations and suggested changes for the agent.<span class="from">Source: Wei et al. 2024</span></dd></div><div><dt>Profiler</dt><dd>A tool that reports which functions consumed the most time; Python&#x27;s built-in profiler is cProfile.<span class="from">Source: Python standard library</span></dd></div></dl></div>
+<h3>The papers</h3><div class="papers"><div class="paper"><h4><a href="https://arxiv.org/abs/2501.14723">CodeMonkeys: Scaling Test-Time Compute for Software Engineering</a></h4><p class="by">Ehrlich, Brown, Juravsky et al. · 2025</p><dl><dt>What</dt><dd>A SWE-bench system with three stages. Context: an inexpensive model scans every file to identify the relevant ones. Generation: 10 parallel multi-turn attempts each write a code edit and a test script and iterate on execution feedback. Selection: all model-written tests are run on all edits, the top 3 edits by votes are retained, and a model, which may write additional tests, chooses among them.</dd><dt>Result</dt><dd>57.4% of SWE-bench Verified resolved for about 2,300 USD, with 69.8% coverage (at least one attempt correct). Selection over an ensemble of edits from top leaderboard submissions reached 66.2%, above the best single member (62.8%). Different allocations between serial and parallel compute often yielded similar coverage. Model-based selection without the top-3 vote filter performed worse than plain voting; with the filter it performed better.</dd><dt>Takeaway</dt><dd>Generation and selection are separate problems and should be measured separately (coverage vs final score). Inexpensive test-based voting to reduce the pool, followed by a model judge on the short list, closes much of the gap.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2502.10517">KernelBench: Can LLMs Write Efficient GPU Kernels?</a></h4><p class="by">Ouyang, Guo et al. · 2025</p><dl><dt>What</dt><dd>250 PyTorch workloads in three levels. The model rewrites each workload as faster GPU code. Outputs are compared with the reference on 5 random inputs, and both implementations are timed. The metric fast_p is the fraction of tasks whose output is correct and faster than the reference by more than a factor p.</dd><dt>Result</dt><dd>In the one-shot setting, frontier reasoning models matched the PyTorch baseline in fewer than 20% of cases. With execution and profiler feedback over 10 refinement turns, the paper reports fast_1 rising from 12%, 36% and 12% to 43%, 72% and 18% across the three levels (the paper&#x27;s Table 1 lists 2% as the Level 3 starting value; its introduction says 12%); the headline case is DeepSeek-R1 on Level 2, from 36% to 72%. Execution feedback mainly resolved execution errors; functional correctness remained difficult.</dd><dt>Takeaway</dt><dd>Speed and correctness are best graded jointly with a single metric (fast_p), checked on several random inputs, with real execution and profiling output returned to the model at each turn.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2410.15625">Improving Parallel Program Performance with LLM Optimizers via Agent-System Interfaces</a></h4><p class="by">Wei, Nie et al. · 2024</p><dl><dt>What</dt><dd>An LLM optimizer (via the Trace framework, with GPT-4o) writes mappers, which decide where tasks and data are placed in parallel programs. The agent-system interface has two parts: a small domain-specific language (DSL) that hides low-level C++ and defines the search space, and AutoGuide, which converts raw execution output into explanations and suggested changes.</dd><dt>Result</dt><dd>Within 10 iterations it outperformed OpenTuner run for 1000 iterations, by 3.8x. Its mappers outperformed expert-written ones by up to 1.34x across nine benchmarks, reducing tuning time from days to minutes. The DSL yielded a much higher code-generation success rate than raw C++.</dd><dt>Takeaway</dt><dd>The interface (what the agent sees and writes) is a design variable. A narrow action language combined with feedback that explains errors and suggests fixes can matter more than a larger model or more iterations.</dd></dl></div></div>
+<div class="nbhead"><h4>Notebook walkthrough</h4><p>This walkthrough follows the cells of <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a08_agentic_swe.ipynb" target="_blank" rel="noopener">a08_agentic_swe.ipynb</a> in order. The shared setup cell (shown in Module 00) runs first, followed by the cells below.</p></div>
 <div class="code"><div class="cap"><span class="cell">a08_agentic_swe.ipynb · cell 2</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">import cProfile, difflib, json, os, re, shutil, subprocess, sys, tempfile, textwrap
 from concurrent.futures import ThreadPoolExecutor
 from lal.llm import ask, chat
@@ -1147,13 +1147,13 @@ def extract_code(text):
     blocks = re.findall(r&quot;```(?:python|py)?\s*\n(.*?)```&quot;, text or &quot;&quot;, flags=re.S)
     return max(blocks, key=len) if blocks else (text or &quot;&quot;)</code></pre></div>
 <div class="nb-md"><h3>Part A · CodeMonkeys at small scale</h3>
-<p>CodeMonkeys (Ehrlich, Brown, Juravsky et al. 2025, <em>CodeMonkeys: Scaling Test-Time Compute for Software Engineering</em>) solves real GitHub issues in three steps:
-1. <strong>Context:</strong> find the files that matter.
-2. <strong>Generation:</strong> run many attempts in parallel. Each attempt writes an edit <strong>and</strong> a test script.
-3. <strong>Selection:</strong> run every model-written test on every edit, keep the top 3 edits by votes, and let a model pick among them.</p>
-<p>Two numbers matter. <strong>Coverage:</strong> did <em>any</em> attempt fix the bug? <strong>Score:</strong> did the one we <em>picked</em> fix it? The gap between them is the selection problem.</p>
-<h3>A1. Four tiny buggy repos</h3>
-<p>Each has one file, an issue written like a bug report, and a <strong>hidden</strong> test (like SWE-bench's tests). The model never sees the hidden test. We also keep a reference fix, only to prove each task is sound.</p></div>
+<p>CodeMonkeys (Ehrlich, Brown, Juravsky et al. 2025, <em>CodeMonkeys: Scaling Test-Time Compute for Software Engineering</em>) resolves real GitHub issues in three stages:
+1. <strong>Context:</strong> identify the relevant files.
+2. <strong>Generation:</strong> run many attempts in parallel. Each attempt produces an edit <strong>and</strong> a test script.
+3. <strong>Selection:</strong> execute every model-written test on every edit, retain the top 3 edits by votes, and let a model choose among them.</p>
+<p>We report two metrics. <strong>Coverage:</strong> whether <em>any</em> attempt fixed the bug. <strong>Score:</strong> whether the attempt we <em>selected</em> fixed it. The gap between them measures the selection problem.</p>
+<h3>A1. Four small buggy repositories</h3>
+<p>Each repository contains one file, an issue written as a bug report, and a <strong>hidden</strong> test (analogous to the tests in SWE-bench). The model never sees the hidden test. We also store a reference fix, used only to verify that each task is solvable.</p></div>
 <div class="code"><div class="cap"><span class="cell">a08_agentic_swe.ipynb · cell 3</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">REPOS = [
     dict(name=&quot;textstats&quot;, file=&quot;textstats.py&quot;,
          code=&#x27;&#x27;&#x27;def word_count(text):
@@ -1275,8 +1275,8 @@ for r in REPOS:
     assert r[&quot;fix&quot;][0] in r[&quot;code&quot;], r[&quot;name&quot;]
     r[&quot;fixed&quot;] = r[&quot;code&quot;].replace(*r[&quot;fix&quot;])
 print(REPOS[0][&quot;issue&quot;])</code></pre></div>
-<div class="nb-md"><h3>A2. Run a test against a version of the file, safely</h3>
-<p>Every run gets a <strong>fresh folder</strong> with the file and one test script, in a separate process with a timeout. Exit code 0 means pass.</p></div>
+<div class="nb-md"><h3>A2. Isolated test execution against a version of the file</h3>
+<p>Each run uses a <strong>fresh folder</strong> containing the file and one test script, and executes in a separate process with a timeout. Exit code 0 indicates a pass.</p></div>
 <div class="code"><div class="cap"><span class="cell">a08_agentic_swe.ipynb · cell 4</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def run_test(repo, file_code, test_code, timeout=10):
     d = tempfile.mkdtemp(dir=WORK)
     open(os.path.join(d, repo[&quot;file&quot;]), &quot;w&quot;).write(file_code)
@@ -1292,8 +1292,8 @@ print(REPOS[0][&quot;issue&quot;])</code></pre></div>
 # Prove each task is sound: the hidden test FAILS on the buggy code and PASSES on the reference fix.
 sound = {r[&quot;name&quot;]: (not run_test(r, r[&quot;code&quot;], r[&quot;test&quot;])[0], run_test(r, r[&quot;fixed&quot;], r[&quot;test&quot;])[0]) for r in REPOS}
 print(&quot;(fails on bug, passes on fix):&quot;, sound)</code></pre></div>
-<div class="nb-md"><h3>A3. Generation: 4 edits per repo, in parallel</h3>
-<p>Each attempt sees the issue and the file and returns the whole fixed file. 16 calls, 2 at a time.</p></div>
+<div class="nb-md"><h3>A3. Generation: 4 edits per repository, in parallel</h3>
+<p>Each attempt receives the issue and the file and returns the complete fixed file. This requires 16 calls, with 2 running concurrently.</p></div>
 <div class="code"><div class="cap"><span class="cell">a08_agentic_swe.ipynb · cell 5</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">N_EDITS = 4
 
 def edit_prompt(r):
@@ -1313,14 +1313,14 @@ EDITS = {ri: [e for j, e in zip(jobs, edits) if j == ri] for ri in range(len(REP
 HIDDEN = {ri: [run_test(REPOS[ri], e, REPOS[ri][&quot;test&quot;])[0] for e in EDITS[ri]] for ri in EDITS}
 for ri, oks in HIDDEN.items():
     print(f&quot;{REPOS[ri][&#x27;name&#x27;]:11} edits passing the hidden test: {oks}&quot;)</code></pre></div>
-<div class="nb-md"><h3>A4. Coverage grows with the number of samples</h3>
-<p>Coverage@k is the chance that at least one of k attempts is correct. We estimate it with the unbiased pass@k formula. Large Language Monkeys (Brown et al. 2024) found coverage often grows roughly log-linearly with samples; CodeMonkeys reached 69.8% coverage on SWE-bench Verified.</p></div>
+<div class="nb-md"><h3>A4. Coverage as a function of the number of samples</h3>
+<p>Coverage@k: the probability that at least one of k attempts is correct. We estimate it with the unbiased pass@k formula. Large Language Monkeys (Brown et al. 2024) found that coverage often grows roughly log-linearly with the number of samples; CodeMonkeys reached 69.8% coverage on SWE-bench Verified.</p></div>
 <div class="code"><div class="cap"><span class="cell">a08_agentic_swe.ipynb · cell 6</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">COVERAGE = {}
 for k in range(1, N_EDITS + 1):
     COVERAGE[k] = sum(pass_at_k(N_EDITS, sum(oks), k) for oks in HIDDEN.values()) / len(HIDDEN)
     print(f&quot;coverage@{k}: {COVERAGE[k]:.0%}  &quot; + &quot;#&quot; * round(40 * COVERAGE[k]))</code></pre></div>
-<div class="nb-md"><h3>A5. The model writes its own tests</h3>
-<p>We ask for 3 short test scripts per repo (12 calls). A useful test must <strong>fail on the buggy code</strong>; otherwise it doesn't reproduce the issue. We drop tests that pass on the original file (our own filter, in the spirit of CodeMonkeys running tests before and after an edit).</p></div>
+<div class="nb-md"><h3>A5. Model-written tests</h3>
+<p>We request 3 short test scripts per repository (12 calls). A useful test must <strong>fail on the buggy code</strong>; otherwise it does not reproduce the issue. We discard tests that pass on the original file. This filter is our own, motivated by CodeMonkeys running tests before and after an edit.</p></div>
 <div class="code"><div class="cap"><span class="cell">a08_agentic_swe.ipynb · cell 7</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">N_TESTS = 3
 
 def test_prompt(r):
@@ -1340,8 +1340,8 @@ for ri in range(len(REPOS)):
     print(f&quot;{REPOS[ri][&#x27;name&#x27;]:11} model tests kept: {len(GEN_TESTS[ri])}/{len(mine)}&quot;)</code></pre></div>
 <div class="nb-md"><h3>A6. Selection: test votes, then a model judge</h3>
 <ul>
-<li><strong>Votes:</strong> each edit scores one point per model test it passes.</li>
-<li><strong>Top-3 + judge:</strong> keep the 3 best by votes and show their diffs to the model, which picks one. CodeMonkeys found that the model judge did worse than plain voting <em>without</em> the top-3 filter, and better <em>with</em> it.</li>
+<li><strong>Votes:</strong> each edit receives one point per model-written test it passes.</li>
+<li><strong>Top-3 + judge:</strong> retain the 3 highest-voted edits and present their diffs to the model, which selects one. CodeMonkeys found that the model judge performed worse than voting alone <em>without</em> the top-3 filter, and better <em>with</em> it.</li>
 </ul></div>
 <div class="code"><div class="cap"><span class="cell">a08_agentic_swe.ipynb · cell 8</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def votes(ri):
     return [sum(run_test(REPOS[ri], e, t)[0] for t in GEN_TESTS[ri]) for e in EDITS[ri]]
@@ -1375,10 +1375,10 @@ scores[&quot;oracle (coverage)&quot;] = COVERAGE[N_EDITS]
 for m, s in scores.items():
     print(f&quot;{m:18} {s:.0%}&quot;)</code></pre></div>
 <div class="nb-md"><h3>Part B · KernelBench at CPU scale</h3>
-<p>KernelBench (Ouyang, Guo et al. 2025, <em>KernelBench: Can LLMs Write Efficient GPU Kernels?</em>) asks a model to rewrite a PyTorch program as faster GPU code. It checks the output against the reference on 5 random inputs and times both. Its metric is</p>
+<p>KernelBench (Ouyang, Guo et al. 2025, <em>KernelBench: Can LLMs Write Efficient GPU Kernels?</em>) asks a model to rewrite a PyTorch program as faster GPU code. It compares the output with the reference on 5 random inputs and times both programs. Its metric is</p>
 <p>$$\text{fast}_p = \frac{1}{N}\sum_i \mathbf{1}[\text{correct}_i \wedge \text{speedup}_i &gt; p]$$</p>
-<p>so <code>fast_0</code> is just the correctness rate, and <code>fast_1</code> means "correct <strong>and</strong> faster than the reference".</p>
-<p>We have no GPU budget, so we do the same thing with slow Python/NumPy functions on the CPU.</p>
+<p>so <code>fast_0</code> equals the correctness rate, and <code>fast_1</code> means "correct <strong>and</strong> faster than the reference".</p>
+<p>This notebook has no GPU budget, so we apply the same procedure to slow Python/NumPy functions on the CPU.</p>
 <h3>B1. Four slow functions</h3></div>
 <div class="code"><div class="cap"><span class="cell">a08_agentic_swe.ipynb · cell 9</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">KTASKS = [
     dict(fn=&quot;pairwise_dist&quot;, ref=&#x27;&#x27;&#x27;import numpy as np
@@ -1452,7 +1452,7 @@ def user_scores(user_ids, amounts, n_users):
 ]
 print([t[&quot;fn&quot;] for t in KTASKS])</code></pre></div>
 <div class="nb-md"><h3>B2. The evaluator: correctness on 5 random inputs, then timing</h3>
-<p>All of this runs in a subprocess with a timeout. Correctness uses <code>np.allclose</code> (relative 1e-5, absolute 1e-6) and requires the same shape. Timing takes the best of 3 runs on one large input. The profiler mode runs <code>cProfile</code> on the large input and returns the functions that used the most time.</p></div>
+<p>The evaluator runs in a subprocess with a timeout. Correctness uses <code>np.allclose</code> (relative tolerance 1e-5, absolute tolerance 1e-6) and requires identical shapes. Timing takes the best of 3 runs on one large input. The profiler mode runs <code>cProfile</code> on the large input and returns the functions that consumed the most time.</p></div>
 <div class="code"><div class="cap"><span class="cell">a08_agentic_swe.ipynb · cell 10</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">KB_RUNNER = r&#x27;&#x27;&#x27;
 import copy, cProfile, json, os, pstats, sys, time, traceback
 import numpy as np
@@ -1538,10 +1538,10 @@ print(&quot;reference vs itself:&quot;, self_check)
 print(&quot;softmax without max-subtraction:&quot;, wrong_check)
 print(&quot;bincount version of user_scores:&quot;, fast_check)</code></pre></div>
 <div class="nb-md"><h3>B3. The agent-system interface: scalar feedback vs. a profiler</h3>
-<p>Wei, Nie et al. (2024/2025, <em>Improving Parallel Program Performance with LLM Optimizers via Agent-System Interfaces</em>) found that what the optimizer <strong>sees</strong> matters as much as the model. Their interface had two parts: a small language that limits what the agent can write, and <strong>AutoGuide</strong>, which turns raw system output into plain advice. With it, an LLM optimizer beat OpenTuner (which only gets a number) within 10 iterations.</p>
-<p>We compare two interfaces, 3 turns each (an attempt, then 2 rounds of feedback):
-- <strong>Scalar:</strong> the agent sees only "correct? speedup?", like a classic autotuner.
-- <strong>Profiler + guide:</strong> the agent also gets a <code>cProfile</code> table of the reference up front, and after each attempt a plain-language reading of the result: the error explained, which test case failed and how, and where its own code spends time.</p></div>
+<p>Wei, Nie et al. (2024/2025, <em>Improving Parallel Program Performance with LLM Optimizers via Agent-System Interfaces</em>) found that what the optimizer <strong>observes</strong> matters as much as the model. Their interface had two components: a domain-specific language (DSL) that restricts what the agent can write, and <strong>AutoGuide</strong>, which converts raw system output into actionable advice. With this interface, an LLM optimizer outperformed OpenTuner (which receives only a scalar) within 10 iterations.</p>
+<p>We compare two interfaces, each with 3 turns (an initial attempt followed by 2 rounds of feedback):
+- <strong>Scalar:</strong> the agent observes only "correct? speedup?", as a classical autotuner does.
+- <strong>Profiler + guide:</strong> the agent additionally receives a <code>cProfile</code> table of the reference before its first attempt and, after each attempt, a natural-language interpretation of the result: an explanation of the error, which test case failed and how, and where its own code spends time.</p></div>
 <div class="code"><div class="cap"><span class="cell">a08_agentic_swe.ipynb · cell 11</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def profile_text(task, code):
     p = kb_run(task, code, mode=&quot;profile&quot;)
     if &quot;rows&quot; not in p:
@@ -1600,7 +1600,7 @@ for interface, runs in RUNS.items():
         res = [h[min(n, len(h)) - 1] for h in runs]
         FAST[(interface, n)] = {p: fast_p(res, p) for p in (0, 1, 2, 10)}
         print(f&quot;{interface:10} {n:&gt;5} &quot; + &quot; &quot;.join(f&quot;{FAST[(interface, n)][p]:&gt;7.0%}&quot; for p in (0, 1, 2)) + f&quot; {FAST[(interface, n)][10]:&gt;8.0%}&quot;)</code></pre></div>
-<div class="nb-md"><p>What to notice: <code>fast_p</code> drops as <code>p</code> rises, the same shape as in KernelBench. Feedback turns usually help most by <strong>fixing wrong answers</strong> (KernelBench saw the same: execution feedback mostly fixed errors). Whether the profiler beats scalar feedback on 4 tasks is noisy; on <code>user_scores</code> the profiler points straight at <code>per_user_totals</code>, which is where the paper's "interpret the raw output" idea pays off.</p></div>
+<div class="nb-md"><p>We expect <code>fast_p</code> to decrease as <code>p</code> increases, the same shape as in KernelBench. Feedback turns usually contribute most by <strong>correcting wrong answers</strong>; KernelBench reported the same effect, with execution feedback mainly fixing errors. With 4 tasks, the comparison between profiler and scalar feedback is noisy. On <code>user_scores</code>, the profiler points directly at <code>per_user_totals</code>, which illustrates the paper's "interpret the raw output" idea.</p></div>
 <div class="code"><div class="cap"><span class="cell">a08_agentic_swe.ipynb · cell 13</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">check(&quot;each repo task is sound (hidden test fails on the bug, passes on the fix)&quot;, all(a and b for a, b in sound.values()))
 check(&quot;evaluator: the reference matches itself&quot;, self_check[&quot;correct&quot;])
 check(&quot;evaluator: softmax without max-subtraction is caught as wrong&quot;, not wrong_check[&quot;correct&quot;])
@@ -1608,13 +1608,13 @@ check(&quot;evaluator: a vectorized version is correct and faster&quot;, fast_ch
 check(&quot;at least one sampled edit fixes at least one repo (coverage &gt; 0)&quot;, COVERAGE[N_EDITS] &gt; 0)
 check(&quot;test-vote selection is at least as good as picking at random&quot;, scores[&quot;votes&quot;] &gt;= scores[&quot;random&quot;] - 1e-9)
 check(&quot;the optimizer produced at least one correct, faster function&quot;, max(FAST[(i, 3)][1] for i in RUNS) &gt; 0)</code></pre></div>
-<div class="nb-md"><h3>Your turn</h3>
+<div class="nb-md"><h3>Exercises</h3>
 <ol>
-<li><strong>Serial compute.</strong> CodeMonkeys let each attempt see test results and try again. Add one feedback round to <code>gen_edit</code>: run the attempt against its own model test, and if it fails, send the error back and ask for a new file. Does coverage@1 rise?</li>
-<li><strong>Sharper fast_p.</strong> Rerun B4 with <code>p = 5</code>. Which tasks still count? Why is a 1.0x threshold too easy for NumPy rewrites of Python loops (but hard on KernelBench, where the baseline is already optimized PyTorch)?</li>
-<li><strong>A gaming check.</strong> Write a "fast" <code>moving_average</code> that is only correct when <code>w == 25</code> (the size used for timing). Does our evaluator catch it? What does this say about checking on several random inputs?</li>
+<li><strong>Serial compute.</strong> In CodeMonkeys, each attempt observes test results and tries again. Add one feedback round to <code>gen_edit</code>: run the attempt against its own model-written test and, if it fails, return the error and request a new file. Report whether coverage@1 increases.</li>
+<li><strong>A stricter fast_p.</strong> Rerun B4 with <code>p = 5</code> and list the tasks that still count. Explain why a 1.0x threshold is too lenient for NumPy rewrites of Python loops but demanding on KernelBench, where the baseline is already optimized PyTorch.</li>
+<li><strong>A check for evaluator gaming.</strong> Write a "fast" <code>moving_average</code> that is correct only when <code>w == 25</code> (the size used for timing). Determine whether our evaluator detects it, and state what this implies about checking on several random inputs.</li>
 </ol></div>
-<details class="solutions"><summary>Show worked solutions (try the exercises first)</summary><div class="code"><div class="cap"><span class="cell">a08_agentic_swe.ipynb · cell 14</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># Solution 1: one round of execution feedback per attempt (up to 4 more calls; we try the first edit of each repo)
+<details class="solutions"><summary>Show reference solutions (attempt the exercises first)</summary><div class="code"><div class="cap"><span class="cell">a08_agentic_swe.ipynb · cell 14</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># Solution 1: one round of execution feedback per attempt (up to 4 more calls; we try the first edit of each repo)
 def gen_edit_with_feedback(ri, first):
     r = REPOS[ri]
     if not GEN_TESTS[ri]:
@@ -1640,8 +1640,8 @@ cheat = (&quot;import numpy as np\ndef moving_average(x, w):\n    k = np.ones(25
 print(kb_run(KTASKS[1], cheat))
 # What to notice: it fails on the random small cases (other window sizes), so it scores as incorrect.
 # If we had only checked the timing input, it would have looked perfect. Always check on varied random inputs.</code></pre></div></details>
-<div class="pit"><strong>Traps</strong><ul><li>High coverage is not a high score. More parallel samples can make selection harder.</li><li>Model-written tests can be wrong. Drop tests that already pass on the buggy code, and don&#x27;t trust a single test.</li><li>A model judge on the whole pool can do worse than plain voting; filter to a short list first.</li><li>Checking speed on one input invites gaming. Check correctness on several random inputs, including edge cases like large values.</li><li>A speedup threshold of 1x is easy when the baseline is a Python loop and hard when the baseline is already tuned. Pick p for your baseline.</li><li>Timing is noisy. Take the best of several runs and keep timing in a separate process.</li><li>Never run model-written code in your own process. Use a subprocess with a timeout and a fresh folder.</li></ul></div>
-<div class="check"><h4>Check yourself</h4><details><summary>What are CodeMonkeys&#x27; three subtasks?</summary><p>Context (find relevant files), generation (sample edits and tests), and selection (choose one edit).</p></details><details><summary>How does CodeMonkeys select an edit?</summary><p>It runs model-written tests on all edits, keeps the top 3 by votes, and a model picks among them, optionally writing more tests.</p></details><details><summary>What does fast_1 measure?</summary><p>The fraction of tasks where the generated code is correct and faster than the reference.</p></details><details><summary>What did profiler and execution feedback do for DeepSeek-R1 on KernelBench Level 2?</summary><p>Raised fast_1 from 36% to 72% over 10 turns of refinement.</p></details><details><summary>What are the two parts of the agent-system interface in Wei et al.?</summary><p>A domain-specific language for mappers, and AutoGuide, which turns raw execution output into actionable feedback.</p></details></div>
+<div class="pit"><strong>Common pitfalls</strong><ul><li>High coverage does not imply a high score. More parallel samples can make selection harder.</li><li>Model-written tests can be wrong. Tests that already pass on the buggy code should be discarded, and no single test should be trusted.</li><li>A model judge applied to the whole pool can perform worse than plain voting; the pool should first be filtered to a short list.</li><li>Checking speed on a single input invites gaming. Correctness should be checked on several random inputs, including edge cases such as large values.</li><li>A speedup threshold of 1x is easy to reach when the baseline is a Python loop and hard when the baseline is already tuned. The value of p should match the baseline.</li><li>Timing is noisy. Taking the best of several runs and timing in a separate process reduces the noise.</li><li>Model-written code should never run in the evaluator&#x27;s own process. A subprocess with a timeout and a fresh folder isolates it.</li></ul></div>
+<div class="check"><h4>Check your understanding</h4><details><summary>What are CodeMonkeys&#x27; three subtasks?</summary><p>Context (identify relevant files), generation (sample edits and tests), and selection (choose one edit).</p></details><details><summary>How does CodeMonkeys select an edit?</summary><p>It runs model-written tests on all edits, retains the top 3 by votes, and a model chooses among them, optionally writing additional tests.</p></details><details><summary>What does fast_1 measure?</summary><p>The fraction of tasks for which the generated code is correct and faster than the reference.</p></details><details><summary>What effect did profiler and execution feedback have for DeepSeek-R1 on KernelBench Level 2?</summary><p>It raised fast_1 from 36% to 72% over 10 turns of refinement.</p></details><details><summary>What are the two parts of the agent-system interface in Wei et al.?</summary><p>A domain-specific language for mappers, and AutoGuide, which converts raw execution output into actionable feedback.</p></details></div>
 </div></section><nav class="pager"><a class="prev" href="a07.html"><small>← Previous</small>Self-improvement with search and deep research agents</a><a class="next" href="a09.html"><small>Next →</small>Augmenting agents with memory</a></nav></main></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>

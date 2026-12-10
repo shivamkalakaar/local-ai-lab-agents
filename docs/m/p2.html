@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Build an eval task, then test agents on it · Agent Engineering School</title>
-<meta name="description" content="Write a benchmark task and its grader. Check the grader against known outputs, then measure how reliably a local agent passes.">
+<meta name="description" content="This project constructs a Terminal-Bench-style evaluation task, validates its verifier against agents with known scores, and measures a local agent with pass@k and pass^k.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: lab-manual — sticky module rail on the left, one long reading column, code and "check yourself" blocks inline */
+/* Layout: lab-manual; sticky module rail on the left, one long reading column, code and "check your understanding" blocks inline */
 :root{
   --bg:#f3f5f7; --paper:#ffffff; --ink:#17202a; --muted:#56626f; --line:#d9dee4;
   --accent:#0d6e6a; --accent-soft:#e1f0ef; --mark:#f6dc6b; --warn:#a4421d; --warn-soft:#fbeae2;
@@ -91,7 +91,7 @@ code{font-family:var(--f-mono);font-size:.9em;background:var(--accent-soft);padd
 .hljs-number{color:var(--c-num)}
 .hljs-title,.hljs-title.function_,.hljs-title.class_{color:var(--c-fn)}
 .hljs-attr,.hljs-params,.hljs-meta{color:#c9d6e2}
-/* check yourself */
+/* check your understanding */
 .check{margin:22px 0 10px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 18px 10px;max-width:74ch}
 .check h4{font:600 12px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:12px 0 4px}
 details{border-top:1px solid var(--line);padding:8px 0}
@@ -214,16 +214,16 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <body data-total="34">
 <div class="wrap"><nav class="rail" aria-label="Modules">
   <p class="brand"><a href="../school/index.html" style="color:inherit;text-decoration:none">Agent Engineering School</a></p><p style="margin:-4px 0 10px;font-size:13px"><a href="../index.html" style="text-decoration:none">← The Local AI Lab</a></p>
-  <p class="brand-sub">From Stanford CS329Z, for the Local AI Lab team</p>
+  <p class="brand-sub">Based on Stanford CS329Z, for the Local AI Lab team</p>
   <div class="progress" id="progLabel"></div>
   <div class="bar"><i id="progBar"></i></div>
   <ol class="list" id="toc">
-    <li class="part">Basics</li>
-    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Start here</a></li>
+    <li class="part">Foundations</li>
+    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Introduction and setup</a></li>
     <li><a href="m1.html" data-mod-link="m1"><span class="n">01</span>What an agent is</a></li>
     <li><a href="m2.html" data-mod-link="m2"><span class="n">02</span>LLMs for builders</a></li>
     <li><a href="m3.html" data-mod-link="m3"><span class="n">03</span>Context engineering</a></li>
-    <li class="part">Building blocks</li>
+    <li class="part">Components</li>
     <li><a href="m4.html" data-mod-link="m4"><span class="n">04</span>Retrieval (RAG)</a></li>
     <li><a href="m5.html" data-mod-link="m5"><span class="n">05</span>Tools</a></li>
     <li><a href="m6.html" data-mod-link="m6"><span class="n">06</span>Design patterns</a></li>
@@ -236,7 +236,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="m12.html" data-mod-link="m12"><span class="n">12</span>Data and flywheels</a></li>
     <li><a href="m13.html" data-mod-link="m13"><span class="n">13</span>Safety</a></li>
     <li><a href="m14.html" data-mod-link="m14"><span class="n">14</span>Long-running agents</a></li>
-    <li class="part">Put it together</li>
+    <li class="part">Integration</li>
     <li><a href="m15.html" data-mod-link="m15"><span class="n">15</span>Capstone: contract review</a></li>
     <li class="part">Projects</li>
     <li><a href="p1.html" data-mod-link="p1"><span class="n">P1</span>Build your own harness</a></li>
@@ -262,14 +262,14 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="ap5.html" data-mod-link="ap5"><span class="n">AP5</span>ARCHON Augmented</a></li>
     <li><a href="glossary.html" data-mod-link="glossary"><span class="n">··</span>Glossary</a></li>
   </ol>
-</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Project 2</span></div><section class="mod" id="p2" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Project 2</div><h2>Build an eval task, then test agents on it</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/projects/P2_build_an_eval_task.ipynb">Open in Colab</a><button class="done-btn" data-done="p2" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>12 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">Write a benchmark task and its grader. Check the grader against known outputs, then measure how reliably a local agent passes.</p><article class="lesson"><p class="deck-src">Based on CS329Z Lecture 10 · Evaluating Agents: Terminal-Bench and Harbor · <a href="https://web.stanford.edu/class/cs329z/slides/lecture10.pdf" target="_blank" rel="noopener">original slides (PDF)</a></p><div class="deck"><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/20</span></div><ul>
+</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Project 2</span></div><section class="mod" id="p2" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Project 2</div><h2>Build an eval task, then test agents on it</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/projects/P2_build_an_eval_task.ipynb">Open in Colab</a><button class="done-btn" data-done="p2" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>12 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">This project constructs a Terminal-Bench-style evaluation task, validates its verifier against agents with known scores, and measures a local agent with pass@k and pass^k.</p><article class="lesson"><p class="deck-src">Based on CS329Z Lecture 10 · Evaluating Agents: Terminal-Bench and Harbor · <a href="https://web.stanford.edu/class/cs329z/slides/lecture10.pdf" target="_blank" rel="noopener">original slides (PDF)</a></p><div class="deck"><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/20</span></div><ul>
 <li>Set up a Terminal-Bench-style task, run four checks on its verifier, and distinguish pass@k from pass^k.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Definitions</h3><span class="slide-no">2/20</span></div><ul>
 <li>Task: a single test with defined inputs and success criteria.</li>
 <li>Trial: one attempt at a task.</li>
-<li>Verifier: logic that scores the agent's work; writes a reward from 0 to 1.</li>
-<li>Oracle: the reference solution. Proves the task can be solved.</li>
-<li>Reward hacking: scoring well without doing the job.</li>
+<li>Verifier: logic that scores the agent's work and writes a reward from 0 to 1.</li>
+<li>Oracle: the reference solution, which demonstrates that the task is solvable.</li>
+<li>Reward hacking: obtaining a high score without completing the task.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The four parts of a task</h3><span class="slide-no">3/20</span></div><pre><code>contract-flags/
   instruction.md        what the agent is asked to do (short, natural, fully specified)
   environment/          the files the agent starts with
@@ -277,7 +277,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
   solution/solve.py     reference (oracle) solution: must score 1.0
 </code></pre>
 <ul>
-<li>Our task: read contracts and the playbook, write <code>report.json</code> listing which rules each contract breaks.</li>
+<li>Our task: the agent reads the contracts and the playbook and writes <code>report.json</code>, listing the rules each contract breaks.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Terminal-Bench vs our task</h3><span class="slide-no">4/20</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -299,16 +299,16 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td><code>tests/test.py</code> compares <code>report.json</code> to the answer</td>
 </tr>
 </tbody>
-</table></div></div><div class="slide"><div class="slide-top"><h3>Writing tasks: three questions</h3><span class="slide-no">5/20</span></div><ul>
-<li>What are you measuring? Are you measuring it correctly?</li>
+</table></div></div><div class="slide"><div class="slide-top"><h3>Task design: three questions</h3><span class="slide-no">5/20</span></div><ul>
+<li>Target: what the task measures, and whether it measures it correctly.</li>
 <li>Align the instruction and the verifier.</li>
 <li>Prevent reward hacking.</li>
-<li>Keep it realistic, fair and interesting.</li>
+<li>Keep the task realistic, fair and interesting.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Instructions</h3><span class="slide-no">6/20</span></div><ul>
 <li>Fully specified: everything the verifier checks is asked for.</li>
 <li>As concise as possible.</li>
-<li>As natural as possible: the way a real user would ask.</li>
-<li>Which mix you want depends on your goal.</li>
+<li>As natural as possible: phrased as a real user would phrase it.</li>
+<li>The appropriate balance depends on the goal of the benchmark.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Instruction: before and after review</h3><span class="slide-no">7/20</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -322,20 +322,20 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>A few short paragraphs: the two files, the change (num_blades 12 → 6), the parameters</td>
 </tr>
 <tr>
-<td>Lists facts the agent can find itself (the FreeCAD version)</td>
-<td>Drops them</td>
+<td>Lists facts the agent can discover itself (the FreeCAD version)</td>
+<td>Removes them</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>Reviewer's ask: "as minimal as can be while still being fully specified."</li>
+<li>Reviewer's request: "as minimal as can be while still being fully specified."</li>
 <li>Remove LLM formatting (bold, em dashes), templating and repeats.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Environments</h3><span class="slide-no">8/20</span></div><ul>
-<li>Where the agent acts; as close to the real ("prod") setting as possible.</li>
+<li>Environment: where the agent acts, as close to the real ("prod") setting as possible.</li>
 <li>Extra inputs: documents, code, state.</li>
-<li>Real software and services beat mocks (use several containers if needed).</li>
+<li>Real software and services are preferable to mocks (with several containers if needed).</li>
 <li>As open-world as possible; internet access has trade-offs.</li>
-<li>Bake in network dependencies to reduce flakiness.</li>
+<li>Include network dependencies in the environment image to reduce flakiness.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Environment: before and after review</h3><span class="slide-no">9/20</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -355,7 +355,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>For us: add clean contracts and near-miss clauses, not just the broken ones.</li>
+<li>Contract example: add clean contracts and near-miss clauses, not only contracts that break rules.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Reward hacking: isolate the verifier</h3><span class="slide-no">10/20</span></div><ul>
 <li>Lock down the agent's environment.</li>
 <li>Run the verifier in its own environment.</li>
@@ -364,14 +364,14 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </ul></div><div class="slide"><div class="slide-top"><h3>The runner</h3><span class="slide-no">11/20</span></div><ul>
 <li>Each attempt gets a fresh temp folder with a copy of <code>environment/</code>. Tests are not copied.</li>
 <li>The verifier runs as a separate step after the agent stops.</li>
-<li>The reward file lives outside the agent's folder. The agent can't write its own score.</li>
+<li>The reward file is stored outside the agent's folder. The agent cannot write its own score.</li>
 <li>Harbor uses containers. The notebook uses temporary folders to illustrate the task layout. Those folders do not provide container isolation.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Test the task before any agent</h3><span class="slide-no">12/20</span></div><div class="tbl"><table>
+</ul></div><div class="slide"><div class="slide-top"><h3>Validating the task before any agent is tested</h3><span class="slide-no">12/20</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Fake agent</th>
-<th>Must score</th>
-<th>Why</th>
+<th>Required score</th>
+<th>Rationale</th>
 </tr>
 </thead>
 <tbody>
@@ -383,12 +383,12 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <tr>
 <td>Do nothing</td>
 <td>0</td>
-<td>Empty output can't pass</td>
+<td>Empty output cannot pass</td>
 </tr>
 <tr>
 <td>Different correct method</td>
 <td>1.0</td>
-<td>Verifier checks the result, not one style</td>
+<td>The verifier checks the result, not one particular method</td>
 </tr>
 <tr>
 <td>Flag everything (shortcut)</td>
@@ -398,13 +398,13 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Tasks are software. Software has bugs.</li>
+<li>Tasks are software, and software contains bugs.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The oracle solution</h3><span class="slide-no">13/20</span></div><ul>
-<li>Its job: debug your verifier and environment.</li>
-<li>Solve it the way an agent would. No hardcoded answers.</li>
-<li>Lecture example: harmonize a Bach chorale excerpt into <code>/app/harmony.mxl</code>; the oracle must really do the work.</li>
-<li>Ours: <code>solve.py</code> parses the contracts; it doesn't copy <code>labels.jsonl</code>.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Task QA: tasks break in subtle ways</h3><span class="slide-no">14/20</span></div><div class="tbl"><table>
+<li>Purpose: to debug the verifier and the environment.</li>
+<li>The oracle solves the task as an agent would, without hardcoded answers.</li>
+<li>Lecture example: harmonize a Bach chorale excerpt into <code>/app/harmony.mxl</code>. The oracle must perform the actual work.</li>
+<li>Our oracle: <code>solve.py</code> parses the contracts and does not copy <code>labels.jsonl</code>.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Task quality assurance (QA): subtle failure modes</h3><span class="slide-no">14/20</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Check</th>
@@ -418,7 +418,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 <tr>
 <td>Agent judge</td>
-<td>Instruction and tests out of line</td>
+<td>Misalignment between instruction and tests</td>
 </tr>
 <tr>
 <td>Oracle agent</td>
@@ -436,15 +436,15 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div>
 <ul>
 <li>An agent judge also reads the frontier and cheat trajectories.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Run the agent</h3><span class="slide-no">15/20</span></div><ul>
-<li>The agent is the Project 1 harness with three tools: list files, read a file, write a file.</li>
-<li>The tools only work inside its folder. It never sees the tests.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Agent evaluation</h3><span class="slide-no">15/20</span></div><ul>
+<li>The agent is the Project 1 harness with three tools: list files, read a file and write a file.</li>
+<li>The tools operate only inside its folder. Tests remain hidden from the agent.</li>
 <li>Limits: 16 turns, 40,000-token budget. 5 attempts.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Report like a benchmark</h3><span class="slide-no">16/20</span></div><ul>
-<li>Mean reward: average partial credit across contracts.</li>
-<li>pass@k: at least one of k attempts fully solved it.</li>
-<li>pass^k: every one of k attempts fully solved it. This is the number for repeated work.</li>
-<li>One success in five looks fine on pass@5 and scores 0% on pass^5.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Reporting in benchmark format</h3><span class="slide-no">16/20</span></div><ul>
+<li>Mean reward: the average reward over attempts, where each reward gives partial credit across contracts.</li>
+<li>pass@k: at least one of k attempts fully solves the task.</li>
+<li>pass^k: all k attempts fully solve the task. This is the relevant metric for repeated work.</li>
+<li>One success in five appears adequate on pass@5 but scores 0% on pass^5.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Second task: fee-check</h3><span class="slide-no">17/20</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -475,35 +475,35 @@ ok = isinstance(got, list) and sorted(got) == want
 out.write_text(&quot;1.0&quot; if ok else &quot;0.0&quot;)
 </code></pre>
 <ul>
-<li>Line 1: load the right answer; it sits next to the test, out of the agent's reach.</li>
-<li>Line 2: the file the agent was told to write.</li>
-<li>Lines 3–6: read it; missing file or broken JSON counts as nothing.</li>
-<li>Line 7: pass only if it is a list with exactly the right names.</li>
-<li>Line 8: write reward 1.0 or 0.0.</li>
+<li>Line 1: loads the expected answer, which is stored next to the test, out of the agent's reach.</li>
+<li>Line 2: the file the agent was instructed to write.</li>
+<li>Lines 3–6: read it. A missing file or invalid JSON counts as no output.</li>
+<li>Line 7: passes only if the output is a list with exactly the expected names.</li>
+<li>Line 8: writes reward 1.0 or 0.0.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>How this applies to us</h3><span class="slide-no">19/20</span></div><ul>
 <li>A firm needs its own tests, from its own contracts and playbook, run on its own machine.</li>
-<li>The four checks can reveal an incorrect reference answer, an overstrict grader or a shortcut before you score a model.</li>
+<li>The four checks can reveal an incorrect reference answer, an overstrict grader or a shortcut before a model is scored.</li>
 <li>pass^k estimates how often the agent succeeds on all k attempts under the test conditions.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Common mistakes</h3><span class="slide-no">20/20</span></div><ul>
 <li>Testing the agent before the task → run the four soundness checks first.</li>
 <li>Agent can see or edit the tests → keep tests and reward outside its folder.</li>
 <li>Grading the steps → test the final result.</li>
-<li>Vague instructions → short and complete; one test per requirement.</li>
+<li>Vague instructions → short, complete instructions, with one test per requirement.</li>
 <li>Reporting only pass@k → report pass^k too.</li>
 </ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>Why must a different correct solution also score 1.0?</summary><p>It shows the verifier accepts at least two ways to reach the required result.</p></details>
 
-<details><summary>The agent writes a &quot;reward&quot; file with 1.0 in its own folder. Full marks?</summary><p>No. The runner reads the reward from a file outside the agent&#x27;s folder, written only by the verifier.</p></details>
+<details><summary>The agent writes a &quot;reward&quot; file with 1.0 in its own folder. Does it receive full marks?</summary><p>No. The runner reads the reward from a file outside the agent&#x27;s folder, written only by the verifier.</p></details>
 
-<details><summary>What is the difference between pass@k and pass^k?</summary><p>pass@k: at least one of k tries fully solved it. pass^k: all k tries did.</p></details></div><h2>Try it in Colab</h2><ul>
+<details><summary>What is the difference between pass@k and pass^k?</summary><p>pass@k: at least one of k attempts fully solves the task. pass^k: all k attempts do.</p></details></div><h2>Try it in Colab</h2><ul>
 <li>Run the four soundness checks; confirm all print PASS.</li>
 <li>Run the agent 5 times; compare pass@5 with pass^5.</li>
-<li>Build your own task in <code>projects/p2_tasks/my-task/</code> (NDA check or redline) and prove it sound.</li>
-</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Read the notebook one cell at a time and explore the references below.</p>
+<li>Construct a new task in <code>projects/p2_tasks/my-task/</code> (NDA check or redline) and demonstrate that it is sound.</li>
+</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">This section presents the notebook cell by cell, together with the supporting references.</p>
   
   <p class="src">Homework-style project built on the skills of CS329Z Homework 2 and the Terminal-Bench lecture · not the course's assignment</p>
-  <p class="big">Define the instructions, starting environment, hidden verifier and reference solution. Check how the verifier handles good and bad outputs before scoring repeated agent attempts.</p>
-  <div class="terms"><h4>Key terms</h4><dl><div><dt>Verifier</dt><dd>Hidden code that runs after the agent and writes a reward from 0 to 1. Checks the final state, not the steps.<span class="from">Source: Merrill et al., &quot;Terminal-Bench&quot;, ICLR (2026)</span></dd></div><div><dt>Oracle solution</dt><dd>A reference solution that must score 1.0 through the same verifier.<span class="from">Source: Terminal-Bench / Harbor task format</span></dd></div><div><dt>Shortcut / reward hacking</dt><dd>A way to score well without doing the task (flag everything, edit the tests). A sound task makes shortcuts fail.<span class="from">Source: Zhu et al. (2025); Lecture 10</span></dd></div><div><dt>Task soundness checks</dt><dd>Oracle passes, do-nothing fails, an alternative correct solution passes, and known shortcuts fail.<span class="from">Source: Zhu et al. (2025); CS329Z Homework 2 design</span></dd></div></dl></div>
-  <div class="nbhead"><h4>Notebook walkthrough</h4><p>Follow the cells in <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/projects/P2_build_an_eval_task.ipynb" target="_blank" rel="noopener">P2_build_an_eval_task.ipynb</a>, in order. Start with the shared setup cell (shown in Module 00), then run the cells below.</p></div>
+  <p class="big">The project defines the instructions, starting environment, hidden verifier and reference solution. The verifier's handling of good and bad outputs is checked before repeated agent attempts are scored.</p>
+  <div class="terms"><h4>Key terms</h4><dl><div><dt>Verifier</dt><dd>Hidden code that runs after the agent and writes a reward from 0 to 1. It checks the final state, not the steps.<span class="from">Source: Merrill et al., &quot;Terminal-Bench&quot;, ICLR (2026)</span></dd></div><div><dt>Oracle solution</dt><dd>A reference solution that must score 1.0 through the same verifier.<span class="from">Source: Terminal-Bench / Harbor task format</span></dd></div><div><dt>Shortcut / reward hacking</dt><dd>Obtaining a high score without performing the task (flagging everything, editing the tests). In a sound task, shortcuts fail.<span class="from">Source: Zhu et al. (2025); Lecture 10</span></dd></div><div><dt>Task soundness checks</dt><dd>Checks that the oracle passes, a do-nothing agent fails, an alternative correct solution passes and known shortcuts fail.<span class="from">Source: Zhu et al. (2025); CS329Z Homework 2 design</span></dd></div></dl></div>
+  <div class="nbhead"><h4>Notebook walkthrough</h4><p>This walkthrough follows the cells of <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/projects/P2_build_an_eval_task.ipynb" target="_blank" rel="noopener">P2_build_an_eval_task.ipynb</a> in order. The shared setup cell (shown in Module 00) runs first, followed by the cells below.</p></div>
 <div class="code"><div class="cap"><span class="cell">P2_build_an_eval_task.ipynb · cell 2</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">import json, shutil, subprocess, sys, tempfile
 from pathlib import Path
 from lal.checks import pass_at_k, pass_hat_k, check
@@ -527,8 +527,8 @@ print(&quot;environment:&quot;, sorted(p.name for p in (TASK / &quot;environment
     reward = float(reward_file.read_text()) if out.returncode == 0 and reward_file.exists() else 0.0   # a crashed verifier scores 0
     shutil.rmtree(ws, ignore_errors=True)
     return reward</code></pre></div>
-<div class="nb-md"><h3>2. Test the task before testing any agent</h3>
-<p>A broken task gives meaningless scores. These four checks come straight from the course's benchmark checklist.</p></div>
+<div class="nb-md"><h3>2. Validation of the task before any agent is tested</h3>
+<p>A defective task yields meaningless scores. The four checks below are taken from the course's benchmark checklist. Expected observation: the oracle and the alternative correct solution receive full reward, the empty attempt receives none, and the flag-everything shortcut scores low.</p></div>
 <div class="code"><div class="cap"><span class="cell">P2_build_an_eval_task.ipynb · cell 4</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def oracle(ws, instruction):
     subprocess.run([sys.executable, str(TASK / &quot;solution&quot; / &quot;solve.py&quot;), str(ws)], check=True)
 
@@ -564,8 +564,8 @@ print(scores)</code></pre></div>
 check(&quot;doing nothing scores 0&quot;, scores[&quot;do nothing&quot;] == 0.0)
 check(&quot;a different correct solution also scores 1.0&quot;, scores[&quot;alternative correct&quot;] == 1.0)
 check(&quot;the flag-everything shortcut scores low&quot;, scores[&quot;flag everything&quot;] &lt; 0.5)</code></pre></div>
-<div class="nb-md"><h3>3. Run our local agent on the task, 5 times</h3>
-<p>The agent uses the harness from Project 1 with three tools limited to its workspace: list files, read a file, write a file. It never sees the tests.</p></div>
+<div class="nb-md"><h3>3. Local agent evaluation: 5 runs on the task</h3>
+<p>The agent uses the harness from Project 1 with three tools restricted to its workspace: list files, read a file and write a file. Tests remain hidden from the agent.</p></div>
 <div class="code"><div class="cap"><span class="cell">P2_build_an_eval_task.ipynb · cell 6</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">from lal import harness_solution as S
 from lal.harness_solution import ToolSpec, Config
 # lal.llm = the OpenAI client pointed at the local Ollama server, http://localhost:11434/v1 (see notebook 00)
@@ -594,25 +594,25 @@ rewards = []
 for i in range(K):
     print(f&quot;attempt {i+1}&quot;)
     rewards.append(run_attempt(TASK, agent_attempt))</code></pre></div>
-<div class="nb-md"><h3>4. Report it like a benchmark</h3>
+<div class="nb-md"><h3>4. Reporting in benchmark format</h3>
 <ul>
-<li><strong>Mean reward:</strong> partial credit across contracts.</li>
-<li><strong>pass@k:</strong> at least one of k attempts fully solved it.</li>
-<li><strong>pass^k:</strong> every attempt fully solved it. For repeated business work, this is the number that matters.</li>
+<li><strong>Mean reward:</strong> the average reward over attempts, where each reward gives partial credit across contracts.</li>
+<li><strong>pass@k:</strong> at least one of k attempts fully solves the task.</li>
+<li><strong>pass^k:</strong> all k attempts fully solve the task. For repeated business work, this is the relevant metric.</li>
 </ul></div>
 <div class="code"><div class="cap"><span class="cell">P2_build_an_eval_task.ipynb · cell 7</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">solved = sum(r == 1.0 for r in rewards)
 print(f&quot;rewards: {rewards}&quot;)
 print(f&quot;mean reward {sum(rewards)/K:.2f} | pass@1 {pass_at_k(K, solved, 1):.0%} | pass@{K} {pass_at_k(K, solved, K):.0%} | &quot;
       f&quot;pass^2 {pass_hat_k(K, solved, 2):.0%} | pass^{K} {pass_hat_k(K, solved, K):.0%}&quot;)</code></pre></div>
 <div class="code"><div class="cap"><span class="cell">P2_build_an_eval_task.ipynb · cell 8</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">check(&quot;agent ran 5 attempts through the hidden verifier&quot;, len(rewards) == K)</code></pre></div>
-<div class="nb-md"><h3>5. Your turn: build your own task</h3>
-<p>Make a folder <code>projects/p2_tasks/my-task/</code> with the same four parts. Ideas:
-- <strong>NDA check:</strong> is the confidentiality period at least 3 years? Is there a non-solicit clause?
-- <strong>Invoice vs. contract:</strong> do the monthly fees on 3 invoices match clause 2.1?
-- <strong>Redline:</strong> rewrite clause 7.1 so the cap is 12 months; the verifier checks the new text with code.</p>
-<p>Then prove your task is sound with the same four checks (oracle 1.0, do-nothing 0, alternative correct solution 1.0, shortcut low), and run the agent 5 times.</p>
-<p><strong>Writing tips from the Terminal-Bench lecture:</strong> keep the instruction short and complete; each test should match one requirement in the instruction; test the final result, not the steps; keep the tests where the agent can't read or edit them.</p></div>
-<details class="solutions"><summary>Show worked solutions (try the exercises first)</summary><div class="nb-md"><p>The agent gets one contract and three invoices. It must list the invoices whose monthly amount doesn't match the fee in clause 2.1. We build all four parts, prove the task is sound, then run the agent.</p></div><div class="code"><div class="cap"><span class="cell">P2_build_an_eval_task.ipynb · cell 9</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">from lal.data import contract, labels
+<div class="nb-md"><h3>5. Exercise: construct a new task</h3>
+<p>Create a folder <code>projects/p2_tasks/my-task/</code> with the same four parts. Candidate tasks:
+- <strong>NDA check:</strong> for a non-disclosure agreement (NDA), whether the confidentiality period is at least 3 years and whether a non-solicit clause is present.
+- <strong>Invoice vs. contract:</strong> whether the monthly fees on 3 invoices match clause 2.1.
+- <strong>Redline:</strong> rewrite clause 7.1 so that the cap is 12 months. The verifier checks the new text with code.</p>
+<p>Then demonstrate that the task is sound with the same four checks (oracle 1.0, do-nothing 0, alternative correct solution 1.0, shortcut low), and run the agent 5 times.</p>
+<p><strong>Task-writing guidelines from the Terminal-Bench lecture:</strong> keep the instruction short and complete; each test should correspond to one requirement in the instruction; test the final result, not the steps; store the tests where the agent cannot read or edit them.</p></div>
+<details class="solutions"><summary>Show reference solutions (attempt the exercises first)</summary><div class="nb-md"><p>The agent receives one contract and three invoices. It must list the invoices whose monthly amount does not match the fee in clause 2.1. We build all four parts, validate the task, and then run the agent.</p></div><div class="code"><div class="cap"><span class="cell">P2_build_an_eval_task.ipynb · cell 9</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">from lal.data import contract, labels
 NEW = Path(&quot;projects/p2_tasks/fee-check&quot;)
 shutil.rmtree(NEW, ignore_errors=True)
 for sub in (&quot;environment&quot;, &quot;tests&quot;, &quot;solution&quot;):

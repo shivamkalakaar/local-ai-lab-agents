@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Test-time compute scaling · Agent Engineering School</title>
-<meta name="description" content="Generate several answers to one question and compare voting, ranking and verification. Measure how often each method selects a correct answer.">
+<meta name="description" content="Separates coverage from selection under repeated sampling and compares majority voting, ranking, fusion and verification by the share of correct answers selected.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: lab-manual — sticky module rail on the left, one long reading column, code and "check yourself" blocks inline */
+/* Layout: lab-manual; sticky module rail on the left, one long reading column, code and "check your understanding" blocks inline */
 :root{
   --bg:#f3f5f7; --paper:#ffffff; --ink:#17202a; --muted:#56626f; --line:#d9dee4;
   --accent:#0d6e6a; --accent-soft:#e1f0ef; --mark:#f6dc6b; --warn:#a4421d; --warn-soft:#fbeae2;
@@ -91,7 +91,7 @@ code{font-family:var(--f-mono);font-size:.9em;background:var(--accent-soft);padd
 .hljs-number{color:var(--c-num)}
 .hljs-title,.hljs-title.function_,.hljs-title.class_{color:var(--c-fn)}
 .hljs-attr,.hljs-params,.hljs-meta{color:#c9d6e2}
-/* check yourself */
+/* check your understanding */
 .check{margin:22px 0 10px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 18px 10px;max-width:74ch}
 .check h4{font:600 12px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:12px 0 4px}
 details{border-top:1px solid var(--line);padding:8px 0}
@@ -214,16 +214,16 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <body data-total="34">
 <div class="wrap"><nav class="rail" aria-label="Modules">
   <p class="brand"><a href="../school/index.html" style="color:inherit;text-decoration:none">Agent Engineering School</a></p><p style="margin:-4px 0 10px;font-size:13px"><a href="../index.html" style="text-decoration:none">← The Local AI Lab</a></p>
-  <p class="brand-sub">From Stanford CS329Z, for the Local AI Lab team</p>
+  <p class="brand-sub">Based on Stanford CS329Z, for the Local AI Lab team</p>
   <div class="progress" id="progLabel"></div>
   <div class="bar"><i id="progBar"></i></div>
   <ol class="list" id="toc">
-    <li class="part">Basics</li>
-    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Start here</a></li>
+    <li class="part">Foundations</li>
+    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Introduction and setup</a></li>
     <li><a href="m1.html" data-mod-link="m1"><span class="n">01</span>What an agent is</a></li>
     <li><a href="m2.html" data-mod-link="m2"><span class="n">02</span>LLMs for builders</a></li>
     <li><a href="m3.html" data-mod-link="m3"><span class="n">03</span>Context engineering</a></li>
-    <li class="part">Building blocks</li>
+    <li class="part">Components</li>
     <li><a href="m4.html" data-mod-link="m4"><span class="n">04</span>Retrieval (RAG)</a></li>
     <li><a href="m5.html" data-mod-link="m5"><span class="n">05</span>Tools</a></li>
     <li><a href="m6.html" data-mod-link="m6"><span class="n">06</span>Design patterns</a></li>
@@ -236,7 +236,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="m12.html" data-mod-link="m12"><span class="n">12</span>Data and flywheels</a></li>
     <li><a href="m13.html" data-mod-link="m13"><span class="n">13</span>Safety</a></li>
     <li><a href="m14.html" data-mod-link="m14"><span class="n">14</span>Long-running agents</a></li>
-    <li class="part">Put it together</li>
+    <li class="part">Integration</li>
     <li><a href="m15.html" data-mod-link="m15"><span class="n">15</span>Capstone: contract review</a></li>
     <li class="part">Projects</li>
     <li><a href="p1.html" data-mod-link="p1"><span class="n">P1</span>Build your own harness</a></li>
@@ -262,74 +262,74 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="ap5.html" data-mod-link="ap5"><span class="n">AP5</span>ARCHON Augmented</a></li>
     <li><a href="glossary.html" data-mod-link="glossary"><span class="n">··</span>Glossary</a></li>
   </ol>
-</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Part 2 · A01</span></div><section class="mod" id="a01" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Part 2 · A01</div><h2>Test-time compute scaling</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a01_test_time_compute.ipynb">Open in Colab</a><button class="done-btn" data-done="a01" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>22 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">Generate several answers to one question and compare voting, ranking and verification. Measure how often each method selects a correct answer.</p><article class="lesson"><p class="deck-src">Based on CS329A · Test-time compute scaling · <a href="https://arxiv.org/abs/2407.21787" target="_blank" rel="noopener">main paper</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (69 slides)</b><ol><li><a href="#sec-1">Why this lecture exists</a> <span>3 slides</span></li><li><a href="#sec-2">Large Language Monkeys (Brown et al. 2024)</a> <span>17 slides</span></li><li><a href="#sec-3">How Do Large Language Monkeys Get Their Power (Laws)? (Schaeffer et al. 2025)</a> <span>9 slides</span></li><li><a href="#sec-4">Archon (Saad-Falcon et al. 2024)</a> <span>15 slides</span></li><li><a href="#sec-5">Scaling Test-Time Compute Optimally (Snell et al. 2024)</a> <span>16 slides</span></li><li><a href="#sec-6">The notebook in code</a> <span>3 slides</span></li><li><a href="#sec-7">How this applies to us</a> <span>4 slides</span></li><li><a href="#sec-8">Wrap-up</a> <span>1 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/69</span></div><ul>
-<li>Distinguish generating a correct answer from recognizing it, and decide which questions warrant more attempts.</li>
-</ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>Why this lecture exists</div><div class="slide"><div class="slide-top"><h3>Why test-time compute?</h3><span class="slide-no">2/69</span></div><ul>
-<li>Test-time compute: extra work spent when answering (more tries, revisions, search) instead of when training.</li>
-<li>No training needed. Same model, more tries.</li>
-<li>Two ways to spend it:<ul>
-<li>Parallel: many independent tries, then pick one</li>
-<li>Sequential: one try, then revise it, then revise again</li>
+</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Part 2 · A01</span></div><section class="mod" id="a01" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Part 2 · A01</div><h2>Test-time compute scaling</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a01_test_time_compute.ipynb">Open in Colab</a><button class="done-btn" data-done="a01" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>22 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">Separates coverage from selection under repeated sampling and compares majority voting, ranking, fusion and verification by the share of correct answers selected.</p><article class="lesson"><p class="deck-src">Based on CS329A · Test-time compute scaling · <a href="https://arxiv.org/abs/2407.21787" target="_blank" rel="noopener">main paper</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (69 slides)</b><ol><li><a href="#sec-1">Why this lecture exists</a> <span>3 slides</span></li><li><a href="#sec-2">Large Language Monkeys (Brown et al. 2024)</a> <span>17 slides</span></li><li><a href="#sec-3">How Do Large Language Monkeys Get Their Power (Laws)? (Schaeffer et al. 2025)</a> <span>9 slides</span></li><li><a href="#sec-4">Archon (Saad-Falcon et al. 2024)</a> <span>15 slides</span></li><li><a href="#sec-5">Scaling Test-Time Compute Optimally (Snell et al. 2024)</a> <span>16 slides</span></li><li><a href="#sec-6">The notebook in code</a> <span>3 slides</span></li><li><a href="#sec-7">How this applies to us</a> <span>4 slides</span></li><li><a href="#sec-8">Wrap-up</a> <span>1 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/69</span></div><ul>
+<li>Distinguish generating a correct answer (coverage) from recognizing it (precision), and determine which questions warrant additional attempts.</li>
+</ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>Why this lecture exists</div><div class="slide"><div class="slide-top"><h3>Motivation: test-time compute</h3><span class="slide-no">2/69</span></div><ul>
+<li>Test-time compute: computation spent at inference (additional samples, revisions, search) rather than during training.</li>
+<li>Requires no training: the same model receives more attempts.</li>
+<li>Two allocation modes:<ul>
+<li>Parallel: many independent attempts, followed by selection</li>
+<li>Sequential: one attempt, revised iteratively</li>
 </ul>
 </li>
-<li>The catch: something must tell the right try from the wrong ones.</li>
+<li>Requirement: a mechanism that distinguishes correct attempts from incorrect ones.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Two problems: coverage and precision</h3><span class="slide-no">3/69</span></div><ul>
-<li>Brown et al. split repeated sampling into two steps (Figure 1):<ul>
+<li>Brown et al. decompose repeated sampling into two steps (Figure 1):<ul>
 <li>Step 1: generate many candidate answers at temperature above 0.</li>
-<li>Step 2: a verifier picks a final answer (unit tests, proof checker, majority vote).</li>
+<li>Step 2: a verifier selects a final answer (unit tests, proof checker, majority vote).</li>
 </ul>
 </li>
-<li>Coverage: can we generate a correct answer at all?</li>
-<li>Precision: can we find the correct answer among the samples?</li>
-<li>Both are needed. With unlimited samples, any model that gives every answer some chance reaches perfect coverage.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Four papers, one story</h3><span class="slide-no">4/69</span></div><div class="tbl"><table>
+<li>Coverage: whether a correct answer is generated at all.</li>
+<li>Precision: whether the correct answer can be identified among the samples.</li>
+<li>Both are required. With unlimited samples, any model that assigns nonzero probability to every answer reaches perfect coverage.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Four papers, one argument</h3><span class="slide-no">4/69</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Paper</th>
-<th>Question</th>
-<th>Short answer</th>
+<th>Research question</th>
+<th>Finding</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Large Language Monkeys (Brown et al. 2024)</td>
-<td>Does sampling more help?</td>
-<td>Coverage grows over 4 orders of magnitude; picking stalls</td>
+<td>Does repeated sampling improve performance?</td>
+<td>Coverage grows over 4 orders of magnitude; selection plateaus</td>
 </tr>
 <tr>
 <td>Power Laws (Schaeffer et al. 2025)</td>
-<td>Why that curve shape?</td>
+<td>What explains the shape of the curve?</td>
 <td>A heavy tail of very hard problems</td>
 </tr>
 <tr>
 <td>Archon (Saad-Falcon et al. 2024)</td>
-<td>How to combine tricks?</td>
-<td>Stack them in layers; search the stack</td>
+<td>How should inference-time techniques be combined?</td>
+<td>Layered stacks, chosen by architecture search</td>
 </tr>
 <tr>
 <td>Compute-optimal (Snell et al. 2024)</td>
-<td>How to spend a fixed budget?</td>
-<td>It depends on question difficulty</td>
+<td>How should a fixed budget be allocated?</td>
+<td>The optimal allocation depends on question difficulty</td>
 </tr>
 </tbody>
-</table></div></div><div class="deck-sec" id="sec-2"><span>Part 2</span>Large Language Monkeys (Brown et al. 2024)</div><div class="slide"><div class="slide-top"><h3>The problem</h3><span class="slide-no">5/69</span></div><ul>
-<li>Training compute has been scaled hard: bigger models, more data.</li>
-<li>At answer time, we usually give the model one attempt.</li>
-<li>Idea: treat inference compute as its own scaling axis.</li>
-<li>Method: the simplest one. Sample the same prompt many times, independently, same settings.</li>
-<li>Title from the "infinite monkey theorem".</li>
+</table></div></div><div class="deck-sec" id="sec-2"><span>Part 2</span>Large Language Monkeys (Brown et al. 2024)</div><div class="slide"><div class="slide-top"><h3>Problem</h3><span class="slide-no">5/69</span></div><ul>
+<li>Training compute has been scaled extensively: larger models, more data.</li>
+<li>At inference, a model usually receives a single attempt.</li>
+<li>Proposal: treat inference compute as a separate scaling axis.</li>
+<li>Method: the simplest form, in which the same prompt is sampled many times, independently, with identical settings.</li>
+<li>The title refers to the "infinite monkey theorem".</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Repeated sampling and coverage</h3><span class="slide-no">6/69</span></div><ul>
-<li>Repeated sampling: ask the same question many times at temperature above 0, so the tries differ.</li>
-<li>At temperature 0, repeated calls usually choose the same tokens. Sampling with a higher temperature gives a verifier more candidates to compare.</li>
-<li>Coverage (pass@k): share of problems where at least one of k tries is right.</li>
-<li>Coverage is an upper bound. It assumes a perfect checker.</li>
-<li>For GSM8K and MATH, coverage means an oracle verifier checks the final answer.</li>
+<li>Repeated sampling: querying the same prompt many times at temperature above 0 so that attempts differ.</li>
+<li>At temperature 0, repeated calls usually select the same tokens. Sampling at a higher temperature gives a verifier more distinct candidates.</li>
+<li>Coverage (pass@k): fraction of problems for which at least one of k attempts is correct.</li>
+<li>Coverage is an upper bound, since it assumes a perfect verifier.</li>
+<li>For GSM8K and MATH, coverage is computed with an oracle verifier that checks the final answer.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Five tasks</h3><span class="slide-no">7/69</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Task</th>
-<th>What it is</th>
-<th>Checker</th>
+<th>Description</th>
+<th>Verifier</th>
 </tr>
 </thead>
 <tbody>
@@ -340,12 +340,12 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 <tr>
 <td>MATH</td>
-<td>Harder word problems (128 random test problems)</td>
+<td>More difficult math problems (128 random test problems)</td>
 <td>None (oracle used for coverage)</td>
 </tr>
 <tr>
 <td>MiniF2F-MATH</td>
-<td>130 MATH problems written as Lean4 proofs</td>
+<td>130 MATH problems formalized as Lean4 proofs</td>
 <td>Lean4 proof checker</td>
 </tr>
 <tr>
@@ -355,50 +355,50 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 <tr>
 <td>SWE-bench Lite</td>
-<td>Real GitHub issues, one file to edit</td>
-<td>Repo's unit tests</td>
+<td>Real GitHub issues, each resolved by editing one file</td>
+<td>Repository unit tests</td>
 </tr>
 </tbody>
-</table></div></div><div class="slide"><div class="slide-top"><h3>The pass@k formula</h3><span class="slide-no">8/69</span></div><ul>
+</table></div></div><div class="slide"><div class="slide-top"><h3>The pass@k estimator</h3><span class="slide-no">8/69</span></div><ul>
 <li>pass@k = mean over problems of [ 1 − C(N − C_i, k) / C(N, k) ] (Equation 1)<ul>
-<li>N: samples drawn per problem</li>
-<li>C_i: how many of them were right on problem i</li>
-<li>C(a, b): "a choose b", the number of ways to pick b items from a</li>
-<li>The fraction: chance that k tries picked from the N are all wrong</li>
+<li>N: number of samples drawn per problem</li>
+<li>C_i: number of correct samples for problem i</li>
+<li>C(a, b): binomial coefficient "a choose b", the number of ways to choose b items from a</li>
+<li>The fraction: probability that k attempts drawn from the N are all incorrect</li>
 </ul>
 </li>
-<li>Unbiased estimator from Chen et al. (Codex paper); lower variance than drawing only k samples.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Coverage grows on every task (Figure 2)</h3><span class="slide-no">9/69</span></div><ul>
+<li>Unbiased estimator introduced by Chen et al. (the Codex paper), with lower variance than drawing only k samples.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Coverage increases on every task (Figure 2)</h3><span class="slide-no">9/69</span></div><ul>
 <li>Llama-3-8B-Instruct and Llama-3-70B-Instruct: 10,000 samples per problem.</li>
-<li>SWE-bench Lite with DeepSeek-Coder-V2-Instruct + Moatless Tools (agent framework): up to 250 attempts.<ul>
-<li>One attempt = one full multi-turn trajectory.</li>
+<li>SWE-bench Lite with DeepSeek-Coder-V2-Instruct and Moatless Tools (an agent framework): up to 250 attempts.<ul>
+<li>One attempt: one complete multi-turn trajectory.</li>
 </ul>
 </li>
 <li>SWE-bench Lite: 15.9% with 1 sample → 56% with 250.<ul>
-<li>Single-attempt state of the art then: 43% (CodeStory Aide, GPT-4o + Claude 3.5 Sonnet).</li>
+<li>Single-attempt state of the art at the time: 43% (CodeStory Aide, GPT-4o + Claude 3.5 Sonnet).</li>
 </ul>
 </li>
-<li>With one try, GPT-4o beats the Llama and DeepSeek models on every task. With more tries, all three weaker models pass it.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Across sizes and families (Figure 3)</h3><span class="slide-no">10/69</span></div><ul>
+<li>With a single attempt, GPT-4o outperforms the Llama and DeepSeek models on every task. With more attempts, all three weaker models exceed it.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Across model sizes and families (Figure 3)</h3><span class="slide-no">10/69</span></div><ul>
 <li>Models: Llama 3 (8B, 8B-Instruct, 70B-Instruct), Gemma (2B, 7B), Pythia (70M to 12B, eight models).</li>
-<li>Small models show some of the sharpest gains:<ul>
+<li>Several small models show among the largest relative gains:<ul>
 <li>Gemma-2B, CodeContests: 0.02% pass@1 → 7.1% pass@10k (over 300x)</li>
 <li>Pythia-160M, MATH: 0.27% pass@1 → 57% pass@10k</li>
 </ul>
 </li>
-<li>Exception: every Pythia model got 0% on CodeContests, even with 10,000 samples.<ul>
-<li>Authors' guess: Pythia saw less code in training.</li>
+<li>Exception: every Pythia model scored 0% on CodeContests, even with 10,000 samples.<ul>
+<li>The authors' hypothesis: Pythia's training data contained less code.</li>
 </ul>
 </li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Cost in FLOPs (Section 2.3)</h3><span class="slide-no">11/69</span></div><ul>
 <li>FLOPs per token ≈ 2 × (parameters + 2 × layers × token dim × context length)<ul>
-<li>First term: the matrix multiplies through the weights</li>
-<li>Second term: attention over the context so far</li>
+<li>First term: matrix multiplications with the weights</li>
+<li>Second term: attention over the preceding context</li>
 </ul>
 </li>
 <li>Total = FLOPs over prompt tokens + FLOPs over decoded tokens × number of completions.</li>
 <li>Figure 4, fixed FLOP budget:<ul>
-<li>MiniF2F, GSM8K, MATH: the 8B model always gets higher coverage than 70B.</li>
+<li>MiniF2F, GSM8K, MATH: the 8B model always attains higher coverage than the 70B model.</li>
 <li>CodeContests: the 70B model is almost always more cost-effective.</li>
 </ul>
 </li>
@@ -443,17 +443,17 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div>
 <ul>
 <li>Same agent framework (Moatless Tools), SWE-bench Lite.</li>
-<li>DeepSeek is over 10x cheaper per attempt; 5 tries beat one try of either frontier model.</li>
+<li>DeepSeek costs over 10x less per attempt. With 5 attempts, it outperforms a single attempt of either frontier model.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>An inference scaling law (Section 3.1)</h3><span class="slide-no">13/69</span></div><ul>
 <li>log(coverage) ≈ a · k^b, so coverage ≈ exp(a · k^b) (Equations 2–3)<ul>
 <li>k: number of samples</li>
-<li>a, b: fitted numbers, both negative here</li>
-<li>Called an "exponentiated power law"</li>
+<li>a, b: fitted parameters, both negative here</li>
+<li>Termed an "exponentiated power law"</li>
 </ul>
 </li>
-<li>Borrowed from the GPT-4 report, which fit pass rate vs training compute the same way.</li>
-<li>Not as exact as training scaling laws, "most strikingly on MiniF2F-MATH".</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>The fitted curves (Figure 5)</h3><span class="slide-no">14/69</span></div><div class="tbl"><table>
+<li>Adopted from the GPT-4 technical report, which fit pass rate against training compute in the same form.</li>
+<li>Less precise than training scaling laws, "most strikingly on MiniF2F-MATH".</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Fitted curves (Figure 5)</h3><span class="slide-no">14/69</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Model, task</th>
@@ -501,43 +501,43 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>Same family, same curve shape (Figure 6)</h3><span class="slide-no">15/69</span></div><ul>
-<li>On a log-k axis, coverage curves look like S-curves.</li>
-<li>Within one family (Llama-3, Gemma, Pythia), curves have the same slope, shifted left or right.</li>
-<li>Test: shift every curve so it passes through (1, c), where c = best pass@1 in the family. The curves overlap.</li>
-<li>Meaning: going from coverage c to c′ takes about the same multiple of samples for every model in a family.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Picking is the hard part (Figure 7)</h3><span class="slide-no">16/69</span></div><ul>
-<li>Only GSM8K and MATH lack automatic checkers. Three pickers tested:<ul>
-<li>Majority vote: most common final answer</li>
-<li>Reward model + best-of-N: highest score from a reward model (ArmoRM-Llama3-8B-v0.1)</li>
+<li>On a log-k axis, coverage curves are approximately S-shaped.</li>
+<li>Within one family (Llama-3, Gemma, Pythia), curves share a slope and differ by a horizontal shift.</li>
+<li>Test: shift each curve to pass through (1, c), where c is the highest pass@1 in the family. The curves then overlap.</li>
+<li>Implication: raising coverage from c to c′ requires approximately the same multiplicative increase in samples for every model in a family.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Selection is the bottleneck (Figure 7)</h3><span class="slide-no">16/69</span></div><ul>
+<li>Only GSM8K and MATH lack automatic verifiers. Three selection methods were tested:<ul>
+<li>Majority vote: the most frequent final answer</li>
+<li>Reward model + best-of-N: the highest-scoring sample under a reward model (ArmoRM-Llama3-8B-v0.1)</li>
 <li>Reward model + majority vote: votes weighted by reward score</li>
 </ul>
 </li>
-<li>All three rise, then plateau around 100 samples. Coverage keeps rising past 95%.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Coverage vs pickers on MATH</h3><span class="slide-no">17/69</span></div><div class="tbl"><table>
+<li>All three improve and then plateau at approximately 100 samples, while coverage continues to rise past 95%.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Coverage versus selection methods on MATH</h3><span class="slide-no">17/69</span></div><div class="tbl"><table>
 <thead>
 <tr>
-<th>Coverage (oracle picker)</th>
+<th>Coverage (oracle selection)</th>
 <th>Majority vote / reward model</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Llama-3-8B-Instruct: 82.9% at 100 samples → 98.44% at 10,000</td>
-<td>Best gain over the same range: 40.50% → 41.41%</td>
+<td>Largest gain over the same range: 40.50% → 41.41%</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>Generation-verification gap: the model could produce the right answer, but the picker can't find it.</li>
-<li>The gap grows as samples grow.</li>
-<li>Module a02 is about closing this gap.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Why majority vote stalls (Figure 8)</h3><span class="slide-no">18/69</span></div><ul>
-<li>Figure 8: one bar per problem, height = share of 10,000 samples that are right.</li>
-<li>Many problems have correct answers sampled rarely: 1% or lower.</li>
-<li>If one wrong answer appears more often than the correct one, a vote favors the wrong answer.</li>
-<li>So majority vote can't use it, no matter how many samples you add.</li>
+<li>Generation-verification gap: the model produces the correct answer, but the selection method fails to identify it.</li>
+<li>The gap widens as the number of samples increases.</li>
+<li>Module a02 addresses this gap.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Why majority voting plateaus (Figure 8)</h3><span class="slide-no">18/69</span></div><ul>
+<li>Figure 8: one bar per problem; bar height is the fraction of 10,000 samples that are correct.</li>
+<li>For many problems, correct answers are rare: 1% of samples or fewer.</li>
+<li>When one incorrect answer is more frequent than the correct one, majority voting selects the incorrect answer.</li>
+<li>Majority voting therefore cannot exploit these rare correct samples, regardless of the number of samples.</li>
 <li>Verifiers must "find the needle in the haystack".</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Are the right answers real reasoning? (Table 2)</h3><span class="slide-no">19/69</span></div><div class="tbl"><table>
+</ul></div><div class="slide"><div class="slide-top"><h3>Faithfulness of correct reasoning chains (Table 2)</h3><span class="slide-no">19/69</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Pass@1 bin</th>
@@ -579,61 +579,61 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>105 chains of thought (CoT, the written reasoning) from correct Llama-3-8B-Instruct GSM8K answers, graded by hand.</li>
-<li>Over 90% are faithful, even on hard problems. So there is signal a verifier could use.</li>
-<li>Found one GSM8K problem with a wrong ground-truth label (3 CoTs in the 0–10% bin).</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Software checkers are imperfect too (Section 4.2)</h3><span class="slide-no">20/69</span></div><ul>
-<li>Flaky tests: 11.3% of SWE-bench Lite problems have test suites that give different results on the same solution.<ul>
-<li>Some even fail the dataset's own correct fix.</li>
-<li>Two issues use Python sets (unordered); some model fixes pass only on "lucky" runs.</li>
+<li>105 chains of thought (CoT: the written reasoning) from correct Llama-3-8B-Instruct GSM8K answers, graded manually.</li>
+<li>Over 90% are faithful, including on hard problems. A verifier could therefore exploit this signal.</li>
+<li>One GSM8K problem has an incorrect ground-truth label (3 CoTs in the 0–10% bin).</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Software verifiers are also imperfect (Section 4.2)</h3><span class="slide-no">20/69</span></div><ul>
+<li>Flaky tests: 11.3% of SWE-bench Lite problems have test suites that return inconsistent results for the same solution.<ul>
+<li>Some fail the dataset's own reference fix.</li>
+<li>Two issues rely on Python sets (unordered), and some model fixes pass only on "lucky" runs.</li>
 </ul>
 </li>
 <li>False negatives in CodeContests: of 122 test problems with Python3 solutions, 35 have "correct" solutions that fail the tests.<ul>
-<li>Causes: several valid outputs but one expected; mutated inputs that break the problem's rules.</li>
+<li>Causes: several valid outputs with only one expected, and mutated inputs that violate the problem's constraints.</li>
 </ul>
 </li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Limitations and next steps (Section 5)</h3><span class="slide-no">21/69</span></div><ul>
-<li>Only the simplest setup: independent tries, same prompt, same settings.</li>
-<li>Diversity: temperature is the only source of variety. AlphaCode adds metadata tags per sample.</li>
-<li>Multi-turn: no execution feedback, even where checkers exist.</li>
-<li>Learning from earlier attempts: tries are fully isolated.</li>
-<li>Systems: repeated sampling can use big batches and shared-prompt attention tricks, so it costs less than many chatbot API calls.</li>
-</ul></div><div class="deck-sec" id="sec-3"><span>Part 3</span>How Do Large Language Monkeys Get Their Power (Laws)? (Schaeffer et al. 2025)</div><div class="slide"><div class="slide-top"><h3>The puzzle</h3><span class="slide-no">22/69</span></div><ul>
-<li>Brown et al.: −log(average pass@k) ≈ a · k^(−b). A power law in k (Figure 1, top).</li>
-<li>Hughes et al. (Best-of-N Jailbreaking) saw the same shape for jailbreak success rate on frontier models (Figure 1, bottom).</li>
-<li>But simple math says each single problem should improve exponentially in k, not as a power law.</li>
-<li>Question: where does the aggregate power law come from?</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>One problem: exponential (Equations 5–9)</h3><span class="slide-no">23/69</span></div><ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>Limitations and future work (Section 5)</h3><span class="slide-no">21/69</span></div><ul>
+<li>Only the simplest setting: independent attempts with the same prompt and settings.</li>
+<li>Diversity: temperature is the only source of variation. AlphaCode adds metadata tags per sample.</li>
+<li>Multi-turn interaction: no execution feedback, even where verifiers exist.</li>
+<li>Learning from earlier attempts: attempts are fully independent.</li>
+<li>Systems: repeated sampling permits large batches and shared-prompt attention optimizations, so it costs less than many chatbot API calls.</li>
+</ul></div><div class="deck-sec" id="sec-3"><span>Part 3</span>How Do Large Language Monkeys Get Their Power (Laws)? (Schaeffer et al. 2025)</div><div class="slide"><div class="slide-top"><h3>Research question</h3><span class="slide-no">22/69</span></div><ul>
+<li>Brown et al.: −log(average pass@k) ≈ a · k^(−b), a power law in k (Figure 1, top).</li>
+<li>Hughes et al. (Best-of-N Jailbreaking) observed the same form for jailbreak success rate on frontier models (Figure 1, bottom).</li>
+<li>For a single problem, however, success should improve exponentially in k, not as a power law.</li>
+<li>Question: what produces the aggregate power law?</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Single problem: exponential decay (Equations 5–9)</h3><span class="slide-no">23/69</span></div><ul>
 <li>pass_i@k = 1 − (1 − pass_i@1)^k<ul>
-<li>pass_i@1: chance one try solves problem i</li>
-<li>(1 − pass_i@1)^k: chance all k independent tries fail</li>
+<li>pass_i@1: probability that one attempt solves problem i</li>
+<li>(1 − pass_i@1)^k: probability that all k independent attempts fail</li>
 </ul>
 </li>
 <li>For large k: −log(pass_i@k) ≈ (1 − pass_i@1)^k</li>
-<li>That falls exponentially fast in k.</li>
+<li>This quantity decays exponentially in k.</li>
 <li>Confirmed in Figure 3: Pythia on 128 MATH problems; frontier models on 159 HarmBench prompts.<ul>
-<li>Every single problem falls exponentially. Only the average (black line) is a power law.</li>
+<li>Every individual problem decays exponentially. Only the average (black line) follows a power law.</li>
 </ul>
 </li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Many problems: an average of exponentials (Equation 10)</h3><span class="slide-no">24/69</span></div><ul>
 <li>pass_D@k = 1 − ∫ (1 − p)^k · p_D(p) dp<ul>
-<li>p: one problem's single-try success rate</li>
-<li>p_D(p): how common problems with that rate are in the benchmark (the distribution D)</li>
-<li>The integral: average failure chance over all problems</li>
+<li>p: single-attempt success rate of one problem</li>
+<li>p_D(p): density of problems with that rate in the benchmark (the distribution D)</li>
+<li>The integral: expected failure probability over all problems</li>
 </ul>
 </li>
-<li>Known result: a well-weighted sum of exponentials can make a power law.</li>
-<li>So the answer must lie in the shape of p_D near p = 0.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>The theorem (Theorems 3.1 and 3.2)</h3><span class="slide-no">25/69</span></div><ul>
+<li>Known result: a suitably weighted sum of exponentials can produce a power law.</li>
+<li>The explanation must therefore lie in the shape of p_D near p = 0.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Main theorem (Theorems 3.1 and 3.2)</h3><span class="slide-no">25/69</span></div><ul>
 <li>If p_D(p) ≈ C · p^(b−1) near p = 0, then −log(pass_D@k) ≈ C · Γ(b) · k^(−b) for large k.<ul>
-<li>C: how many hard problems there are</li>
-<li>b: how fast the density thins out near 0; also the power-law exponent</li>
-<li>Γ(b): the gamma function, just a constant here</li>
+<li>C: the mass of hard problems</li>
+<li>b: the rate at which the density thins near 0, which is also the power-law exponent</li>
+<li>Γ(b): the gamma function, a constant here</li>
 </ul>
 </li>
-<li>The reverse also holds (under mild conditions). The tail near 0 is necessary and sufficient.</li>
-<li>Intuition: a few near-unsolvable problems stay unsolved for many tries and drag the average.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Which distributions give a power law</h3><span class="slide-no">26/69</span></div><div class="tbl"><table>
+<li>The converse also holds under mild conditions: the tail near 0 is necessary and sufficient.</li>
+<li>Intuition: a few nearly unsolvable problems remain unsolved for many attempts and slow the decay of the average.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Distributions that yield a power law</h3><span class="slide-no">26/69</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Distribution of single-try success</th>
@@ -660,21 +660,21 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Beta and Kumaraswamy: flexible shapes on [0, 1]; α controls the tail near 0.</li>
-<li>Smaller α → more near-zero problems → flatter line → each 10x more samples helps less.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>The real data has heavy left tails (Figure 4)</h3><span class="slide-no">27/69</span></div><ul>
+<li>Beta and Kumaraswamy: flexible families on [0, 1], in which α controls the tail near 0.</li>
+<li>Smaller α: more near-zero problems, a flatter line, and a smaller gain from each 10x increase in samples.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Empirical distributions have heavy left tails (Figure 4)</h3><span class="slide-no">27/69</span></div><ul>
 <li>Histograms of pass_i@1 for Pythia (128 MATH problems) and frontier models (159 HarmBench prompts).</li>
 <li>Well fit by a scaled 3-parameter Kumaraswamy distribution.<ul>
-<li>The scale parameter matters: most success rates top out near 0.01 or 0.1, not 1.</li>
+<li>The scale parameter matters: most success rates reach at most about 0.01 or 0.1, not 1.</li>
 </ul>
 </li>
-<li>Exception: Llama 3 8B IT was jailbroken on every prompt within the budget. No heavy tail.</li>
-<li>Matching result: Llama 3 8B IT showed no aggregate power law (Section 4).</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>A better way to forecast (Figure 5)</h3><span class="slide-no">28/69</span></div><div class="tbl"><table>
+<li>Exception: Llama 3 8B IT was jailbroken on every prompt within the budget and shows no heavy tail.</li>
+<li>Consistent with the theory, Llama 3 8B IT shows no aggregate power law (Section 4).</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>A distributional estimator for forecasting (Figure 5)</h3><span class="slide-no">28/69</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Least squares (standard)</th>
-<th>Distributional (new)</th>
+<th>Distributional (proposed)</th>
 </tr>
 </thead>
 <tbody>
@@ -693,32 +693,32 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Obstacle: problems with success below 1 / (samples drawn) look like 0.</li>
-<li>Fix: discretize the distribution at that resolution; match how many problems fall in the "too rare to see" bucket.</li>
+<li>Obstacle: problems with a success rate below 1 / (samples drawn) appear to have a rate of 0.</li>
+<li>Remedy: discretize the distribution at that resolution and match the number of problems in the "too rare to see" bin.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Forecasting results (Figures 6–7)</h3><span class="slide-no">29/69</span></div><ul>
 <li>With all data, both estimators agree on the exponent (Figure 6).</li>
-<li>Backtest on synthetic data with a known true exponent, using fewer problems and fewer samples (Figure 7).</li>
-<li>Distributional estimator: about an order of magnitude lower relative error, |b̂ − b| / b.</li>
-<li>Authors equate that to roughly 2–4 orders of magnitude less inference compute.</li>
-<li>Works even when the fitted distribution is the wrong family.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Why the tails exist, and a bigger idea (Section 7)</h3><span class="slide-no">30/69</span></div><ul>
-<li>Conjecture 1: benchmark design. Problems are chosen to span difficulty, not too easy, not too hard.</li>
-<li>Conjecture 2: selection bias. Power laws get noticed and published.</li>
-<li>Bigger idea: pretraining loss may also be a sum of terms decaying at different rates.<ul>
-<li>Only at large compute does the slowest term win and a clean power law appear.</li>
-<li>They call hidden terms "the dark matter of neural scaling laws".</li>
+<li>Backtest on synthetic data with a known exponent, using fewer problems and fewer samples (Figure 7).</li>
+<li>Distributional estimator: approximately an order of magnitude lower relative error, |b̂ − b| / b.</li>
+<li>The authors equate this to roughly 2–4 orders of magnitude less inference compute.</li>
+<li>The estimator remains accurate when the fitted distribution belongs to the wrong family.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Origin of the tails and a broader conjecture (Section 7)</h3><span class="slide-no">30/69</span></div><ul>
+<li>Conjecture 1: benchmark design. Problems are selected to span a range of difficulty, neither too easy nor too hard.</li>
+<li>Conjecture 2: selection bias. Power laws are more likely to be noticed and published.</li>
+<li>Broader conjecture: pretraining loss may also be a sum of terms that decay at different rates.<ul>
+<li>Only at large compute does the slowest term dominate and a clean power law appear.</li>
+<li>The authors call the hidden terms "the dark matter of neural scaling laws".</li>
 </ul>
 </li>
-</ul></div><div class="deck-sec" id="sec-4"><span>Part 4</span>Archon (Saad-Falcon et al. 2024)</div><div class="slide"><div class="slide-top"><h3>The problem</h3><span class="slide-no">31/69</span></div><ul>
-<li>Inference-time techniques: sampling, ranking, fusing, critiquing, verifying.</li>
-<li>No single best way to combine them. Three gaps:<ul>
+</ul></div><div class="deck-sec" id="sec-4"><span>Part 4</span>Archon (Saad-Falcon et al. 2024)</div><div class="slide"><div class="slide-top"><h3>Problem</h3><span class="slide-no">31/69</span></div><ul>
+<li>Inference-time techniques: sampling, ranking, fusion, critique, verification.</li>
+<li>No single best way to combine them is known. Three open questions:<ul>
 <li>Which technique helps which task?</li>
 <li>How do techniques interact (more models, or more samples per model)?</li>
-<li>The design space is huge; searching it by hand is slow.</li>
+<li>How can a large design space be searched, given that manual search is slow?</li>
 </ul>
 </li>
-<li>Archon: a modular framework plus automatic search over stacks of techniques.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>The building blocks (Section 3.1)</h3><span class="slide-no">32/69</span></div><div class="tbl"><table>
+<li>Archon: a modular framework with automatic search over stacks of techniques.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Components (Section 3.1)</h3><span class="slide-no">32/69</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Component</th>
@@ -732,11 +732,11 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 <tr>
 <td>Fuser</td>
-<td>Prompt + candidates → one or more merged, better answers</td>
+<td>Prompt + candidates → one or more merged, improved answers</td>
 </tr>
 <tr>
 <td>Ranker</td>
-<td>Prompt + candidates → ranked list, keep top-K</td>
+<td>Prompt + candidates → ranked list, top-K retained</td>
 </tr>
 <tr>
 <td>Critic</td>
@@ -748,74 +748,74 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 <tr>
 <td>Unit Test Generator / Evaluator</td>
-<td>Prompt → 5–10 test statements; then rank candidates by tests passed</td>
+<td>Prompt → 5–10 test statements; candidates then ranked by tests passed</td>
 </tr>
 </tbody>
-</table></div></div><div class="slide"><div class="slide-top"><h3>What each block was worth</h3><span class="slide-no">33/69</span></div><ul>
-<li>Fuser: helped on every benchmark, 8.9% on average.<ul>
-<li>MixEval: 1–2 points from more fuser layers; MT Bench and AlpacaEval 2.0: 10 to 15 points with 3–4 layers.</li>
+</table></div></div><div class="slide"><div class="slide-top"><h3>Contribution of each component</h3><span class="slide-no">33/69</span></div><ul>
+<li>Fuser: improved every benchmark, by 8.9% on average.<ul>
+<li>MixEval: 1–2 points from additional fuser layers; MT Bench and AlpacaEval 2.0: 10 to 15 points with 3–4 layers.</li>
 </ul>
 </li>
 <li>Ranker: 10.8% over random selection on MT Bench and Arena-Hard-Auto, within 2.7% of oracle selection.</li>
-<li>Critic: +11.5 percentage points on average, added to a 10-model 70B+ ensemble with a Fuser.</li>
+<li>Critic: +11.5 percentage points on average when added to a 10-model 70B+ ensemble with a Fuser.</li>
 <li>Verifier: 8.4% on MixEval, MixEval Hard and MATH.<ul>
-<li>Verifier alone after generation lagged ensemble + fuser by 1.5%. Best combined with other blocks.</li>
+<li>A Verifier alone after generation trailed ensemble + fuser by 1.5%. It performs best in combination with other components.</li>
 </ul>
 </li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Unit tests and more samples on code</h3><span class="slide-no">34/69</span></div><ul>
-<li>Unit Test Generator + Evaluator: 7.4% boost on benchmarks needing more verification steps (Table 5).</li>
-<li>With 70B+ generators + unit tests only: lagged ensemble + fuser by 3.1% on Arena-Hard-Auto and MixEval.</li>
-<li>CodeContests with more samples + unit tests: Pass@1 17.9% → 29.3%, a 56% boost.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Unit tests and additional samples for code</h3><span class="slide-no">34/69</span></div><ul>
+<li>Unit Test Generator + Evaluator: 7.4% improvement on benchmarks that require more verification steps (Table 5).</li>
+<li>70B+ generators with unit tests only: trailed ensemble + fuser by 3.1% on Arena-Hard-Auto and MixEval.</li>
+<li>CodeContests with more samples and unit tests: Pass@1 17.9% → 29.3%, a 56% improvement.</li>
 <li>GPT-4o on CodeContests: 40 → 58 of 140 questions (44.3%) with unit tests and more samples (Section 4.3).</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Four trends (Section 3.2)</h3><span class="slide-no">35/69</span></div><ul>
-<li>T1: more samples and more ensemble models help: 9.3% and 18.5%.</li>
-<li>T2: more layers help, e.g. always end with a single Fuser.</li>
-<li>T3: more kinds of techniques help; critics and rankers before fusers work well.</li>
-<li>T4: on reasoning, Verifier and unit tests next to the Fuser filter out flawed answers.</li>
-<li>Figure 4: adding layers of critique and fusion gave an 18.8% boost on average.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Built like a neural network</h3><span class="slide-no">36/69</span></div><ul>
-<li>Layers of LLM components; components in one layer run in parallel.</li>
-<li>Every layer takes and returns a list of strings (prompt or candidate answers).<ul>
-<li>Generator, Fuser: turn a list into a new list.</li>
-<li>Ranker, Verifier: filter the list, like a non-linearity.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Four observed trends (Section 3.2)</h3><span class="slide-no">35/69</span></div><ul>
+<li>T1: more samples and more ensemble models improve performance, by 9.3% and 18.5%.</li>
+<li>T2: additional layers improve performance, e.g., ending with a single Fuser.</li>
+<li>T3: more types of techniques improve performance; critics and rankers placed before fusers are effective.</li>
+<li>T4: on reasoning tasks, a Verifier and unit tests alongside the Fuser filter out flawed answers.</li>
+<li>Figure 4: additional layers of critique and fusion yielded an 18.8% improvement on average.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Architecture analogous to a neural network</h3><span class="slide-no">36/69</span></div><ul>
+<li>Layers of LLM components; components within a layer run in parallel.</li>
+<li>Each layer takes and returns a list of strings (the prompt or candidate answers).<ul>
+<li>Generator, Fuser: map a list to a new list.</li>
+<li>Ranker, Verifier: filter the list, analogous to a non-linearity.</li>
 </ul>
 </li>
-<li>No weights are learned. It runs off the shelf.</li>
-<li>If the last layer returns a list, the first string is the answer.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Rules for construction</h3><span class="slide-no">37/69</span></div><ul>
+<li>No weights are learned. The system runs with off-the-shelf models.</li>
+<li>If the final layer returns a list, the first string is the answer.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Construction rules</h3><span class="slide-no">37/69</span></div><ul>
 <li>One component type per layer.</li>
-<li>Generators only in the first layer.</li>
-<li>A Critic must come before a Ranker or a Fuser.</li>
-<li>Ranker, Critic, Verifier, Unit Test layers: anywhere but the first, alone in their layer.</li>
-<li>Fusers: anywhere but the first; several per layer allowed.</li>
-<li>Unit Test Generator, then Unit Test Evaluator, in consecutive layers.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>An example stack (Figure 3)</h3><span class="slide-no">38/69</span></div><pre><code>10 generators (GPT-4o, Claude 3.5 Sonnet, Llama 3.1 405B, ...)
+<li>Generators appear only in the first layer.</li>
+<li>A Critic must precede a Ranker or a Fuser.</li>
+<li>Ranker, Critic, Verifier and Unit Test layers: any position except the first, alone in their layer.</li>
+<li>Fusers: any position except the first; several per layer permitted.</li>
+<li>Unit Test Generator followed by Unit Test Evaluator, in consecutive layers.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Example architecture (Figure 3)</h3><span class="slide-no">38/69</span></div><pre><code>10 generators (GPT-4o, Claude 3.5 Sonnet, Llama 3.1 405B, ...)
 → critic (Qwen2-72B) → ranker (Claude 3.5 Sonnet)
 → 6 fusers → verifier (GPT-4o) → 1 fuser (Llama 3.1 405B) → answer
 </code></pre>
 <ul>
-<li>Wide at the start, narrowing at the end.</li>
+<li>Wide at the input, narrowing toward the output.</li>
 <li>Best general all-source stack found: 10 generators, then four layers of critique and fusion with 8, 6, 4 fusers ("funneling").</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>The search space (Section 3.3)</h3><span class="slide-no">39/69</span></div><ul>
-<li>Six knobs:<ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>Search space (Section 3.3)</h3><span class="slide-no">39/69</span></div><ul>
+<li>Six hyperparameters:<ul>
 <li>Top-K generator models: 1 to 10</li>
 <li>Samples per generator: 1 to 5 (CodeContests: 1, 10, 100, 500, 1000)</li>
-<li>Fusion layers: 1 to 4; last layer has one Fuser</li>
+<li>Fusion layers: 1 to 4, with one Fuser in the final layer</li>
 <li>Fusers per layer: 2 to 10, in steps of 2</li>
-<li>Critic and Ranker layers before each fuser layer</li>
-<li>Evaluation layer: Verifier, unit tests, or neither, before the last Fuser</li>
+<li>Critic and Ranker layers before each fusion layer</li>
+<li>Evaluation layer: Verifier, unit tests, or neither, before the final Fuser</li>
 </ul>
 </li>
 <li>9,576 valid configurations in total.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>How the search works</h3><span class="slide-no">40/69</span></div><ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>Search procedure</h3><span class="slide-no">40/69</span></div><ul>
 <li>Inputs: target benchmarks, inference call budget, available LLMs, available techniques.</li>
-<li>20% of each dataset guides the search; results reported on the other 80%.</li>
-<li>Three methods: random, greedy (one knob at a time), Bayesian optimization (a model of "which settings score well" picks the next stack to try).</li>
-<li>Bayesian optimization found the best stack in 96.0% of searches.<ul>
-<li>88.5% fewer evaluations than greedy, 90.4% fewer than random.</li>
+<li>20% of each dataset guides the search; results are reported on the remaining 80%.</li>
+<li>Three methods: random search, greedy search (one hyperparameter at a time), and Bayesian optimization (a surrogate model of which settings score well selects the next configuration).</li>
+<li>Bayesian optimization found the best configuration in 96.0% of searches.<ul>
+<li>88.5% fewer evaluations than greedy search, 90.4% fewer than random search.</li>
 </ul>
 </li>
-<li>Under 20 calls of budget, Bayesian optimization is less effective; greedy can match it.</li>
+<li>With a budget below 20 calls, Bayesian optimization is less effective, and greedy search can match it.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Main results (Table 1)</h3><span class="slide-no">41/69</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -872,12 +872,12 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div>
 <ul>
 <li>MATH: 200-problem sample; CodeContests: 140 test questions without images.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Headline numbers</h3><span class="slide-no">42/69</span></div><ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>Summary of results</h3><span class="slide-no">42/69</span></div><ul>
 <li>Closed-source Archon: 15.1% average improvement over closed-source LMs (o1, GPT-4o, Claude 3.5 Sonnet).</li>
-<li>Open-source Archon: 11.2% average over SOTA open-source approaches; worst case still 3.1% above (AlpacaEval 2.0).</li>
-<li>Compared with MoA, ADAS, AFlow: 20.0% fewer inference calls, 15.1% fewer input tokens, 13.5% fewer output tokens.</li>
-<li>Same token budget: 12.4% higher than baselines (Figure 8).</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>General vs task-specific stacks (Table 2)</h3><span class="slide-no">43/69</span></div><div class="tbl"><table>
+<li>Open-source Archon: 11.2% average improvement over state-of-the-art (SOTA) open-source approaches, and 3.1% above them in the worst case (AlpacaEval 2.0).</li>
+<li>Relative to MoA, ADAS and AFlow: 20.0% fewer inference calls, 15.1% fewer input tokens, 13.5% fewer output tokens.</li>
+<li>At an equal token budget: 12.4% higher than baselines (Figure 8).</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>General versus task-specific architectures (Table 2)</h3><span class="slide-no">43/69</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>System</th>
@@ -908,44 +908,44 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>All three tasks unseen during search.</li>
-<li>Archon's one general stack keeps most of the task-specific performance.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>By task (Section 4.3)</h3><span class="slide-no">44/69</span></div><ul>
-<li>Instruction following: open Archon beats open baselines by 10.5%; closed Archon beats closed by 14.6%.</li>
-<li>Reasoning: smaller gains overall, but per-subtask stacks add 3.7 (MixEval) and 8.9 (MixEval-Hard) points.</li>
-<li>Coding: ensembling, fusion and ranking help little; one or two models are far ahead of the rest.<ul>
-<li>What helps code: more samples plus unit tests.</li>
+<li>None of the three tasks was seen during search.</li>
+<li>Archon's single general architecture retains most of the task-specific performance.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Results by task category (Section 4.3)</h3><span class="slide-no">44/69</span></div><ul>
+<li>Instruction following: open-source Archon exceeds open-source baselines by 10.5%; closed-source Archon exceeds closed-source baselines by 14.6%.</li>
+<li>Reasoning: smaller overall gains, but subtask-specific architectures add 3.7 (MixEval) and 8.9 (MixEval-Hard) points.</li>
+<li>Coding: ensembling, fusion and ranking contribute little, because one or two models are far ahead of the rest.<ul>
+<li>Effective for code: more samples combined with unit tests.</li>
 </ul>
 </li>
-<li>Math stacks: broad generation, then quickly narrow to one answer.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Limits (Section 4.4)</h3><span class="slide-no">45/69</span></div><ul>
-<li>Works best with 70B+ models.<ul>
-<li>7B-only stacks: +7.5% over the best single 7B model; good at ranking, weak at critique and fusion.</li>
+<li>Math architectures: broad generation followed by rapid narrowing to one answer.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Limitations (Section 4.4)</h3><span class="slide-no">45/69</span></div><ul>
+<li>Most effective with 70B+ models.<ul>
+<li>7B-only stacks: +7.5% over the best single 7B model; effective at ranking, weak at critique and fusion.</li>
 </ul>
 </li>
-<li>Latency and cost: about 5x the time and money of one API call.</li>
-<li>Future: distill the stack into a smaller model for speed.</li>
-</ul></div><div class="deck-sec" id="sec-5"><span>Part 5</span>Scaling Test-Time Compute Optimally (Snell et al. 2024)</div><div class="slide"><div class="slide-top"><h3>The question</h3><span class="slide-no">46/69</span></div><ul>
-<li>With a fixed but non-trivial budget at answer time, how much can a model improve on a hard prompt?</li>
-<li>And can that replace a bigger pretrained model?</li>
-<li>Prior work was mixed: some gains, some failures on math reasoning.</li>
+<li>Latency and cost: approximately 5x the time and cost of one API call.</li>
+<li>Future work: distill the architecture into a smaller model to reduce latency.</li>
+</ul></div><div class="deck-sec" id="sec-5"><span>Part 5</span>Scaling Test-Time Compute Optimally (Snell et al. 2024)</div><div class="slide"><div class="slide-top"><h3>Research question</h3><span class="slide-no">46/69</span></div><ul>
+<li>Given a fixed but non-trivial inference budget, how much can a model improve on a difficult prompt?</li>
+<li>Can this improvement substitute for a larger pretrained model?</li>
+<li>Prior results were mixed, with some gains and some failures on mathematical reasoning.</li>
 <li>Setting: MATH (12k train, 500 test, the Lightman et al. split), PaLM 2-S* base model.</li>
-<li>Revision and verifier models were fine-tuned; prompting alone did not give these skills.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Two knobs: proposer and verifier (Section 2)</h3><span class="slide-no">47/69</span></div><div class="tbl"><table>
+<li>Revision and verifier models were fine-tuned; prompting alone did not elicit these capabilities.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Two mechanisms: proposal and verification (Section 2)</h3><span class="slide-no">47/69</span></div><div class="tbl"><table>
 <thead>
 <tr>
-<th>Change the proposer (input side)</th>
-<th>Change the verifier (output side)</th>
+<th>Modify the proposer (input side)</th>
+<th>Modify the verifier (output side)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Make the model's own answers better</td>
+<td>Improve the model's own answers</td>
 <td>Sample many answers, then select</td>
 </tr>
 <tr>
-<td>E.g. revise its previous attempts in context</td>
-<td>E.g. best-of-N, or tree search on a process reward model</td>
+<td>E.g., revise previous attempts in context</td>
+<td>E.g., best-of-N, or tree search against a process reward model</td>
 </tr>
 <tr>
 <td>"Sequential"</td>
@@ -954,69 +954,69 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Proposal distribution: what answers the model tends to write for this prompt.</li>
+<li>Proposal distribution: the distribution of answers the model produces for a given prompt.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Compute-optimal strategy (Equation 1)</h3><span class="slide-no">48/69</span></div><ul>
 <li>θ<em>(q, N) = argmax over θ of E[ 1{y = y</em>(q)} ], with y drawn from Target(θ, N, q)<ul>
 <li>q: the prompt</li>
 <li>N: compute budget</li>
-<li>θ: settings (e.g. how much sequential vs parallel, which search)</li>
-<li>1{y = y*}: 1 if the answer is right</li>
+<li>θ: hyperparameters (e.g., the ratio of sequential to parallel compute, the search method)</li>
+<li>1{y = y*}: 1 if the answer is correct</li>
 </ul>
 </li>
-<li>In words: for each prompt and budget, pick the settings with the best expected accuracy.</li>
-<li>They approximate it by choosing settings per difficulty level.</li>
+<li>Interpretation: for each prompt and budget, select the hyperparameters with the highest expected accuracy.</li>
+<li>The authors approximate this by selecting hyperparameters per difficulty level.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Measuring difficulty (Section 3.2)</h3><span class="slide-no">49/69</span></div><ul>
-<li>Difficulty is relative to the model, not a human label.</li>
+<li>Difficulty is defined relative to the model, not by a human label.</li>
 <li>Oracle difficulty: pass@1 from 2048 samples per question, binned into 5 quantiles.<ul>
-<li>More predictive than MATH's hand-labeled levels.</li>
+<li>More predictive than the hand-labeled MATH levels.</li>
 </ul>
 </li>
-<li>Model-predicted difficulty: same binning, but on the verifier's average score. No true answers needed.</li>
-<li>Cost of predicting difficulty is not counted in their results.</li>
-<li>Two-fold cross-validation: pick the strategy on one half, score it on the other.</li>
+<li>Predicted difficulty: the same binning applied to the verifier's mean score, which requires no ground-truth answers.</li>
+<li>The cost of predicting difficulty is not included in the reported results.</li>
+<li>Two-fold cross-validation: the strategy is selected on one half and evaluated on the other.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Training a verifier for search (Section 5.1)</h3><span class="slide-no">50/69</span></div><ul>
-<li>PRM (process reward model): scores each step of a solution.</li>
-<li>PRM800K human labels didn't work for them: easy to exploit, likely GPT-4 vs PaLM 2 mismatch.</li>
-<li>Instead: Math-Shepherd-style labels from Monte Carlo rollouts (finish from each step, check answers).</li>
-<li>PRM beat an outcome reward model (ORM) throughout, so all search uses the PRM.</li>
-<li>Step aggregation: use the PRM score at the last step (beat product and minimum).</li>
-<li>Answer aggregation: "best-of-N weighted" = sum verifier scores over all samples with the same final answer.</li>
+<li>Process reward model (PRM): a model that scores each step of a solution.</li>
+<li>PRM800K human labels were ineffective in this setting: easily exploited, likely because of a GPT-4 versus PaLM 2 mismatch.</li>
+<li>Instead: Math-Shepherd-style labels from Monte Carlo rollouts (complete the solution from each step and check the final answers).</li>
+<li>The PRM outperformed an outcome reward model (ORM) throughout, so all search uses the PRM.</li>
+<li>Step aggregation: the PRM score at the last step (outperformed product and minimum).</li>
+<li>Answer aggregation: "best-of-N weighted", the sum of verifier scores over all samples with the same final answer.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Three search methods (Figure 2)</h3><span class="slide-no">51/69</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Method</th>
-<th>How it works</th>
+<th>Procedure</th>
 <th>Cost</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Best-of-N weighted</td>
-<td>N full answers, pick best by PRM</td>
+<td>N complete answers; select the best by PRM score</td>
 <td>N</td>
 </tr>
 <tr>
 <td>Beam search</td>
-<td>N partial answers per step; keep top N/M; expand each M ways; repeat (max 40 rounds)</td>
+<td>N partial answers per step; retain the top N/M; expand each M ways; repeat (at most 40 rounds)</td>
 <td>N</td>
 </tr>
 <tr>
 <td>Lookahead search</td>
-<td>Beam search, but score a step by rolling out k more steps (temperature 0)</td>
+<td>Beam search, with each step scored after rolling out k further steps (temperature 0)</td>
 <td>N × (k + 1)</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>Beam search = lookahead with k = 0.</li>
-<li>Lookahead is MCTS (Monte Carlo tree search) without the random exploration parts.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Which search wins (Figure 3, left)</h3><span class="slide-no">52/69</span></div><ul>
-<li>Low budgets: beam search clearly beats best-of-N.</li>
-<li>High budgets: the gain shrinks; beam search often falls below best-of-N.</li>
-<li>Lookahead usually loses at equal budget (extra rollout cost).</li>
-<li>Cause: search exploits the PRM.<ul>
+<li>Beam search is lookahead search with k = 0.</li>
+<li>Lookahead search is MCTS (Monte Carlo tree search) without its stochastic exploration components.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Comparison of search methods (Figure 3, left)</h3><span class="slide-no">52/69</span></div><ul>
+<li>Low budgets: beam search clearly outperforms best-of-N.</li>
+<li>High budgets: the advantage shrinks, and beam search often falls below best-of-N.</li>
+<li>Lookahead search usually underperforms at equal budget because of the additional rollout cost.</li>
+<li>Cause: search exploits weaknesses of the PRM, producing:<ul>
 <li>Repetitive, low-information steps at the end of solutions</li>
-<li>Overly short solutions of just 1–2 steps</li>
+<li>Overly short solutions of only 1–2 steps</li>
 </ul>
 </li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Search by difficulty (Figure 3, right)</h3><span class="slide-no">53/69</span></div><div class="tbl"><table>
@@ -1029,95 +1029,95 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <tbody>
 <tr>
 <td>1–2 (easy)</td>
-<td>Beam gets worse as budget grows: over-optimizes the verifier</td>
+<td>Beam search degrades as budget grows, because it over-optimizes the verifier</td>
 </tr>
 <tr>
 <td>3–4 (medium)</td>
-<td>Beam consistently better</td>
+<td>Beam search consistently better</td>
 </tr>
 <tr>
 <td>5 (hardest)</td>
-<td>No method makes much progress</td>
+<td>No method makes substantial progress</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>Easy: the verifier is mostly right already; more search amplifies its flaws.</li>
-<li>Harder: the model rarely samples the right answer; search guides it there.</li>
+<li>Easy questions: the verifier is already mostly correct, and additional search amplifies its errors.</li>
+<li>Harder questions: the model rarely samples the correct answer, and search guides it there.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Compute-optimal search (Figure 4)</h3><span class="slide-no">54/69</span></div><ul>
-<li>Pick the best search setting per difficulty bin.</li>
-<li>Low budgets: nearly beats PRM best-of-N with up to 4x less compute (16 vs 64 generations).</li>
-<li>High budgets: the edge shrinks with predicted difficulty; continues with oracle difficulty.</li>
-<li>Oracle and predicted difficulty curves largely overlap.</li>
+<li>Select the best search configuration per difficulty bin.</li>
+<li>Low budgets: nearly outperforms PRM best-of-N while using up to 4x less compute (16 vs 64 generations).</li>
+<li>High budgets: the advantage diminishes with predicted difficulty and persists with oracle difficulty.</li>
+<li>The curves for oracle and predicted difficulty largely overlap.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Revision models (Section 6.1)</h3><span class="slide-no">55/69</span></div><ul>
-<li>Prompting off-the-shelf models to fix their mistakes mostly fails, so they fine-tuned one.</li>
+<li>Prompting off-the-shelf models to correct their mistakes is largely ineffective, so the authors fine-tuned a revision model.</li>
 <li>Training data: 64 parallel samples per question at higher temperature.<ul>
-<li>Pair each correct answer with 0–4 incorrect answers in context (number chosen at random).</li>
-<li>Pick incorrect answers close to the correct one by character edit distance.</li>
+<li>Each correct answer is paired with 0–4 incorrect answers in context (number chosen at random).</li>
+<li>Incorrect answers are chosen to be close to the correct one by character edit distance.</li>
 </ul>
 </li>
-<li>At test time: keep the last 4 attempts in context, so chains can run longer.</li>
-<li>Problem: about 38% of correct answers got changed back to incorrect.<ul>
-<li>Fix: select the final answer across the chain by verifier or majority vote.</li>
+<li>At test time, the last 4 attempts are kept in context, which allows longer revision chains.</li>
+<li>Problem: about 38% of correct answers were revised into incorrect ones.<ul>
+<li>Remedy: select the final answer across the chain by verifier or majority vote.</li>
 </ul>
 </li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Do revisions work? (Figure 6)</h3><span class="slide-no">56/69</span></div><ul>
-<li>Left: pass@1 rises with each revision step, even past the 4 steps it was trained on.</li>
-<li>Right: N revisions in sequence vs N independent samples, same model.<ul>
-<li>Sequential narrowly beats parallel, with both verifier and majority selection.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Effect of revisions (Figure 6)</h3><span class="slide-no">56/69</span></div><ul>
+<li>Left: pass@1 increases with each revision step, including beyond the 4 steps used in training.</li>
+<li>Right: N sequential revisions versus N independent samples from the same model.<ul>
+<li>Sequential narrowly outperforms parallel, with both verifier and majority selection.</li>
 </ul>
 </li>
-<li>Parallel = global search (many different approaches). Sequential = local refinement.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Sequential vs parallel ratio (Figure 7)</h3><span class="slide-no">57/69</span></div><ul>
-<li>Sweep the ratio of revisions to parallel samples at fixed budgets.</li>
-<li>At a given budget there is an ideal ratio.</li>
+<li>Parallel sampling acts as global search (many distinct approaches); sequential revision acts as local refinement.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Ratio of sequential to parallel compute (Figure 7)</h3><span class="slide-no">57/69</span></div><ul>
+<li>The ratio of revisions to parallel samples is swept at fixed budgets.</li>
+<li>At a given budget, an optimal ratio exists.</li>
 <li>Budget 128, by difficulty (right panel):<ul>
 <li>Easy questions: best with fully sequential compute.</li>
-<li>Harder questions: best with a balance of sequential and parallel.</li>
+<li>Harder questions: best with a balance of sequential and parallel compute.</li>
 </ul>
 </li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Spend by difficulty</h3><span class="slide-no">58/69</span></div><div class="tbl"><table>
+</ul></div><div class="slide"><div class="slide-top"><h3>Allocation by difficulty</h3><span class="slide-no">58/69</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Strategy</th>
-<th>What it does</th>
+<th>Description</th>
 <th>Best when</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Sequential</td>
-<td>One try, then revise it</td>
+<td>One attempt, then revisions</td>
 <td>Easy questions</td>
 </tr>
 <tr>
 <td>Mix of both</td>
-<td>Some tries, some revisions</td>
+<td>Some parallel attempts, some revisions</td>
 <td>Harder questions</td>
 </tr>
 <tr>
 <td>Bigger model</td>
-<td>Pay for size, not tries</td>
+<td>Compute spent on model size rather than attempts</td>
 <td>Hardest questions, or heavy traffic</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>Compute-optimal revisions (Figure 8): beat best-of-N with up to 4x less compute (64 vs 256 samples).</li>
-<li>Parallel sampling plateaus at high budgets; compute-optimal keeps improving.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Test-time compute vs a bigger model (Section 7)</h3><span class="slide-no">59/69</span></div><ul>
+<li>Compute-optimal revisions (Figure 8): outperform best-of-N with up to 4x less compute (64 vs 256 samples).</li>
+<li>Parallel sampling plateaus at high budgets, whereas the compute-optimal strategy continues to improve.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Test-time compute versus a larger model (Section 7)</h3><span class="slide-no">59/69</span></div><ul>
 <li>Pretraining FLOPs X = 6 · N · D_pretrain; inference FLOPs Y = 2 · N · D_inference.<ul>
 <li>N: parameters; D: tokens trained on / tokens generated</li>
 </ul>
 </li>
-<li>Make the model M times bigger → both X and Y grow M times.</li>
-<li>R = D_inference / D_pretrain. Tested R = 0.16, 0.79 and 22.</li>
-<li>Compare: small model + compute-optimal test-time compute vs a ~14x larger model, greedy decoding.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Who wins (Figure 9, Figure 1 right)</h3><span class="slide-no">60/69</span></div><div class="tbl"><table>
+<li>Scaling the model by a factor of M scales both X and Y by M.</li>
+<li>R = D_inference / D_pretrain. Evaluated at R = 0.16, 0.79 and 22.</li>
+<li>Comparison: a small model with compute-optimal test-time compute versus a ~14x larger model with greedy decoding.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Which allocation is more efficient (Figure 9, Figure 1 right)</h3><span class="slide-no">60/69</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Setting</th>
-<th>Better use of FLOPs</th>
+<th>More efficient use of FLOPs</th>
 </tr>
 </thead>
 <tbody>
@@ -1140,107 +1140,107 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Figure 1 relative gains from test-time compute: +27.8% down to −37.2% (revisions); +19.1% down to −52.9% (PRM search).</li>
+<li>Figure 1 relative gains from test-time compute range from +27.8% to −37.2% (revisions) and from +19.1% to −52.9% (PRM search).</li>
 <li>"Not 1-to-1 exchangeable."</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Limitations (Section 8)</h3><span class="slide-no">61/69</span></div><ul>
 <li>Gains on the hardest problems were small for every method.</li>
-<li>Estimating difficulty itself costs compute; cheaper predictors are future work.</li>
-<li>Did not combine PRM tree search with revisions, or try critique-and-revise.</li>
-<li>Future: distill test-time outputs back into the model.</li>
-<li>Summary claim: compute-optimal scaling improves efficiency by 2–4x (abstract: more than 4x vs best-of-N).</li>
-</ul></div><div class="deck-sec" id="sec-6"><span>Part 6</span>The notebook in code</div><div class="slide"><div class="slide-top"><h3>Scoring majority vote in code</h3><span class="slide-no">62/69</span></div><pre><code class="language-python">def majority_acc(probs, k):
+<li>Estimating difficulty itself requires compute; cheaper predictors are left to future work.</li>
+<li>The study did not combine PRM tree search with revisions, nor evaluate critique-and-revise methods.</li>
+<li>Future work: distill test-time outputs back into the model.</li>
+<li>Summary claim: compute-optimal scaling improves efficiency by 2–4x (abstract: more than 4x versus best-of-N).</li>
+</ul></div><div class="deck-sec" id="sec-6"><span>Part 6</span>The notebook in code</div><div class="slide"><div class="slide-top"><h3>Majority-vote accuracy in code</h3><span class="slide-no">62/69</span></div><pre><code class="language-python">def majority_acc(probs, k):
     return sum(majority([s[&quot;answer&quot;] for s in SAMPLES[p[&quot;id&quot;]][:k]]) == p[&quot;answer&quot;] for p in probs) / len(probs)
 </code></pre>
 <ul>
 <li>For each problem, take its first k sampled answers.</li>
-<li><code>majority(...)</code>: keep the most common answer.</li>
-<li>Compare it to the true answer; count the hits.</li>
-<li>Divide by the number of problems: share solved by voting at k.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>The power-law check in code</h3><span class="slide-no">63/69</span></div><pre><code class="language-python">def agg_fail(k, a=ALPHA, b=BETA):
+<li><code>majority(...)</code>: returns the most frequent answer.</li>
+<li>Compare it with the ground-truth answer and count the matches.</li>
+<li>Divide by the number of problems to obtain the fraction solved by majority vote at k.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Power-law check in code</h3><span class="slide-no">63/69</span></div><pre><code class="language-python">def agg_fail(k, a=ALPHA, b=BETA):
     &quot;&quot;&quot;Mean over problems of (1-p)^k when p ~ Beta(a, b). Exact: B(a, b+k) / B(a, b).&quot;&quot;&quot;
     lb = lambda x, y: math.lgamma(x) + math.lgamma(y) - math.lgamma(x + y)
     return math.exp(lb(a, b + k) - lb(a, b))
 </code></pre>
 <ul>
-<li><code>agg_fail(k)</code>: average chance that all k tries fail, when success rates follow Beta(a, b).</li>
-<li><code>lb</code>: log of the Beta function, built from log-gamma so big k doesn't overflow.</li>
-<li>Return: the exact average of (1 − p)^k.</li>
-<li>The notebook fits the slope for k ≥ 100 and checks it matches −ALPHA (Schaeffer et al.'s Beta row).</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>The fused-and-verified answer in code</h3><span class="slide-no">64/69</span></div><pre><code class="language-python">    fused_ans = extract_int(fused)
+<li><code>agg_fail(k)</code>: mean probability that all k attempts fail when success rates follow Beta(a, b).</li>
+<li><code>lb</code>: logarithm of the Beta function, computed from log-gamma to avoid overflow at large k.</li>
+<li>Return value: the exact mean of (1 − p)^k.</li>
+<li>The notebook fits the slope for k ≥ 100 and checks that it matches −ALPHA (the Beta row of Schaeffer et al.).</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Fused and verified answer in code</h3><span class="slide-no">64/69</span></div><pre><code class="language-python">    fused_ans = extract_int(fused)
     final = fused_ans if &quot;YES&quot; in v.upper() else majority([c[&quot;answer&quot;] for c in cands])
 </code></pre>
 <ul>
-<li><code>fused</code>: one call merged all 6 candidates into one solution (Archon's Fuser).</li>
-<li><code>extract_int</code>: read the number after "ANSWER:".</li>
-<li><code>v</code>: a verifier call answered YES or NO on the fused solution.</li>
-<li>If YES, keep the fused answer; if NO, fall back to majority vote.</li>
+<li><code>fused</code>: a single call merges all 6 candidates into one solution (Archon's Fuser).</li>
+<li><code>extract_int</code>: parses the number after "ANSWER:".</li>
+<li><code>v</code>: a verifier call returns YES or NO for the fused solution.</li>
+<li>If YES, the fused answer is kept; if NO, the code falls back to majority vote.</li>
 </ul></div><div class="deck-sec" id="sec-7"><span>Part 7</span>How this applies to us</div><div class="slide"><div class="slide-top"><h3>How this applies to us</h3><span class="slide-no">65/69</span></div><ul>
-<li>A small local model is cheap to run many times on the firm's own machine.</li>
-<li>Contract checks often have a code checker: does the quote exist? Is the cap at most 12 months of fees?</li>
-<li>Where nothing can check the answer, more tries mostly add cost. Build the checker first.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>One try vs many tries on a contract</h3><span class="slide-no">66/69</span></div><div class="tbl"><table>
+<li>A small local model is inexpensive to run many times on the firm's own machine.</li>
+<li>Many contract checks admit a programmatic verifier: whether the quote exists, and whether the cap is at most 12 months of fees.</li>
+<li>Where no verifier exists, additional attempts mainly add cost. The verifier should be built first.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Single attempt versus repeated attempts on a contract</h3><span class="slide-no">66/69</span></div><div class="tbl"><table>
 <thead>
 <tr>
-<th>1 try, no checker</th>
-<th>6 tries + code checker</th>
+<th>1 attempt, no verifier</th>
+<th>6 attempts + programmatic verifier</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>"Liability cap: 12 months of fees. OK." (wrong)</td>
-<td>Some tries quote msa_20 7.1: "SHALL NOT EXCEED THE FEES PAID BY CUSTOMER IN THE THIRTY-SIX (36) MONTHS PRECEDING THE CLAIM."</td>
+<td>Some attempts quote msa_20 7.1: "SHALL NOT EXCEED THE FEES PAID BY CUSTOMER IN THE THIRTY-SIX (36) MONTHS PRECEDING THE CLAIM."</td>
 </tr>
 <tr>
-<td>Nobody can tell it is wrong</td>
+<td>The error goes undetected</td>
 <td>Code confirms the quote is in the file; 36 &gt; 12 → flag</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>The tries are cheap. The checker is what turns coverage into a right answer.</li>
-<li>One right try is enough, if code can recognize it.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Plan a sampling budget before you spend</h3><span class="slide-no">67/69</span></div><ul>
-<li>Sample a small batch (say 6 tries) per contract question on a test set.</li>
-<li>Look at per-question success rates (Schaeffer et al.): many near-zero questions → brute force will be slow.</li>
-<li>Route by difficulty (Snell et al.): questions where tries agree get one try plus a revision; split answers get more parallel tries.</li>
-<li>Questions no try solves: a bigger local model, or a person.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Stack the steps as swappable parts</h3><span class="slide-no">68/69</span></div><ul>
-<li>Archon's lesson: generate, rank, fuse, verify are separate steps you can turn on and off.</li>
-<li>On the firm's machine, each step is just another local model call.</li>
-<li>Let a small labeled set of contracts choose the stack per task (cap check vs governing law vs renewal).</li>
-<li>Count tokens, not calls: a fuser reads every candidate.</li>
+<li>Attempts are inexpensive. A verifier is what converts coverage into a correct answer.</li>
+<li>One correct attempt suffices if code can recognize it.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Planning a sampling budget</h3><span class="slide-no">67/69</span></div><ul>
+<li>Draw a small batch (e.g., 6 attempts) per contract question on a test set.</li>
+<li>Inspect per-question success rates (Schaeffer et al.): many near-zero questions imply slow gains from brute-force sampling.</li>
+<li>Route by difficulty (Snell et al.): questions on which attempts agree receive one attempt plus a revision; questions with divergent answers receive more parallel attempts.</li>
+<li>Questions that no attempt solves: escalate to a larger local model or a human reviewer.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Inference steps as interchangeable components</h3><span class="slide-no">68/69</span></div><ul>
+<li>Archon's lesson: generation, ranking, fusion and verification are separate steps that can be enabled or disabled independently.</li>
+<li>On the firm's machine, each step is one more local model call.</li>
+<li>A small labeled set of contracts selects the architecture per task (cap check, governing law, renewal).</li>
+<li>Cost is measured in tokens, not calls, because a fuser reads every candidate.</li>
 </ul></div><div class="deck-sec" id="sec-8"><span>Part 8</span>Wrap-up</div><div class="slide"><div class="slide-top"><h3>Common mistakes</h3><span class="slide-no">69/69</span></div><ul>
-<li>Reporting coverage as accuracy → report what your real picker gets.</li>
-<li>Adding samples without a checker → build verification first; voting stalls near 100 tries.</li>
-<li>If repeated samples barely vary, try a higher temperature and measure whether coverage improves.</li>
-<li>Counting calls, not tokens → a fuser or revision call reads all candidates; count tokens.</li>
-<li>Assuming more tries always beat a bigger model → Snell et al. found pretraining wins on the hardest questions and at high traffic.</li>
-<li>Tuning the strategy on the set you report on → hold out data for the final score.</li>
-</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>Coverage at 100 tries is 90%, majority vote at 100 tries is 45%. What is missing?</summary><p>A good verifier. The model can produce the right answer, but the picker can&#x27;t find it: the generation-verification gap.</p></details>
+<li>Reporting coverage as accuracy → report the accuracy of the selection method actually used.</li>
+<li>Adding samples without a verifier → build verification first; majority voting plateaus near 100 attempts.</li>
+<li>Near-identical samples → raise the temperature and measure whether coverage improves.</li>
+<li>Counting calls rather than tokens → a fuser or revision call reads all candidates, so count tokens.</li>
+<li>Assuming more attempts always outperform a larger model → Snell et al. found pretraining more efficient on the hardest questions and at high traffic.</li>
+<li>Tuning the strategy on the evaluation set → hold out data for the final score.</li>
+</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>Coverage at 100 attempts is 90%, but majority-vote accuracy at 100 attempts is 45%. Which component is missing?</summary><p>An accurate verifier. The model produces the correct answer, but the selection method fails to identify it: the generation-verification gap.</p></details>
 
-<details><summary>Why does majority vote stop improving when coverage keeps rising?</summary><p>New coverage comes from rare right answers (1% of samples or less). Voting misses these solutions when another answer receives more votes.</p></details>
+<details><summary>Why does majority voting stop improving while coverage continues to rise?</summary><p>Additional coverage comes from rare correct answers (1% of samples or fewer). Majority voting misses these whenever another answer receives more votes.</p></details>
 
-<details><summary>Why does the average success curve follow a power law when each single problem improves exponentially?</summary><p>A heavy tail of very hard problems with near-zero success per try. Each is solved exponentially fast, but there are enough of them to slow the average to a power law.</p></details>
+<details><summary>Why does the average success curve follow a power law when each individual problem improves exponentially?</summary><p>A heavy tail of very hard problems with near-zero single-attempt success. Each is solved exponentially fast, but there are enough of them to slow the average to a power law.</p></details>
 
-<details><summary>On SWE-bench Lite, why did 5 DeepSeek tries beat one GPT-4o try?</summary><p>Each DeepSeek attempt cost $0.0072 vs $0.13, and the unit tests pick the right attempt. 5 tries solved 29.62% for $10.8; GPT-4o solved 24.00% for $39.</p></details>
+<details><summary>On SWE-bench Lite, why did 5 DeepSeek attempts outperform one GPT-4o attempt?</summary><p>Each DeepSeek attempt cost $0.0072 versus $0.13, and the unit tests identify the correct attempt. 5 attempts solved 29.62% for $10.8; GPT-4o solved 24.00% for $39.</p></details>
 
-<details><summary>In Archon, why must a Critic come before a Ranker or Fuser?</summary><p>The Critic writes strengths and weaknesses of each candidate. Only a later Ranker or Fuser can use that text.</p></details>
+<details><summary>In Archon, why must a Critic precede a Ranker or Fuser?</summary><p>The Critic produces the strengths and weaknesses of each candidate. Only a subsequent Ranker or Fuser can use that text.</p></details>
 
-<details><summary>Why did beam search hurt on easy questions in Snell et al.?</summary><p>The verifier is already mostly right on easy questions. Strong search then exploits its flaws, finding answers it scores high but that are wrong.</p></details>
+<details><summary>Why did beam search degrade performance on easy questions in Snell et al.?</summary><p>On easy questions the verifier is already mostly correct. Strong search then exploits its errors and finds answers that score highly but are wrong.</p></details>
 
-<details><summary>For an easy question, should you spend 4 calls on 4 parallel tries or 1 try plus 3 revisions?</summary><p>Snell et al. found revision best on easy questions. They used a fine-tuned revision model, so test it on your own task.</p></details></div><h2>Try it in Colab</h2><ul>
-<li>Run sections 3–4: compare the coverage column with the majority-vote column at each k.</li>
-<li>Run section 6: check the fitted exponent matches −ALPHA, then change ALPHA to 0.1 and 0.8 (Solution 3).</li>
-<li>Run the Archon-style pipeline on the 4 hard problems: first, majority, ranked, fused, fused+verify.</li>
-<li>Run parallel vs sequential on easy and hard. With 8 problems it is noisy; look at the pattern.</li>
-</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Read the notebook one cell at a time and explore the references below.</p>
+<details><summary>For an easy question, is a budget of 4 calls better spent on 4 parallel attempts or on 1 attempt plus 3 revisions?</summary><p>Snell et al. found revision most effective on easy questions. They used a fine-tuned revision model, so the result should be tested on the target task.</p></details></div><h2>Try it in Colab</h2><ul>
+<li>Run sections 3–4 and compare the coverage column with the majority-vote column at each k.</li>
+<li>In section 6, confirm that the fitted exponent matches −ALPHA, then set ALPHA to 0.1 and 0.8 (Solution 3).</li>
+<li>Run the Archon-style pipeline on the 4 hard problems and compare first, majority, ranked, fused and fused+verify.</li>
+<li>Compare the parallel and sequential allocations on easy and hard problems. With 8 problems the estimate is noisy, so compare the pattern rather than single counts.</li>
+</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">This section presents the notebook cell by cell, together with the supporting references.</p>
   
   <p class="src">CS329A Lecture 2 (Sep 26)</p>
 
-  <p class="big">Sampling more answers and selecting one are separate problems. Compare how many tasks have at least one correct candidate with how many the selection method actually solves.</p>
-<div class="terms"><h4>Key terms</h4><dl><div><dt>Test-time compute</dt><dd>Extra computation spent when answering (more samples, revisions, search) instead of when training.<span class="from">Source: Snell et al. 2024</span></dd></div><div><dt>Coverage (pass@k)</dt><dd>Share of problems where at least one of k tries is right. An upper bound on what any picker can reach.<span class="from">Source: Brown et al. 2024</span></dd></div><div><dt>Repeated sampling</dt><dd>Asking the same question many times at a temperature above 0 so the tries differ.<span class="from">Source: Brown et al. 2024</span></dd></div><div><dt>Majority vote (self-consistency)</dt><dd>Keep the answer that the most tries agree on. Needs no checker, but plateaus.<span class="from">Source: Brown et al. 2024</span></dd></div><div><dt>Fuser / Ranker</dt><dd>A model call that merges several candidates into one answer / that orders candidates and keeps the best.<span class="from">Source: Saad-Falcon et al. 2024 (Archon)</span></dd></div><div><dt>Sequential vs parallel</dt><dd>Sequential: revise one answer step after step. Parallel: many independent tries, then pick.<span class="from">Source: Snell et al. 2024</span></dd></div><div><dt>Compute-optimal strategy</dt><dd>Choosing how to spend test-time compute per question, based on its predicted difficulty.<span class="from">Source: Snell et al. 2024</span></dd></div></dl></div>
-<h3>The papers</h3><div class="papers"><div class="paper"><h4><a href="https://arxiv.org/abs/2407.21787">Large Language Monkeys: Scaling Inference Compute with Repeated Sampling</a></h4><p class="by">Brown, Juravsky, Ehrlich, Clark, Le, Ré, Mirhoseini · 2024</p><dl><dt>What</dt><dd>Sampled the same model up to 10,000 times per problem on GSM8K, MATH, MiniF2F, CodeContests and SWE-bench Lite. Measured coverage (share of problems where any sample is right) and fit it with an exponentiated power law in the number of samples.</dd><dt>Result</dt><dd>Coverage grew with samples over four orders of magnitude. SWE-bench Lite with DeepSeek-Coder-V2-Instruct: 15.9% with one sample to 56% with 250 (single-sample state of the art was 43%). 5 DeepSeek tries solved 29.62% for $10.8 vs 24.00% for $39 with one GPT-4o try. On MATH with Llama-3-8B-Instruct, coverage went from 82.9% (100 samples) to 98.44% (10,000), but majority vote and reward models plateaued around 100 samples (best gain only 40.50% to 41.41%).</dd><dt>Takeaway</dt><dd>If your task has a cheap automatic checker (tests, a solver, a schema plus business rules), many cheap tries from a small local model can beat one expensive call. Without a checker, invest in verification before you invest in more samples.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2409.15254">Archon: An Architecture Search Framework for Inference-Time Techniques</a></h4><p class="by">Saad-Falcon, Gamarra Lafuente, Natarajan, Maru, Todorov, Guha, Buchanan, Chen, Guha, Ré, Mirhoseini · 2024</p><dl><dt>What</dt><dd>Treats inference-time techniques as modules (generator/ensemble, fuser, ranker, critic, verifier, unit-test generator and evaluator) stacked in layers, and uses Bayesian optimization to search a space of 9,576 configurations for the best stack under a compute budget.</dd><dt>Result</dt><dd>Searched stacks beat o1, GPT-4o and Claude 3.5 Sonnet by 15.1% on average across instruction-following, reasoning and coding benchmarks; open-source-only stacks were 11.2% above prior open-source approaches. Bayesian optimization found the best stack in 96.0% of searches with 88.5% fewer evaluations than greedy search. Unit tests plus more samples raised CodeContests Pass@1 from 17.9% to 29.3%. The fuser helped on every benchmark (8.9% on average); verifiers helped most on reasoning tasks.</dd><dt>Takeaway</dt><dd>Don&#x27;t hand-pick one trick. Build sampling, ranking, fusing and checking as swappable steps, then let a small eval set choose the stack per task.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2408.03314">Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters</a></h4><p class="by">Snell, Lee, Xu, Kumar · 2024</p><dl><dt>What</dt><dd>On MATH with PaLM 2-S*, compared two ways to spend test-time compute: searching against a process reward model (best-of-N, beam search, lookahead) and a fine-tuned model that revises its own answer (sequential vs parallel). Questions were binned into 5 difficulty levels by the base model&#x27;s own success rate over 2048 samples.</dd><dt>Result</dt><dd>The best method depends on difficulty: sequential revision did best on easy questions, a mix of sequential and parallel on harder ones; beam search beat best-of-N on medium-hard questions but over-optimized the verifier on easy ones. Choosing per difficulty matched or beat best-of-N with up to 4x less compute (abstract: more than 4x). FLOPs-matched, a small model with test-time compute beat a 14x larger model on questions where it had some success, but pretraining was better on the hardest questions or with high inference load.</dd><dt>Takeaway</dt><dd>Estimate difficulty first (for example, by how much a few samples agree), then route: easy questions get one try plus a revision, hard ones get more parallel tries, and the hardest may need a bigger model.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2502.17578">How Do Large Language Monkeys Get Their Power (Laws)?</a></h4><p class="by">Schaeffer, Kazdan, Hughes, Juravsky, Price, Lynch, Jones, Kirk, Mirhoseini, Koyejo · 2025</p><dl><dt>What</dt><dd>Explains why aggregate success with k attempts follows a power law even though each single problem&#x27;s failure rate falls exponentially in k: the power law comes from a heavy left tail of very hard problems in the distribution of single-attempt success rates. Tested on Pythia models on MATH and frontier models on HarmBench jailbreaking.</dd><dt>Result</dt><dd>Proved the tail near zero (density like p^(b-1)) is necessary and sufficient for a k^(-b) power law. Cases without the heavy tail (e.g. Llama 3 8B IT, jailbroken on every prompt within budget) did not show a power law. A distributional estimator of the exponent had about an order of magnitude lower relative error than curve fitting, which the authors equate to roughly 2-4 orders of magnitude less inference compute.</dd><dt>Takeaway</dt><dd>Before buying a big sampling budget, sample a little, look at the per-problem success rates, and forecast. A task with many near-zero problems will be expensive to brute-force.</dd></dl></div></div>
-<div class="nbhead"><h4>Notebook walkthrough</h4><p>Follow the cells in <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a01_test_time_compute.ipynb" target="_blank" rel="noopener">a01_test_time_compute.ipynb</a>, in order. Start with the shared setup cell (shown in Module 00), then run the cells below.</p></div>
+  <p class="big">Generating a correct answer and selecting it are distinct problems. The module compares coverage, the fraction of tasks with at least one correct candidate, with the fraction that a selection method actually solves.</p>
+<div class="terms"><h4>Key terms</h4><dl><div><dt>Test-time compute</dt><dd>Computation spent at inference (additional samples, revisions, search) rather than during training.<span class="from">Source: Snell et al. 2024</span></dd></div><div><dt>Coverage (pass@k)</dt><dd>Fraction of problems for which at least one of k attempts is correct; an upper bound on the accuracy of any selection method.<span class="from">Source: Brown et al. 2024</span></dd></div><div><dt>Repeated sampling</dt><dd>Querying the same prompt many times at a temperature above 0 so that the attempts differ.<span class="from">Source: Brown et al. 2024</span></dd></div><div><dt>Majority vote (self-consistency)</dt><dd>Selection of the answer on which the most attempts agree. Requires no verifier, but plateaus as samples increase.<span class="from">Source: Brown et al. 2024</span></dd></div><div><dt>Fuser / Ranker</dt><dd>A model call that merges several candidates into one answer / a model call that orders candidates and retains the best.<span class="from">Source: Saad-Falcon et al. 2024 (Archon)</span></dd></div><div><dt>Sequential vs parallel</dt><dd>Sequential: iterative revision of one answer. Parallel: many independent attempts, followed by selection.<span class="from">Source: Snell et al. 2024</span></dd></div><div><dt>Compute-optimal strategy</dt><dd>Allocation of test-time compute per question according to its predicted difficulty.<span class="from">Source: Snell et al. 2024</span></dd></div></dl></div>
+<h3>The papers</h3><div class="papers"><div class="paper"><h4><a href="https://arxiv.org/abs/2407.21787">Large Language Monkeys: Scaling Inference Compute with Repeated Sampling</a></h4><p class="by">Brown, Juravsky, Ehrlich, Clark, Le, Ré, Mirhoseini · 2024</p><dl><dt>What</dt><dd>Samples the same model up to 10,000 times per problem on GSM8K, MATH, MiniF2F, CodeContests and SWE-bench Lite, measures coverage (the fraction of problems for which any sample is correct), and models it as an exponentiated power law in the number of samples.</dd><dt>Result</dt><dd>Coverage increased with the number of samples over four orders of magnitude. On SWE-bench Lite with DeepSeek-Coder-V2-Instruct, coverage rose from 15.9% with one sample to 56% with 250, against a single-sample state of the art of 43%. With 5 attempts, DeepSeek solved 29.62% of issues for $10.8, compared with 24.00% for $39 with one GPT-4o attempt. On MATH with Llama-3-8B-Instruct, coverage rose from 82.9% (100 samples) to 98.44% (10,000), whereas majority vote and reward models plateaued at approximately 100 samples (largest gain: 40.50% to 41.41%).</dd><dt>Takeaway</dt><dd>When a task admits an inexpensive automatic verifier (tests, a solver, a schema with business rules), many attempts from a small local model can outperform one expensive call. Without a verifier, verification should be built before the sampling budget is increased.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2409.15254">Archon: An Architecture Search Framework for Inference-Time Techniques</a></h4><p class="by">Saad-Falcon, Gamarra Lafuente, Natarajan, Maru, Todorov, Guha, Buchanan, Chen, Guha, Ré, Mirhoseini · 2024</p><dl><dt>What</dt><dd>Formulates inference-time techniques as modules (generator/ensemble, fuser, ranker, critic, verifier, unit-test generator and evaluator) stacked in layers, and uses Bayesian optimization to search a space of 9,576 configurations for the best stack under a compute budget.</dd><dt>Result</dt><dd>Searched stacks outperformed o1, GPT-4o and Claude 3.5 Sonnet by 15.1% on average across instruction-following, reasoning and coding benchmarks, and open-source-only stacks exceeded prior open-source approaches by 11.2%. Bayesian optimization found the best stack in 96.0% of searches with 88.5% fewer evaluations than greedy search. Unit tests combined with additional samples raised CodeContests Pass@1 from 17.9% to 29.3%. The fuser improved every benchmark (8.9% on average), and verifiers contributed most on reasoning tasks.</dd><dt>Takeaway</dt><dd>Inference-time techniques are more effective in combination than individually. Sampling, ranking, fusion and verification can be implemented as interchangeable steps, with a small evaluation set selecting the stack for each task.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2408.03314">Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters</a></h4><p class="by">Snell, Lee, Xu, Kumar · 2024</p><dl><dt>What</dt><dd>Compares two mechanisms for spending test-time compute on MATH with PaLM 2-S*: search against a process reward model (best-of-N, beam search, lookahead) and a fine-tuned model that revises its own answers (sequential versus parallel). Questions are binned into 5 difficulty levels by the base model&#x27;s own success rate over 2048 samples.</dd><dt>Result</dt><dd>The most effective method depended on difficulty. Sequential revision performed best on easy questions and a mix of sequential and parallel compute on harder ones. Beam search outperformed best-of-N on medium-hard questions but over-optimized the verifier on easy ones. Selecting the method per difficulty level matched or exceeded best-of-N with up to 4x less compute (abstract: more than 4x). Under matched FLOPs, a small model with test-time compute outperformed a 14x larger model on questions where the small model attained non-trivial success rates, whereas pretraining was more efficient on the hardest questions or under high inference load.</dd><dt>Takeaway</dt><dd>Difficulty should be estimated first, for example from the agreement among a few samples, and then used for routing: easy questions receive one attempt plus a revision, hard questions receive more parallel attempts, and the hardest may require a larger model.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2502.17578">How Do Large Language Monkeys Get Their Power (Laws)?</a></h4><p class="by">Schaeffer, Kazdan, Hughes, Juravsky, Price, Lynch, Jones, Kirk, Mirhoseini, Koyejo · 2025</p><dl><dt>What</dt><dd>Explains why aggregate success with k attempts follows a power law although each problem&#x27;s failure rate decays exponentially in k: the power law arises from a heavy left tail of very hard problems in the distribution of single-attempt success rates. The analysis is tested on Pythia models on MATH and on frontier models in HarmBench jailbreaking.</dd><dt>Result</dt><dd>The authors proved that a tail near zero (density behaving like p^(b-1)) is necessary and sufficient for a k^(-b) power law. Cases without the heavy tail (e.g., Llama 3 8B IT, jailbroken on every prompt within the budget) did not exhibit a power law. A distributional estimator of the exponent had approximately an order of magnitude lower relative error than curve fitting, which the authors equate to roughly 2-4 orders of magnitude less inference compute.</dd><dt>Takeaway</dt><dd>Before a large sampling budget is committed, a small pilot sample of per-problem success rates supports a forecast. Tasks with many near-zero problems are expensive to solve by brute-force sampling.</dd></dl></div></div>
+<div class="nbhead"><h4>Notebook walkthrough</h4><p>This walkthrough follows the cells of <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a01_test_time_compute.ipynb" target="_blank" rel="noopener">a01_test_time_compute.ipynb</a> in order. The shared setup cell (shown in Module 00) runs first, followed by the cells below.</p></div>
 <div class="code"><div class="cap"><span class="cell">a01_test_time_compute.ipynb · cell 2</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">import math, time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -1269,8 +1269,8 @@ def majority(answers):
     &quot;&quot;&quot;Most common answer, ignoring replies we could not parse. None if there are none.&quot;&quot;&quot;
     votes = Counter(a for a in answers if a is not None)
     return votes.most_common(1)[0][0] if votes else None</code></pre></div>
-<div class="nb-md"><h3>1. A task set we can grade with code</h3>
-<p>Test-time scaling only pays off when you can tell right from wrong. So we use word problems with exact integer answers, made by <code>lal.tasks.math_problems</code> with a fixed seed. "Easy" takes 2 steps. "Hard" takes 3 to 5 steps (percentages, rounding up, a little algebra).</p></div>
+<div class="nb-md"><h3>1. A task set with programmatic grading</h3>
+<p>Test-time scaling is useful only when correct and incorrect answers can be distinguished. We therefore use word problems with exact integer answers, generated by <code>lal.tasks.math_problems</code> with a fixed seed. "Easy" problems require 2 steps. "Hard" problems require 3 to 5 steps (percentages, rounding up, elementary algebra).</p></div>
 <div class="code"><div class="cap"><span class="cell">a01_test_time_compute.ipynb · cell 3</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">EASY = math_problems(4, seed=0, difficulty=&quot;easy&quot;)
 HARD = math_problems(4, seed=0, difficulty=&quot;hard&quot;)
 PROBS = EASY + HARD
@@ -1278,9 +1278,9 @@ BY_ID = {p[&quot;id&quot;]: p for p in PROBS}
 for p in PROBS[:1] + PROBS[-1:]:
     print(p[&quot;id&quot;], &quot;|&quot;, p[&quot;question&quot;], &quot;| answer:&quot;, p[&quot;answer&quot;])
 print(&quot;extract_int test:&quot;, extract_int(&quot;...so 12 x 5 = 60 apples.\nANSWER: 60&quot;))</code></pre></div>
-<div class="nb-md"><h3>2. Repeated sampling: K tries per problem</h3>
-<p>We ask the same question K = 6 times at temperature 0.8, so the tries differ. That is 8 problems x 6 = 48 calls, two at a time.</p>
-<p>Brown et al. 2024 (<em>Large Language Monkeys</em>) did this with up to 10,000 samples per problem. Their key word is <strong>coverage</strong>: the share of problems where at least one sample is right.</p></div>
+<div class="nb-md"><h3>2. Repeated sampling: K attempts per problem</h3>
+<p>Each question is sampled K = 6 times at temperature 0.8, so that the attempts differ. This amounts to 8 problems x 6 = 48 calls, two at a time.</p>
+<p>Brown et al. 2024 (<em>Large Language Monkeys</em>) apply the same procedure with up to 10,000 samples per problem. Their central metric is <strong>coverage</strong>: the fraction of problems for which at least one sample is correct.</p></div>
 <div class="code"><div class="cap"><span class="cell">a01_test_time_compute.ipynb · cell 4</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">K = 6
 jobs = [p for p in PROBS for _ in range(K)]
 t0 = time.time()
@@ -1295,8 +1295,8 @@ for p, (text, toks) in zip(jobs, outs):
 
 for pid, ss in SAMPLES.items():
     print(f&quot;{pid}: right {sum(s[&#x27;ok&#x27;] for s in ss)}/{K}   answers {[s[&#x27;answer&#x27;] for s in ss]}   truth {BY_ID[pid][&#x27;answer&#x27;]}&quot;)</code></pre></div>
-<div class="nb-md"><h3>3. Coverage (pass@k) grows with k</h3>
-<p><code>pass_at_k(n, c, k)</code> is the unbiased estimate of "at least one of k tries is right", given c right out of n. We plot it with a log scale on k. Brown et al. found coverage often rises in a straight line against log(k), over four orders of magnitude.</p></div>
+<div class="nb-md"><h3>3. Coverage (pass@k) as a function of k</h3>
+<p><code>pass_at_k(n, c, k)</code> is the unbiased estimator of "at least one of k tries is right", given c correct out of n. We plot it on a logarithmic k axis. Brown et al. report that coverage often increases approximately linearly in log(k) over four orders of magnitude.</p></div>
 <div class="code"><div class="cap"><span class="cell">a01_test_time_compute.ipynb · cell 5</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def coverage(probs, k):
     return sum(pass_at_k(K, sum(s[&quot;ok&quot;] for s in SAMPLES[p[&quot;id&quot;]]), k) for p in probs) / len(probs)
 
@@ -1311,9 +1311,9 @@ for name, ys in cov.items():
 plt.xscale(&quot;log&quot;); plt.xticks(ks, [str(k) for k in ks]); plt.ylim(0, 1.05)
 plt.xlabel(&quot;k (tries per problem, log scale)&quot;); plt.ylabel(&quot;coverage (pass@k)&quot;); plt.title(&quot;More tries, more problems solved&quot;)
 plt.legend(); plt.grid(alpha=0.3); plt.show()</code></pre></div>
-<div class="nb-md"><h3>4. Coverage is an upper bound. Picking is the hard part.</h3>
-<p>Coverage assumes an <strong>oracle verifier</strong>: a checker that always knows which try is right. Here we have one (the exact answer), but real work often doesn't.</p>
-<p>Without it, the simplest picker is <strong>majority vote</strong> (also called self-consistency): keep the most common answer. Brown et al. report that on MATH with Llama-3-8B-Instruct, coverage passed 95% while majority vote and reward models stalled near 40-41% after about 100 samples.</p></div>
+<div class="nb-md"><h3>4. Coverage is an upper bound. Selection is the bottleneck.</h3>
+<p>Coverage assumes an <strong>oracle verifier</strong>: a checker that always identifies the correct attempt. The exact answers provide one here, but many practical tasks lack one.</p>
+<p>Without an oracle, the simplest selection method is <strong>majority vote</strong> (also called self-consistency), which keeps the most frequent answer. Brown et al. report that on MATH with Llama-3-8B-Instruct, coverage exceeded 95% while majority vote and reward models plateaued near 40-41% after about 100 samples.</p></div>
 <div class="code"><div class="cap"><span class="cell">a01_test_time_compute.ipynb · cell 6</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def majority_acc(probs, k):
     return sum(majority([s[&quot;answer&quot;] for s in SAMPLES[p[&quot;id&quot;]][:k]]) == p[&quot;answer&quot;] for p in probs) / len(probs)
 
@@ -1321,9 +1321,9 @@ maj = [majority_acc(PROBS, k) for k in ks]
 print(&quot; k   oracle (coverage)   majority vote   gap&quot;)
 for k, c, m in zip(ks, cov[&quot;all&quot;], maj):
     print(f&quot;{k:2}   {c:&gt;14.0%}   {m:&gt;13.0%}   {c - m:+.0%}&quot;)</code></pre></div>
-<div class="nb-md"><p><strong>How to read this:</strong> the gap between the two columns is the <strong>generation-verification gap</strong>. The model <em>could</em> give the right answer, but our picker can't find it. Module a02 is about closing that gap.</p></div>
-<div class="nb-md"><h3>5. What it costs: tokens vs accuracy</h3>
-<p>Every try costs tokens. Plot accuracy against total tokens spent, so you can compare one big call with many small ones on the same axis.</p></div>
+<div class="nb-md"><p><strong>Interpretation.</strong> The difference between the two columns is the <strong>generation-verification gap</strong>: the model <em>can</em> produce the correct answer, but the selection method fails to identify it. Module a02 addresses this gap.</p></div>
+<div class="nb-md"><h3>5. Cost: tokens versus accuracy</h3>
+<p>Every attempt consumes tokens. We plot accuracy against total tokens spent, which places one large call and many small calls on the same axis.</p></div>
 <div class="code"><div class="cap"><span class="cell">a01_test_time_compute.ipynb · cell 7</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">avg_toks = sum(s[&quot;tokens&quot;] for ss in SAMPLES.values() for s in ss) / (len(PROBS) * K)
 spent = [k * avg_toks * len(PROBS) for k in ks]
 print(f&quot;average tokens per try: {avg_toks:.0f}&quot;)
@@ -1335,12 +1335,12 @@ plt.plot(spent, cov[&quot;all&quot;], marker=&quot;o&quot;, label=&quot;oracle v
 plt.plot(spent, maj, marker=&quot;s&quot;, label=&quot;majority vote&quot;)
 plt.xlabel(&quot;output tokens spent on the 8 problems&quot;); plt.ylabel(&quot;share solved&quot;); plt.ylim(0, 1.05)
 plt.legend(); plt.grid(alpha=0.3); plt.title(&quot;Accuracy per token&quot;); plt.show()</code></pre></div>
-<div class="nb-md"><p>Brown et al. made the same point with money: on SWE-bench Lite, 5 tries of DeepSeek-Coder-V2-Instruct solved 29.62% for $10.8, while 1 try of GPT-4o solved 24.00% for $39. Cheap model plus many tries plus a checker can beat an expensive model.</p></div>
-<div class="nb-md"><h3>6. Why the curve looks like a power law (no model calls)</h3>
-<p>Schaeffer et al. 2025 (<em>How Do Large Language Monkeys Get Their Power (Laws)?</em>) explain the shape.
-- For <strong>one</strong> problem with single-try success p, the chance that all k tries fail is (1 - p)^k. That falls <strong>exponentially</strong> in k.
-- Averaged over <strong>many</strong> problems, the failure curve looks like a <strong>power law</strong> in k (a straight line on a log-log plot). That happens when a few problems are very hard (p close to 0). This is called a <strong>heavy left tail</strong>.</p>
-<p>We check this with exact math. Say single-try success rates follow a Beta(alpha, beta) distribution, which has a tail near 0 shaped like p^(alpha-1). Then the theory says -log(coverage) should fall like k^(-alpha).</p></div>
+<div class="nb-md"><p>Brown et al. report the same effect in dollar cost: on SWE-bench Lite, 5 attempts of DeepSeek-Coder-V2-Instruct solved 29.62% for $10.8, whereas 1 attempt of GPT-4o solved 24.00% for $39. An inexpensive model with many attempts and a verifier can therefore outperform a more expensive model.</p></div>
+<div class="nb-md"><h3>6. Origin of the power law (no model calls)</h3>
+<p>Schaeffer et al. 2025 (<em>How Do Large Language Monkeys Get Their Power (Laws)?</em>) explain the shape of the curve.
+- For <strong>one</strong> problem with single-attempt success probability p, the probability that all k attempts fail is (1 - p)^k, which decays <strong>exponentially</strong> in k.
+- Averaged over <strong>many</strong> problems, the failure curve follows a <strong>power law</strong> in k (a straight line on a log-log plot). This occurs when some problems are very hard (p close to 0), a property called a <strong>heavy left tail</strong>.</p>
+<p>We verify this analytically. Assume single-attempt success rates follow a Beta(alpha, beta) distribution, whose density near 0 behaves like p^(alpha-1). The theory then predicts that -log(coverage) decays like k^(-alpha).</p></div>
 <div class="code"><div class="cap"><span class="cell">a01_test_time_compute.ipynb · cell 8</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">ALPHA, BETA = 0.3, 3.0
 
 def agg_fail(k, a=ALPHA, b=BETA):
@@ -1364,10 +1364,10 @@ ax[1].plot(kk, neglog_cov, marker=&quot;.&quot;, label=f&quot;many problems, p ~
 ax[1].set_xscale(&quot;log&quot;); ax[1].set_yscale(&quot;log&quot;)
 ax[1].set_title(&quot;Average: straight line (power law)&quot;); ax[1].set_xlabel(&quot;k&quot;); ax[1].legend(fontsize=7)
 plt.tight_layout(); plt.show()</code></pre></div>
-<div class="nb-md"><p><strong>Why a builder cares:</strong> the exponent tells you how fast more samples pay off, so you can forecast before you spend. Schaeffer et al. estimate it from the distribution of single-try success rates and report about an order of magnitude lower error than fitting the curve directly, which they describe as roughly 2-4 orders of magnitude less inference compute.</p></div>
+<div class="nb-md"><p><strong>Practical relevance.</strong> The exponent determines how quickly additional samples raise coverage, which permits a forecast before a sampling budget is committed. Schaeffer et al. estimate it from the distribution of single-attempt success rates and report approximately an order of magnitude lower error than direct curve fitting, which they equate to roughly 2-4 orders of magnitude less inference compute.</p></div>
 <div class="nb-md"><h3>7. An Archon-style pipeline: generate, rank, fuse, verify</h3>
-<p>Saad-Falcon et al. 2024 (<em>Archon</em>) treat inference-time tricks as building blocks and search for the best stack. The blocks include a <strong>Generator</strong> (makes candidates), a <strong>Ranker</strong> (picks the best ones), a <strong>Fuser</strong> (merges candidates into one better answer), and a <strong>Verifier</strong> (keeps only answers whose reasoning checks out).</p>
-<p>We build one fixed stack by hand on the 4 hard problems: reuse the 6 samples, then rank (1 call), fuse (1 call), verify the fused answer (1 call). If the verifier says NO, we fall back to majority vote. That is 12 calls.</p></div>
+<p>Saad-Falcon et al. 2024 (<em>Archon</em>) treat inference-time techniques as modular components and search for the best stack. The components include a <strong>Generator</strong> (produces candidates), a <strong>Ranker</strong> (selects the best candidates), a <strong>Fuser</strong> (merges candidates into one improved answer) and a <strong>Verifier</strong> (retains only answers whose reasoning it judges correct).</p>
+<p>We construct one fixed stack by hand on the 4 hard problems: the 6 existing samples are reused, ranked (1 call) and fused (1 call), and the fused answer is verified (1 call). If the verifier returns NO, the pipeline falls back to majority vote. The procedure requires 12 calls.</p></div>
 <div class="code"><div class="cap"><span class="cell">a01_test_time_compute.ipynb · cell 9</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def numbered(cands, limit=600):
     return &quot;\n\n&quot;.join(f&quot;Candidate {i + 1}:\n{c[&#x27;text&#x27;][:limit]}&quot; for i, c in enumerate(cands))
 
@@ -1396,17 +1396,17 @@ with ThreadPoolExecutor(2) as ex:
 for method in [&quot;first&quot;, &quot;majority&quot;, &quot;ranked&quot;, &quot;fused&quot;, &quot;fused+verify&quot;, &quot;oracle&quot;]:
     right = sum(ARCH[p[&quot;id&quot;]][method] == p[&quot;answer&quot;] for p in HARD)
     print(f&quot;{method:13} {right}/{len(HARD)}&quot;)</code></pre></div>
-<div class="nb-md"><p>With 4 problems this is noisy, so don't read too much into one run. The paper's lesson is about <strong>combining</strong> blocks: Archon reports that across its benchmarks the Fuser helped on every one (8.9% on average), the Ranker came within 2.7% of oracle selection on MT-Bench and Arena-Hard-Auto, and the Verifier helped most on reasoning tasks. Their searched stacks beat o1, GPT-4o and Claude 3.5 Sonnet by 15.1% on average.</p></div>
-<div class="nb-md"><h3>8. Spend compute by difficulty (Snell et al. 2024)</h3>
-<p>Snell et al. 2024 (<em>Scaling LLM Test-Time Compute Optimally</em>) ask: with a fixed budget, should you sample in <strong>parallel</strong> (many independent tries, then vote) or <strong>sequentially</strong> (one try, then revise it, then revise again)? Their answer: it depends on difficulty. On easy questions, sequential revision worked best. On harder ones, a mix of both did. Picking the strategy per question beat best-of-N with up to 4x less compute.</p>
-<p>First, how hard is each problem <em>for this model</em>? Snell et al. measure difficulty as the model's own success rate over many samples, not a human label. We do the same with our 6 samples.</p></div>
+<div class="nb-md"><p>With 4 problems, a single run is noisy and should not be over-interpreted. The paper's finding concerns the <strong>combination</strong> of components: Archon reports that the Fuser improved every benchmark (8.9% on average), the Ranker came within 2.7% of oracle selection on MT-Bench and Arena-Hard-Auto, and the Verifier helped most on reasoning tasks. The searched stacks outperformed o1, GPT-4o and Claude 3.5 Sonnet by 15.1% on average.</p></div>
+<div class="nb-md"><h3>8. Allocating compute by difficulty (Snell et al. 2024)</h3>
+<p>Snell et al. 2024 (<em>Scaling LLM Test-Time Compute Optimally</em>) study whether a fixed budget should be spent in <strong>parallel</strong> (many independent attempts, followed by a vote) or <strong>sequentially</strong> (one attempt, revised repeatedly). They find that the answer depends on difficulty: sequential revision performed best on easy questions, and a mix of both performed best on harder ones. Selecting the strategy per question outperformed best-of-N with up to 4x less compute.</p>
+<p>We first estimate the difficulty of each problem <em>for this model</em>. Snell et al. define difficulty as the model's own success rate over many samples rather than a human label, and we apply the same definition to our 6 samples.</p></div>
 <div class="code"><div class="cap"><span class="cell">a01_test_time_compute.ipynb · cell 10</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">for p in PROBS:
     rate = sum(s[&quot;ok&quot;] for s in SAMPLES[p[&quot;id&quot;]]) / K
     print(f&quot;{p[&#x27;id&#x27;]}  label={p[&#x27;difficulty&#x27;]:4}  model success rate={rate:.0%}&quot;)</code></pre></div>
-<div class="nb-md"><p>Now a budget of 3 generations per problem, two ways:
-- <strong>parallel:</strong> majority vote over 3 of our existing samples (0 new calls);
-- <strong>sequential:</strong> take sample 1, then ask the model twice to check and fix its own work (2 new calls per problem, 16 in total).</p>
-<p>Note: Snell et al. fine-tuned a special revision model. We only prompt, so our revisions are weaker than theirs.</p></div>
+<div class="nb-md"><p>We then compare two allocations of a budget of 3 generations per problem:
+- <strong>parallel:</strong> majority vote over 3 of the existing samples (0 new calls);
+- <strong>sequential:</strong> sample 1, followed by two requests for the model to check and correct its own work (2 new calls per problem, 16 in total).</p>
+<p>Note: Snell et al. fine-tuned a dedicated revision model. We use prompting only, so our revisions are expected to be weaker than theirs.</p></div>
 <div class="code"><div class="cap"><span class="cell">a01_test_time_compute.ipynb · cell 11</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">REVISE = (&quot;Problem: {q}\n\nYour previous attempt:\n{prev}\n\nCheck each step of the attempt. If you find a mistake, fix it. &quot;
           &quot;Write the full corrected solution. On the last line write exactly: ANSWER: &lt;whole number&gt;&quot;)
 
@@ -1425,19 +1425,19 @@ for name, ps in [(&quot;easy&quot;, EASY), (&quot;hard&quot;, HARD)]:
     par = sum(PAR[p[&quot;id&quot;]] == p[&quot;answer&quot;] for p in ps)
     seq = sum(SEQ[p[&quot;id&quot;]] == p[&quot;answer&quot;] for p in ps)
     print(f&quot;{name}: parallel (vote of 3) {par}/{len(ps)}   sequential (1 + 2 revisions) {seq}/{len(ps)}&quot;)</code></pre></div>
-<div class="nb-md"><p><strong>How to read this:</strong> a "compute-optimal" policy picks, for each difficulty level, whichever strategy wins there. To do that in production you need a cheap <strong>difficulty predictor</strong> (Snell et al. used a verifier's scores; you could use agreement between a few samples). Snell et al. also found the trade has limits: on the hardest questions, or when you serve a lot of traffic, a bigger pretrained model was the better use of compute.</p></div>
+<div class="nb-md"><p><strong>Interpretation.</strong> A "compute-optimal" policy selects, for each difficulty level, the strategy that performs best at that level. Deployment requires an inexpensive <strong>difficulty predictor</strong>. Snell et al. used verifier scores, and agreement among a few samples is a possible alternative. Snell et al. also identify limits to this trade-off: on the hardest questions, or under heavy traffic, a larger pretrained model was the more efficient use of compute.</p></div>
 <div class="code"><div class="cap"><span class="cell">a01_test_time_compute.ipynb · cell 12</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">check(&quot;task generator is seeded (same seed, same problems)&quot;, math_problems(5, 3, &quot;hard&quot;) == math_problems(5, 3, &quot;hard&quot;))
 check(&quot;coverage never goes down as k grows&quot;, all(b &gt;= a - 1e-9 for a, b in zip(cov[&quot;all&quot;], cov[&quot;all&quot;][1:])))
 check(&quot;repeated sampling helps: coverage@6 &gt; pass@1 (or pass@1 is already 100%)&quot;, cov[&quot;all&quot;][-1] &gt; cov[&quot;all&quot;][0] or cov[&quot;all&quot;][0] == 1.0)
 check(&quot;the model solves at least half the easy problems within 6 tries&quot;, cov[&quot;easy&quot;][-1] &gt;= 0.5)
 check(&quot;power-law exponent matches the Beta tail (within 0.1)&quot;, abs(slope + ALPHA) &lt; 0.1)</code></pre></div>
-<div class="nb-md"><h3>Your turn</h3>
+<div class="nb-md"><h3>Exercises</h3>
 <ol>
-<li><strong>Temperature and diversity.</strong> Rerun repeated sampling on the 4 hard problems with 4 tries each at temperature 0.2 and at 1.0. Which gives higher coverage? Which gives better majority vote?</li>
-<li><strong>Small model, more tries.</strong> Pull <code>llama3.2:3b</code> and give it 6 tries on the hard problems. Does the 3B model's coverage@6 beat the 8B model's pass@1? Compare tokens spent too. (This is a tiny version of Snell et al.'s "smaller model plus test-time compute vs bigger model".)</li>
-<li><strong>Fit your own power law.</strong> Change <code>ALPHA</code> to 0.1 and 0.8 and refit the slope. Which tail gives slower gains from more samples, and why?</li>
+<li><strong>Temperature and diversity.</strong> Repeat the sampling on the 4 hard problems with 4 attempts each at temperature 0.2 and at 1.0. Report which setting yields higher coverage and which yields higher majority-vote accuracy.</li>
+<li><strong>Smaller model, more attempts.</strong> Pull <code>llama3.2:3b</code> and give it 6 attempts on the hard problems. Determine whether the 3B model's coverage@6 exceeds the 8B model's pass@1, and compare the tokens spent. (This is a small-scale version of Snell et al.'s "smaller model plus test-time compute vs bigger model" comparison.)</li>
+<li><strong>Fitting the power law.</strong> Set <code>ALPHA</code> to 0.1 and 0.8 and refit the slope. Identify which tail yields slower gains from additional samples, and explain why.</li>
 </ol></div>
-<details class="solutions"><summary>Show worked solutions (try the exercises first)</summary><div class="nb-md"><p>Each solution says how many model calls it makes. Run only the ones you want; together they add about 40-55 calls.</p></div><div class="code"><div class="cap"><span class="cell">a01_test_time_compute.ipynb · cell 13</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># Solution 1: temperature 0.2 vs 1.0 (4 problems x 4 tries x 2 settings = 32 calls)
+<details class="solutions"><summary>Show reference solutions (attempt the exercises first)</summary><div class="nb-md"><p>Each solution states the number of model calls it makes. The solutions can be run selectively; together they add about 40-55 calls.</p></div><div class="code"><div class="cap"><span class="cell">a01_test_time_compute.ipynb · cell 13</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># Solution 1: temperature 0.2 vs 1.0 (4 problems x 4 tries x 2 settings = 32 calls)
 for temp in (0.2, 1.0):
     jobs = [p for p in HARD for _ in range(4)]
     with ThreadPoolExecutor(2) as ex:
@@ -1474,8 +1474,8 @@ for a in (0.1, 0.3, 0.8):
     print(f&quot;alpha={a}: fitted exponent {s:.2f}&quot;)
 # Small alpha = many problems with success rate near 0 = a flatter line: each 10x more samples
 # removes less of the failure. That is the &quot;heavy tail&quot; that makes some tasks expensive to brute-force.</code></pre></div></details>
-<div class="pit"><strong>Traps</strong><ul><li>Reporting coverage (pass@k) as if it were accuracy. Coverage assumes you can always spot the right try; in production you usually can&#x27;t.</li><li>Adding samples without a verifier. Brown et al. saw majority vote and reward models stall near 100 samples while coverage kept rising.</li><li>Sampling at temperature 0. Every try is the same, so more tries add nothing.</li><li>Counting calls instead of tokens. A fuser or revision call reads all candidates, so its cost grows with the number of candidates.</li><li>Assuming test-time compute always replaces a bigger model. Snell et al. found pretraining wins on the hardest questions and at high inference volume.</li><li>Choosing the strategy per difficulty on the same small set you then report on. That overfits; hold out data.</li></ul></div>
-<div class="check"><h4>Check yourself</h4><details><summary>Coverage at k=100 is 90% but majority vote at k=100 is 45%. What is missing?</summary><p>A good verifier. The model can produce the right answer, but the picker can&#x27;t find it: that 45-point difference is the generation-verification gap.</p></details><details><summary>Why can a per-problem failure rate fall exponentially while the average follows a power law?</summary><p>Because the average mixes problems of different difficulty. A heavy tail of problems with near-zero single-try success makes the average fall slowly, like a power law (Schaeffer et al. 2025).</p></details><details><summary>For an easy question, should you spend 4 calls on 4 parallel samples or on 1 sample plus 3 revisions?</summary><p>Snell et al. found sequential revision best on easy questions, and a mix of both on harder ones. Test on your own task, since they used a fine-tuned revision model.</p></details></div>
+<div class="pit"><strong>Common pitfalls</strong><ul><li>Reporting coverage (pass@k) as accuracy. Coverage assumes that the correct attempt can always be identified, which a deployed system usually cannot do.</li><li>Adding samples without a verifier. Brown et al. observed that majority vote and reward models plateaued near 100 samples while coverage continued to rise.</li><li>Sampling at temperature 0. Attempts are usually identical, so additional attempts add little.</li><li>Counting calls rather than tokens. A fuser or revision call reads all candidates, so its cost grows with the number of candidates.</li><li>Assuming that test-time compute always substitutes for a larger model. Snell et al. found pretraining more efficient on the hardest questions and at high inference volume.</li><li>Selecting the per-difficulty strategy on the same small set that is then reported. This overfits; a held-out set is required.</li></ul></div>
+<div class="check"><h4>Check your understanding</h4><details><summary>Coverage at k=100 is 90%, but majority-vote accuracy at k=100 is 45%. Which component is missing?</summary><p>An accurate verifier. The model produces the correct answer, but the selection method fails to identify it. The 45-point difference is the generation-verification gap.</p></details><details><summary>Why can each per-problem failure rate decay exponentially while the average follows a power law?</summary><p>The average mixes problems of different difficulty. A heavy tail of problems with near-zero single-attempt success makes the average decay slowly, as a power law (Schaeffer et al. 2025).</p></details><details><summary>For an easy question, is a budget of 4 calls better spent on 4 parallel samples or on 1 sample plus 3 revisions?</summary><p>Snell et al. found sequential revision most effective on easy questions and a mix of both on harder ones. Because they used a fine-tuned revision model, the result should be tested on the target task.</p></details></div>
 </div></section><nav class="pager"><a class="prev" href="part2-lessons.html"><small>← Previous</small>How agents learn from feedback</a><a class="next" href="a02.html"><small>Next →</small>Robust verification</a></nav></main></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>

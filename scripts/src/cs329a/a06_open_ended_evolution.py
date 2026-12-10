@@ -1,10 +1,10 @@
 # %% [markdown]
-# # a06 · Open-ended evolution: let the model rewrite code, agents and experiments
-# **Local AI Lab** · CS329A Lecture 7 · keep an archive, let an LLM propose changes, keep what a checker says is better
+# # a06 · Open-ended evolution: model-driven rewriting of code, agents and experiments
+# **Local AI Lab** · CS329A Lecture 7 · an archive of candidates, LLM-proposed changes, and retention of the changes an automatic checker scores higher
 #
-# Three systems from the lecture share one loop: **propose, evaluate automatically, keep the good ones in an archive, repeat.**
-# You will build small versions of all three: a mini **AlphaEvolve** that evolves a bin-packing function, a mini **ADAS** meta-agent that invents agent designs, and an **AI Scientist**-style loop that goes from idea to experiment to write-up to review.
-# All model-written code runs in a separate process with a timeout. About 70 model calls, 10-15 minutes on a T4.
+# **Objective.** Three systems from the lecture share one loop: **propose, evaluate automatically, retain the strongest candidates in an archive, repeat.**
+# We build small versions of all three: a mini **AlphaEvolve** that evolves a bin-packing function, a mini **ADAS** meta-agent that proposes agent designs, and an **AI Scientist**-style loop that proceeds from idea to experiment to write-up to review.
+# All model-written code runs in a separate process with a timeout. The notebook makes about 70 model calls and takes 10-15 minutes on a T4.
 
 # %%
 # MODELS: llama3.2:3b
@@ -19,14 +19,14 @@ RUN_LONG = False           # True = more generations and a held-out test for ADA
 REPO = os.getcwd()
 
 # %% [markdown]
-# ## 1. The sandbox: never run model code in your own process
-# Model-written code can loop forever, eat memory, or delete files. We write it to a temp folder and run it in a **separate Python process** with:
+# ## 1. The sandbox: model code never runs in the notebook's own process
+# Model-written code can loop indefinitely, exhaust memory or delete files. We write it to a temporary folder and run it in a **separate Python process** with:
 # - a wall-clock timeout,
 # - a CPU-time and (on Linux) memory limit,
 # - `python -I` (isolated mode: ignores environment variables and the user's site folder),
 # - the temp folder as working directory.
 #
-# This is a speed bump, not a real sandbox. It does not block the network or reading files. For real use, run it in a container with no network. The AI Scientist paper reports why: in some runs their system edited its own code to raise its timeout, and relaunched itself until a human had to stop it (Lu et al. 2024).
+# This arrangement limits damage but is not a real sandbox: it blocks neither network access nor file reads. Production use requires a container without network access. The AI Scientist paper documents the risk: in some runs the system edited its own code to raise its timeout, and relaunched itself until a human had to stop it (Lu et al. 2024).
 
 # %%
 def run_sandboxed(code, timeout=10, mem_mb=1024):
@@ -65,13 +65,13 @@ print(run_sandboxed("while True: pass", timeout=2))
 
 # %% [markdown]
 # ## 2. Mini AlphaEvolve: evolve a bin-packing function
-# AlphaEvolve (Novikov et al. 2025, Google DeepMind) keeps a **database of programs**. Each step it picks a parent, shows the LLM the parent plus a few good "inspiration" programs with their scores, asks for an improved version, runs the evaluator, and stores the child. Among its results: a way to multiply two 4x4 complex matrices with 48 scalar multiplications (Strassen's method, from 1969, needs 49), and a scheduling heuristic that recovers on average 0.7% of Google's fleet-wide compute.
+# AlphaEvolve (Novikov et al. 2025, Google DeepMind) maintains a **database of programs**. At each step it selects a parent, shows the LLM the parent and a few high-scoring "inspiration" programs with their scores, requests an improved version, runs the evaluator, and stores the child. Its results include a procedure that multiplies two 4x4 complex matrices with 48 scalar multiplications (Strassen's method, from 1969, requires 49) and a scheduling heuristic that recovers on average 0.7% of Google's fleet-wide compute.
 #
-# Our problem: **bin packing.** Put items of different sizes into as few bins of size 100 as possible. The program to evolve is `pack(items, capacity)`. The evaluator:
+# Our task is **bin packing**: items of different sizes are placed into as few bins of size 100 as possible. The program to evolve is `pack(items, capacity)`. The evaluator:
 # 1. **checks validity** (every item used exactly once, no bin over capacity); an invalid packing scores 0,
-# 2. scores quality as `lower bound / bins used`, where the lower bound is `ceil(total size / capacity)`. 1.0 would be perfect.
+# 2. scores quality as `lower bound / bins used`, where the lower bound is `ceil(total size / capacity)`. A score of 1.0 is optimal.
 #
-# It runs as an **evaluation cascade**, an idea from the paper: a tiny test first, and only programs that pass it get the full test.
+# It runs as an **evaluation cascade**, a technique from the paper: a small test first, and the full test only for programs that pass it.
 
 # %%
 SEED_PROGRAM = '''def pack(items, capacity):
@@ -126,7 +126,7 @@ seed_score, note = evaluate_packer(SEED_PROGRAM)
 print(f"seed program (next fit): score {seed_score:.3f} ({note})")
 
 # %% [markdown]
-# The mutation step. We ask for the whole function back. (AlphaEvolve asks for **diffs** in a SEARCH/REPLACE format and marks the parts that may change with `# EVOLVE-BLOCK-START` / `# EVOLVE-BLOCK-END`. Whole functions are easier for an 8B model.)
+# The mutation step requests the complete function. (AlphaEvolve requests **diffs** in a SEARCH/REPLACE format and marks the modifiable regions with `# EVOLVE-BLOCK-START` / `# EVOLVE-BLOCK-END`. Complete functions are easier for an 8B model to produce.)
 
 # %%
 def mutate(parent, inspirations):
@@ -177,17 +177,17 @@ print(f"\nseed {seed_score:.3f} -> best {best_prog['score']:.3f} (found in gener
 print(best_prog["code"])
 
 # %% [markdown]
-# Things to notice:
-# - **The archive only gets better or stays the same,** because we never throw away the best program. Children that crash or cheat get a 0 and are simply never picked as parents.
-# - **The evaluator does the real work.** The LLM is just a source of guesses. AlphaEvolve's results came from problems where a program can score the answer. A typical win here is "first fit decreasing": sort items from big to small, put each one in the first bin where it fits.
+# Expected observations:
+# - **The best archive score never decreases,** because the best program is never discarded. Children that crash or exploit the evaluator score 0 and are never selected as parents.
+# - **The evaluator determines progress.** The LLM serves only as a source of candidate programs. AlphaEvolve's results came from problems in which a program can score the answer. A typical improvement here is "first fit decreasing": items are sorted from largest to smallest, and each is placed in the first bin with room for it.
 
 # %% [markdown]
-# ## 3. Mini ADAS: a meta-agent that invents agent designs
-# ADAS (Hu, Lu & Clune 2024, *Automated Design of Agentic Systems*) writes agents as **code**: a `forward()` function that may call the model several times. A **meta agent** reads an archive of earlier designs with their scores and writes a new one. In the paper (GPT-4 as meta agent, GPT-3.5 running the agents), discovered agents beat hand-designed ones by 13.6 F1 points on DROP and 14.4% on MGSM, and kept an edge when moved to other domains and models.
+# ## 3. Mini ADAS: a meta-agent that proposes agent designs
+# ADAS (Hu, Lu & Clune 2024, *Automated Design of Agentic Systems*) represents agents as **code**: a `forward()` function that may call the model several times. A **meta agent** reads an archive of earlier designs with their scores and writes a new one. In the paper (GPT-4 as meta agent, GPT-3.5 running the agents), discovered agents outperformed hand-designed ones by 13.6 F1 points on DROP and 14.4% on MGSM, and retained an advantage when transferred to other domains and models.
 #
-# > The course page links this lecture item to arXiv 2505.22954, which is the follow-up paper, the **Darwin Gödel Machine** (Zhang et al. 2025). It applies the same archive idea to a coding agent that edits its own code: SWE-bench 20.0% -> 50.0%.
+# > The course page links this lecture item to arXiv 2505.22954, the follow-up paper on the **Darwin Gödel Machine** (Zhang et al. 2025). It applies the same archive mechanism to a coding agent that edits its own code: SWE-bench 20.0% -> 50.0%.
 #
-# Our version: agents are `forward(question, ask)` functions. `ask(prompt, temperature=0.0)` calls the small 3B model, at most **2 calls per question**. The tasks are seeded word problems with exact answers. Each design runs in the sandbox.
+# In our version, agents are `forward(question, ask)` functions. `ask(prompt, temperature=0.0)` calls the small 3B model, with at most **2 calls per question**. The tasks are seeded word problems with exact answers. Each design runs in the sandbox.
 
 # %%
 def word_problems(n, seed):
@@ -262,7 +262,7 @@ for s in SEEDS:                                                  # 2 designs x 6
 print(f"[{time.time() - t0:.0f}s]")
 
 # %% [markdown]
-# The meta agent. ADAS adds two self-reflection rounds to check that each idea is new, and up to five repair rounds when a design crashes. We skip both to keep the call count small.
+# The meta agent. ADAS adds two self-reflection rounds to check that each idea is novel, and up to five repair rounds when a design crashes. We omit both to limit the number of calls.
 
 # %%
 def propose_design():
@@ -310,7 +310,7 @@ best_agent = max(agent_archive, key=lambda a: a["score"])
 print(f"\nbest design: {best_agent['name']} ({best_agent['score']:.0%})\n{best_agent['code']}")
 
 # %% [markdown]
-# Be honest about what 6 questions can tell you: one question is about 17 points. A design that "wins" here may just be lucky. ADAS reports scores on a held-out test set; with `RUN_LONG = True` we do the same below.
+# With 6 questions, one question corresponds to about 17 points, so a design that "wins" here may owe its result to chance. ADAS reports scores on a held-out test set; with `RUN_LONG = True`, the cell below does the same.
 
 # %%
 if RUN_LONG:
@@ -320,9 +320,9 @@ if RUN_LONG:
 
 # %% [markdown]
 # ## 4. An "AI Scientist" loop in miniature
-# The AI Scientist (Lu et al. 2024) chains the whole research process: **idea -> experiment code -> run -> write-up -> automated review**. The authors report under $15 per paper, and an automated reviewer (GPT-4o) with 0.65 balanced accuracy at accept/reject on 500 ICLR 2022 papers, against 0.66 for humans.
+# The AI Scientist (Lu et al. 2024) chains the full research process: **idea -> experiment code -> run -> write-up -> automated review**. The authors report a cost under $15 per paper, and an automated reviewer (GPT-4o) with 0.65 balanced accuracy at accept/reject on 500 ICLR 2022 papers, against 0.66 for humans.
 #
-# Ours runs on bin packing, so it is cheap to test. Five calls at most. We add one check the model cannot fake: **do the numbers in the write-up actually appear in the results?**
+# Our version runs on bin packing, which keeps it inexpensive to test, and makes at most five calls. We add one check that the model cannot fake: **whether the numbers in the write-up actually appear in the results.**
 
 # %%
 class Idea(BaseModel):
@@ -402,10 +402,10 @@ print(f"\nREVIEW: {review.model_dump() if review else None}")
 print(f"numbers in the write-up found in the results: {'n/a' if g is None else f'{g:.0%}'}   [{time.time() - t0:.0f}s]")
 
 # %% [markdown]
-# What this shows, and what it does not:
-# - Each step is checkable except the idea itself. The experiment either ran or it did not; the numbers are either in the results or they are not.
-# - The LLM reviewer is the weakest link. It is one model grading another, and it can be fooled by confident writing. That is why we added the grounding check, which is plain code.
-# - The real AI Scientist uses much bigger models, a literature search to check novelty, and full LaTeX papers. The loop is the same.
+# Interpretation and limits:
+# - Every step except the idea itself is checkable. The experiment either ran or did not, and the numbers either appear in the results or do not.
+# - The LLM reviewer is the weakest component: one model grades another and can be misled by confident writing. The grounding check, written in plain code, addresses this weakness.
+# - The full AI Scientist uses much larger models, a literature search to check novelty, and complete LaTeX papers. The loop is the same.
 
 # %%
 check("sandbox stops an infinite loop", not run_sandboxed("while True: pass", timeout=2)["ok"])
@@ -415,15 +415,15 @@ check("ADAS: at least one new design ran on the tasks", len(ran_ok) > 0)
 check("AI Scientist: the experiment ran and the reviewer returned a score", experiment["ok"] and review is not None and 1 <= review.overall <= 10)
 
 # %% [markdown]
-# ## Your turn
-# 1. **Reward hacking.** Remove the validity check from the bin-packing evaluator (score only `lower bound / bins used`). Write the program a search would find first. What does this teach about evaluators?
-# 2. **Overfitting the archive.** Take the best ADAS design and the chain-of-thought seed and score both on 12 fresh questions (a new seed). Does the winner still win?
-# 3. **Diversity.** Our AlphaEvolve parent choice favors the best program. Change it to pick parents uniformly from the whole archive. Is progress slower, faster, or just noisier?
+# ## Exercises
+# 1. **Reward hacking.** Remove the validity check from the bin-packing evaluator (score only `lower bound / bins used`). Write the program that a search would find first, and state what this implies for evaluator design.
+# 2. **Overfitting the archive.** Score the best ADAS design and the chain-of-thought seed on 12 fresh questions (a new seed). Determine whether the winner still wins.
+# 3. **Diversity.** Our AlphaEvolve parent selection favors the best program. Change it to select parents uniformly from the whole archive, and report whether progress becomes slower, faster or only noisier.
 #
-# **Next:** a07 · Self-improvement with search and deep research agents
+# **Next module:** a07 · Self-improvement with search and deep research agents
 
 # %% [markdown]
-# ## Solutions
+# ## Reference solutions
 
 # %%
 # Solution 1: a cheating "packer" under a weak evaluator. No model calls needed.

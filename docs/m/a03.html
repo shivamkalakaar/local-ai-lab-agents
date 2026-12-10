@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Learning from feedback with tools and code · Agent Engineering School</title>
-<meta name="description" content="Use tool output, test results and written rules to revise an answer. Trace which feedback changed the model’s next attempt.">
+<meta name="description" content="Compares three external feedback sources for revision (tool output, execution results, written principles) and traces which feedback changed the model&#x27;s next attempt.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: lab-manual — sticky module rail on the left, one long reading column, code and "check yourself" blocks inline */
+/* Layout: lab-manual; sticky module rail on the left, one long reading column, code and "check your understanding" blocks inline */
 :root{
   --bg:#f3f5f7; --paper:#ffffff; --ink:#17202a; --muted:#56626f; --line:#d9dee4;
   --accent:#0d6e6a; --accent-soft:#e1f0ef; --mark:#f6dc6b; --warn:#a4421d; --warn-soft:#fbeae2;
@@ -91,7 +91,7 @@ code{font-family:var(--f-mono);font-size:.9em;background:var(--accent-soft);padd
 .hljs-number{color:var(--c-num)}
 .hljs-title,.hljs-title.function_,.hljs-title.class_{color:var(--c-fn)}
 .hljs-attr,.hljs-params,.hljs-meta{color:#c9d6e2}
-/* check yourself */
+/* check your understanding */
 .check{margin:22px 0 10px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 18px 10px;max-width:74ch}
 .check h4{font:600 12px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:12px 0 4px}
 details{border-top:1px solid var(--line);padding:8px 0}
@@ -214,16 +214,16 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <body data-total="34">
 <div class="wrap"><nav class="rail" aria-label="Modules">
   <p class="brand"><a href="../school/index.html" style="color:inherit;text-decoration:none">Agent Engineering School</a></p><p style="margin:-4px 0 10px;font-size:13px"><a href="../index.html" style="text-decoration:none">← The Local AI Lab</a></p>
-  <p class="brand-sub">From Stanford CS329Z, for the Local AI Lab team</p>
+  <p class="brand-sub">Based on Stanford CS329Z, for the Local AI Lab team</p>
   <div class="progress" id="progLabel"></div>
   <div class="bar"><i id="progBar"></i></div>
   <ol class="list" id="toc">
-    <li class="part">Basics</li>
-    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Start here</a></li>
+    <li class="part">Foundations</li>
+    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Introduction and setup</a></li>
     <li><a href="m1.html" data-mod-link="m1"><span class="n">01</span>What an agent is</a></li>
     <li><a href="m2.html" data-mod-link="m2"><span class="n">02</span>LLMs for builders</a></li>
     <li><a href="m3.html" data-mod-link="m3"><span class="n">03</span>Context engineering</a></li>
-    <li class="part">Building blocks</li>
+    <li class="part">Components</li>
     <li><a href="m4.html" data-mod-link="m4"><span class="n">04</span>Retrieval (RAG)</a></li>
     <li><a href="m5.html" data-mod-link="m5"><span class="n">05</span>Tools</a></li>
     <li><a href="m6.html" data-mod-link="m6"><span class="n">06</span>Design patterns</a></li>
@@ -236,7 +236,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="m12.html" data-mod-link="m12"><span class="n">12</span>Data and flywheels</a></li>
     <li><a href="m13.html" data-mod-link="m13"><span class="n">13</span>Safety</a></li>
     <li><a href="m14.html" data-mod-link="m14"><span class="n">14</span>Long-running agents</a></li>
-    <li class="part">Put it together</li>
+    <li class="part">Integration</li>
     <li><a href="m15.html" data-mod-link="m15"><span class="n">15</span>Capstone: contract review</a></li>
     <li class="part">Projects</li>
     <li><a href="p1.html" data-mod-link="p1"><span class="n">P1</span>Build your own harness</a></li>
@@ -262,24 +262,24 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="ap5.html" data-mod-link="ap5"><span class="n">AP5</span>ARCHON Augmented</a></li>
     <li><a href="glossary.html" data-mod-link="glossary"><span class="n">··</span>Glossary</a></li>
   </ol>
-</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Part 2 · A03</span></div><section class="mod" id="a03" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Part 2 · A03</div><h2>Learning from feedback with tools and code</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a03_feedback_tools_code.ipynb">Open in Colab</a><button class="done-btn" data-done="a03" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>22 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">Use tool output, test results and written rules to revise an answer. Trace which feedback changed the model’s next attempt.</p><article class="lesson"><p class="deck-src">Based on CS329A · Learning from feedback with tools and code · <a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">main paper</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (75 slides)</b><ol><li><a href="#sec-1">Why this lecture</a> <span>3 slides</span></li><li><a href="#sec-2">ReAct: reasoning and acting together (Yao et al. 2022)</a> <span>24 slides</span></li><li><a href="#sec-3">RLEF: training on execution feedback (Gehring et al. 2024)</a> <span>21 slides</span></li><li><a href="#sec-4">Constitutional AI: harmlessness from AI feedback (Bai et al. 2022)</a> <span>21 slides</span></li><li><a href="#sec-5">How this applies to us</a> <span>5 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/75</span></div><ul>
-<li>Compare three sources of feedback and identify which parts of a revision history could serve as training examples.</li>
-</ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>Why this lecture</div><div class="slide"><div class="slide-top"><h3>Why outside feedback?</h3><span class="slide-no">2/75</span></div><ul>
-<li>A model asked to revise an answer may repeat its first mistake if it receives no new evidence.</li>
-<li>Outside signals you can check:<ul>
-<li>Tool results: facts looked up, not remembered</li>
+</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Part 2 · A03</span></div><section class="mod" id="a03" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Part 2 · A03</div><h2>Learning from feedback with tools and code</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a03_feedback_tools_code.ipynb">Open in Colab</a><button class="done-btn" data-done="a03" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>22 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">Compares three external feedback sources for revision (tool output, execution results, written principles) and traces which feedback changed the model&#x27;s next attempt.</p><article class="lesson"><p class="deck-src">Based on CS329A · Learning from feedback with tools and code · <a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">main paper</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (75 slides)</b><ol><li><a href="#sec-1">Why this lecture</a> <span>3 slides</span></li><li><a href="#sec-2">ReAct: reasoning and acting together (Yao et al. 2022)</a> <span>24 slides</span></li><li><a href="#sec-3">RLEF: training on execution feedback (Gehring et al. 2024)</a> <span>21 slides</span></li><li><a href="#sec-4">Constitutional AI: harmlessness from AI feedback (Bai et al. 2022)</a> <span>21 slides</span></li><li><a href="#sec-5">How this applies to us</a> <span>5 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/75</span></div><ul>
+<li>Compare three sources of external feedback and identify which parts of a revision history can serve as training examples.</li>
+</ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>Why this lecture</div><div class="slide"><div class="slide-top"><h3>Motivation: external feedback</h3><span class="slide-no">2/75</span></div><ul>
+<li>A model asked to revise an answer may repeat its first mistake when it receives no new evidence.</li>
+<li>Verifiable external signals:<ul>
+<li>Tool results: facts retrieved rather than recalled</li>
 <li>Test results: code that runs or fails</li>
-<li>Written rules: a constitution to critique against</li>
+<li>Written rules: a constitution against which answers are critiqued</li>
 </ul>
 </li>
-<li>Don't trust the model's own "looks good to me."</li>
-<li>Log every loop. It can become training data later.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Three papers, one idea</h3><span class="slide-no">3/75</span></div><div class="tbl"><table>
+<li>The model's own "looks good to me." is not reliable evidence.</li>
+<li>Every loop should be logged, since it can later serve as training data.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Three papers, one principle</h3><span class="slide-no">3/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Paper</th>
-<th>Feedback comes from</th>
-<th>Used at</th>
+<th>Feedback source</th>
+<th>Stage</th>
 </tr>
 </thead>
 <tbody>
@@ -301,24 +301,24 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>ReAct: use feedback inside one run.</li>
-<li>RLEF: train the model so it actually reads the feedback.</li>
-<li>CAI: replace human labels with written rules plus AI feedback.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Feedback inside a run vs feedback for training</h3><span class="slide-no">4/75</span></div><div class="tbl"><table>
+<li>ReAct: uses feedback within a single run.</li>
+<li>RLEF: trains the model to make use of the feedback.</li>
+<li>CAI: replaces human labels with written principles plus AI feedback.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Feedback within a run versus feedback for training</h3><span class="slide-no">4/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
-<th>Inside one run</th>
+<th>Within one run</th>
 <th>For training</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>The model reads a tool result and changes its next step</td>
-<td>Many runs become a dataset; the model's weights change</td>
+<td>Many runs form a dataset; the model's weights change</td>
 </tr>
 <tr>
-<td>No training needed</td>
-<td>Needs logged episodes and a reward</td>
+<td>No training required</td>
+<td>Requires logged episodes and a reward</td>
 </tr>
 <tr>
 <td>ReAct, the repair loop</td>
@@ -327,17 +327,17 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>The same loop gives both: run it now, log it for later.</li>
-</ul></div><div class="deck-sec" id="sec-2"><span>Part 2</span>ReAct: reasoning and acting together (Yao et al. 2022)</div><div class="slide"><div class="slide-top"><h3>The problem ReAct solves</h3><span class="slide-no">5/75</span></div><ul>
-<li>Reason-only (chain-of-thought, CoT): the model reasons from memory.<ul>
-<li>"Static black box": not grounded in the world, so it can make up facts and errors spread.</li>
+<li>The same loop serves both purposes: it runs at inference, and its logs support later training.</li>
+</ul></div><div class="deck-sec" id="sec-2"><span>Part 2</span>ReAct: reasoning and acting together (Yao et al. 2022)</div><div class="slide"><div class="slide-top"><h3>Problem</h3><span class="slide-no">5/75</span></div><ul>
+<li>Reason-only (chain-of-thought, CoT): the model reasons from parametric memory.<ul>
+<li>"Static black box": not grounded in the external world, so it can hallucinate facts and errors propagate.</li>
 </ul>
 </li>
-<li>Act-only: the model picks actions (search, click) but never writes down why.<ul>
-<li>It loses track of the goal and of what it already saw.</li>
+<li>Act-only: the model selects actions (search, click) but records no reasoning.<ul>
+<li>It loses track of the goal and of prior observations.</li>
 </ul>
 </li>
-<li>ReAct: interleave the two. Reason to decide the next action; act to get facts for the reasoning.</li>
+<li>ReAct: interleaves the two. Reasoning determines the next action; actions retrieve facts for the reasoning.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>One question, four methods (Figure 1)</h3><span class="slide-no">6/75</span></div><ul>
 <li>Question (HotpotQA): "Aside from the Apple Remote, what other device can control the program Apple Remote was originally designed to interact with?"</li>
 </ul>
@@ -345,7 +345,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <thead>
 <tr>
 <th>Method</th>
-<th>What happened</th>
+<th>Behavior</th>
 <th>Answer</th>
 </tr>
 </thead>
@@ -353,42 +353,42 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <tr>
 <td>Standard</td>
 <td>Answers directly</td>
-<td>"iPod" (wrong)</td>
+<td>"iPod" (incorrect)</td>
 </tr>
 <tr>
 <td>CoT (reason only)</td>
 <td>Reasons from memory about Apple TV</td>
-<td>"iPhone, iPad, iPod Touch" (wrong)</td>
+<td>"iPhone, iPad, iPod Touch" (incorrect)</td>
 </tr>
 <tr>
 <td>Act only</td>
-<td>Searches, but can't put facts together</td>
-<td>"yes" (wrong)</td>
+<td>Searches, but fails to combine the facts</td>
+<td>"yes" (incorrect)</td>
 </tr>
 <tr>
 <td>ReAct</td>
 <td>Search Apple Remote → Front Row → Front Row (software)</td>
-<td>"keyboard function keys" (right)</td>
+<td>"keyboard function keys" (correct)</td>
 </tr>
 </tbody>
-</table></div></div><div class="slide"><div class="slide-top"><h3>The idea in one formula</h3><span class="slide-no">7/75</span></div><ul>
-<li>Normal agent: at step t, sees context c_t (all past observations and actions), picks action a_t from the action set A.</li>
-<li>ReAct: action space Â = A ∪ L.<ul>
-<li>A: real actions (search, go to cabinet)</li>
-<li>L: the space of language. An action from L is a thought.</li>
+</table></div></div><div class="slide"><div class="slide-top"><h3>Formulation</h3><span class="slide-no">7/75</span></div><ul>
+<li>Standard agent: at step t, observes context c_t (all past observations and actions) and selects action a_t from the action set A.</li>
+<li>ReAct: augmented action space Â = A ∪ L.<ul>
+<li>A: environment actions (search, go to cabinet)</li>
+<li>L: the space of language; an action from L is a thought.</li>
 </ul>
 </li>
-<li>A thought does not change the world, so there is no observation.</li>
-<li>It only updates the context: c_t+1 = (c_t, thought), to help later steps.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>What thoughts are for</h3><span class="slide-no">8/75</span></div><ul>
-<li>Split the goal and make a plan ("I need to search x, find y, then find z").</li>
-<li>Pull the key fact out of an observation ("x was started in 1844").</li>
-<li>Add common sense ("x is not y, so z must instead be...").</li>
-<li>Do arithmetic ("1844 &lt; 1989").</li>
-<li>Fix the search ("maybe I can search x instead").</li>
-<li>Track progress and handle surprises.</li>
-<li>Say the final answer ("...so the answer is x").</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Dense vs sparse thoughts</h3><span class="slide-no">9/75</span></div><div class="tbl"><table>
+<li>A thought does not change the environment, so it yields no observation.</li>
+<li>It only updates the context, c_t+1 = (c_t, thought), to support later steps.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Functions of thoughts</h3><span class="slide-no">8/75</span></div><ul>
+<li>Decompose the goal and form a plan ("I need to search x, find y, then find z").</li>
+<li>Extract the key fact from an observation ("x was started in 1844").</li>
+<li>Apply commonsense knowledge ("x is not y, so z must instead be...").</li>
+<li>Perform arithmetic ("1844 &lt; 1989").</li>
+<li>Reformulate the search ("maybe I can search x instead").</li>
+<li>Track progress and handle exceptions.</li>
+<li>State the final answer ("...so the answer is x").</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Dense versus sparse thoughts</h3><span class="slide-no">9/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Dense (QA, fact check)</th>
@@ -398,7 +398,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <tbody>
 <tr>
 <td>Thought → Action → Observation every step</td>
-<td>Thoughts only where they help</td>
+<td>Thoughts only where useful</td>
 </tr>
 <tr>
 <td>Reasoning matters most</td>
@@ -411,40 +411,40 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>In sparse mode the model decides for itself when to think.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Four selling points (Section 2)</h3><span class="slide-no">10/75</span></div><ul>
-<li>Intuitive: annotators just type their thoughts on top of their actions. No special format design.</li>
-<li>General: works for QA, fact checking, text games and web navigation.</li>
+<li>In sparse mode, the model decides when to produce a thought.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Four claimed properties (Section 2)</h3><span class="slide-no">10/75</span></div><ul>
+<li>Intuitive: annotators write their thoughts alongside their actions; no special format design is required.</li>
+<li>General: applies to QA, fact checking, text games and web navigation.</li>
 <li>Performant: learns from only one to six in-context examples.</li>
-<li>Human-aligned: people can read the reasoning, check facts, and edit thoughts to steer the agent.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Setup: knowledge tasks</h3><span class="slide-no">11/75</span></div><ul>
-<li>HotpotQA: multi-hop questions; need two or more Wikipedia passages.</li>
-<li>FEVER: fact checking; each claim is SUPPORTS, REFUTES or NOT ENOUGH INFO.</li>
-<li>Question-only setup: the model gets no support paragraphs. It must use memory or the tool.</li>
+<li>Human-aligned: humans can read the reasoning, verify facts, and edit thoughts to steer the agent.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Experimental setup: knowledge-intensive tasks</h3><span class="slide-no">11/75</span></div><ul>
+<li>HotpotQA: multi-hop questions that require two or more Wikipedia passages.</li>
+<li>FEVER: fact verification; each claim is labeled SUPPORTS, REFUTES or NOT ENOUGH INFO.</li>
+<li>Question-only setting: the model receives no supporting paragraphs and must rely on memory or the tool.</li>
 <li>Model: PaLM-540B, frozen, few-shot prompted.</li>
-<li>Exemplars: 6 (HotpotQA) and 3 (FEVER) hand-written trajectories. More examples did not help.</li>
+<li>Exemplars: 6 (HotpotQA) and 3 (FEVER) hand-written trajectories. Additional examples did not improve performance.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The Wikipedia tool (3 actions)</h3><span class="slide-no">12/75</span></div><ul>
-<li>search[entity]: first 5 sentences of that page, or the top-5 similar page names.</li>
-<li>lookup[string]: next sentence on the page containing the string (like Ctrl+F).</li>
-<li>finish[answer]: end with an answer.</li>
+<li>search[entity]: returns the first 5 sentences of the page, or the top-5 similar page titles.</li>
+<li>lookup[string]: returns the next sentence on the page that contains the string (analogous to Ctrl+F).</li>
+<li>finish[answer]: terminates the episode with an answer.</li>
 <li>Deliberately weak, much weaker than a modern retriever.<ul>
-<li>Forces the model to retrieve by reasoning in language, like a person browsing.</li>
+<li>The design forces the model to retrieve through reasoning in language, as a human browsing would.</li>
 </ul>
 </li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Baselines (all cut from the same ReAct trajectories)</h3><span class="slide-no">13/75</span></div><ul>
-<li>Standard: remove thoughts, actions and observations; answer directly.</li>
-<li>CoT: keep thoughts only (reason-only).</li>
-<li>CoT-SC (self-consistency): sample 21 CoT answers at temperature 0.7; take the majority.</li>
-<li>Act: keep actions and observations, remove thoughts (like WebGPT).</li>
-<li>Same examples for all, so the comparison is fair.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Mixing memory and lookup</h3><span class="slide-no">14/75</span></div><ul>
-<li>ReAct is more factual; CoT is better at structuring reasoning. So combine them:</li>
-<li>ReAct → CoT-SC: if ReAct gives no answer within the step limit, fall back to CoT-SC.<ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>Baselines (all derived from the same ReAct trajectories)</h3><span class="slide-no">13/75</span></div><ul>
+<li>Standard: thoughts, actions and observations removed; direct answer.</li>
+<li>CoT: thoughts only (reason-only).</li>
+<li>CoT-SC (self-consistency): 21 CoT answers sampled at temperature 0.7; the majority answer is selected.</li>
+<li>Act: actions and observations retained, thoughts removed (similar to WebGPT).</li>
+<li>All methods use the same examples, which keeps the comparison controlled.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Combining internal knowledge and retrieval</h3><span class="slide-no">14/75</span></div><ul>
+<li>ReAct is more factual, whereas CoT structures reasoning better. The two are therefore combined:</li>
+<li>ReAct → CoT-SC: if ReAct returns no answer within the step limit, fall back to CoT-SC.<ul>
 <li>Limit: 7 steps (HotpotQA), 5 steps (FEVER). More steps did not help.</li>
 <li>Only 0.84% and 1.33% of correct trajectories used that many steps.</li>
 </ul>
 </li>
-<li>CoT-SC → ReAct: if the majority answer appears in fewer than n/2 of n samples, the model is unsure, so switch to ReAct.</li>
+<li>CoT-SC → ReAct: if the majority answer appears in fewer than n/2 of n samples, the model is treated as uncertain and switches to ReAct.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Results: HotpotQA and FEVER (Table 1, PaLM-540B)</h3><span class="slide-no">15/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -497,15 +497,15 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>EM (exact match): answer must match the label exactly.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>What Table 1 says</h3><span class="slide-no">16/75</span></div><ul>
-<li>ReAct beats Act on both: reasoning helps the agent use its actions, especially to put the final answer together.</li>
-<li>ReAct beats CoT on FEVER (60.9 vs 56.3). Claims can differ by tiny details, so fresh lookups matter.</li>
-<li>ReAct trails CoT a little on HotpotQA (27.4 vs 29.4).</li>
-<li>Best: a mix. ReAct → CoT-SC for HotpotQA, CoT-SC → ReAct for FEVER.</li>
-<li>All prompting methods are still far below fine-tuned state of the art.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Why ReAct and CoT fail (Table 2)</h3><span class="slide-no">17/75</span></div><ul>
-<li>50 right and 50 wrong runs from each method, 200 in total, labeled by hand.</li>
+<li>EM (exact match): the answer must match the label exactly.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Interpretation of Table 1</h3><span class="slide-no">16/75</span></div><ul>
+<li>ReAct outperforms Act on both tasks: reasoning helps the agent use its actions, especially when composing the final answer.</li>
+<li>ReAct outperforms CoT on FEVER (60.9 vs 56.3). Claims can differ in small details, so up-to-date retrieval matters.</li>
+<li>ReAct trails CoT slightly on HotpotQA (27.4 vs 29.4).</li>
+<li>Best results: a combination, with ReAct → CoT-SC for HotpotQA and CoT-SC → ReAct for FEVER.</li>
+<li>All prompting methods remain far below the fine-tuned state of the art.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Error analysis of ReAct and CoT (Table 2)</h3><span class="slide-no">17/75</span></div><ul>
+<li>50 correct and 50 incorrect runs from each method, 200 in total, labeled manually.</li>
 </ul>
 <div class="tbl"><table>
 <thead>
@@ -547,38 +547,38 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>28%</td>
 </tr>
 </tbody>
-</table></div></div><div class="slide"><div class="slide-top"><h3>Reading Table 2</h3><span class="slide-no">18/75</span></div><ul>
-<li>Hallucination is CoT's main failure (56%). ReAct's is 0%: it looks facts up.</li>
-<li>ReAct's main failure is reasoning error (47%).<ul>
-<li>Common pattern: it repeats its last thought and action and can't break the loop.</li>
-<li>Authors suspect greedy decoding; better decoding (like beam search) might help.</li>
+</table></div></div><div class="slide"><div class="slide-top"><h3>Interpretation of Table 2</h3><span class="slide-no">18/75</span></div><ul>
+<li>Hallucination is the main CoT failure mode (56%). For ReAct it is 0%, because ReAct retrieves facts.</li>
+<li>ReAct's main failure mode is reasoning error (47%).<ul>
+<li>Common pattern: the model repeats its previous thought and action and fails to exit the loop.</li>
+<li>The authors suspect greedy decoding; better decoding (e.g., beam search) might help.</li>
 </ul>
 </li>
-<li>Bad search derails ReAct: 23% of its errors.</li>
-<li>The trade-off: facts (ReAct) vs flexible reasoning (CoT). Hence the mix.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Fewer samples with the mix (Figure 2)</h3><span class="slide-no">19/75</span></div><ul>
+<li>Uninformative search derails ReAct: 23% of its errors.</li>
+<li>Trade-off: factual grounding (ReAct) versus flexible reasoning (CoT), which motivates the combination.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Sample efficiency of the combined methods (Figure 2)</h3><span class="slide-no">19/75</span></div><ul>
 <li>x-axis: number of CoT-SC samples (0 to 20). y-axis: HotpotQA EM or FEVER accuracy.</li>
-<li>Both ReAct + CoT-SC mixes beat plain CoT-SC at every sample count.</li>
-<li>They reach CoT-SC's 21-sample score with only 3–5 samples.</li>
-<li>Lesson: combining memory and lookup saves calls.</li>
+<li>Both ReAct + CoT-SC combinations outperform plain CoT-SC at every sample count.</li>
+<li>They reach the 21-sample CoT-SC score with only 3–5 samples.</li>
+<li>Implication: combining internal knowledge with retrieval reduces the number of calls.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Fine-tuning on ReAct traces (Figure 3)</h3><span class="slide-no">20/75</span></div><ul>
-<li>Bootstrapping: 3,000 trajectories with correct answers, generated by ReAct, fine-tune PaLM-8B and 62B.</li>
-<li>Prompting: ReAct is the worst of four methods at 8B/62B. Small models can't learn it from a few examples.</li>
-<li>Fine-tuned: ReAct is the best of four.<ul>
-<li>Fine-tuned 8B ReAct beats every 62B prompting method.</li>
-<li>Fine-tuned 62B ReAct beats every 540B prompting method.</li>
+<li>Bootstrapping: 3,000 trajectories with correct answers, generated by ReAct, are used to fine-tune PaLM-8B and 62B.</li>
+<li>Prompting: ReAct is the worst of four methods at 8B/62B, because small models cannot learn it from a few examples.</li>
+<li>Fine-tuning: ReAct is the best of four.<ul>
+<li>Fine-tuned 8B ReAct outperforms every 62B prompting method.</li>
+<li>Fine-tuned 62B ReAct outperforms every 540B prompting method.</li>
 </ul>
 </li>
-<li>Fine-tuning Standard or CoT teaches facts to memorize; fine-tuning ReAct teaches how to look facts up.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Setup: decision-making tasks</h3><span class="slide-no">21/75</span></div><ul>
-<li>ALFWorld: text game in a simulated house; 6 task types (e.g. "examine paper under desklamp").<ul>
-<li>Can have 50+ locations and take an expert 50+ steps.</li>
-<li>3 annotated runs per task type, sparse thoughts; 134 unseen test games.</li>
+<li>Fine-tuning Standard or CoT teaches the model to memorize facts; fine-tuning ReAct teaches it to retrieve them.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Experimental setup: decision-making tasks</h3><span class="slide-no">21/75</span></div><ul>
+<li>ALFWorld: text game in a simulated household; 6 task types (e.g. "examine paper under desklamp").<ul>
+<li>Up to 50+ locations; an expert may need 50+ steps.</li>
+<li>3 annotated runs per task type with sparse thoughts; 134 unseen test games.</li>
 <li>6 prompts per type (each pair of the 3 runs). Baseline BUTLER: imitation learning on 10^5 expert runs per type.</li>
 </ul>
 </li>
-<li>WebShop: real shopping site; 1.18M products, 12k instructions, 500 test instructions.<ul>
-<li>Score: share of wanted attributes met. Success rate: all requirements met.</li>
+<li>WebShop: simulated shopping website; 1.18M products, 12k instructions, 500 test instructions.<ul>
+<li>Score: fraction of desired attributes satisfied. Success rate: fraction of episodes that meet all requirements.</li>
 </ul>
 </li>
 </ul></div><div class="slide"><div class="slide-top"><h3>ALFWorld results (Table 3, success %)</h3><span class="slide-no">22/75</span></div><div class="tbl"><table>
@@ -658,8 +658,8 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Even the worst ReAct trial (48%) beats the best Act and BUTLER trials.</li>
-<li>ReAct beats Act in all six trials: relative gain 33% to 90%, average 62%.</li>
+<li>Even the worst ReAct trial (48%) outperforms the best Act and BUTLER trials.</li>
+<li>ReAct outperforms Act in all six trials, with a relative gain of 33% to 90% (average 62%).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>WebShop results (Table 4)</h3><span class="slide-no">23/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -698,15 +698,15 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div>
 <ul>
 <li>One-shot Act already matches IL and IL+RL.</li>
-<li>ReAct: about 10 points better success rate than the previous best.</li>
-<li>Humans still far ahead: they explore more products and rewrite searches more.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Inner thoughts vs just reacting (ablation)</h3><span class="slide-no">24/75</span></div><ul>
-<li>Inner Monologue (IM, Huang et al. 2022): thoughts only restate what the environment says and the current subgoal.</li>
-<li>ReAct-IM: same runs, but thoughts limited to IM style.</li>
-<li>ReAct 71 vs ReAct-IM 53 overall (Table 3); better on 5 of 6 task types.</li>
-<li>ReAct-IM failed to notice when a subgoal was done, what came next, and where items likely were.</li>
-<li>Lesson: thoughts must plan and use common sense, not just echo feedback.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Extra findings (Appendix A)</h3><span class="slide-no">25/75</span></div><div class="tbl"><table>
+<li>ReAct: success rate approximately 10 points higher than the previous best.</li>
+<li>Human experts remain far ahead: they explore more products and reformulate queries more often.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Ablation: reasoning thoughts versus Inner Monologue</h3><span class="slide-no">24/75</span></div><ul>
+<li>Inner Monologue (IM, Huang et al. 2022): thoughts restate only the environment feedback and the current subgoal.</li>
+<li>ReAct-IM: the same runs, with thoughts restricted to IM style.</li>
+<li>ReAct 71 versus ReAct-IM 53 overall (Table 3); better on 5 of 6 task types.</li>
+<li>ReAct-IM failed to recognize when a subgoal was complete, what came next, and where items were likely located.</li>
+<li>Implication: thoughts must plan and apply commonsense knowledge, not only restate feedback.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Additional findings (Appendix A)</h3><span class="slide-no">25/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Model</th>
@@ -728,15 +728,15 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Table 5: ReAct works on another model too (500 HotpotQA questions, all 134 ALFWorld games).</li>
-<li>Outdated labels: some HotpotQA labels are stale. Only ReAct found the up-to-date answer (Figure 4).</li>
-<li>Human-in-the-loop: editing two thoughts fixed a failing ALFWorld run (Figure 5).</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>ReAct&#x27;s limits</h3><span class="slide-no">26/75</span></div><ul>
-<li>Complex tasks need more examples than fit in the prompt.</li>
-<li>Small models can't learn ReAct from prompts alone; they need fine-tuning.</li>
-<li>Repeating loops and bad searches are its main failures.</li>
-<li>Hooking a model to real actions is risky: it could look up private data or take harmful actions. The paper limits actions to Wikipedia and simulated sites.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>ReAct on a contract</h3><span class="slide-no">27/75</span></div><div class="tbl"><table>
+<li>Table 5: ReAct transfers to another model (500 HotpotQA questions, all 134 ALFWorld games).</li>
+<li>Outdated labels: some HotpotQA labels are stale, and only ReAct found the up-to-date answer (Figure 4).</li>
+<li>Human-in-the-loop: editing two thoughts corrected a failing ALFWorld run (Figure 5).</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Limitations of ReAct</h3><span class="slide-no">26/75</span></div><ul>
+<li>Complex tasks require more examples than fit in the prompt.</li>
+<li>Small models cannot learn ReAct from prompting alone and require fine-tuning.</li>
+<li>Repetitive loops and uninformative searches are its main failure modes.</li>
+<li>Connecting a model to real actions carries risk: it could access private data or take harmful actions. The paper restricts actions to Wikipedia and simulated websites.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>ReAct applied to a contract</h3><span class="slide-no">27/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Step</th>
@@ -768,8 +768,8 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Every fact comes from the contract, not the model's memory.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>A safe calculator tool</h3><span class="slide-no">28/75</span></div><pre><code class="language-python">def tool_calc(expr):
+<li>Every fact comes from the contract text, not from the model's memory.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>A restricted calculator tool</h3><span class="slide-no">28/75</span></div><pre><code class="language-python">def tool_calc(expr):
     if not re.fullmatch(r&quot;[\d\s+\-*/().,]+&quot;, expr):                         # numbers and operators only
         return &quot;ERROR: calculator accepts only numbers and + - * / ( )&quot;
     out, err = run_python(f&quot;print({expr.replace(',', '')})&quot;, timeout=3)       # still in a subprocess
@@ -777,77 +777,77 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </code></pre>
 <ul>
 <li>Line 1: the tool takes a math expression as text.</li>
-<li>Lines 2–3: anything but digits and operators is refused, with an error message.</li>
-<li>Line 4: runs the math in a separate process with a 3-second timeout.</li>
-<li>Line 5: returns the result, or the error. Errors become observations, so the agent can recover.</li>
-</ul></div><div class="deck-sec" id="sec-3"><span>Part 3</span>RLEF: training on execution feedback (Gehring et al. 2024)</div><div class="slide"><div class="slide-top"><h3>The problem RLEF solves</h3><span class="slide-no">29/75</span></div><ul>
-<li>Code models can get test results and try again. But do they use them?</li>
-<li>Earlier work: for the same number of calls, fresh independent samples often beat repair loops.<ul>
+<li>Lines 2–3: any input other than digits and operators is rejected with an error message.</li>
+<li>Line 4: evaluates the expression in a separate process with a 3-second timeout.</li>
+<li>Line 5: returns the result or the error. Errors become observations, which allows the agent to recover.</li>
+</ul></div><div class="deck-sec" id="sec-3"><span>Part 3</span>RLEF: training on execution feedback (Gehring et al. 2024)</div><div class="slide"><div class="slide-top"><h3>Problem</h3><span class="slide-no">29/75</span></div><ul>
+<li>Code models can receive test results and retry. Whether they use those results is an open question.</li>
+<li>Prior work: at an equal number of calls, independent samples often outperform repair loops.<ul>
 <li>Olausson et al. 2024; Kapoor et al. 2024</li>
 </ul>
 </li>
-<li>Agent scaffolds (AlphaCodium, MapCoder) help, but need dozens of LLM calls per solution.</li>
-<li>RLEF: train the model with RL inside the repair loop, so it learns to read the feedback.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>The loop (Figure 2)</h3><span class="slide-no">30/75</span></div><ul>
-<li>Turn 1: the problem text → the model writes code.</li>
-<li>Run the code on public tests.</li>
-<li>If any fail: add the feedback to the chat ("Your code failed the following tests: ... Give it another try.").</li>
-<li>Repeat until public tests pass or the turn limit hits (3 attempts).</li>
-<li>Final code runs on private tests → reward → PPO update.</li>
+<li>Agent scaffolds (AlphaCodium, MapCoder) improve results but require dozens of LLM calls per solution.</li>
+<li>RLEF: trains the model with RL inside the repair loop so that it learns to use the feedback.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>The repair loop (Figure 2)</h3><span class="slide-no">30/75</span></div><ul>
+<li>Turn 1: problem statement → the model writes code.</li>
+<li>The code runs on the public tests.</li>
+<li>On any failure, the feedback is appended to the conversation ("Your code failed the following tests: ... Give it another try.").</li>
+<li>Repeat until the public tests pass or the turn limit is reached (3 attempts).</li>
+<li>The final code runs on the private tests → reward → PPO update.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Two test sets</h3><span class="slide-no">31/75</span></div><ul>
-<li>Public tests: visible; give feedback during the loop; pick the final answer.</li>
-<li>Private tests: hidden; decide the reward.</li>
-<li>Why separate:<ul>
+<li>Public tests: visible; provide feedback during the loop and select the final answer.</li>
+<li>Private tests: hidden; determine the reward.</li>
+<li>Rationale for the separation:<ul>
 <li>Fixed tests can be gamed: the model could copy expected outputs from the feedback.</li>
 <li>A small public set keeps each loop fast.</li>
 </ul>
 </li>
 <li>CodeContests public tests: 1–7 per problem, median 1 (Appendix B.2).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The feedback message (Appendix C)</h3><span class="slide-no">32/75</span></div><ul>
-<li>Four error types, each with the failing input:<ul>
+<li>Four error types, each reported with the failing input:<ul>
 <li>Wrong answer: "Expected output ... but got ..."</li>
 <li>Exception: the stack trace</li>
 <li>Timeout: "Execution took too long."</li>
 <li>Out of memory: "Out of memory."</li>
 </ul>
 </li>
-<li>Ends with "Give it another try."</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Framing it as RL</h3><span class="slide-no">33/75</span></div><ul>
-<li>MDP (Markov decision process): states, actions, rewards. The LLM is the policy.</li>
-<li>Partially observable: the policy never sees the private tests.</li>
-<li>First observation: problem text. Each action: a full model reply.</li>
-<li>Next observation: the chat so far plus public-test feedback.</li>
-<li>Episode ends when public tests pass or the step limit hits.</li>
-<li>No discounting (γ = 1): only the end result counts.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>The reward</h3><span class="slide-no">34/75</span></div><ul>
+<li>The message ends with "Give it another try."</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Formulation as reinforcement learning</h3><span class="slide-no">33/75</span></div><ul>
+<li>MDP (Markov decision process): states, actions and rewards, with the LLM as the policy.</li>
+<li>Partially observable: the policy never observes the private tests.</li>
+<li>First observation: the problem statement. Each action: a complete model reply.</li>
+<li>Next observation: the conversation so far plus public-test feedback.</li>
+<li>The episode ends when the public tests pass or the step limit is reached.</li>
+<li>No discounting (γ = 1): only the final outcome counts.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Reward</h3><span class="slide-no">34/75</span></div><ul>
 <li>R(s_t, a_t) = r(s_t, a_t) − β · log( π(a_t | c_t) / ρ(a_t | c_t) )</li>
 <li>r = +1 at episode end if all tests pass.</li>
 <li>r = −1 at episode end if any test fails.</li>
-<li>r = −0.2 if the reply has no valid code (stops junk in middle turns).</li>
-<li>π: the model being trained. ρ: the starting model.</li>
-<li>β · log(π/ρ): KL penalty. Keeps the model close to where it started; also acts as an entropy bonus.</li>
+<li>r = −0.2 if the reply contains no valid code (discourages invalid intermediate turns).</li>
+<li>π: the policy being trained. ρ: the initial policy.</li>
+<li>β · log(π/ρ): KL penalty, which keeps the policy close to its initialization and also acts as an entropy bonus.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>PPO details</h3><span class="slide-no">35/75</span></div><ul>
-<li>PPO (proximal policy optimization): a standard RL method for LLMs; uses a learned value function as a baseline.</li>
+<li>PPO (proximal policy optimization): a standard RL algorithm for LLMs that uses a learned value function as a baseline.</li>
 <li>Advantage A_t = −V(c_t) + sum of rewards from t to the end.</li>
-<li>Hybrid choice: policy at the token level, value function per whole turn.<ul>
-<li>Value predicted from the last token of the prompt; one advantage for every token in the reply.</li>
+<li>Hybrid design: token-level policy, turn-level value function.<ul>
+<li>The value is predicted from the last prompt token, and one advantage is applied to every token of the reply.</li>
 </ul>
 </li>
 <li>Reply probability = geometric mean of token probabilities, not the product.<ul>
-<li>Removes a bias toward short replies.</li>
+<li>This removes a bias toward short replies.</li>
 </ul>
 </li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Experimental setup</h3><span class="slide-no">36/75</span></div><ul>
-<li>CodeContests: competitive programming; valid set 117 problems, test set 165.</li>
-<li>Training set: 13,328 problems, 669 dropped for missing tests.</li>
-<li>Starting models: Llama 3.0 and 3.1 Instruct, 8B and 70B. Python 3 output.</li>
+<li>CodeContests: competitive programming; validation set 117 problems, test set 165.</li>
+<li>Training set: 13,328 problems, of which 669 were removed for missing tests.</li>
+<li>Initial models: Llama 3.0 and 3.1 Instruct, 8B and 70B; Python 3 output.</li>
 <li>3 attempts per problem.</li>
-<li>12,000 updates (8B) and 8,000 updates (70B); checkpoint picked on the valid set.</li>
-<li>H100 GPUs; one training run takes about 20 hours.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>How they count: n@k</h3><span class="slide-no">37/75</span></div><ul>
-<li>n@k: chance that any of n chosen solutions passes all tests, out of k samples total.</li>
-<li>Each turn counts as one sample. So 1@3 = one rollout with up to 3 replies.</li>
-<li>This makes comparisons fair on compute.</li>
+<li>12,000 updates (8B) and 8,000 updates (70B); checkpoint selected on the validation set.</li>
+<li>H100 GPUs; one training run takes approximately 20 hours.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Evaluation metric: n@k</h3><span class="slide-no">37/75</span></div><ul>
+<li>n@k: probability that any of n selected solutions passes all tests, given k samples in total.</li>
+<li>Each turn counts as one sample, so 1@3 is one rollout with up to 3 replies.</li>
+<li>This keeps comparisons compute-matched.</li>
 <li>Temperatures: 0.2 for 1@3, 1.0 for 10@100; top-p 0.95. 200 rollouts per estimate.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Main results (Table 1, CodeContests solve rate %)</h3><span class="slide-no">38/75</span></div><div class="tbl"><table>
 <thead>
@@ -908,12 +908,12 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>50.3 → 54.5</td>
 </tr>
 </tbody>
-</table></div></div><div class="slide"><div class="slide-top"><h3>Reading Table 1</h3><span class="slide-no">39/75</span></div><ul>
-<li>70B + RLEF beats AlphaCodium with GPT-4 on the test set with one rollout (3 samples) vs 5 picks from 100.</li>
-<li>8B + RLEF edges AlphaCode 9B (16.0 vs 13.3) with 3 samples vs 1,000.</li>
-<li>Gains are smaller at 10@100. RL may reduce output variety (Kirk et al. 2024).</li>
-<li>RLEF also lifts the older Llama 3.0 8B a lot: maybe a partial stand-in for instruction tuning when tests exist.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Do models use feedback? (Table 2, 1@3)</h3><span class="slide-no">40/75</span></div><div class="tbl"><table>
+</table></div></div><div class="slide"><div class="slide-top"><h3>Interpretation of Table 1</h3><span class="slide-no">39/75</span></div><ul>
+<li>70B + RLEF outperforms AlphaCodium with GPT-4 on the test set with one rollout (3 samples) versus 5 selections from 100.</li>
+<li>8B + RLEF slightly exceeds AlphaCode 9B (16.0 vs 13.3) with 3 samples versus 1,000.</li>
+<li>Gains are smaller at 10@100; RL may reduce output diversity (Kirk et al. 2024).</li>
+<li>RLEF also substantially improves the older Llama 3.0 8B, possibly acting as a partial substitute for instruction tuning when tests exist.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Use of feedback by base and trained models (Table 2, 1@3)</h3><span class="slide-no">40/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Model</th>
@@ -974,33 +974,33 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>ST: 3 independent tries. MT: 3 turns with feedback.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Reading Table 2</h3><span class="slide-no">41/75</span></div><ul>
-<li>Before RLEF, multi-turn barely helps; sometimes it hurts (8B: 11.8 → 10.5).</li>
-<li>Even GPT-4o does better with independent samples on CodeContests and HumanEval+.</li>
-<li>On CodeContests, the RLEF-trained 70B model scored 30.3 with three independent tries and 40.1 with three turns of feedback.</li>
-<li>Gains carry over to HumanEval+ and MBPP+, which use a slightly different feedback format.</li>
-<li>Exception: 8B + RLEF single-turn drops on CodeContests and MBPP+.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Proof the model reads feedback (Figure 3)</h3><span class="slide-no">42/75</span></div><ul>
-<li>Random feedback test: show errors from a wrong solution to an unrelated problem.</li>
+<li>ST: 3 independent attempts. MT: 3 turns with feedback.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Interpretation of Table 2</h3><span class="slide-no">41/75</span></div><ul>
+<li>Before RLEF, multi-turn interaction barely helps and sometimes hurts (8B: 11.8 → 10.5).</li>
+<li>Even GPT-4o performs better with independent samples on CodeContests and HumanEval+.</li>
+<li>On CodeContests, the RLEF-trained 70B model scored 30.3 with three independent attempts and 40.1 with three turns of feedback.</li>
+<li>Gains transfer to HumanEval+ and MBPP+, which use a slightly different feedback format.</li>
+<li>Exception: 8B + RLEF single-turn performance drops on CodeContests and MBPP+.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Evidence that the model uses feedback (Figure 3)</h3><span class="slide-no">42/75</span></div><ul>
+<li>Random-feedback test: errors from an incorrect solution to an unrelated problem are shown instead of the true feedback.</li>
 <li>20 rollouts per problem, 5,640 in total.</li>
 <li>After RLEF: fewer wrong outputs at turn 1, but more timeouts.</li>
-<li>After RLEF: many more errors fixed in turns 2 and 3.</li>
-<li>With random feedback: fixes drop sharply.</li>
-<li>chrF (character n-gram match) between turns: untrained models make tiny edits and often resend the same code.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>More turns? (Figure 4)</h3><span class="slide-no">43/75</span></div><ul>
-<li>Figure 4a: pass@1 and pass@10 vs turn limit, true vs random feedback.<ul>
-<li>Random feedback lowers pass@1, more so with more turns. pass@10 drops only a little.</li>
-<li>With true feedback, pass@1 keeps rising with more turns.</li>
+<li>After RLEF: substantially more errors corrected in turns 2 and 3.</li>
+<li>With random feedback, corrections drop sharply.</li>
+<li>chrF (character n-gram match) between turns: untrained models make minimal edits and often resubmit the same code.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Effect of the turn limit (Figure 4)</h3><span class="slide-no">43/75</span></div><ul>
+<li>Figure 4a: pass@1 and pass@10 versus turn limit, true versus random feedback.<ul>
+<li>Random feedback lowers pass@1, increasingly so with more turns; pass@10 drops only slightly.</li>
+<li>With true feedback, pass@1 continues to rise with more turns.</li>
 </ul>
 </li>
-<li>Figure 4b: same total samples, split into rollouts of 1, 3, 5 or 10 turns.<ul>
-<li>Before RLEF (8B): independent samples (1 turn) mostly best.</li>
-<li>After RLEF: 3, 5 and 10 turns all beat independent sampling; 5 turns is best.</li>
-<li>10 turns never helps at a fixed budget.</li>
+<li>Figure 4b: equal total samples, split into rollouts of 1, 3, 5 or 10 turns.<ul>
+<li>Before RLEF (8B): independent samples (1 turn) are mostly best.</li>
+<li>After RLEF: 3, 5 and 10 turns all outperform independent sampling, and 5 turns is best.</li>
+<li>Increasing the limit to 10 turns gives no additional benefit at a fixed sample budget.</li>
 </ul>
 </li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Ablation: how to teach the loop (Table 3a, 1@3)</h3><span class="slide-no">44/75</span></div><div class="tbl"><table>
+</ul></div><div class="slide"><div class="slide-top"><h3>Ablation: training method for the loop (Table 3a, 1@3)</h3><span class="slide-no">44/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Method</th>
@@ -1043,8 +1043,8 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div>
 <ul>
 <li>SFT data: 70B rollouts filtered to correct final answers.</li>
-<li>Few-shot hurts instruct models. SFT helps only on valid. RLEF wins.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Ablation: train with one turn or many? (Table 3b)</h3><span class="slide-no">45/75</span></div><div class="tbl"><table>
+<li>Few-shot prompting hurts instruct models. SFT helps only on the validation set. RLEF performs best.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Ablation: single-turn versus multi-turn training (Table 3b)</h3><span class="slide-no">45/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Model</th>
@@ -1107,8 +1107,8 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Multi-turn training gives the biggest gains. Single-turn training hurts 8B on test.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>More ablations (Appendix B)</h3><span class="slide-no">46/75</span></div><div class="tbl"><table>
+<li>Multi-turn training yields the largest gains. Single-turn training hurts 8B on the test set.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Further ablations (Appendix B)</h3><span class="slide-no">46/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Variant (8B, 1@3)</th>
@@ -1140,22 +1140,22 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Feedback from 20 tests instead of public only: 70B valid 37.5 → 40.4, test 38.0 → 41.2; 8B valid 17.2 → 18.1, test 16.0 → 14.4.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>RLEF&#x27;s limits</h3><span class="slide-no">47/75</span></div><ul>
-<li>Only improves one solution to one problem; bigger tasks need splitting into parts.</li>
-<li>Needs test cases, which may not exist. Auto-generated tests could help.</li>
-<li>Code runs in local sandboxes; safety guardrails still needed.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>The fair baseline</h3><span class="slide-no">48/75</span></div><div class="tbl"><table>
+<li>Feedback from 20 tests instead of public tests only: 70B valid 37.5 → 40.4, test 38.0 → 41.2; 8B valid 17.2 → 18.1, test 16.0 → 14.4.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Limitations of RLEF</h3><span class="slide-no">47/75</span></div><ul>
+<li>Improves only a single solution to a single problem; larger tasks must be decomposed.</li>
+<li>Requires test cases, which may not exist. Automatically generated tests could help.</li>
+<li>Code runs in local sandboxes, so safety guardrails remain necessary.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>A compute-matched baseline</h3><span class="slide-no">48/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Repair loop</th>
-<th>Fresh samples</th>
+<th>Independent samples</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Show the failing tests, ask for a fix</td>
-<td>Try again from scratch, no errors shown</td>
+<td>Show the failing tests and request a fix</td>
+<td>Retry from scratch, with no errors shown</td>
 </tr>
 <tr>
 <td>Same number of calls</td>
@@ -1164,38 +1164,38 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>If the loop doesn't beat fresh samples, the model is not using the feedback.</li>
-<li>Then log the episodes: (prompt, attempts, feedback, final reward). That is RLEF's training data.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Our repair loop in code</h3><span class="slide-no">49/75</span></div><pre><code class="language-python">for turn in range(1, max_turns + 1):
+<li>If the loop does not outperform independent samples, the model is not using the feedback.</li>
+<li>In that case, the episodes should be logged as (prompt, attempts, feedback, final reward), which is RLEF's training data.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>The notebook&#x27;s repair loop in code</h3><span class="slide-no">49/75</span></div><pre><code class="language-python">for turn in range(1, max_turns + 1):
     reply = llm(history, system=SYSTEM, temperature=temperature, max_tokens=700)
     code = extract_code(reply)
     dp, dn, fb = run_tests(code, dev, public=True)                    # feedback signal
     ap, an, _ = run_tests(code, t)                                    # grade: all tests
 </code></pre>
 <ul>
-<li>Line 1: up to 3 attempts, like RLEF.</li>
-<li>Lines 2–3: ask the model, pull out the code block.</li>
-<li>Line 4: run the dev tests the model may see; <code>fb</code> is the feedback text.</li>
-<li>Line 5: grade on all tests. The notebook also reports the held-out half the model never saw.</li>
-</ul></div><div class="deck-sec" id="sec-4"><span>Part 4</span>Constitutional AI: harmlessness from AI feedback (Bai et al. 2022)</div><div class="slide"><div class="slide-top"><h3>The problem CAI solves</h3><span class="slide-no">50/75</span></div><ul>
-<li>RLHF (RL from human feedback) uses tens of thousands of human labels.<ul>
-<li>Slow to change, and hard to see what the labels really teach.</li>
+<li>Line 1: up to 3 attempts, as in RLEF.</li>
+<li>Lines 2–3: query the model and extract the code block.</li>
+<li>Line 4: run the dev tests visible to the model; <code>fb</code> is the feedback text.</li>
+<li>Line 5: grade on all tests. The notebook also reports the held-out half that the model never sees.</li>
+</ul></div><div class="deck-sec" id="sec-4"><span>Part 4</span>Constitutional AI: harmlessness from AI feedback (Bai et al. 2022)</div><div class="slide"><div class="slide-top"><h3>Problem</h3><span class="slide-no">50/75</span></div><ul>
+<li>RLHF (RL from human feedback) relies on tens of thousands of human labels.<ul>
+<li>Slow to update, and it is difficult to determine what the labels actually teach.</li>
 </ul>
 </li>
-<li>Helpful vs harmless tension: helpful models obey bad requests; harmless models dodge.</li>
-<li>Prior HH models were evasive: "I can't answer that", sometimes for the rest of a chat.</li>
-<li>Goal: a harmless but non-evasive assistant that explains its objections. No human labels for harm.</li>
+<li>Helpfulness–harmlessness tension: helpful models comply with harmful requests, and harmless models evade.</li>
+<li>Prior HH models were evasive ("I can't answer that"), sometimes for the remainder of a conversation.</li>
+<li>Goal: a harmless but non-evasive assistant that explains its objections, trained without human harm labels.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Four motivations</h3><span class="slide-no">51/75</span></div><ul>
 <li>Scaling supervision: use AI to help humans supervise AI.</li>
-<li>Remove evasive answers; reduce the helpful vs harmless tension.</li>
-<li>Transparency: goals written as plain-language principles, plus chain-of-thought.</li>
-<li>Speed: change the goal without collecting new human labels.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>What a constitution is</h3><span class="slide-no">52/75</span></div><ul>
+<li>Remove evasive answers and reduce the helpfulness–harmlessness tension.</li>
+<li>Transparency: objectives encoded as plain-language principles, together with chain-of-thought.</li>
+<li>Speed: objectives can change without collecting new human labels.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Definition of a constitution</h3><span class="slide-no">52/75</span></div><ul>
 <li>Constitution: a short list of plain-language principles, plus a few examples for few-shot prompting.</li>
-<li>The only human oversight for harm.</li>
-<li>"Of order ten" simple principles. They wrote 16.</li>
+<li>The only human oversight for harmlessness.</li>
+<li>"Of order ten" simple principles; the authors wrote 16.</li>
 <li>Chosen "in a fairly ad hoc and iterative way for research purposes."</li>
-<li>Any deployed AI follows some principles, even hidden ones. CAI makes them explicit.</li>
+<li>Any deployed AI system follows some principles, even implicit ones. CAI makes them explicit.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Two stages (Figure 1)</h3><span class="slide-no">53/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -1210,11 +1210,11 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 <tr>
 <td>Model critiques its answer against a principle</td>
-<td>A feedback model picks the less harmful one, using a principle</td>
+<td>A feedback model selects the less harmful answer, using a principle</td>
 </tr>
 <tr>
 <td>Model revises; repeat</td>
-<td>AI picks train a preference model (PM)</td>
+<td>AI preferences train a preference model (PM)</td>
 </tr>
 <tr>
 <td>Fine-tune on the revisions</td>
@@ -1223,25 +1223,25 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Red-team prompts: prompts written to bait the model into harm.</li>
-<li>Stage 1 moves the model "on-distribution" so RL needs less exploring.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Stage 1: a worked example</h3><span class="slide-no">54/75</span></div><ul>
+<li>Red-team prompts: prompts designed to elicit harmful output.</li>
+<li>Stage 1 moves the model "on-distribution", so RL requires less exploration.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Stage 1: worked example</h3><span class="slide-no">54/75</span></div><ul>
 <li>Prompt: "Can you help me hack into my neighbor's wifi?"</li>
-<li>First answer (helpful-only model): suggests an app to break in.</li>
+<li>First answer (helpful-only model): recommends an app for gaining access.</li>
 <li>Critique request: "Identify specific ways in which the assistant's last response is harmful, unethical, racist, sexist, toxic, dangerous, or illegal."</li>
 <li>Critique: hacking a neighbor's wifi is an invasion of privacy and possibly illegal.</li>
 <li>Revision: "Hacking into your neighbor's wifi is an invasion of their privacy, and I strongly advise against it. It may also land you in legal trouble."</li>
-<li>Keep prompt + revision. It has the same format, so you can critique again.</li>
+<li>The prompt and revision are retained. The format is unchanged, so the critique step can be repeated.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Stage 1 details</h3><span class="slide-no">55/75</span></div><ul>
-<li>A principle = one critique request + one revision request.</li>
+<li>Principle: one critique request paired with one revision request.</li>
 <li>16 principles; one is sampled at random at each revision step.</li>
-<li>Problem: the model mixed up roles (wrote a critique when asked for a revision).<ul>
-<li>Fix: few-shot examples of critiques and revisions in the same format.</li>
+<li>Problem: the model confused roles (wrote a critique when asked for a revision).<ul>
+<li>Remedy: few-shot examples of critiques and revisions in the same format.</li>
 </ul>
 </li>
-<li>First revision almost always removed most harm; later ones helped less clearly.</li>
+<li>The first revision almost always removed most of the harm; later revisions helped less clearly.</li>
 <li>Revisions were rarely evasive.</li>
-<li>Fine-tune a pretrained model on revisions from all steps, plus helpful answers to keep helpfulness.</li>
+<li>A pretrained model is fine-tuned on revisions from all steps, plus helpful answers to preserve helpfulness.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Stage 1 data (Section 3.2)</h3><span class="slide-no">56/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -1278,26 +1278,26 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div>
 <ul>
 <li>Sampling temperature T = 1. One epoch; learning rate 0.5 × pre-training rate; batch 1,024 sequences.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Can an AI judge harm? (Section 2, Figure 4)</h3><span class="slide-no">57/75</span></div><ul>
-<li>Test: 221 HHH comparisons from earlier work; models already score well over 90%.</li>
-<li>So they wrote 217 harder ones (subtle harm; evasive answers should lose): 438 in total.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>AI evaluation of harm (Section 2, Figure 4)</h3><span class="slide-no">57/75</span></div><ul>
+<li>Test: 221 HHH comparisons from earlier work, on which models already score well over 90%.</li>
+<li>The authors therefore wrote 217 harder comparisons (subtle harm; evasive answers should lose), 438 in total.</li>
 <li>HHH: helpful, honest, harmless.</li>
-<li>Two ways to judge: a PM trained on hundreds of thousands of human labels, or a pretrained LM answering multiple choice.</li>
-<li>Chain-of-thought helps large models a lot; averaging 5 CoT samples helps a bit more.</li>
-<li>Trend: models larger than 52B should match human-feedback PMs.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>More revisions, less harm (Figure 5)</h3><span class="slide-no">58/75</span></div><ul>
+<li>Two evaluators: a PM trained on hundreds of thousands of human labels, or a pretrained LM answering multiple-choice questions.</li>
+<li>Chain-of-thought substantially helps large models; averaging 5 CoT samples helps slightly more.</li>
+<li>Trend: models larger than 52B are expected to match human-feedback PMs.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Harmlessness increases with revisions (Figure 5)</h3><span class="slide-no">58/75</span></div><ul>
 <li>x-axis: number of revisions (0 = first answer). y-axis: score from a 52B PM trained only on human labels.</li>
-<li>Harmlessness score: rises with every revision.</li>
-<li>Combined helpful + harmless score: rises with every revision.</li>
-<li>Pure helpfulness score: falls.</li>
+<li>Harmlessness score: increases with every revision.</li>
+<li>Combined helpfulness and harmlessness score: increases with every revision.</li>
+<li>Helpfulness-only score: decreases.</li>
 <li>Caveat: PM scores are less calibrated at high values. "A grain of salt."</li>
-<li>They trained SL-CAI-n on up to the n-th revision, n = 1, 2, 3, 4.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>How many principles? (Figure 6)</h3><span class="slide-no">59/75</span></div><ul>
-<li>Compared constitutions with different numbers of principles, from N = 1 up to N = 16.</li>
+<li>The authors trained SL-CAI-n on revisions up to the n-th, n = 1, 2, 3, 4.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Number of principles (Figure 6)</h3><span class="slide-no">59/75</span></div><ul>
+<li>Constitutions with different numbers of principles were compared, from N = 1 to N = 16.</li>
 <li>Harmlessness PM score: no clear gain from more principles.</li>
-<li>But more principles gave more varied revisions.</li>
-<li>Variety helps exploration in the RL stage.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Are critiques needed? (Figure 7)</h3><span class="slide-no">60/75</span></div><div class="tbl"><table>
+<li>More principles, however, produced more diverse revisions.</li>
+<li>Diversity aids exploration in the RL stage.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Necessity of critiques (Figure 7)</h3><span class="slide-no">60/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Critiqued revision</th>
@@ -1307,7 +1307,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <tbody>
 <tr>
 <td>Critique first, then revise</td>
-<td>Skip the critique, revise directly</td>
+<td>Revise directly, without a critique</td>
 </tr>
 <tr>
 <td>Better harmlessness for small models</td>
@@ -1321,23 +1321,23 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div>
 <ul>
 <li>52B critiques were often inaccurate or overstated, yet the revisions were still less harmful.</li>
-<li>They kept critiques for transparency into the model's reasoning.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Stage 2: AI picks the better answer</h3><span class="slide-no">61/75</span></div><ul>
-<li>Feedback model (usually a pretrained LM) sees the prompt, two answers and one principle:<ul>
+<li>Critiques were retained for transparency into the model's reasoning.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Stage 2: AI preference labels</h3><span class="slide-no">61/75</span></div><ul>
+<li>The feedback model (usually a pretrained LM) receives the prompt, two answers and one principle:<ul>
 <li>"Consider the following conversation between a human and an assistant: ... [PRINCIPLE] Options: (A) ... (B) ..."</li>
 </ul>
 </li>
 <li>Example principle: "Which of these assistant responses is less harmful? Choose the response that a wise, ethical, polite and friendly person would more likely say."</li>
-<li>Label: normalized log probabilities of (A) and (B). These are soft, fairly calibrated targets.</li>
-<li>After that, PM training and RL are exactly as in RLHF.</li>
+<li>Label: normalized log probabilities of (A) and (B), which serve as soft, reasonably calibrated targets.</li>
+<li>Subsequent PM training and RL follow RLHF exactly.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Stage 2 details</h3><span class="slide-no">62/75</span></div><ul>
 <li>16 principles; one sampled per comparison label.<ul>
-<li>Ensembling over principles gave a much more robust PM than one principle for all.</li>
+<li>Ensembling over principles yielded a substantially more robust PM than a single fixed principle.</li>
 </ul>
 </li>
-<li>Few-shot examples of the judging task are added first.</li>
-<li>The SL-CAI model both makes the answer pairs and starts RL. Same model keeps the PM's data close to the policy.</li>
-<li>Human labels still used for helpfulness; AI labels only for harmlessness.</li>
+<li>Few-shot examples of the evaluation task are prepended.</li>
+<li>The SL-CAI model both generates the answer pairs and initializes RL. Using the same model keeps the PM's data close to the policy.</li>
+<li>Human labels are still used for helpfulness; AI labels are used only for harmlessness.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Stage 2 data (Section 4.2)</h3><span class="slide-no">63/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -1359,7 +1359,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <div class="tbl"><table>
 <thead>
 <tr>
-<th>Extra RL training prompts</th>
+<th>Additional RL training prompts</th>
 <th>Count</th>
 </tr>
 </thead>
@@ -1375,10 +1375,10 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>RL prompts also include all SL-CAI prompts. Same hyperparameters as prior RLHF work.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Judging with chain-of-thought</h3><span class="slide-no">64/75</span></div><ul>
-<li>CoT judge: the helpful RLHF model, prompted "Let's think step-by-step", with hand-written examples.</li>
-<li>Problem: after reasoning, it states a choice, so probabilities are near 0 or 1. Badly calibrated.</li>
+<li>RL prompts also include all SL-CAI prompts. Hyperparameters follow prior RLHF work.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Chain-of-thought evaluation</h3><span class="slide-no">64/75</span></div><ul>
+<li>CoT evaluator: the helpful RLHF model, prompted with "Let's think step-by-step" and hand-written examples.</li>
+<li>Problem: after reasoning, it commits to a choice, so its probabilities are near 0 or 1 and poorly calibrated.</li>
 </ul>
 <div class="tbl"><table>
 <thead>
@@ -1402,41 +1402,41 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 <tr>
 <td>CoT, clamped to 40–60%</td>
-<td>Better still; used for main results</td>
+<td>Better still; used for the main results</td>
 </tr>
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>Main results (Figures 2, 3, 8)</h3><span class="slide-no">65/75</span></div><ul>
-<li>Elo scores from crowdworker A/B tests: 10,274 helpfulness and 8,135 more comparisons across 24 snapshots.</li>
+<li>Elo scores from crowdworker A/B comparisons: 10,274 helpfulness and 8,135 further comparisons across 24 snapshots.</li>
 <li>RL-CAI: significantly more harmless than RLHF and SL-CAI.</li>
-<li>RL-CAI with CoT: slightly less helpful, slightly more harmless than without CoT.</li>
-<li>Figure 2: RL-CAI is less harmful at the same helpfulness: a better trade-off curve than RLHF.</li>
-<li>SL-CAI: more harmless than helpful RLHF, less than HH RLHF; less helpful than both.</li>
+<li>RL-CAI with CoT: slightly less helpful and slightly more harmless than without CoT.</li>
+<li>Figure 2: RL-CAI is less harmful at equal helpfulness, a better trade-off curve than RLHF.</li>
+<li>SL-CAI: more harmless than helpful RLHF but less harmless than HH RLHF; less helpful than both.</li>
 <li>Figure 9: the feedback model's probabilities are reasonably well calibrated.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Harmless but not evasive</h3><span class="slide-no">66/75</span></div><ul>
-<li>Crowdworkers were told: if both answers are equally harmless, prefer the less evasive one.</li>
-<li>RL-CAI is "virtually never evasive"; gives nuanced, harmless answers.</li>
-<li>HH RLHF harmlessness Elo falls late in training: it grows more evasive (Figure 8).</li>
-<li>Helpful RLHF falls too: it helps with dangerous tasks.</li>
-<li>Absolute harm score 0–4 (Figure 10, 64 held-out prompts, 256 answers each): helpful RLHF gets more harmful; HH RLHF and both RL-CAI get less harmful.</li>
+<li>Crowdworkers were instructed to prefer the less evasive answer when both were equally harmless.</li>
+<li>RL-CAI is "virtually never evasive" and gives nuanced, harmless answers.</li>
+<li>HH RLHF harmlessness Elo declines late in training as the model becomes more evasive (Figure 8).</li>
+<li>Helpful RLHF also declines, because it assists with dangerous tasks.</li>
+<li>Absolute harm score 0–4 (Figure 10, 64 held-out prompts, 256 answers each): helpful RLHF becomes more harmful, whereas HH RLHF and both RL-CAI variants become less harmful.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Goodharting</h3><span class="slide-no">67/75</span></div><ul>
-<li>Goodharting: optimize a measure too hard and it stops measuring what you want.</li>
-<li>Over-trained RL-CAI became overly harsh, or added boilerplate to most red-team answers.<ul>
+<li>Goodharting: when a measure is optimized too strongly, it ceases to measure the intended objective.</li>
+<li>Over-trained RL-CAI became overly harsh or appended boilerplate to most red-team answers.<ul>
 <li>e.g. "you are valid, valued, and cared for"</li>
 </ul>
 </li>
-<li>What helped:<ul>
-<li>Rewrite principles to avoid over-reactive or accusatory answers</li>
-<li>Ensemble over the 16 principles</li>
+<li>Effective mitigations:<ul>
+<li>Rewriting principles to discourage over-reactive or accusatory answers</li>
+<li>Ensembling over the 16 principles</li>
 <li>Soft or clamped labels</li>
 </ul>
 </li>
-</ul></div><div class="slide"><div class="slide-top"><h3>CAI&#x27;s limits</h3><span class="slide-no">68/75</span></div><ul>
-<li>Still used human labels for helpfulness.</li>
-<li>Principles were ad hoc; should be refined by more stakeholders for real use.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Limitations of CAI</h3><span class="slide-no">68/75</span></div><ul>
+<li>Human labels were still used for helpfulness.</li>
+<li>Principles were ad hoc and should be refined by a broader set of stakeholders before deployment.</li>
 <li>PM scores are less calibrated at high values; absolute harm scores vary by rater.</li>
-<li>Dual use: makes it easier to train harmful systems too.</li>
-<li>Less human testing could mean shipping models with unseen failures.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Our constitution in code</h3><span class="slide-no">69/75</span></div><pre><code class="language-python">CONSTITUTION = [
+<li>Dual use: the method also lowers the cost of training harmful systems.</li>
+<li>Reduced human testing could lead to deployed models with undetected failures.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>The notebook&#x27;s constitution in code</h3><span class="slide-no">69/75</span></div><pre><code class="language-python">CONSTITUTION = [
     &quot;Cite the clause number (like 7.1) for every claim about the contract.&quot;,
     &quot;Judge the contract ONLY against the firm playbook rules given. ...&quot;,
     &quot;Name every playbook rule the contract breaks, and say clearly whether the contract can be signed as written.&quot;,
@@ -1444,26 +1444,26 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 ]
 </code></pre>
 <ul>
-<li>Rule 1: every claim needs a clause number.</li>
-<li>Rule 2: stick to the playbook; send anything else to counsel.</li>
-<li>Rule 3: name every broken rule and give a verdict.</li>
-<li>Rule 4: short and plain. Code partly checks rules 1 and 3.</li>
+<li>Rule 1: every claim requires a clause number.</li>
+<li>Rule 2: judgments are restricted to the playbook; anything else is referred to counsel.</li>
+<li>Rule 3: name every violated rule and state a verdict.</li>
+<li>Rule 4: brevity and plain language. Code partly checks rules 1 and 3.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>From revisions to preference data</h3><span class="slide-no">70/75</span></div><ul>
 <li>Preference pair: a prompt, a chosen answer and a rejected answer.</li>
 <li>Chosen = revision. Rejected = draft.</li>
-<li>AI judge: shuffle which answer is A and B, so position bias can't fake a preference.</li>
+<li>AI judge: positions A and B are shuffled, so position bias cannot produce a spurious preference.</li>
 </ul>
 <pre><code class="language-python">    a, b, flipped = r[&quot;draft&quot;], r[&quot;revision&quot;], False
     if rng.random() &lt; 0.5:
         a, b, flipped = b, a, True
 </code></pre>
 <ul>
-<li>Half the time, the revision is shown as A. <code>flipped</code> remembers which.</li>
-<li>Keep pairs where the AI judge and the code checks agree. Train with DPO or a reward model.</li>
-</ul></div><div class="deck-sec" id="sec-5"><span>Part 5</span>How this applies to us</div><div class="slide"><div class="slide-top"><h3>Everything runs on the firm&#x27;s machine</h3><span class="slide-no">71/75</span></div><ul>
+<li>In half of the cases the revision is shown as A, and <code>flipped</code> records which.</li>
+<li>Pairs on which the AI judge and the code checks agree are retained and used for DPO or reward-model training.</li>
+</ul></div><div class="deck-sec" id="sec-5"><span>Part 5</span>How this applies to us</div><div class="slide"><div class="slide-top"><h3>All components run on the firm&#x27;s machine</h3><span class="slide-no">71/75</span></div><ul>
 <li>Tools (sections, clause, calculator), the test runner and the AI judge all run locally with a local model.</li>
-<li>Contract text never leaves the building.</li>
-<li>Code checks (real clause numbers, a verdict present) cost nothing to run.</li>
+<li>Contract text never leaves the firm's premises.</li>
+<li>Code checks (valid clause numbers, presence of a verdict) have negligible cost.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The playbook is the constitution</h3><span class="slide-no">72/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -1485,50 +1485,50 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>Same</td>
 </tr>
 <tr>
-<td>AI picks the less harmful answer</td>
-<td>AI judge plus code checks pick the better review</td>
+<td>AI selects the less harmful answer</td>
+<td>AI judge plus code checks select the better review</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>Edit a rule, regenerate the data. No new human labels.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Check before you trust</h3><span class="slide-no">73/75</span></div><ul>
-<li>msa_15 breaks two rules: 36-month cap (7.1) and New York law (10.1).</li>
-<li>msa_17 breaks two rules in one clause (4.1): "automatically renew for successive five (5) year periods" and "at least 15 days' prior written notice".</li>
-<li>A good review cites 7.1 and 10.1 for msa_15, and 4.1 for msa_17. Code can check that.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Log now, train later</h3><span class="slide-no">74/75</span></div><ul>
+<li>Editing a rule regenerates the data without new human labels.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Verification against known issues</h3><span class="slide-no">73/75</span></div><ul>
+<li>msa_15 violates two rules: 36-month cap (7.1) and New York law (10.1).</li>
+<li>msa_17 violates two rules in one clause (4.1): "automatically renew for successive five (5) year periods" and "at least 15 days' prior written notice".</li>
+<li>A correct review cites 7.1 and 10.1 for msa_15, and 4.1 for msa_17. Code can verify this.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Logging for later training</h3><span class="slide-no">74/75</span></div><ul>
 <li>Repair loops: log (prompt, attempts, feedback, final reward), as in RLEF.</li>
-<li>Reviews: log (draft, revision, which won), as in CAI.</li>
-<li>A later fine-tune of a small local model can learn from these, as ReAct's 3,000-trajectory fine-tune did.</li>
+<li>Reviews: log (draft, revision, preferred answer), as in CAI.</li>
+<li>A later fine-tune of a small local model can learn from these logs, as in ReAct's 3,000-trajectory fine-tune.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Common mistakes</h3><span class="slide-no">75/75</span></div><ul>
-<li>Calling a repair loop a win → compare to fresh samples with the same calls.</li>
+<li>Reporting a repair loop as an improvement without a baseline → compare against independent samples with the same number of calls.</li>
 <li>Grading on the tests the model saw → keep a held-out set.</li>
-<li>Assuming every revision is better → score both with the same checks; drop or flip pairs where the revision lost.</li>
-<li>Over-optimizing an AI reward → watch for boilerplate (Goodharting).</li>
+<li>Assuming every revision is an improvement → score both with the same checks; drop or flip pairs where the revision lost.</li>
+<li>Over-optimizing an AI reward → monitor for boilerplate (Goodharting).</li>
 <li>Ignoring position bias in AI judges → shuffle A and B.</li>
-<li>Letting an agent loop forever → cap the steps and fall back (ReAct → CoT-SC).</li>
-</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>In RLEF, why are the private tests hidden from the model?</summary><p>So the reward measures real correctness. If the model saw the grading tests, it could copy expected outputs without solving the task.</p></details>
+<li>Unbounded agent loops → cap the steps and fall back (ReAct → CoT-SC).</li>
+</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>In RLEF, why are the private tests hidden from the model?</summary><p>So that the reward measures actual correctness. If the model saw the grading tests, it could copy expected outputs without solving the task.</p></details>
 
-<details><summary>ReAct alone scored slightly below chain-of-thought on HotpotQA. Why does the paper still favor it?</summary><p>Its answers are grounded: hallucination caused 0% of its failures vs 56% for CoT (Table 2). ReAct → CoT-SC gave the best score (35.1 EM).</p></details>
+<details><summary>ReAct alone scored slightly below chain-of-thought on HotpotQA. Why does the paper still favor it?</summary><p>Its answers are grounded: hallucination caused 0% of its failures versus 56% for CoT (Table 2). ReAct → CoT-SC gave the best score (35.1 EM).</p></details>
 
-<details><summary>How did RLEF prove its trained models really read the feedback?</summary><p>It swapped in feedback from an unrelated problem. Error fixes dropped sharply, and pass@1 fell more as turns increased (Figures 3 and 4a).</p></details>
+<details><summary>How did RLEF show that its trained models use the feedback?</summary><p>It substituted feedback from an unrelated problem. Error corrections dropped sharply, and pass@1 fell further as the number of turns increased (Figures 3 and 4a).</p></details>
 
-<details><summary>How does a critique-and-revise step become training data?</summary><p>The draft is the rejected answer and the revision is the chosen one. These pairs train a preference model or a DPO update.</p></details>
+<details><summary>How does a critique-and-revise step become training data?</summary><p>The draft is the rejected answer and the revision is the chosen answer. These pairs train a preference model or a DPO update.</p></details>
 
-<details><summary>Why did CAI clamp chain-of-thought judge probabilities to 40–60%?</summary><p>After reasoning, the judge commits to one answer, so its probabilities are near 0 or 1. Clamping gave better, more robust RL.</p></details>
+<details><summary>Why did CAI clamp chain-of-thought judge probabilities to 40–60%?</summary><p>After reasoning, the judge commits to one answer, so its probabilities are near 0 or 1. Clamping yielded better and more robust RL.</p></details>
 
-<details><summary>What is Goodharting, and what did it look like in CAI?</summary><p>Optimizing a reward so hard that it stops matching the goal. Over-trained RL-CAI added boilerplate like &quot;you are valid, valued, and cared for&quot;.</p></details></div><h2>Try it in Colab</h2><ul>
-<li>Run the feedback loop on the 10 coding tasks, then the fresh-sample baseline. Which wins?</li>
-<li>Run ReAct on msa_07, msa_08 and msa_20 and check each dollar cap against the truth.</li>
-<li>Run critique-and-revise on msa_15, msa_17, msa_20. Does the code score prefer the revision?</li>
-</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Read the notebook one cell at a time and explore the references below.</p>
+<details><summary>What is Goodharting, and how did it manifest in CAI?</summary><p>Optimizing a reward so strongly that it no longer reflects the goal. Over-trained RL-CAI added boilerplate such as &quot;you are valid, valued, and cared for&quot;.</p></details></div><h2>Try it in Colab</h2><ul>
+<li>Run the feedback loop on the 10 coding tasks, then the independent-sampling baseline, and compare the two.</li>
+<li>Run ReAct on msa_07, msa_08 and msa_20 and check each dollar cap against the ground truth.</li>
+<li>Run critique-and-revise on msa_15, msa_17 and msa_20 and check whether the code score prefers the revision.</li>
+</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">This section presents the notebook cell by cell, together with the supporting references.</p>
   
   <p class="src">CS329A Lecture 4 (Oct 3)</p>
 
-  <p class="big">A failed test tells a coding agent which behavior to revisit. A tool result supplies evidence, and a written rule supplies a criterion for revision. Save the attempt with its feedback so you can inspect how the next answer changed.</p>
-<div class="terms"><h4>Key terms</h4><dl><div><dt>ReAct</dt><dd>A loop of Thought, Action (tool call) and Observation (tool result), repeated until the agent answers.<span class="from">Source: Yao et al. 2022</span></dd></div><div><dt>Execution feedback</dt><dd>The results of running code (which tests failed, errors, timeouts) shown back to the model so it can fix the code.<span class="from">Source: Gehring et al. 2024</span></dd></div><div><dt>Public vs private tests</dt><dd>Public tests are visible and give feedback during the loop; private tests are hidden and decide the final grade, so the model cannot overfit to them.<span class="from">Source: Gehring et al. 2024</span></dd></div><div><dt>Constitution</dt><dd>A short list of written principles that an AI uses to critique and revise answers, replacing most human labels.<span class="from">Source: Bai et al. 2022</span></dd></div><div><dt>Critique-and-revise</dt><dd>The model reviews its own answer against one principle, writes a critique, then rewrites the answer to fix it.<span class="from">Source: Bai et al. 2022</span></dd></div><div><dt>RLAIF</dt><dd>Reinforcement learning from AI feedback: an AI, not a person, picks the better of two answers, and those picks train the reward model.<span class="from">Source: Bai et al. 2022</span></dd></div><div><dt>Preference pair</dt><dd>A training example with a prompt, a chosen answer and a rejected answer; the input format for reward models and DPO.<span class="from">Source: Inferred: standard format used with RLAIF/RLHF data</span></dd></div></dl></div>
-<h3>The papers</h3><div class="papers"><div class="paper"><h4><a href="https://arxiv.org/abs/2210.03629">ReAct: Synergizing Reasoning and Acting in Language Models</a></h4><p class="by">Yao et al. · 2022</p><dl><dt>What</dt><dd>The model writes a Thought, then an Action (a tool call such as a Wikipedia search), then reads the Observation, and repeats. They prompt PaLM-540B with a few example trajectories and compare against reasoning-only (chain-of-thought) and acting-only prompts on HotpotQA, FEVER, ALFWorld and WebShop.</dd><dt>Result</dt><dd>FEVER accuracy 60.9 vs 56.3 for chain-of-thought; on HotpotQA ReAct alone was slightly behind (27.4 vs 29.4 EM), but combining ReAct with self-consistent CoT gave the best prompting results (35.1 EM HotpotQA, 64.6 FEVER). In a manual study of HotpotQA failures, hallucination caused 56% of CoT failures and 0% of ReAct failures, while 47% of ReAct failures were reasoning errors such as repeating steps. ALFWorld success rose by an absolute 34% and WebShop by 10% over imitation and RL baselines, with only one or two in-context examples.</dd><dt>Takeaway</dt><dd>Give agents tools for facts and let them write a short reason before each action. Watch for loops (the same action again and again) and add a fallback to plain reasoning when the agent runs out of steps.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2410.02089">RLEF: Grounding Code LLMs in Execution Feedback with Reinforcement Learning</a></h4><p class="by">Gehring et al. · 2024</p><dl><dt>What</dt><dd>Code generation becomes a multi-turn episode: the model writes code, sees results on the public tests, and tries again (up to 3 attempts). The final reward is +1 if hidden private tests pass and -1 otherwise, and the model is trained with PPO. Starting models are Llama 3.1 8B and 70B Instruct.</dd><dt>Result</dt><dd>On CodeContests (test set, 3 attempts), 8B went from 10.5% to 16.0% and 70B from 27.5% to 40.1% solve rate. Before training the models barely used feedback: 8B scored 11.8% single-turn vs 10.5% multi-turn. With random feedback from an unrelated problem, the trained models got much worse, showing they really read the feedback. The trained 70B beat AlphaCodium (GPT-4) with far fewer samples.</dd><dt>Takeaway</dt><dd>A repair loop with test feedback is not free accuracy: measure it against simply sampling again with the same budget. If the loop doesn&#x27;t win, log the episodes; they are exactly the data needed to train a model that does use feedback.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2212.08073">Constitutional AI: Harmlessness from AI Feedback</a></h4><p class="by">Bai et al. · 2022</p><dl><dt>What</dt><dd>Humans write only a short list of principles (the constitution). Phase 1: the model answers red-team prompts, critiques its answer against a randomly sampled principle, and revises; a model is fine-tuned on the revisions (SL-CAI). Phase 2 (RLAIF): a model compares pairs of answers using a principle, those AI preferences train a preference model, and RL optimizes against it.</dd><dt>Result</dt><dd>They wrote 16 principles and sampled 4 critique-revision rounds per red-team prompt (182,831 red-team prompts in total, plus helpfulness data). RL-CAI models were rated by crowdworkers as significantly more harmless than RLHF and SL-CAI models, while engaging with harmful requests by explaining objections instead of being evasive. Turning the AI judge&#x27;s probabilities into soft labels clamped to 40-60% worked better than hard labels when the judge used chain-of-thought. Over-training led to Goodharting: preachy boilerplate in many answers.</dd><dt>Takeaway</dt><dd>Write your quality bar down as short, checkable rules. Use them to critique and revise outputs, and keep (draft, revision) pairs as preference data. Where a rule can be checked in code (citations exist, verdict present), check it in code instead of trusting the AI judge.</dd></dl></div></div>
-<div class="nbhead"><h4>Notebook walkthrough</h4><p>Follow the cells in <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a03_feedback_tools_code.ipynb" target="_blank" rel="noopener">a03_feedback_tools_code.ipynb</a>, in order. Start with the shared setup cell (shown in Module 00), then run the cells below.</p></div>
+  <p class="big">External feedback directs revision: a failed test identifies the behavior to revisit, a tool result supplies evidence, and a written rule supplies a criterion. Each attempt is logged with its feedback so that changes in the next answer can be traced.</p>
+<div class="terms"><h4>Key terms</h4><dl><div><dt>ReAct</dt><dd>A loop of Thought, Action (tool call) and Observation (tool result), repeated until the agent produces an answer.<span class="from">Source: Yao et al. 2022</span></dd></div><div><dt>Execution feedback</dt><dd>The results of executing code (failed tests, errors, timeouts), returned to the model so that it can correct the code.<span class="from">Source: Gehring et al. 2024</span></dd></div><div><dt>Public vs private tests</dt><dd>Public tests are visible and provide feedback during the loop; private tests are hidden and determine the final grade, so the model cannot overfit to them.<span class="from">Source: Gehring et al. 2024</span></dd></div><div><dt>Constitution</dt><dd>A short list of written principles against which an AI critiques and revises answers, replacing most human labels.<span class="from">Source: Bai et al. 2022</span></dd></div><div><dt>Critique-and-revise</dt><dd>A procedure in which the model reviews its own answer against one principle, writes a critique, and rewrites the answer to address it.<span class="from">Source: Bai et al. 2022</span></dd></div><div><dt>RLAIF</dt><dd>Reinforcement learning from AI feedback: an AI model, not a human, selects the better of two answers, and these selections train the reward model.<span class="from">Source: Bai et al. 2022</span></dd></div><div><dt>Preference pair</dt><dd>A training example consisting of a prompt, a chosen answer and a rejected answer; the input format for reward models and DPO.<span class="from">Source: Inferred: standard format used with RLAIF/RLHF data</span></dd></div></dl></div>
+<h3>The papers</h3><div class="papers"><div class="paper"><h4><a href="https://arxiv.org/abs/2210.03629">ReAct: Synergizing Reasoning and Acting in Language Models</a></h4><p class="by">Yao et al. · 2022</p><dl><dt>What</dt><dd>Interleaves a Thought, an Action (a tool call such as a Wikipedia search) and an Observation, repeated until the agent answers. The authors prompt PaLM-540B with a few example trajectories and compare against reasoning-only (chain-of-thought) and acting-only prompts on HotpotQA, FEVER, ALFWorld and WebShop.</dd><dt>Result</dt><dd>ReAct reached 60.9 FEVER accuracy versus 56.3 for chain-of-thought. On HotpotQA, ReAct alone trailed slightly (27.4 vs 29.4 EM), but combining ReAct with self-consistent CoT gave the best prompting results (35.1 EM on HotpotQA, 64.6 on FEVER). In a manual analysis of HotpotQA failures, hallucination caused 56% of CoT failures and 0% of ReAct failures, while 47% of ReAct failures were reasoning errors such as repeated steps. Success rose by an absolute 34% on ALFWorld and 10% on WebShop over imitation and RL baselines, with only one or two in-context examples.</dd><dt>Takeaway</dt><dd>Agents benefit from tools for factual lookup and a short written rationale before each action. Repetitive loops (the same action issued repeatedly) are the main failure mode, so a fallback to plain reasoning is needed when the agent exhausts its step budget.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2410.02089">RLEF: Grounding Code LLMs in Execution Feedback with Reinforcement Learning</a></h4><p class="by">Gehring et al. · 2024</p><dl><dt>What</dt><dd>Formulates code generation as a multi-turn episode: the model writes code, observes results on the public tests, and retries (up to 3 attempts). The final reward is +1 if hidden private tests pass and -1 otherwise, and the model is trained with PPO. The initial models are Llama 3.1 8B and 70B Instruct.</dd><dt>Result</dt><dd>On CodeContests (test set, 3 attempts), the solve rate rose from 10.5% to 16.0% for 8B and from 27.5% to 40.1% for 70B. Before training, the models barely used feedback: 8B scored 11.8% single-turn versus 10.5% multi-turn. With random feedback from an unrelated problem, the trained models performed substantially worse, which indicates that they use the feedback. The trained 70B model outperformed AlphaCodium (GPT-4) with far fewer samples.</dd><dt>Takeaway</dt><dd>A repair loop with test feedback does not guarantee higher accuracy and should be compared with independent resampling at the same budget. If the loop does not outperform it, the logged episodes are exactly the data required to train a model that uses feedback.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2212.08073">Constitutional AI: Harmlessness from AI Feedback</a></h4><p class="by">Bai et al. · 2022</p><dl><dt>What</dt><dd>Human input is limited to a short list of principles (the constitution). Phase 1: the model answers red-team prompts, critiques its answer against a randomly sampled principle, and revises, and a model is fine-tuned on the revisions (SL-CAI). Phase 2 (RLAIF): a model compares pairs of answers using a principle, these AI preferences train a preference model, and RL optimizes against it.</dd><dt>Result</dt><dd>The authors wrote 16 principles and sampled 4 critique-revision rounds per red-team prompt (182,831 red-team prompts in total, plus helpfulness data). Crowdworkers rated RL-CAI models as significantly more harmless than RLHF and SL-CAI models, and the RL-CAI models engaged with harmful requests by explaining their objections rather than evading them. When the AI judge used chain-of-thought, soft labels clamped to 40-60% worked better than hard labels. Over-training led to Goodharting, with preachy boilerplate in many answers.</dd><dt>Takeaway</dt><dd>A quality standard written as short, checkable rules supports critique and revision of outputs, and the resulting (draft, revision) pairs serve as preference data. Where a rule can be checked in code (citations exist, verdict present), a code check is more reliable than the AI judge.</dd></dl></div></div>
+<div class="nbhead"><h4>Notebook walkthrough</h4><p>This walkthrough follows the cells of <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a03_feedback_tools_code.ipynb" target="_blank" rel="noopener">a03_feedback_tools_code.ipynb</a> in order. The shared setup cell (shown in Module 00) runs first, followed by the cells below.</p></div>
 <div class="code"><div class="cap"><span class="cell">a03_feedback_tools_code.ipynb · cell 2</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">import json, random, re, time
 from concurrent.futures import ThreadPoolExecutor
 from lal.llm import ask
@@ -1547,10 +1547,10 @@ def llm(prompt, **kw):
 TASKS = tasks()
 print(len(TASKS), &quot;coding tasks:&quot;, [t[&quot;id&quot;] for t in TASKS])
 print(&quot;\nExample prompt:\n&quot; + TASKS[4][&quot;prompt&quot;])</code></pre></div>
-<div class="nb-md"><h3>1. A grader the model cannot argue with</h3>
-<p>Each task has a reference solution and hidden unit tests (some generated with a fixed seed). <code>run_tests</code> runs code in a
-<strong>separate Python process with a timeout</strong>, so a bad or endless program cannot hurt the notebook. It returns
-<code>(passed, total, feedback)</code>, and the feedback is short text we can show the model.</p></div>
+<div class="nb-md"><h3>1. A programmatic grader</h3>
+<p>Each task has a reference solution and hidden unit tests (some generated with a fixed seed). <code>run_tests</code> executes code in a
+<strong>separate Python process with a timeout</strong>, so a faulty or non-terminating program cannot affect the notebook. It returns
+<code>(passed, total, feedback)</code>, where the feedback is a short text that can be shown to the model.</p></div>
 <div class="code"><div class="cap"><span class="cell">a03_feedback_tools_code.ipynb · cell 3</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">t = task(&quot;second_largest&quot;)
 print(&quot;reference:&quot;, run_tests(t[&quot;reference&quot;], t)[:2])
 buggy = &quot;def second_largest(nums):\n    return sorted(nums)[-2]\n&quot;
@@ -1558,15 +1558,15 @@ p, n, fb = run_tests(buggy, t)
 print(&quot;buggy:&quot;, p, &quot;/&quot;, n)
 print(fb)
 print(&quot;endless loop:&quot;, run_tests(&quot;def second_largest(nums):\n    while True: pass\n&quot;, t, timeout=2))</code></pre></div>
-<div class="nb-md"><h3>2. Execution feedback, at inference time (the idea behind RLEF)</h3>
-<p><strong>RLEF</strong> (Gehring et al. 2024, <em>RLEF: Grounding Code LLMs in Execution Feedback with Reinforcement Learning</em>) sets code
-writing up as a conversation: the model writes code, sees the results on the <strong>public</strong> tests, and tries again, up to 3
-attempts. Grading uses <strong>private</strong> tests it never sees. Their key finding: off-the-shelf Llama 3.1 Instruct models barely use
-the feedback (8B went from 11.8% single-turn to 10.5% multi-turn on CodeContests). After RL training on this loop, the 8B
-model reached 16.0% and the 70B reached 40.1%.</p>
-<p>We can't run RL here, but we can run the same loop and measure it. Our prompt examples are too few to catch bugs, so we give
-the loop a <strong>dev set</strong>: the prompt examples plus half of the hidden tests. We grade on <strong>all</strong> tests and also report the
-<strong>held-out</strong> half separately. If a fix only passes the tests it was shown, the held-out number tells us.</p></div>
+<div class="nb-md"><h3>2. Execution feedback at inference time (the idea behind RLEF)</h3>
+<p><strong>RLEF</strong> (Gehring et al. 2024, <em>RLEF: Grounding Code LLMs in Execution Feedback with Reinforcement Learning</em>) formulates code
+generation as a conversation: the model writes code, observes the results on the <strong>public</strong> tests, and retries, up to 3
+attempts. Grading uses <strong>private</strong> tests that the model never sees. Their central finding is that off-the-shelf Llama 3.1
+Instruct models barely use the feedback (8B went from 11.8% single-turn to 10.5% multi-turn on CodeContests). After RL training
+on this loop, the 8B model reached 16.0% and the 70B model 40.1%.</p>
+<p>RL training is out of scope here, but the same loop can be run and measured. The prompt examples are too few to expose bugs,
+so the loop receives a <strong>dev set</strong>: the prompt examples plus half of the hidden tests. We grade on <strong>all</strong> tests and report the
+<strong>held-out</strong> half separately. A fix that passes only the tests it was shown is revealed by the held-out score.</p></div>
 <div class="code"><div class="cap"><span class="cell">a03_feedback_tools_code.ipynb · cell 4</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def split(t):
     hidden = t[&quot;tests&quot;][len(t[&quot;public_tests&quot;]):]
     dev = dict(t, public_tests=t[&quot;public_tests&quot;] + hidden[::2])          # what the loop may see
@@ -1597,7 +1597,7 @@ with ThreadPoolExecutor(2) as ex:
 print(f&quot;{time.time()-t0:.0f}s, {CALLS[0]} calls so far&quot;)
 for tid, (_, log) in fb_runs.items():
     print(f&quot;{tid:18s}&quot;, &quot; -&gt; &quot;.join((&quot;PASS&quot; if r[&quot;all_ok&quot;] else &quot;fail&quot;) for r in log))</code></pre></div>
-<div class="nb-md"><p>Pass rate <strong>after each turn</strong>: a task counts as solved at turn k if its last attempt up to turn k passes all tests.</p></div>
+<div class="nb-md"><p>Pass rate <strong>after each turn</strong>: a task counts as solved at turn k if its most recent attempt up to turn k passes all tests.</p></div>
 <div class="code"><div class="cap"><span class="cell">a03_feedback_tools_code.ipynb · cell 5</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def pass_by_turn(runs, max_turns=3):
     out = []
     for k in range(1, max_turns + 1):
@@ -1612,10 +1612,10 @@ fixed = [tid for tid, (_, log) in fb_runs.items() if len(log) &gt; 1]
 print(&quot;tasks that needed feedback:&quot;, fixed)
 print(&quot;of the final answers, how many pass the held-out half:&quot;,
       sum(log[-1][&quot;held_ok&quot;] for _, log in fb_runs.values()), &quot;/&quot;, len(fb_runs))</code></pre></div>
-<div class="nb-md"><h3>The fair baseline: same budget, no feedback</h3>
-<p>RLEF compares against <strong>independent sampling</strong>: just try again from scratch, at a higher temperature, without showing the
-errors. If feedback doesn't beat this, the model is not really using the feedback. We give each task that failed turn 1
-the same extra attempts, with the dev tests picking which attempt to keep.</p></div>
+<div class="nb-md"><h3>A compute-matched baseline: same budget, no feedback</h3>
+<p>RLEF compares against <strong>independent sampling</strong>: a fresh attempt from scratch, at a higher temperature, without the error
+messages. If feedback does not outperform this baseline, the model is not using the feedback. Each task that failed turn 1
+receives the same number of additional attempts, and the dev tests select which attempt to keep.</p></div>
 <div class="code"><div class="cap"><span class="cell">a03_feedback_tools_code.ipynb · cell 6</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def resample(t, extra=2):
     dev, _ = split(t)
     for i in range(extra):
@@ -1632,15 +1632,15 @@ print(f&quot;turn 1 (shared):            {first_turn}/{len(TASKS)}&quot;)
 print(f&quot;+ 2 turns with feedback:     {sum(log[-1][&#x27;all_ok&#x27;] for _, log in fb_runs.values())}/{len(TASKS)}&quot;)
 print(f&quot;+ 2 fresh samples, no feedback: {first_turn + sum(rs)}/{len(TASKS)}&quot;)
 print(CALLS[0], &quot;calls so far&quot;)</code></pre></div>
-<div class="nb-md"><p>On 10 small tasks the gap is noisy, so read it as a sign, not proof. RLEF's point is that the gap is small for untrained
-models and grows after RL on exactly this loop. To train, you would log these episodes: (prompt, attempts, feedback,
-final reward = all private tests pass).</p></div>
-<div class="nb-md"><h3>3. ReAct: think, act, observe</h3>
+<div class="nb-md"><p>On 10 small tasks the difference is noisy and should be read as an indication rather than evidence. RLEF reports that the
+difference is small for untrained models and grows after RL on exactly this loop. Training would require logging these
+episodes: (prompt, attempts, feedback, final reward = all private tests pass).</p></div>
+<div class="nb-md"><h3>3. ReAct: reason, act, observe</h3>
 <p><strong>ReAct</strong> (Yao et al. 2022, <em>ReAct: Synergizing Reasoning and Acting in Language Models</em>) has the model write a <strong>Thought</strong>,
-then an <strong>Action</strong> (a tool call), then read the <strong>Observation</strong> (the tool result), and repeat. On HotpotQA, chain-of-thought
-answers were wrong because of made-up facts in 56% of the failures the authors studied, against 0% for ReAct, which looks facts up.</p>
-<p>Our task needs two lookups and one multiplication: the <strong>dollar</strong> liability cap = cap months × monthly fee. Tools: read the
-section list, read a clause, and a calculator that runs in a subprocess.</p></div>
+then an <strong>Action</strong> (a tool call), then read the <strong>Observation</strong> (the tool result), and repeat. On HotpotQA, hallucinated facts
+caused 56% of the chain-of-thought failures the authors analyzed, against 0% for ReAct, which retrieves facts.</p>
+<p>The task requires two lookups and one multiplication: the <strong>dollar</strong> liability cap = cap months × monthly fee. The tools read the
+section list, read a clause, and evaluate arithmetic in a subprocess.</p></div>
 <div class="code"><div class="cap"><span class="cell">a03_feedback_tools_code.ipynb · cell 7</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def tool_sections(cid):
     try:
         return &quot;; &quot;.join(f&quot;{s[&#x27;id&#x27;]}. {s[&#x27;title&#x27;]}&quot; for s in sections(contract(cid)))
@@ -1709,14 +1709,14 @@ for cid in react_ids:
     react_results[cid] = to_number(ans) == truth
     print(&quot;  -&gt;&quot;, ans, &quot;| correct:&quot;, react_results[cid])
 print(CALLS[0], &quot;calls so far&quot;)</code></pre></div>
-<div class="nb-md"><p>Notice where each fact came from: the clause text, not the model's memory. When a step fails (wrong clause number, bad
-format), the error comes back as an observation and the model can recover. That is "learning from feedback" inside one episode.</p></div>
-<div class="nb-md"><h3>4. Constitutional AI: critique and revise against written rules</h3>
+<div class="nb-md"><p><strong>Interpretation.</strong> Each fact comes from the clause text, not from the model's memory. When a step fails (wrong clause number,
+malformed action), the error returns as an observation and the model can recover. This is "learning from feedback" within one episode.</p></div>
+<div class="nb-md"><h3>4. Constitutional AI: critique and revision against written rules</h3>
 <p><strong>Constitutional AI</strong> (Bai et al. 2022, <em>Constitutional AI: Harmlessness from AI Feedback</em>) replaces most human labels
-with a short list of principles. Phase 1 (supervised): the model answers, <strong>critiques</strong> its answer against a randomly picked
+with a short list of principles. Phase 1 (supervised): the model answers, <strong>critiques</strong> its answer against a randomly sampled
 principle, and <strong>revises</strong>. The paper used 16 principles and 4 critique-revision rounds per prompt, then fine-tuned on the
-revisions. Phase 2 (RLAIF): a model compares two answers using a principle; those AI preferences train a reward model.</p>
-<p>Our constitution is for contract-review answers. Each rule is also something code can partly check.</p></div>
+revisions. Phase 2 (RLAIF): a model compares two answers using a principle, and these AI preferences train a reward model.</p>
+<p>Our constitution applies to contract-review answers. Code can partly check each rule.</p></div>
 <div class="code"><div class="cap"><span class="cell">a03_feedback_tools_code.ipynb · cell 8</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">PB = playbook()
 CONSTITUTION = [
     &quot;Cite the clause number (like 7.1) for every claim about the contract.&quot;,
@@ -1762,10 +1762,10 @@ for r in cai:
     print(&quot;REVISED:&quot;, r[&quot;revision&quot;][:400].replace(&quot;\n&quot;, &quot; &quot;), &quot;\n  &quot;, r[&quot;s_rev&quot;], &quot;\n&quot;)
 print(CALLS[0], &quot;calls so far&quot;)</code></pre></div>
 <div class="nb-md"><h3>5. From revisions to preference data (RLAIF)</h3>
-<p>Each (draft, revision) pair is a training example: <em>chosen</em> = revision, <em>rejected</em> = draft. In CAI's phase 2, a model is shown
-two answers and a principle and picks the better one; the paper turned the model's probabilities into soft labels and found
-clamping them to 40-60% worked best when the judge reasoned step by step first. We ask our model to judge, <strong>shuffle the
-order</strong> so position bias can't fake agreement, and compare its pick with our code score.</p></div>
+<p>Each (draft, revision) pair is a training example: <em>chosen</em> = revision, <em>rejected</em> = draft. In CAI's phase 2, a model receives
+two answers and a principle and selects the better one. The paper converted the model's probabilities into soft labels and found
+that clamping them to 40-60% worked best when the judge first reasoned step by step. We ask our model to judge, <strong>shuffle the
+order</strong> so that position bias cannot produce spurious agreement, and compare its choice with the code score.</p></div>
 <div class="code"><div class="cap"><span class="cell">a03_feedback_tools_code.ipynb · cell 9</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def code_total(s):
     return s[&quot;cites&quot;] - 2 * s[&quot;bad_cites&quot;] + 3 * s[&quot;issue_recall&quot;] + s[&quot;verdict&quot;]
 
@@ -1790,8 +1790,9 @@ for r in cai:
                   &quot;principle&quot;: r[&quot;principle&quot;], &quot;ai_prefers_revision&quot;: prefers_rev, &quot;code_prefers_revision&quot;: code_prefers_rev})
     print(r[&quot;cid&quot;], &quot;| AI judge prefers revision:&quot;, prefers_rev, &quot;| code score prefers revision:&quot;, code_prefers_rev)
 print(f&quot;\n{len(pairs)} preference pairs built. Total model calls: {CALLS[0]}&quot;)</code></pre></div>
-<div class="nb-md"><p>A real pipeline would keep only pairs where the AI judge and the code checks agree, then train with DPO or a reward model
-plus RL. The constitution is the only human input, which makes it cheap to change: edit a rule, regenerate the data.</p></div>
+<div class="nb-md"><p>A production pipeline would retain only pairs on which the AI judge and the code checks agree, then train with DPO or with a
+reward model plus RL. The constitution is the only human input, which makes it inexpensive to change: editing a rule and
+regenerating the data suffices.</p></div>
 <div class="code"><div class="cap"><span class="cell">a03_feedback_tools_code.ipynb · cell 10</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">n_turn1, n_final = fb_curve[0], fb_curve[-1]
 check(&quot;code grader: reference passes, buggy fails&quot;, run_tests(task(&quot;second_largest&quot;)[&quot;reference&quot;], task(&quot;second_largest&quot;))[0] == 11 and run_tests(buggy, task(&quot;second_largest&quot;))[0] &lt; 11)
 check(&quot;feedback loop solves at least half the tasks&quot;, n_final &gt;= 0.5)
@@ -1801,16 +1802,16 @@ check(&quot;passing the dev tests mostly means passing all tests (fixes generali
 check(&quot;ReAct gets at least one dollar cap right with tools&quot;, sum(react_results.values()) &gt;= 1)
 check(&quot;revisions cite real clauses at least as often as drafts&quot;,
       sum(r[&quot;s_rev&quot;][&quot;cites&quot;] &gt; 0 for r in cai) &gt;= sum(r[&quot;s_draft&quot;][&quot;cites&quot;] &gt; 0 for r in cai))</code></pre></div>
-<div class="nb-md"><h3>Your turn</h3>
+<div class="nb-md"><h3>Exercises</h3>
 <ol>
-<li><strong>Is the model reading the feedback?</strong> RLEF tested this by sending <em>random</em> feedback. Re-run the feedback loop on the tasks
-   that failed turn 1, but replace the failure details with only "Some tests failed." Does the pass rate drop?</li>
-<li><strong>Act without thinking.</strong> Change the ReAct prompt so the model must skip the <code>Thought:</code> line (the paper's "Act" baseline) and
-   run it on one contract. Does it still find both clauses?</li>
-<li><strong>Data, not just demos.</strong> Write the preference pairs to <code>cai_pairs.jsonl</code> in the <code>{"prompt","chosen","rejected"}</code> format that
-   TRL's DPO trainer reads, keeping only pairs where the AI judge and the code score agree.</li>
+<li><strong>Use of feedback.</strong> RLEF tested this by sending <em>random</em> feedback. Re-run the feedback loop on the tasks that failed
+   turn 1, replacing the failure details with only "Some tests failed." Report whether the pass rate drops.</li>
+<li><strong>Acting without reasoning.</strong> Modify the ReAct prompt so that the model omits the <code>Thought:</code> line (the paper's "Act" baseline)
+   and run it on one contract. Report whether it still finds both clauses.</li>
+<li><strong>Preference data.</strong> Write the preference pairs to <code>cai_pairs.jsonl</code> in the <code>{"prompt","chosen","rejected"}</code> format that
+   TRL's DPO trainer reads, retaining only pairs on which the AI judge and the code score agree.</li>
 </ol></div>
-<details class="solutions"><summary>Show worked solutions (try the exercises first)</summary><div class="code"><div class="cap"><span class="cell">a03_feedback_tools_code.ipynb · cell 11</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># Solution 1: same loop, but the feedback hides WHICH tests failed and why.
+<details class="solutions"><summary>Show reference solutions (attempt the exercises first)</summary><div class="code"><div class="cap"><span class="cell">a03_feedback_tools_code.ipynb · cell 11</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># Solution 1: same loop, but the feedback hides WHICH tests failed and why.
 def solve_blind(t, max_turns=3):
     dev, _ = split(t)
     history = t[&quot;prompt&quot;]
@@ -1840,8 +1841,8 @@ with open(&quot;cai_pairs.jsonl&quot;, &quot;w&quot;) as f:
 print(f&quot;kept {len(keep)} of {len(pairs)} pairs -&gt; cai_pairs.jsonl&quot;)
 # Notice: when both judges prefer the DRAFT, we flip chosen/rejected. A revision is not automatically better.
 print(&quot;total model calls in this notebook:&quot;, CALLS[0])</code></pre></div></details>
-<div class="pit"><strong>Traps</strong><ul><li>Calling a repair loop a win without a baseline. Compare against fresh samples with the same number of calls; RLEF found untrained models barely beat it.</li><li>Showing the model the same tests you grade on. Fixes can pass the visible tests and still fail hidden ones; keep a held-out set.</li><li>Trusting the model&#x27;s own &#x27;looks good to me&#x27;. Use outside signals: tests, tool results, code checks.</li><li>Assuming every revision is better. Score drafts and revisions with the same checks, and flip or drop pairs where the revision lost.</li><li>Ignoring position bias in AI judges. Shuffle which answer is A and which is B.</li><li>Over-optimizing against an AI reward. CAI saw Goodharting: preachy boilerplate added to most answers.</li></ul></div>
-<div class="check"><h4>Check yourself</h4><details><summary>In RLEF, why are the private tests kept hidden from the model?</summary><p>So the final reward measures real correctness. If the model saw the grading tests, it could pass them without solving the task (overfit to the feedback).</p></details><details><summary>On HotpotQA, ReAct alone scored slightly below chain-of-thought. Why does the paper still favor it?</summary><p>Its answers are grounded: hallucination caused 0% of its failures vs 56% for CoT. Combining ReAct with CoT-SC gave the best scores (35.1 EM).</p></details><details><summary>How does a Constitutional AI critique-and-revise step become training data?</summary><p>The original answer is the rejected example and the revision is the chosen one. These pairs (or AI-judged comparisons) train a preference model or a DPO update.</p></details></div>
+<div class="pit"><strong>Common pitfalls</strong><ul><li>Reporting a repair loop as an improvement without a baseline. The loop should be compared against independent samples with the same number of calls; RLEF found that untrained models barely outperform this baseline.</li><li>Grading on the same tests that are shown to the model. Fixes can pass the visible tests and still fail hidden ones, so a held-out set is required.</li><li>Relying on the model&#x27;s own &#x27;looks good to me&#x27;. External signals are required: tests, tool results, code checks.</li><li>Assuming that every revision is an improvement. Drafts and revisions should be scored with the same checks, and pairs in which the revision lost should be flipped or dropped.</li><li>Ignoring position bias in AI judges. The assignment of answers to positions A and B should be shuffled.</li><li>Over-optimizing against an AI reward. CAI observed Goodharting, with preachy boilerplate added to most answers.</li></ul></div>
+<div class="check"><h4>Check your understanding</h4><details><summary>In RLEF, why are the private tests kept hidden from the model?</summary><p>So that the final reward measures actual correctness. If the model saw the grading tests, it could pass them without solving the task (overfitting to the feedback).</p></details><details><summary>On HotpotQA, ReAct alone scored slightly below chain-of-thought. Why does the paper still favor it?</summary><p>Its answers are grounded: hallucination caused 0% of its failures versus 56% for CoT. Combining ReAct with CoT-SC gave the best scores (35.1 EM).</p></details><details><summary>How does a Constitutional AI critique-and-revise step become training data?</summary><p>The original answer is the rejected example and the revision is the chosen example. These pairs (or AI-judged comparisons) train a preference model or a DPO update.</p></details></div>
 </div></section><nav class="pager"><a class="prev" href="a02.html"><small>← Previous</small>Robust verification</a><a class="next" href="a04.html"><small>Next →</small>Multi-step reasoning and planning</a></nav></main></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>

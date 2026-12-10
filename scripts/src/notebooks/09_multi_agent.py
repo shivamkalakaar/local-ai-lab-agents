@@ -1,8 +1,8 @@
 # %% [markdown]
-# # 09 · Multi-agent systems: when one agent plus a checker wins
+# # 09 · Multi-agent systems: when a single agent with a checker outperforms a team
 # **Local AI Lab** · CS329Z Lecture 8 · [Module 09](https://claude.ai/artifact/41sHaxGwFWf7SjJWDdtK5w#m9)
 #
-# Across 260 setups, multi-agent systems averaged **−0.3%** versus a single agent. They helped on wide, separable work and hurt on step-by-step work. On one local GPU, every extra agent also means more waiting. Let's measure both designs on the same task.
+# Objective: compare a single-agent design with a multi-agent design on the same task. Across 260 configurations, multi-agent systems averaged **−0.3%** relative to a single agent. They helped on wide, separable work and hurt on step-by-step work. On one local GPU, each additional agent also adds latency. We measure precision, recall, time and model calls for both designs.
 
 # %%
 import json, time
@@ -24,7 +24,7 @@ class Verdicts(BaseModel):
 
 # %% [markdown]
 # ## Design A: one agent, then one checker
-# One call reads the four relevant clauses and judges all four rules (true = breaks the rule). A second step, in code, re-checks the two numeric rules directly.
+# One model call reads the four relevant clauses and judges all four rules (true = breaks the rule). A second, deterministic step in code re-checks the two numeric rules.
 
 # %%
 import re
@@ -43,7 +43,7 @@ def single_agent(cid):
 
 # %% [markdown]
 # ## Design B: a team of four specialist agents plus a merger agent
-# Each specialist judges one rule. A fifth agent merges their reports into a final list.
+# Each specialist judges one rule. A fifth (lead) agent merges the four reports into a final list of broken rules.
 
 # %%
 def specialist(args):
@@ -61,7 +61,7 @@ def team(cid):
     return {r for r in PB["rules"] if r in text}
 
 # %% [markdown]
-# ## Compare on 8 contracts: accuracy, time and model calls
+# ## Comparison on 8 contracts: precision, recall, time and model calls
 
 # %%
 sample = ["msa_01", "msa_05", "msa_07", "msa_09", "msa_12", "msa_14", "msa_15", "msa_18"]
@@ -79,8 +79,8 @@ for name, rows in res.items():
           f"time {times[name]:.0f}s  model calls/contract {calls[name]}")
 
 # %% [markdown]
-# ## When a team does make sense
-# Separable, wide work: 20 independent contracts at once. Each worker gets a written brief (goal, output format, limits, when to stop) and returns a short result. Here the "team" is parallel copies of the single agent.
+# ## When a team is appropriate
+# Separable, wide work: 20 independent contracts processed concurrently. Each worker receives a written brief (goal, output format, limits, when to stop) and returns a short result. Here the "team" consists of parallel copies of the single agent (the independent pattern).
 
 # %%
 t0 = time.time()
@@ -94,14 +94,14 @@ s_tp = sum(r["tp"] for r in res["single+checker"]); s_fn = sum(r["fn"] for r in 
 check("single agent + checker finds most issues (recall >= 70%)", s_tp / max(s_tp + s_fn, 1) >= 0.7)
 
 # %% [markdown]
-# ## Your turn
-# 1. Remove the code checker from Design A. How much does recall change on the renewal rules?
-# 2. Give the team a vague brief ("review this") instead of a specific one. What breaks?
+# ## Exercises
+# 1. Remove the code checker from Design A and measure the change in recall on the renewal rules.
+# 2. Replace the specific brief with a vague one ("review this") and identify which part of the pipeline fails.
 #
-# **Next:** 10 · Evaluation
+# **Next module:** 10 · Evaluation
 
 # %% [markdown]
-# ## Solutions
+# ## Reference solutions
 
 # %%
 # Solution 1: Design A without the code checker

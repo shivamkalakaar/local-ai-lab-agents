@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Optimization: prompts, then weights · Agent Engineering School</title>
-<meta name="description" content="Compare prompt optimization, fine-tuning and reinforcement learning. Use GEPA to revise a local model’s prompt from feedback on its mistakes.">
+<meta name="description" content="This lesson compares prompt optimization, fine-tuning and reinforcement learning, and applies GEPA to revise a local model&#x27;s prompt from feedback on its errors.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: lab-manual — sticky module rail on the left, one long reading column, code and "check yourself" blocks inline */
+/* Layout: lab-manual; sticky module rail on the left, one long reading column, code and "check your understanding" blocks inline */
 :root{
   --bg:#f3f5f7; --paper:#ffffff; --ink:#17202a; --muted:#56626f; --line:#d9dee4;
   --accent:#0d6e6a; --accent-soft:#e1f0ef; --mark:#f6dc6b; --warn:#a4421d; --warn-soft:#fbeae2;
@@ -91,7 +91,7 @@ code{font-family:var(--f-mono);font-size:.9em;background:var(--accent-soft);padd
 .hljs-number{color:var(--c-num)}
 .hljs-title,.hljs-title.function_,.hljs-title.class_{color:var(--c-fn)}
 .hljs-attr,.hljs-params,.hljs-meta{color:#c9d6e2}
-/* check yourself */
+/* check your understanding */
 .check{margin:22px 0 10px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 18px 10px;max-width:74ch}
 .check h4{font:600 12px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:12px 0 4px}
 details{border-top:1px solid var(--line);padding:8px 0}
@@ -214,16 +214,16 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <body data-total="34">
 <div class="wrap"><nav class="rail" aria-label="Modules">
   <p class="brand"><a href="../school/index.html" style="color:inherit;text-decoration:none">Agent Engineering School</a></p><p style="margin:-4px 0 10px;font-size:13px"><a href="../index.html" style="text-decoration:none">← The Local AI Lab</a></p>
-  <p class="brand-sub">From Stanford CS329Z, for the Local AI Lab team</p>
+  <p class="brand-sub">Based on Stanford CS329Z, for the Local AI Lab team</p>
   <div class="progress" id="progLabel"></div>
   <div class="bar"><i id="progBar"></i></div>
   <ol class="list" id="toc">
-    <li class="part">Basics</li>
-    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Start here</a></li>
+    <li class="part">Foundations</li>
+    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Introduction and setup</a></li>
     <li><a href="m1.html" data-mod-link="m1"><span class="n">01</span>What an agent is</a></li>
     <li><a href="m2.html" data-mod-link="m2"><span class="n">02</span>LLMs for builders</a></li>
     <li><a href="m3.html" data-mod-link="m3"><span class="n">03</span>Context engineering</a></li>
-    <li class="part">Building blocks</li>
+    <li class="part">Components</li>
     <li><a href="m4.html" data-mod-link="m4"><span class="n">04</span>Retrieval (RAG)</a></li>
     <li><a href="m5.html" data-mod-link="m5"><span class="n">05</span>Tools</a></li>
     <li><a href="m6.html" data-mod-link="m6"><span class="n">06</span>Design patterns</a></li>
@@ -236,7 +236,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="m12.html" data-mod-link="m12"><span class="n">12</span>Data and flywheels</a></li>
     <li><a href="m13.html" data-mod-link="m13"><span class="n">13</span>Safety</a></li>
     <li><a href="m14.html" data-mod-link="m14"><span class="n">14</span>Long-running agents</a></li>
-    <li class="part">Put it together</li>
+    <li class="part">Integration</li>
     <li><a href="m15.html" data-mod-link="m15"><span class="n">15</span>Capstone: contract review</a></li>
     <li class="part">Projects</li>
     <li><a href="p1.html" data-mod-link="p1"><span class="n">P1</span>Build your own harness</a></li>
@@ -262,15 +262,15 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="ap5.html" data-mod-link="ap5"><span class="n">AP5</span>ARCHON Augmented</a></li>
     <li><a href="glossary.html" data-mod-link="glossary"><span class="n">··</span>Glossary</a></li>
   </ol>
-</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Module 11</span></div><section class="mod" id="m11" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Module 11</div><h2>Optimization: prompts, then weights</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/11_optimization_gepa.ipynb">Open in Colab</a><button class="done-btn" data-done="m11" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>30 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">Compare prompt optimization, fine-tuning and reinforcement learning. Use GEPA to revise a local model’s prompt from feedback on its mistakes.</p><article class="lesson"><p class="deck-src">Based on CS329Z Lecture 9 · Optimization · <a href="https://web.stanford.edu/class/cs329z/slides/lecture09.pdf" target="_blank" rel="noopener">original slides (PDF)</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (85 slides)</b><ol><li><a href="#sec-1">Conditions for optimization</a> <span>6 slides</span></li><li><a href="#sec-2">Context optimization</a> <span>26 slides</span></li><li><a href="#sec-3">Weight optimization</a> <span>29 slides</span></li><li><a href="#sec-4">Optimization with agents</a> <span>9 slides</span></li><li><a href="#sec-5">Which strategy to use</a> <span>6 slides</span></li><li><a href="#sec-6">How this applies to us</a> <span>7 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/85</span></div><ul>
-<li>Choose between changing the prompt and training the model, then test a GEPA-generated prompt on held-out examples.</li>
+</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Module 11</span></div><section class="mod" id="m11" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Module 11</div><h2>Optimization: prompts, then weights</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/11_optimization_gepa.ipynb">Open in Colab</a><button class="done-btn" data-done="m11" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>30 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">This lesson compares prompt optimization, fine-tuning and reinforcement learning, and applies GEPA to revise a local model&#x27;s prompt from feedback on its errors.</p><article class="lesson"><p class="deck-src">Based on CS329Z Lecture 9 · Optimization · <a href="https://web.stanford.edu/class/cs329z/slides/lecture09.pdf" target="_blank" rel="noopener">original slides (PDF)</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (85 slides)</b><ol><li><a href="#sec-1">Conditions for optimization</a> <span>6 slides</span></li><li><a href="#sec-2">Context optimization</a> <span>26 slides</span></li><li><a href="#sec-3">Weight optimization</a> <span>29 slides</span></li><li><a href="#sec-4">Optimization with agents</a> <span>9 slides</span></li><li><a href="#sec-5">Which strategy to use</a> <span>6 slides</span></li><li><a href="#sec-6">How this applies to us</a> <span>7 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/85</span></div><ul>
+<li>Select between context optimization (changing the prompt) and weight optimization (training the model), and evaluate a GEPA-optimized prompt on held-out examples.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Lecture overview</h3><span class="slide-no">2/85</span></div><ul>
-<li>Conditions for optimization: what you need before you start.</li>
-<li>Context optimization: better prompts and examples.</li>
-<li>Weight optimization: SFT, RL, on-policy distillation.</li>
-<li>Optimization with agents: agents that improve themselves or other code.</li>
-<li>Which strategy to use.</li>
-</ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>Conditions for optimization</div><div class="slide"><div class="slide-top"><h3>Quick poll: which prompt is best?</h3><span class="slide-no">3/85</span></div><div class="tbl"><table>
+<li>Conditions for optimization: prerequisites for applying an optimizer.</li>
+<li>Context optimization: improving instructions and few-shot examples.</li>
+<li>Weight optimization: supervised fine-tuning (SFT), reinforcement learning (RL), on-policy distillation.</li>
+<li>Optimization with agents: agents that modify their own code or other programs.</li>
+<li>Strategy selection: when to use each method.</li>
+</ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>Conditions for optimization</div><div class="slide"><div class="slide-top"><h3>Motivating example: sensitivity to prompt wording</h3><span class="slide-no">3/85</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Prompt (math problems, scored on PaLM 2)</th>
@@ -293,12 +293,12 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Prompt B scored higher in this experiment.</li>
-<li>Small wording changes move the score by points. A search can find wording people would not.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>The idea of optimization</h3><span class="slide-no">4/85</span></div><ul>
-<li>Optimization: you state your intent through <strong>data and evals</strong>, and a method improves the system to match.</li>
-<li>You stop hand-tuning prompts. You tune the eval, and the optimizer tunes the system.</li>
-<li>This lecture: the common algorithms and when to use each.</li>
+<li>Prompt B achieved the highest accuracy in this experiment.</li>
+<li>Small wording changes shift accuracy by several percentage points. Automated search can find phrasings that people would not write.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Definition of optimization</h3><span class="slide-no">4/85</span></div><ul>
+<li>Optimization: the developer specifies intent through <strong>data and evals</strong> (evaluations), and an algorithm adjusts the system to satisfy them.</li>
+<li>Manual prompt tuning is replaced: the developer refines the eval, and the optimizer tunes the system.</li>
+<li>Scope of this lecture: common algorithms and the conditions under which each applies.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Three pillars of AI systems</h3><span class="slide-no">5/85</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -331,26 +331,26 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>To optimize an AI system you need all three.</li>
-<li>Rollout: one full run of the system on a task, start to finish.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Is context optimization still needed?</h3><span class="slide-no">6/85</span></div><ul>
-<li>"Won't models just get better with scale?"</li>
-<li>Optimization is for <strong>last-mile adaptation</strong>.</li>
-<li>Models give a great general solution. Once we know your exact setting, we adapt to its specifics.</li>
-<li>Example: a strong model knows contracts. It does not know the firm's rule "liability cap at most 12 months of fees".</li>
+<li>Optimizing an AI system requires all three.</li>
+<li>Rollout: one complete run of the system on a task.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Need for context optimization as models scale</h3><span class="slide-no">6/85</span></div><ul>
+<li>Objection: "Won't models just get better with scale?"</li>
+<li>Response: optimization targets <strong>last-mile adaptation</strong>.</li>
+<li>Pretrained models provide a strong general solution. Once the deployment setting is known, the system is adapted to its specifics.</li>
+<li>Example: a strong model has general knowledge of contracts but not the firm's rule "liability cap at most 12 months of fees".</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>When to optimize</h3><span class="slide-no">7/85</span></div><ul>
-<li>You have data and evals that suit your domain.</li>
-<li>Examples and feedback can say what a prompt can't fully say.<ul>
-<li>Sometimes a good eval conveys intent better than any instruction. Tune the system to the eval.</li>
+<li>Data and evals that match the target domain are available.</li>
+<li>Examples and feedback convey requirements that a prompt cannot fully express.<ul>
+<li>A good eval can convey intent better than any instruction. The system is then tuned to the eval.</li>
 </ul>
 </li>
-<li>The system has many parts that are hard to tune by hand (several prompts, tools, models).</li>
+<li>The system has many components that are difficult to tune by hand (several prompts, tools, models).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Benefits of optimization</h3><span class="slide-no">8/85</span></div><ul>
-<li>Greater reliability: fewer repeated errors, more consistent across tasks.</li>
-<li>Domain adaptation: better on specialized tasks, workflows and rules.</li>
-<li>Lower cost and latency: same quality with smaller models, shorter prompts or fewer tool calls.</li>
-<li>Learning from experience: turn good runs and failure feedback into lasting fixes.</li>
-<li>Adaptability: adjust when models, tools or tasks change.</li>
+<li>Reliability: fewer repeated errors and more consistent behavior across tasks.</li>
+<li>Domain adaptation: higher performance on specialized tasks, workflows and rules.</li>
+<li>Cost and latency: equal quality with smaller models, shorter prompts or fewer tool calls.</li>
+<li>Learning from experience: successful runs and failure feedback become persistent improvements.</li>
+<li>Adaptability: re-optimization when models, tools or tasks change.</li>
 </ul></div><div class="deck-sec" id="sec-2"><span>Part 2</span>Context optimization</div><div class="slide"><div class="slide-top"><h3>Two families of context optimization</h3><span class="slide-no">9/85</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -360,8 +360,8 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </thead>
 <tbody>
 <tr>
-<td>Pick and order the best examples to show the model</td>
-<td>Run the task, reflect on what went wrong, rewrite the instruction</td>
+<td>Select and order the most useful examples for the prompt</td>
+<td>Run the task, reflect on the failures, rewrite the instruction</td>
 </tr>
 <tr>
 <td>Lu et al., STaR, DSPy bootstrapping</td>
@@ -369,8 +369,8 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>Few-shot prompting</h3><span class="slide-no">10/85</span></div><ul>
-<li>Few-shot: besides the task description, the model sees a few worked examples. No training happens.</li>
-<li>From the GPT-3 paper (Brown et al., 2020):</li>
+<li>Few-shot prompting: the prompt contains the task description plus a few worked examples. No weights are updated.</li>
+<li>Example from the GPT-3 paper (Brown et al., 2020):</li>
 </ul>
 <pre><code>Translate English to French:     ← task description
 sea otter =&gt; loutre de mer       ← examples
@@ -379,14 +379,14 @@ plush girafe =&gt; girafe peluche
 cheese =&gt;                        ← prompt
 </code></pre>
 <ul>
-<li>Open questions: which examples, and in what order?</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Order matters: Fantastically Ordered Prompts (Lu et al., 2022)</h3><span class="slide-no">11/85</span></div><ul>
-<li>Same examples in a different order can give very different scores.</li>
-<li>Method: try many orderings of the training examples.</li>
-<li>Each ordering labels a <strong>probing set</strong>: sentences the model generates itself.</li>
-<li>Ground-truth labels on the probing set are ignored. You only look at what the model predicts.</li>
-<li>Pick the orderings whose predictions look healthy (next two slides).</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Global entropy: are the labels balanced?</h3><span class="slide-no">12/85</span></div><div class="tbl"><table>
+<li>Open design choices: which examples to include, and in which order.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Order sensitivity: Fantastically Ordered Prompts (Lu et al., 2022)</h3><span class="slide-no">11/85</span></div><ul>
+<li>The same examples in a different order can yield very different scores.</li>
+<li>Method: enumerate many orderings of the training examples.</li>
+<li>Each ordering is used to label a <strong>probing set</strong>: sentences generated by the model itself.</li>
+<li>Ground-truth labels are not used. Selection depends only on the model's predictions on the probing set.</li>
+<li>Orderings are selected by entropy statistics of these predictions (next two slides).</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Global entropy: label balance across the probing set</h3><span class="slide-no">12/85</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>High global entropy (good)</th>
@@ -414,19 +414,19 @@ cheese =&gt;                        ← prompt
 </table></div>
 <ul>
 <li>Formula: <code>GlobalE = Σ over labels v of −p(v)·log p(v)</code><ul>
-<li>p(v): share of probing sentences that got label v.</li>
+<li>p(v): fraction of probing sentences assigned label v.</li>
 </ul>
 </li>
-<li>A bad ordering makes the model say the same label for everything. Low entropy flags that.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Local entropy: is the model unsure per example?</h3><span class="slide-no">13/85</span></div><ul>
+<li>A poor ordering causes the model to predict the same label for every input. Low global entropy detects this failure.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Local entropy: per-example uncertainty</h3><span class="slide-no">13/85</span></div><ul>
 <li>Formula: <code>LocalE = (1/|D|) · Σ over examples i of Σ over labels v of −p(i,v)·log p(i,v)</code><ul>
 <li>p(i,v): the model's probability of label v on example i.</li>
-<li>|D|: size of the probing set. So it is the average over the probe set.</li>
+<li>|D|: size of the probing set. The measure is therefore an average over the probing set.</li>
 </ul>
 </li>
-<li>High local entropy: on "the ending is universally panned", 0 and 1 get about equal probability.</li>
-<li>Low local entropy: one label clearly wins.</li>
-<li>Pick orderings that score well by global or local entropy.</li>
+<li>High local entropy: on "the ending is universally panned", labels 0 and 1 receive approximately equal probability.</li>
+<li>Low local entropy: one label receives most of the probability mass.</li>
+<li>Orderings are selected by their global or local entropy score.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Lu et al. results</h3><span class="slide-no">14/85</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -464,9 +464,9 @@ cheese =&gt;                        ← prompt
 </tbody>
 </table></div>
 <ul>
-<li>Entropy picks move toward the oracle without using any labels.</li>
-<li>GPT-3 175B on SST-2: 93.9 → 93.9 (GlobalE), oracle 94.7. The big model cares less about order.</li>
-<li>Table covers 11 tasks; majority-class and full fine-tuning rows are given for reference.</li>
+<li>Entropy-based selection moves accuracy toward the oracle without using any labels.</li>
+<li>GPT-3 175B on SST-2: 93.9 → 93.9 (GlobalE), oracle 94.7. The larger model is less sensitive to example order.</li>
+<li>The full table covers 11 tasks, with majority-class and full fine-tuning rows for reference.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Bootstrap reasoning: the problem</h3><span class="slide-no">15/85</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -487,26 +487,26 @@ cheese =&gt;                        ← prompt
 </table></div>
 <ul>
 <li>Chain of thought (CoT): the model writes its reasoning before the answer (Wei et al., 2022).</li>
-<li>But labeled examples usually have answers only, no reasoning. Where do we get the reasoning?</li>
+<li>Problem: labeled examples usually contain answers without reasoning, so rationales must be generated.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>STaR (Zelikman et al., 2022)</h3><span class="slide-no">16/85</span></div><ul>
-<li>Self-Taught Reasoner: mine reasoning traces by <strong>rejection sampling</strong>.</li>
-<li>Rejection sampling: generate many tries, keep only the ones that pass a check.</li>
+<li>Self-Taught Reasoner: collects reasoning traces by <strong>rejection sampling</strong>.</li>
+<li>Rejection sampling: generate many attempts and keep only those that pass a check.</li>
 <li>Loop:<ul>
-<li>Model writes a rationale + answer for each question.</li>
+<li>The model generates a rationale and an answer for each question.</li>
 <li>Correct answer → keep (question, rationale, answer).</li>
-<li>Wrong answer → give a hint (the right answer) and ask it to rationalize; keep if now correct.</li>
-<li>Fine-tune on what was kept. Repeat.</li>
+<li>Wrong answer → provide the correct answer as a hint and ask the model to rationalize it. Keep if now correct.</li>
+<li>Fine-tune on the retained examples. Repeat.</li>
 </ul>
 </li>
 <li>Example: "What can be used to carry a small dog?" → "Baskets are designed to hold things. Therefore, the answer is basket (b)."</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>DSPy bootstrapping (Khattab et al., 2023)</h3><span class="slide-no">17/85</span></div><ul>
-<li>Same idea, no fine-tuning: just rejection-sample successful reasoning into the prompt.</li>
+<li>Same principle without fine-tuning: successful reasoning traces, obtained by rejection sampling, are inserted into the prompt.</li>
 <li>Input → model → reasoning + output → metric.<ul>
-<li>High metric score: keep the trace as a few-shot demo.</li>
-<li>Low score: discard.</li>
+<li>High metric score: the trace is kept as a few-shot demonstration (demo).</li>
+<li>Low score: the trace is discarded.</li>
 </ul>
 </li>
-<li>Then try combinations of kept demos on the dev set. Keep the best-performing set.</li>
+<li>Combinations of retained demos are then evaluated on the development (dev) set, and the best-performing set is kept.</li>
 <li>"Bootstrap Random Search": (1) bootstrap demos for each module, (2) randomly search combinations.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>DSPy results on GSM8K math</h3><span class="slide-no">18/85</span></div><div class="tbl"><table>
 <thead>
@@ -545,16 +545,16 @@ cheese =&gt;                        ← prompt
 </tbody>
 </table></div>
 <ul>
-<li>Bootstrapped reasoning plus random search beat human-written reasoning and gold labels.</li>
+<li>Bootstrapped reasoning with random search outperformed human-written reasoning and gold labels.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Reflective optimization: LLMs as Optimizers (OPRO, Yang et al., 2024)</h3><span class="slide-no">19/85</span></div><ul>
-<li>Let the LLM see past instructions and their scores. Ask it to write a new, better one.</li>
-<li>Meta-prompt holds:<ul>
+<li>Method: show the LLM past instructions with their scores and ask it to write a new, higher-scoring instruction.</li>
+<li>The meta-prompt contains:<ul>
 <li>Solution-score pairs, sorted from low to high: "Let's figure it out!" → 61, "Let's solve the problem." → 63, ...</li>
-<li>Task examples with <code>&lt;INS&gt;</code> where the instruction goes.</li>
+<li>Task examples, with <code>&lt;INS&gt;</code> marking the position of the instruction.</li>
 <li>"Write your new text that is different from the old ones and has a score as high as possible."</li>
 </ul>
 </li>
-<li>Loop: generate → score → add to meta-prompt → repeat. Return the top instructions at the end.</li>
+<li>Loop: generate → score → add to meta-prompt → repeat. The highest-scoring instructions are returned at the end.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>OPRO results: GSM8K, zero-shot</h3><span class="slide-no">20/85</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -602,27 +602,27 @@ cheese =&gt;                        ← prompt
 </tbody>
 </table></div>
 <ul>
-<li>Source = the optimizer LLM. All scored with pre-trained PaLM 2-L.</li>
-<li>OPRO finds odd strategies like "Take a deep breath...".</li>
+<li>Source: the optimizer LLM. All instructions were scored with pre-trained PaLM 2-L.</li>
+<li>OPRO discovers unconventional instructions such as "Take a deep breath...".</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>MIPROv2 (Opsahl-Ong et al., 2024)</h3><span class="slide-no">21/85</span></div><ul>
 <li>Three steps:</li>
 <li>Bootstrap demonstrations (reasoning + output if the program uses CoT).</li>
 <li>Propose instructions grounded in the task (reflection).</li>
-<li>Search the combinations of instructions and demos.</li>
-<li>Walk-through example: an LM program <code>classify_iris(petal_len, petal_wid, sepal_len, sepal_wid)</code> that predicts the iris species.</li>
+<li>Search over combinations of instructions and demos.</li>
+<li>Running example: a language model (LM) program <code>classify_iris(petal_len, petal_wid, sepal_len, sepal_wid)</code> that predicts the iris species.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>MIPROv2 step 1: bootstrap few-shot demos</h3><span class="slide-no">22/85</span></div><ul>
-<li>Run training examples through the program several times.</li>
-<li>Score each output with the metric.<ul>
-<li>Scores poorly → discard the trace.</li>
-<li>Scores highly → keep it as a demo.</li>
+<li>Training examples are run through the program several times.</li>
+<li>Each output is scored with the metric.<ul>
+<li>Low score → the trace is discarded.</li>
+<li>High score → the trace is kept as a demo.</li>
 </ul>
 </li>
-<li>Kept demo: petal_length "1.4", petal_width "0.2", sepal_length "4.6", sepal_width "3.2".<ul>
+<li>Example of a retained demo: petal_length "1.4", petal_width "0.2", sepal_length "4.6", sepal_width "3.2".<ul>
 <li>Rationale: "...the petal length is 1.4 cm, which is relatively short... we can conclude that the iris species is likely to be setosa."</li>
 <li>Answer: "setosa".</li>
 </ul>
 </li>
-</ul></div><div class="slide"><div class="slide-top"><h3>MIPROv2 step 2: what the proposer sees</h3><span class="slide-no">23/85</span></div><div class="tbl"><table>
+</ul></div><div class="slide"><div class="slide-top"><h3>MIPROv2 step 2: inputs to the proposer</h3><span class="slide-no">23/85</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Input to the proposer LM</th>
@@ -649,30 +649,30 @@ cheese =&gt;                        ← prompt
 </tbody>
 </table></div>
 <ul>
-<li>Program-aware and data-aware grounding: the LM reads the code and the dataset, then summarizes.</li>
+<li>Program-aware and data-aware grounding: the LM reads the code and the dataset and summarizes each.</li>
 <li>Only one tip is shown at a time.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>MIPROv2 step 2: the tips</h3><span class="slide-no">24/85</span></div><ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>MIPROv2 step 2: prompting tips</h3><span class="slide-no">24/85</span></div><ul>
 <li>"Don't be afraid to be creative."</li>
 <li>"The instruction should include a high stakes scenario in which the LM must solve the task!"</li>
 <li>"Provide the LM with a persona that is relevant to the task (ie. "You are a …")."</li>
 <li>"Keep the instruction clear and concise."</li>
-<li>Different tips push the proposer toward different styles. This gives variety.</li>
+<li>Different tips steer the proposer toward different instruction styles, which increases candidate diversity.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>MIPROv2 step 2: proposed instructions</h3><span class="slide-no">25/85</span></div><ul>
 <li>"Using the provided petal length, petal width, sepal length, and sepal width measurements in cm, predict the iris species accurately to save a critically endangered species from extinction."</li>
 <li>"Given the petal length, petal width, sepal length, and sepal width in centimeters, predict the species of the iris flower (setosa, versicolour, or virginica). Provide a step-by-step reasoning..."</li>
 <li>"Given the critical situation in which a rare species of iris is on the brink of extinction, predict the iris species..."</li>
-<li>Many candidates. Step 3 decides which one works.</li>
+<li>The result is a large candidate pool. Step 3 selects among the candidates.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>MIPROv2 step 3: search the combinations</h3><span class="slide-no">26/85</span></div><ul>
 <li>Pool: instructions 1..N and demo sets 1..N from steps 1–2.</li>
-<li>Bayesian surrogate model: keeps a belief of how good each instruction and each demo set is.</li>
+<li>Bayesian surrogate model: maintains a belief about the quality of each instruction and each demo set.</li>
 <li>Loop:<ul>
-<li>Sample an instruction + demo set from the beliefs (e.g., Instruction 1 + Demo Set 2).</li>
-<li>Slot them into the program.</li>
-<li>Run a minibatch of training data. Score it.</li>
+<li>Sample an instruction and a demo set from the beliefs (e.g., Instruction 1 + Demo Set 2).</li>
+<li>Insert them into the program.</li>
+<li>Run and score a minibatch of training data.</li>
 <li>Update the beliefs.</li>
 </ul>
 </li>
-<li>Repeat <code>num_batches</code> times. Every few iterations, do a full evaluation.</li>
+<li>Repeat <code>num_batches</code> times, with a full evaluation every few iterations.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>MIPROv2: an optimized module</h3><span class="slide-no">27/85</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -692,11 +692,11 @@ cheese =&gt;                        ← prompt
 </tbody>
 </table></div>
 <ul>
-<li>The result is still plain text: one instruction plus demos.</li>
+<li>The optimized module remains plain text: one instruction plus demos.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>TextGrad (Yuksekgonul et al., 2024)</h3><span class="slide-no">28/85</span></div><ul>
-<li>Feedback gradients: an LLM says how an output could be better ("this response can be improved by...").</li>
-<li>That feedback is passed backward through the system to each prompt ("this prompt can be improved by...").</li>
-<li>Works on systems with many parts: prompt → LLM, query → search engine, tool prompt → tool caller.</li>
+<li>Feedback gradients: an LLM states how an output could be improved ("this response can be improved by...").</li>
+<li>The feedback is propagated backward through the system to each prompt ("this prompt can be improved by...").</li>
+<li>Applies to systems with many components: prompt → LLM, query → search engine, tool prompt → tool caller.</li>
 </ul>
 <div class="tbl"><table>
 <thead>
@@ -712,14 +712,14 @@ cheese =&gt;                        ← prompt
 </tr>
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>GEPA: Genetic Pareto prompt evolution (Agrawal et al., 2026)</h3><span class="slide-no">29/85</span></div><ul>
-<li>Keep a pool of candidate programs. While budget &gt; 0:<ul>
-<li>Pick a candidate (Pareto rule, next slide).</li>
+<li>Maintain a pool of candidate programs. While budget &gt; 0:<ul>
+<li>Select a candidate (Pareto rule, next slide).</li>
 <li>Propose a new one by <strong>reflective mutation</strong> or <strong>merge</strong>.</li>
-<li>Run a minibatch. Improved? Yes → evaluate on all tasks, add to pool. No → discard.</li>
+<li>Run a minibatch. If the score improves → evaluate on all tasks and add to the pool. Otherwise → discard.</li>
 </ul>
 </li>
-<li>Reflective mutation: run the candidate on a minibatch, collect <strong>text feedback</strong> from the metric, have an LLM reflect and write a new prompt.</li>
-<li>System-aware merge: take two candidates; for each module, pick the prompt that evolved in one but not the other.</li>
+<li>Reflective mutation: run the candidate on a minibatch, collect <strong>text feedback</strong> from the metric, and have an LLM reflect on it and write a new prompt.</li>
+<li>System-aware merge: combine two candidates by taking, for each module, the prompt that evolved in one candidate but not in the other.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>GEPA: Pareto-based selection</h3><span class="slide-no">30/85</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -759,12 +759,12 @@ cheese =&gt;                        ← prompt
 </tbody>
 </table></div>
 <ul>
-<li>Keep every candidate that is best on at least one task: P3, P1, P2. This is the Pareto frontier.</li>
-<li>Drop candidates that win nowhere (P0, P4).</li>
-<li>Why: a prompt that is best on one hard case holds a useful idea, even if its average is lower.</li>
+<li>Every candidate that is best on at least one task is retained: P3, P1, P2. These candidates form the Pareto frontier.</li>
+<li>Candidates that are best on no task are dropped (P0, P4).</li>
+<li>Rationale: a prompt that is best on one difficult case contains a useful strategy, even if its average score is lower.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>GEPA example: PAPILLON (Siyan et al., 2025)</h3><span class="slide-no">31/85</span></div><ul>
-<li>A privacy pipeline:</li>
-<li>Prompt creator: turns a private user query into a privacy-preserving request.</li>
+<li>A privacy-preserving pipeline:</li>
+<li>Prompt creator: converts a private user query into a privacy-preserving request.</li>
 <li>An API-based LLM answers the request.</li>
 <li>Information aggregator: combines the answer with the original query.</li>
 <li>Baseline prompts (from the GEPA paper):<ul>
@@ -776,7 +776,7 @@ cheese =&gt;                        ← prompt
 <thead>
 <tr>
 <th>Node (score)</th>
-<th>What reflection added</th>
+<th>Content added by reflection</th>
 </tr>
 </thead>
 <tbody>
@@ -803,7 +803,7 @@ cheese =&gt;                        ← prompt
 </tbody>
 </table></div>
 <ul>
-<li>Other branches scored 85.74 to 94.33. GEPA keeps them as a tree, not one line.</li>
+<li>Other branches scored 85.74 to 94.33. GEPA retains them as a tree rather than a single lineage.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>GEPA results (GPT-4.1 Mini)</h3><span class="slide-no">33/85</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -824,7 +824,7 @@ cheese =&gt;                        ← prompt
 <td>78.57</td>
 <td>49.33</td>
 <td>53.03</td>
-<td>—</td>
+<td>n/a</td>
 </tr>
 <tr>
 <td>Trace (OptoPrime)</td>
@@ -883,17 +883,17 @@ cheese =&gt;                        ← prompt
 </tbody>
 </table></div>
 <ul>
-<li>Also run on Hover and LiveBench-Math (in the aggregate).</li>
-<li>Prompts optimized with Qwen3-8B, then used on GPT-4.1 Mini: 62.03 (+9.00). Prompts transfer.</li>
+<li>Hover and LiveBench-Math were also evaluated (included in the aggregate).</li>
+<li>Prompts optimized with Qwen3-8B and then applied to GPT-4.1 Mini: 62.03 (+9.00). Optimized prompts transfer across models.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Context optimization summary</h3><span class="slide-no">34/85</span></div><ul>
-<li>Few-shot optimization: bootstrap reasoning/outputs and search for useful demos. A strong pattern.</li>
-<li>Reflective optimization: run the task, reflect on what to change, put that into the prompt.</li>
-<li>Evolving the prompt along the Pareto frontier also helps.</li>
+<li>Few-shot optimization: bootstrap reasoning and outputs, then search for useful demos. An effective general pattern.</li>
+<li>Reflective optimization: run the task, reflect on the required changes, and encode them in the prompt.</li>
+<li>Evolving prompts along the Pareto frontier yields further improvement.</li>
 </ul></div><div class="deck-sec" id="sec-3"><span>Part 3</span>Weight optimization</div><div class="slide"><div class="slide-top"><h3>Three ways to change the weights</h3><span class="slide-no">35/85</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Method</th>
-<th>Who writes the training text</th>
+<th>Source of the training text</th>
 <th>Signal</th>
 </tr>
 </thead>
@@ -901,7 +901,7 @@ cheese =&gt;                        ← prompt
 <tr>
 <td>Supervised fine-tuning (SFT)</td>
 <td>A teacher (or humans)</td>
-<td>Copy every token</td>
+<td>Imitation of every token</td>
 </tr>
 <tr>
 <td>Reinforcement learning (RL)</td>
@@ -911,7 +911,7 @@ cheese =&gt;                        ← prompt
 <tr>
 <td>On-policy distillation</td>
 <td>The student itself</td>
-<td>Teacher grades every token</td>
+<td>Teacher score for every token</td>
 </tr>
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>Recall: cross-entropy loss</h3><span class="slide-no">36/85</span></div><ul>
@@ -920,10 +920,10 @@ cheese =&gt;                        ← prompt
 <li>log p(i): the model's log probability of that token.</li>
 </ul>
 </li>
-<li>So the loss is just "−log probability of the correct next token".</li>
-<li>SFT minimizes this over your training text.</li>
+<li>Hence the loss reduces to "−log probability of the correct next token".</li>
+<li>SFT minimizes this loss over the training text.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Recall: instruction fine-tuning (Flan)</h3><span class="slide-no">37/85</span></div><ul>
-<li>Train on many tasks written as instructions:<ul>
+<li>Training on many tasks phrased as instructions:<ul>
 <li>"Please answer the following question. What is the boiling point of Nitrogen?" → "-320.4F"</li>
 <li>Chain-of-thought fine-tuning: "Answer ... by reasoning step-by-step" → worked reasoning.</li>
 </ul>
@@ -932,16 +932,16 @@ cheese =&gt;                        ← prompt
 <li>Result: the model generalizes to unseen tasks ("Can Geoffrey Hinton have a conversation with George Washington?" → reasons → "no").</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>SFT for agents</h3><span class="slide-no">38/85</span></div><ul>
 <li>Roll out a teacher on agentic tasks.</li>
-<li>Keep the successful trajectories (trajectory: the full run, every step and tool call).</li>
+<li>Keep the successful trajectories (trajectory: the complete run, including every step and tool call).</li>
 <li>Fine-tune the student on them.</li>
-<li>Focus on diversity of tasks and environments.</li>
+<li>Emphasis: diversity of tasks and environments.</li>
 <li>The student learns task execution.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>What a teacher rollout looks like</h3><span class="slide-no">39/85</span></div><ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>Example of a teacher rollout</h3><span class="slide-no">39/85</span></div><ul>
 <li>Task (OpenThoughts-Agent, task_1087): "Locate all files (case-insensitive) whose names end with .example.com ... but ignore anything inside the beta subdirectory; capture both stdout and stderr..."</li>
 <li>Agent: runs <code>find . -type f -iname '*.example.com' ! -path './beta/*' &gt; /output/command_capture.txt 2&gt;&amp;1</code></li>
 <li>Terminal: <code>48 /output/command_capture.txt</code></li>
-<li>Agent checks the file with <code>cat</code>, sees two files, ends with <code>"task_complete": true</code>.</li>
-<li>Train on runs like this. You can also verify each output and keep only passing runs (rejection sampling).</li>
+<li>The agent inspects the file with <code>cat</code>, finds two files, and ends with <code>"task_complete": true</code>.</li>
+<li>SFT trains on runs of this kind. Each output can also be verified so that only passing runs are kept (rejection sampling).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>OpenThoughts-Agent (Raoof et al., 2026): the data pipeline</h3><span class="slide-no">40/85</span></div><ul>
 <li>Six-stage SFT data pipeline:</li>
 <li>Source tasks</li>
@@ -950,22 +950,22 @@ cheese =&gt;                        ← prompt
 <li>Generate rollouts (with a selected teacher)</li>
 <li>Filter rollouts</li>
 <li>Final recipe</li>
-<li>Each stage was tested on its own. (More in the agent data lectures, m12.)</li>
+<li>Each stage was evaluated separately. (Further detail in the agent data lectures, m12.)</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>OpenThoughts-Agent: results</h3><span class="slide-no">41/85</span></div><ul>
 <li>x-axis: dataset size, 316 to 100K examples. y-axis: accuracy.</li>
-<li>OT-Agent Qwen3-32B (red line, the best overall):<ul>
+<li>OT-Agent Qwen3-32B (red line, best overall):<ul>
 <li>SWE-Bench Verified (100-task subset): about 16% → about 56%.</li>
 <li>Terminal-Bench 2.0: about 13% → about 26%.</li>
 <li>Average over seven benchmarks: about 25% → about 45%.</li>
 </ul>
 </li>
 <li>Base Qwen3-32B without this data: about 16% average.</li>
-<li>Lines keep rising with more data. Fine-tuning on a strong teacher's rollouts helps.</li>
+<li>Accuracy continues to rise with more data. Fine-tuning on a strong teacher's rollouts improves performance.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>FireAct (Chen et al., 2023): method</h3><span class="slide-no">42/85</span></div><ul>
 <li>Fine-tune Llama 2 on GPT-4 rollouts.</li>
 <li>Questions from HotpotQA, StrategyQA, MMLU × prompt styles CoT, ReAct, Reflexion.</li>
-<li>Keep correct trajectories; remove incorrect ones. Reformat all into ReAct format.</li>
-<li>At inference the fine-tuned model picks how to reason by itself (e.g., short CoT for "3+4+5=?").</li>
+<li>Correct trajectories are kept and incorrect ones removed. All are converted to ReAct format.</li>
+<li>At inference, the fine-tuned model selects its reasoning strategy itself (e.g., short CoT for "3+4+5=?").</li>
 <li>ReAct: the model alternates Thought → Action (tool call) → Observation.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>FireAct: results (exact match)</h3><span class="slide-no">43/85</span></div><div class="tbl"><table>
 <thead>
@@ -1017,12 +1017,12 @@ cheese =&gt;                        ← prompt
 </table></div>
 <ul>
 <li>Prompted GPT-4: IO 37.2, CoT 45.0, ReAct 42.0. Prompted GPT-3.5 ReAct: 31.4.</li>
-<li>Fine-tuned Llama-2-13B (34.4) beats prompted GPT-3.5 (31.4).</li>
+<li>Fine-tuned Llama-2-13B (34.4) outperforms prompted GPT-3.5 (31.4).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>RL for agents</h3><span class="slide-no">44/85</span></div><ul>
 <li>Roll out the <strong>student</strong> on agentic tasks.</li>
-<li>Reward it for completing the task.</li>
-<li>Focus on varying environments and task difficulty.</li>
-<li>Verifiability is key: you need an automatic check of success.</li>
+<li>Reward the student for task completion.</li>
+<li>Emphasis: varied environments and task difficulty.</li>
+<li>Verifiability is essential: success must be checked automatically.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>An RL environment</h3><span class="slide-no">45/85</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -1050,22 +1050,22 @@ cheese =&gt;                        ← prompt
 </tbody>
 </table></div>
 <ul>
-<li>An external reward checks whether the task was done.</li>
-<li>Run each task several times (a group), and several groups per batch.</li>
+<li>An external reward verifies task completion.</li>
+<li>Each task is run several times (a group), with several groups per batch.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>PPO vs GRPO</h3><span class="slide-no">46/85</span></div><ul>
 <li>PPO (proximal policy optimization): the classic RL method for LLMs.</li>
 <li>GRPO (group relative policy optimization): from DeepSeekMath (Shao et al., 2024).</li>
-<li>GRPO drops PPO's value model. It estimates the baseline from the scores of a group of answers instead.</li>
-<li>That cuts training resources a lot.</li>
+<li>GRPO removes PPO's value model and instead estimates the baseline from the scores of a group of answers.</li>
+<li>This substantially reduces training resources.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>How PPO works</h3><span class="slide-no">47/85</span></div><ul>
-<li>Policy model: the model being trained. It writes one output o for question q.</li>
+<li>Policy model: the model being trained. It generates one output o for question q.</li>
 <li>Reward model: one reward for the entire output.</li>
 <li>Reference model: a frozen copy. A KL penalty per token keeps the policy close to it.<ul>
 <li>KL divergence: how different two probability distributions are.</li>
 </ul>
 </li>
 <li>Value model: predicts a value for every token.</li>
-<li>GAE (generalized advantage estimate): how useful was this token compared to other possible tokens?</li>
+<li>GAE (generalized advantage estimate): the usefulness of this token relative to other possible tokens.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The cost of PPO</h3><span class="slide-no">48/85</span></div><ul>
 <li>Four models to keep in memory: policy, reference, reward, value.</li>
 <li>Two models to train every step: policy and value.</li>
@@ -1073,42 +1073,42 @@ cheese =&gt;                        ← prompt
 </ul></div><div class="slide"><div class="slide-top"><h3>How GRPO works</h3><span class="slide-no">49/85</span></div><ul>
 <li>Generate a group of outputs o1...oG for the same question.</li>
 <li>Per-output rewards r1...rG.</li>
-<li>Group advantage: compare each reward to the group.</li>
+<li>Group advantage: each reward compared with the rest of the group.</li>
 <li>Token-level KL to the reference model.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The cost of GRPO</h3><span class="slide-no">50/85</span></div><ul>
 <li>Three models in memory: policy, reference, reward.<ul>
-<li>The "reward model" doesn't have to be a model. It can be a checker (like <code>cmp</code> above, or our field-by-field grader).</li>
+<li>The "reward model" need not be a model. It can be a checker (e.g., <code>cmp</code> above, or our field-by-field grader).</li>
 </ul>
 </li>
 <li>One model to train every step: the policy.</li>
-<li>Only the KL is per token. Everything else is per sequence.</li>
+<li>Only the KL term is computed per token. All other terms are per sequence.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>GRPO advantage: a z-score</h3><span class="slide-no">51/85</span></div><ul>
 <li>Formula: <code>A(i) = (R(i) − mean(R1...RG)) / std(R1...RG)</code><ul>
 <li>R(i): reward of answer i.</li>
 <li>mean and std: over the group of G answers to the same prompt.</li>
 </ul>
 </li>
-<li>Above-average answers get a positive advantage: make them more likely.</li>
-<li>Below-average: make them less likely.</li>
-<li>If every answer gets the same reward, all advantages are 0: nothing to learn.</li>
+<li>Above-average answers receive a positive advantage and become more likely.</li>
+<li>Below-average answers receive a negative advantage and become less likely.</li>
+<li>If every answer receives the same reward, all advantages are 0 and there is no learning signal.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>GRPO advantage in code</h3><span class="slide-no">52/85</span></div><pre><code class="language-python">import numpy as np
 rewards = np.array([1.0, 0.67, 0.67, 0.33, 1.0, 0.0])        # 6 answers to one contract, scored by our metric
 advantages = (rewards - rewards.mean()) / (rewards.std() + 1e-6)
 print(advantages.round(2), &quot;&lt;- raise the probability of the positive ones&quot;)
 </code></pre>
 <ul>
-<li>Line 1: numpy for the math.</li>
-<li>Line 2: six answers to one contract, scored by our 3-field metric (1.0 = all three numbers right).</li>
-<li>Line 3: the z-score; <code>1e-6</code> avoids dividing by zero when all rewards match.</li>
-<li>Line 4: positive values are the answers GRPO pushes toward.</li>
+<li>Line 1: import numpy for the arithmetic.</li>
+<li>Line 2: six answers to one contract, scored by our 3-field metric (1.0 = all three numbers correct).</li>
+<li>Line 3: the z-score. <code>1e-6</code> avoids division by zero when all rewards are equal.</li>
+<li>Line 4: positive values mark the answers whose probability GRPO increases.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The GRPO objective</h3><span class="slide-no">53/85</span></div><ul>
 <li>Formula: <code>J(θ) = E[ (1/G) Σ_i (1/|o_i|) Σ_t min( ratio·A, clip(ratio, 1−ε, 1+ε)·A ) − β·KL(π_θ ‖ π_ref) ]</code><ul>
 <li>E[...]: average over prompts from the dataset and a group of outputs sampled for each.</li>
 <li>(1/G) Σ_i: average over the group. (1/|o_i|) Σ_t: average over tokens in each response.</li>
-<li>ratio = π_θ / π_old: how important this token is under the new policy vs the old one.</li>
-<li>clip(..., 1−ε, 1+ε): don't over-update on any one token.</li>
-<li>A: the advantage from the last slide.</li>
-<li>β·KL: don't drift too far from the reference model.</li>
+<li>ratio = π_θ / π_old: importance ratio of this token under the new policy versus the old one.</li>
+<li>clip(..., 1−ε, 1+ε): prevents over-updating on any single token.</li>
+<li>A: the advantage from the previous slide.</li>
+<li>β·KL: penalizes drift from the reference model.</li>
 </ul>
 </li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Real-world example: DeepSeek-R1</h3><span class="slide-no">54/85</span></div><ul>
@@ -1120,15 +1120,15 @@ print(advantages.round(2), &quot;&lt;- raise the probability of the positive one
 <li>SFT and RL alternate several times.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>GRPO vs PPO on MATH</h3><span class="slide-no">55/85</span></div><ul>
 <li>x-axis: training steps (up to about 2,400). y-axis: MATH accuracy.</li>
-<li>GRPO: from about 0.44 to about 0.555. Highest line almost the whole way.</li>
-<li>PPO (λ=1.0): close behind, ends about 0.535.</li>
-<li>PPO (λ=0.95): lowest, ends about 0.50.</li>
-<li>GRPO matches or beats PPO while using fewer models.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>On-policy distillation: the idea</h3><span class="slide-no">56/85</span></div><ul>
-<li>Chess analogy: coaching on a game <strong>you actually played</strong> helps more than reviewing a game you only watched.</li>
-<li>SFT is "watching": the student copies the teacher's moves, then makes its own mistakes alone at test time.</li>
-<li>On-policy: the student plays, the teacher comments on each move.</li>
-<li>From Thinking Machines (blog, "On-Policy Distillation").</li>
+<li>GRPO: from about 0.44 to about 0.555, the highest curve for almost the entire run.</li>
+<li>PPO (λ=1.0): slightly lower, ending at about 0.535.</li>
+<li>PPO (λ=0.95): lowest, ending at about 0.50.</li>
+<li>GRPO matches or exceeds PPO while using fewer models.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>On-policy distillation: motivation</h3><span class="slide-no">56/85</span></div><ul>
+<li>Chess analogy (from the source): coaching on a game <strong>the player actually played</strong> is more useful than reviewing a game the player only watched.</li>
+<li>SFT corresponds to "watching": the student imitates the teacher's moves, then makes its own errors unassisted at test time.</li>
+<li>On-policy distillation: the student plays, and the teacher evaluates each move.</li>
+<li>Source: Thinking Machines (blog, "On-Policy Distillation").</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>SFT vs RL vs on-policy distillation</h3><span class="slide-no">57/85</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -1152,7 +1152,7 @@ print(advantages.round(2), &quot;&lt;- raise the probability of the positive one
 </tbody>
 </table></div>
 <ul>
-<li>On-policy distillation shows <strong>where</strong> the answer went wrong (adding 5 + 2 first).</li>
+<li>On-policy distillation localizes <strong>where</strong> the answer failed (adding 5 + 2 first).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Sampling and signal</h3><span class="slide-no">58/85</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -1180,22 +1180,22 @@ print(advantages.round(2), &quot;&lt;- raise the probability of the positive one
 </tbody>
 </table></div>
 <ul>
-<li>On-policy: training text comes from the student itself.</li>
+<li>On-policy: training text is generated by the student itself.</li>
 <li>Dense: feedback on every token. Sparse: one reward per answer.</li>
-<li>On-policy distillation gets the best of both.</li>
+<li>On-policy distillation combines both properties: on-policy sampling and a dense signal.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>On-policy distillation loss</h3><span class="slide-no">59/85</span></div><ul>
 <li>Formula: <code>KL(π_θ ‖ π_teacher) = E over x sampled from the student [ log π_θ(x_t+1 | x_1..t) − log π_teacher(x_t+1 | x_1..t) ]</code><ul>
 <li>E over x from the student: the response is written by the student (on-policy).</li>
 <li>Student log-prob minus teacher log-prob, for each token.</li>
 </ul>
 </li>
-<li>Minimize it: the student moves toward what the teacher would say, on the student's own path.</li>
-<li>This method needs the teacher’s probabilities for tokens chosen by the student. Running an open-weight teacher gives access to those probabilities.</li>
+<li>Minimizing it moves the student toward the teacher's distribution along the student's own trajectory.</li>
+<li>The method requires the teacher's probabilities for tokens chosen by the student. Running an open-weight teacher provides access to these probabilities.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>On-policy distillation example</h3><span class="slide-no">60/85</span></div><ul>
 <li>Ice-cube puzzle: "Beth places four whole ice cubes in a frying pan ... while it was frying a crispy egg ... how many whole ice cubes can be found in the pan at the end of the third minute?"</li>
 <li>The student answers "4 + 5 + 11 = 20", final "C. 20".</li>
-<li>Teacher shades each token by how much it disagrees.</li>
-<li>Darkest tokens: "Note:", "removed", "melted", "added": the spots where the student ignores that ice melts in a hot pan.</li>
+<li>The teacher shades each token by its degree of disagreement.</li>
+<li>Darkest tokens: "Note:", "removed", "melted", "added": the positions where the student ignores that ice melts in a hot pan.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Real model example: Qwen3</h3><span class="slide-no">61/85</span></div><ul>
 <li>Flagship models (Qwen3-235B-A22B, Qwen3-32B): four stages.</li>
 <li>Long-CoT cold start</li>
@@ -1235,7 +1235,7 @@ print(advantages.round(2), &quot;&lt;- raise the probability of the positive one
 </tbody>
 </table></div>
 <ul>
-<li>On-policy distillation: higher scores at about a tenth of RL's GPU hours.</li>
+<li>On-policy distillation achieved higher scores with about a tenth of RL's GPU hours.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Weight optimization summary</h3><span class="slide-no">63/85</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -1266,29 +1266,29 @@ print(advantages.round(2), &quot;&lt;- raise the probability of the positive one
 </tr>
 </tbody>
 </table></div></div><div class="deck-sec" id="sec-4"><span>Part 4</span>Optimization with agents</div><div class="slide"><div class="slide-top"><h3>Self-improvement: Darwin Gödel Machine (Zhang et al., 2026)</h3><span class="slide-no">64/85</span></div><ul>
-<li>A coding agent edits <strong>its own code</strong> to get better.</li>
+<li>A coding agent edits <strong>its own code</strong> to improve its performance.</li>
 <li>Loop:<ul>
 <li>Select a parent from an archive of past agents.</li>
-<li>Self-modify: the parent reads its own repo + a self-improve instruction, writes a code diff.</li>
+<li>Self-modify: the parent reads its own repository and a self-improve instruction, then writes a code diff.</li>
 <li>Evaluate the new agent on a coding benchmark (GitHub issues).</li>
 <li>Add it to the archive.</li>
 </ul>
 </li>
-<li>Parent choice: in proportion to performance, and inversely to how many children it already has.</li>
+<li>Parent selection: proportional to performance and inversely related to the number of children it already has.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>DGM: archive and progress</h3><span class="slide-no">65/85</span></div><ul>
 <li>Archive tree: about 80 agents. Staged evaluation:<ul>
-<li>10 tasks (screens out agents with no basic function), 60 tasks, then 200 tasks for the best (score ≥ 0.4 and top two).</li>
+<li>10 tasks (filters out agents without basic functionality), 60 tasks, then 200 tasks for the best (score ≥ 0.4 and top two).</li>
 </ul>
 </li>
 <li>SWE-bench score of the best agent: 0.20 → 0.50 over 80 iterations.</li>
-<li>Features it invented on the path to the best agent:<ul>
+<li>Features discovered along the lineage of the best agent:<ul>
 <li>More granular file viewing via lines; non-empty patch validation and retry.</li>
 <li>More granular file editing via string replacement; auto-summarize on context limit.</li>
 <li>Multiple patch generations and ranking; history-aware patch generation and ranking.</li>
 </ul>
 </li>
-<li>The path dips below the start once (about 0.17) before climbing. Keeping old agents allows that.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>DGM: what mattered</h3><span class="slide-no">66/85</span></div><div class="tbl"><table>
+<li>The lineage dips below the initial score once (about 0.17) before rising. Retaining older agents makes this possible.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>DGM: ablations</h3><span class="slide-no">66/85</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Variant</th>
@@ -1320,10 +1320,10 @@ print(advantages.round(2), &quot;&lt;- raise the probability of the positive one
 </tbody>
 </table></div>
 <ul>
-<li>Both were critical: the parent improving itself, and returning to older parents instead of only the latest.</li>
+<li>Both components were critical: self-improvement of the parent, and branching from older parents rather than only the latest.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Meta-Harness</h3><span class="slide-no">67/85</span></div><ul>
 <li>Harness: the code around the model (prompts, tools, loop, memory).</li>
-<li>A meta-agent sees <strong>all</strong> prior experience in a filesystem and decides what to edit next.</li>
+<li>A meta-agent has access to <strong>all</strong> prior experience in a filesystem and decides what to edit next.</li>
 <li>Loop:</li>
 <li>Propose harness code (goal: maximize the score).</li>
 <li>Evaluate harness + frozen LLM on the tasks.</li>
@@ -1370,10 +1370,10 @@ print(advantages.round(2), &quot;&lt;- raise the probability of the positive one
 </tbody>
 </table></div>
 <ul>
-<li>Over time the meta-agent builds better and better harnesses for domain-targeted problems.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Auto-research: optimize anything</h3><span class="slide-no">69/85</span></div><ul>
-<li>Give an agent access to a repository.</li>
-<li>Loop: read context → propose change → commit and train → metrics improved?<ul>
+<li>Over successive iterations, the meta-agent produces increasingly effective harnesses for domain-targeted problems.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Auto-research: general-purpose optimization</h3><span class="slide-no">69/85</span></div><ul>
+<li>Setup: an agent with access to a repository.</li>
+<li>Loop: read context → propose change → commit and train → check whether the metrics improved.<ul>
 <li>Yes: accept (keep the change).</li>
 <li>No: revert (<code>git reset</code>).</li>
 </ul>
@@ -1382,25 +1382,25 @@ print(advantages.round(2), &quot;&lt;- raise the probability of the positive one
 </ul></div><div class="slide"><div class="slide-top"><h3>The auto-research prompt (karpathy/autoresearch)</h3><span class="slide-no">70/85</span></div><ul>
 <li>Runs on a dedicated branch. LOOP FOREVER:</li>
 <li>Look at the git state.</li>
-<li>Tune <code>train.py</code> with an experimental idea by directly hacking the code.</li>
+<li>Modify <code>train.py</code> with an experimental idea by editing the code directly.</li>
 <li><code>git commit</code></li>
-<li>Run <code>uv run train.py &gt; run.log 2&gt;&amp;1</code> (don't let output flood your context).</li>
+<li>Run <code>uv run train.py &gt; run.log 2&gt;&amp;1</code> (output is redirected so that it does not flood the context).</li>
 <li>Read results: <code>grep "^val_bpb:\|^peak_vram_mb:" run.log</code></li>
-<li>Empty output = crash. Read <code>tail -n 50 run.log</code>, try to fix; give up after a few attempts.</li>
+<li>Empty output indicates a crash. Read <code>tail -n 50 run.log</code> and attempt a fix. Abandon after a few attempts.</li>
 <li>Record results in the tsv (untracked by git).</li>
-<li>val_bpb improved (lower)? Keep the commit. 9. Equal or worse? <code>git reset</code>.</li>
+<li>If val_bpb improved (lower), keep the commit. 9. If equal or worse, <code>git reset</code>.</li>
 <li>"You are a completely autonomous researcher trying things out."</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Auto-research: one run</h3><span class="slide-no">71/85</span></div><ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>Auto-research: a single run</h3><span class="slide-no">71/85</span></div><ul>
 <li>83 experiments, 15 kept improvements.</li>
 <li>Validation BPB (bits per byte; lower is better): about 0.998 → about 0.977.</li>
 <li>Kept changes include: halve total batch 524K→262K, warmdown 0.5→0.7, add 5% warmup, depth 9, RoPE base frequency raised in steps, random seed 42→137.</li>
-<li>A seed change counted as an "improvement": a reminder that the loop chases the metric, noise included.</li>
+<li>A seed change counted as an "improvement": the loop optimizes the metric, including its noise.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Optimization with agents: summary</h3><span class="slide-no">72/85</span></div><ul>
-<li>Agents are fairly capable optimizers.</li>
-<li>Give them an environment to log results, come up with ideas and run them. They can optimize almost anything that runs on software.</li>
-<li>The metric and evals become the most critical part to control.</li>
+<li>Agents are reasonably capable optimizers.</li>
+<li>Given an environment in which to log results, generate ideas and run them, agents can optimize almost any software system.</li>
+<li>The metric and evals become the most critical components to control.</li>
 </ul></div><div class="deck-sec" id="sec-5"><span>Part 5</span>Which strategy to use</div><div class="slide"><div class="slide-top"><h3>BetterTogether (Soylu et al., 2024)</h3><span class="slide-no">73/85</span></div><ul>
-<li>Alternate: optimize prompts (Π), then fine-tune weights (Θ), then optimize prompts again.</li>
+<li>Method: alternate prompt optimization (Π), weight fine-tuning (Θ), then prompt optimization again.</li>
 </ul>
 <div class="tbl"><table>
 <thead>
@@ -1445,36 +1445,36 @@ print(advantages.round(2), &quot;&lt;- raise the probability of the positive one
 </tbody>
 </table></div>
 <ul>
-<li>Sometimes prompts → weights → prompts is best. Not always: on llama-3-8b, prompts alone tied it.</li>
-<li>Also tested on GSM8K and Iris (e.g., mistral GSM8K best with Θ → Π: 48.3).</li>
+<li>Prompts → weights → prompts is sometimes best, but not always: on llama-3-8b, prompt optimization alone matched it.</li>
+<li>Also evaluated on GSM8K and Iris (e.g., mistral on GSM8K performs best with Θ → Π: 48.3).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Prompts are sample-efficient (GEPA vs GRPO)</h3><span class="slide-no">74/85</span></div><ul>
 <li>Qwen3 8B. x-axis: number of rollouts (0–25,000).</li>
-<li>HotpotQA: GEPA reaches about 60 within about 7,000 rollouts. GRPO is about 52 after about 24,000.</li>
-<li>IFBench: GEPA about 79 within about 3,500 rollouts. GRPO about 63.5 after about 24,000.</li>
-<li>MIPROv2 sits between them.</li>
-<li>Prompt optimization is much more sample-efficient than RL.</li>
+<li>HotpotQA: GEPA reaches about 60 within about 7,000 rollouts. GRPO reaches about 52 after about 24,000.</li>
+<li>IFBench: GEPA reaches about 79 within about 3,500 rollouts. GRPO reaches about 63.5 after about 24,000.</li>
+<li>MIPROv2 lies between the two.</li>
+<li>Prompt optimization is substantially more sample-efficient than RL.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Weights scale with data (OpenThoughts-Agent)</h3><span class="slide-no">75/85</span></div><ul>
-<li>Same curves as before: accuracy keeps rising from 316 to 100K examples.</li>
-<li>Weight optimization is more data hungry, but it keeps growing with thousands and thousands of examples.</li>
-<li>Prompt optimization usually plateaus much sooner.</li>
+<li>Same curves as earlier: accuracy continues to rise from 316 to 100K examples.</li>
+<li>Weight optimization requires more data but continues to improve with many thousands of examples.</li>
+<li>Prompt optimization usually plateaus earlier.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Reasons to use context optimization</h3><span class="slide-no">76/85</span></div><ul>
-<li>API-only models: some strong models don't offer fine-tuning.</li>
-<li>You need to rerun optimization often and fast. It runs faster and on simpler infrastructure.</li>
-<li>Environment interactions are expensive. Context optimization needs far fewer samples.</li>
+<li>API-only models: some strong models do not offer fine-tuning.</li>
+<li>Frequent, fast re-optimization: context optimization runs faster and on simpler infrastructure.</li>
+<li>Expensive environment interactions: context optimization requires far fewer samples.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Reasons to use weight optimization</h3><span class="slide-no">77/85</span></div><ul>
-<li>Context optimization fails. Small models sometimes have weak instruction following.</li>
-<li>You have a capable teacher and want a cheaper model. Distilling into a student often works well.</li>
-<li>The context is getting too long. Prompt optimization adds text; training avoids context bloat.</li>
+<li>Failure of context optimization: small models sometimes follow instructions poorly.</li>
+<li>A capable teacher is available and a cheaper model is desired: distillation into a student is often effective.</li>
+<li>Excessive context length: prompt optimization adds text, whereas training avoids context growth.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The decision in one table</h3><span class="slide-no">78/85</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Situation</th>
-<th>Use</th>
+<th>Recommended method</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>API model, few examples, need fast iteration</td>
+<td>API model, few examples, fast iteration required</td>
 <td>Context (GEPA, MIPROv2)</td>
 </tr>
 <tr>
@@ -1482,7 +1482,7 @@ print(advantages.round(2), &quot;&lt;- raise the probability of the positive one
 <td>Weights (SFT, then on-policy distillation)</td>
 </tr>
 <tr>
-<td>Strong teacher, want a cheap student</td>
+<td>Strong teacher, low-cost student desired</td>
 <td>On-policy distillation</td>
 </tr>
 <tr>
@@ -1490,15 +1490,15 @@ print(advantages.round(2), &quot;&lt;- raise the probability of the positive one
 <td>RL (GRPO)</td>
 </tr>
 <tr>
-<td>Have both prompts and weights to tune</td>
+<td>Both prompts and weights tunable</td>
 <td>Alternate (BetterTogether)</td>
 </tr>
 <tr>
-<td>Whole codebase or harness to improve, trusted metric</td>
+<td>Entire codebase or harness to improve, trusted metric</td>
 <td>Agent loops (auto-research, Meta-Harness)</td>
 </tr>
 </tbody>
-</table></div></div><div class="deck-sec" id="sec-6"><span>Part 6</span>How this applies to us</div><div class="slide"><div class="slide-top"><h3>Our task: three numbers from two clauses</h3><span class="slide-no">79/85</span></div><div class="tbl"><table>
+</table></div></div><div class="deck-sec" id="sec-6"><span>Part 6</span>How this applies to us</div><div class="slide"><div class="slide-top"><h3>Our task: extracting three numbers from two clauses</h3><span class="slide-no">79/85</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Clause (msa_13)</th>
@@ -1518,9 +1518,9 @@ print(advantages.round(2), &quot;&lt;- raise the probability of the positive one
 </table></div>
 <ul>
 <li>cap_months is 0 if liability is unlimited.</li>
-<li>Student: Llama 3.2 3B (fast, weak). Reflection model: Llama 3.1 8B. Both run on the firm's machine.</li>
-<li>Course demo for comparison: GEPA took Gemma 3 12B from 55% to 100% on a held-out set, changing only the instruction text.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Feedback, not just a score</h3><span class="slide-no">80/85</span></div><div class="tbl"><table>
+<li>Student: Llama 3.2 3B (fast, less capable). Reflection model: Llama 3.1 8B. Both run on the firm's machine.</li>
+<li>Reference result from the course demo: GEPA raised Gemma 3 12B from 55% to 100% on a held-out set by changing only the instruction text.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Text feedback versus a scalar score</h3><span class="slide-no">80/85</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Bare score</th>
@@ -1533,83 +1533,83 @@ print(advantages.round(2), &quot;&lt;- raise the probability of the positive one
 <td>"Wrong -&gt; notice_days: expected 15, got 30"</td>
 </tr>
 <tr>
-<td>Reflection model knows something failed</td>
-<td>Reflection model knows what to fix</td>
+<td>Reflection model learns that something failed</td>
+<td>Reflection model learns what to fix</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>GEPA's reflective mutation reads this text. Vague "wrong" usually gives smaller gains.</li>
-<li>The metric grades exactly, field by field: score = 1 − (wrong fields / 3).</li>
+<li>GEPA's reflective mutation reads this text. Vague feedback ("wrong") usually yields smaller gains.</li>
+<li>The metric grades each field by exact match: score = 1 − (wrong fields / 3).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Three data splits</h3><span class="slide-no">81/85</span></div><ul>
-<li>Train: 7 contracts. GEPA learns from these.</li>
-<li>Validation: 4 contracts. GEPA picks the best candidate on these (its Pareto frontier).</li>
-<li>Test: 9 contracts. Hidden until the end. This is the honest score.</li>
-<li>Budget: <code>max_metric_calls</code>, how many times the metric may run. 60 in the demo.</li>
+<li>Train: 7 contracts. GEPA learns from this split.</li>
+<li>Validation: 4 contracts. GEPA selects the best candidate on this split (its Pareto frontier).</li>
+<li>Test: 9 contracts, held out until the end. This split provides an unbiased estimate of performance.</li>
+<li>Budget: <code>max_metric_calls</code>, the maximum number of metric evaluations. 60 in the demo.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Running GEPA in code</h3><span class="slide-no">82/85</span></div><pre><code class="language-python">gepa = dspy.GEPA(metric=metric, max_metric_calls=60, reflection_lm=teacher, track_stats=True)
 optimized = gepa.compile(program, trainset=train, valset=val)
 after = evaluate(optimized, test)
 print(f&quot;held-out test: {before:.0%} -&gt; {after:.0%}&quot;)
 </code></pre>
 <ul>
-<li>Line 1: our metric, a budget of 60 calls, the 8B model reflects.</li>
-<li>Line 2: learn on train, pick the winner on validation.</li>
-<li>Line 3: score the winner on the hidden test set.</li>
-<li>Line 4: print before and after. About 10–15 minutes on a T4.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Why this fits a firm&#x27;s own machine</h3><span class="slide-no">83/85</span></div><ul>
-<li>No client contract leaves the building: student and reflection model both run locally.</li>
-<li>The result is text: read it, version it (<code>renewal_terms_gepa.json</code>), roll it back.</li>
-<li>A tuned small model is faster and cheaper to run in-house than a big one.</li>
-<li>On-policy distillation needs per-token teacher scores. A locally hosted teacher lets you compute them directly.</li>
+<li>Line 1: our metric, a budget of 60 calls, and the 8B model as the reflection model.</li>
+<li>Line 2: learn on the training split and select the best candidate on validation.</li>
+<li>Line 3: score the selected program on the held-out test set.</li>
+<li>Line 4: print scores before and after. Runtime: about 10–15 minutes on a T4.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Why this suits a firm&#x27;s own machine</h3><span class="slide-no">83/85</span></div><ul>
+<li>No client contract leaves the firm: the student and the reflection model both run locally.</li>
+<li>The result is text: it can be read, versioned (<code>renewal_terms_gepa.json</code>) and rolled back.</li>
+<li>A tuned small model is faster and less costly to run in-house than a large one.</li>
+<li>On-policy distillation requires per-token teacher scores. A locally hosted teacher allows them to be computed directly.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The ladder for the firm</h3><span class="slide-no">84/85</span></div><ol>
-<li>Prompt optimization (GEPA): cheap; tells you if you need training at all.</li>
+<li>Prompt optimization (GEPA): low cost, and indicates whether training is needed at all.</li>
 <li>SFT on a local teacher's outputs that pass our checker (rejection sampling).</li>
 <li>On-policy distillation: the student writes, the open-weight teacher scores every token.</li>
 <li>RL (GRPO) only where answers can be checked automatically, like our 3-field grader.</li>
 <li>Re-tune prompts on the new model (prompts → weights → prompts).</li>
 </ol></div><div class="slide"><div class="slide-top"><h3>Common mistakes</h3><span class="slide-no">85/85</span></div><ul>
-<li>Optimizing on a weak metric → the optimizer (or agent) finds every loophole. Fix the metric first.</li>
-<li>Feedback that only says "wrong" → say what was expected and what came back.</li>
-<li>Peeking at the test set → optimize on train, select on validation, report test once.</li>
-<li>Training too early → prompts are far more sample-efficient. And check general skills after narrow training: in one course example, instruction-following fell from 85% to 45%.</li>
-</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>Our local model gets 70% on clause extraction. What do we try first?</summary><p>GEPA prompt optimization with a metric that gives text feedback. Build a training set only if that plateaus.</p></details>
+<li>Optimizing a weak metric → the optimizer (or agent) exploits its loopholes. Fix the metric first.</li>
+<li>Feedback that only states "wrong" → report the expected value and the returned value.</li>
+<li>Using the test set during optimization → optimize on train, select on validation, report test once.</li>
+<li>Training too early → prompts are far more sample-efficient. Also check general capabilities after narrow training: in one course example, instruction-following fell from 85% to 45%.</li>
+</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>Our local model achieves 70% on clause extraction. Which method should be tried first?</summary><p>GEPA prompt optimization with a metric that returns text feedback. Training data is collected only if this plateaus.</p></details>
 
-<details><summary>Why does the metric return a sentence, not just a number?</summary><p>&quot;Expected 15, got 30&quot; shows the reflection model what to fix. A number only says something is wrong.</p></details>
+<details><summary>Why does the metric return a sentence rather than only a number?</summary><p>&quot;Expected 15, got 30&quot; tells the reflection model what to fix. The score alone indicates only that something is wrong.</p></details>
 
-<details><summary>Why does GEPA keep several candidates instead of only the top scorer?</summary><p>A candidate that is best on even one task holds a useful idea. Keeping the Pareto frontier avoids getting stuck on one prompt.</p></details>
+<details><summary>Why does GEPA keep several candidates instead of only the top scorer?</summary><p>A candidate that is best on even one task contains a useful strategy. Retaining the Pareto frontier avoids premature convergence on a single prompt.</p></details>
 
-<details><summary>What does GRPO remove compared to PPO, and what replaces it?</summary><p>It removes the value model. The baseline comes from the group: each answer&#x27;s reward minus the group mean, divided by the group std.</p></details>
+<details><summary>What does GRPO remove compared to PPO, and what replaces it?</summary><p>It removes the value model. The baseline comes from the group: each answer&#x27;s reward minus the group mean, divided by the group standard deviation.</p></details>
 
-<details><summary>What information does the teacher need to expose for this method?</summary><p>The training code needs the teacher’s score for each token the student chose, given the preceding text. An interface that returns only a completed answer cannot supply those scores.</p></details>
+<details><summary>What information must the teacher expose for on-policy distillation?</summary><p>The training code requires the teacher&#x27;s score for each token the student chose, given the preceding text. An interface that returns only a completed answer cannot supply these scores.</p></details>
 
-<details><summary>In the Qwen3 report, how did on-policy distillation compare to RL?</summary><p>Higher scores (74.4% vs 67.6% on AIME&#x27;24) with 1,800 vs 17,920 GPU hours.</p></details>
+<details><summary>In the Qwen3 report, how did on-policy distillation compare to RL?</summary><p>It achieved higher scores (74.4% vs 67.6% on AIME&#x27;24) with 1,800 vs 17,920 GPU hours.</p></details>
 
-<details><summary>In auto-research or the Darwin Gödel Machine, what must you control most carefully?</summary><p>The metric. Agents chase whatever it rewards, including noise like a lucky random seed.</p></details></div><h2>Try it in Colab</h2><ul>
-<li>Note the baseline and after-GEPA scores on the held-out test.</li>
-<li>Read the printed instructions: that text is the whole change.</li>
-<li>Run the GRPO cell and check which answers get positive advantages.</li>
-<li>Solutions (off by default): budget 150, and vague feedback.</li>
-</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Read the notebook one cell at a time and explore the references below.</p>
+<details><summary>In auto-research or the Darwin Gödel Machine, what must be controlled most carefully?</summary><p>The metric. Agents optimize whatever it rewards, including noise such as a favorable random seed.</p></details></div><h2>Try it in Colab</h2><ul>
+<li>Record the baseline and post-GEPA scores on the held-out test set.</li>
+<li>Inspect the printed instructions: this text is the entire change.</li>
+<li>Run the GRPO cell and check which answers receive positive advantages.</li>
+<li>Reference solutions (disabled by default): a budget of 150, and vague feedback.</li>
+</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">This section presents the notebook cell by cell, together with the supporting references.</p>
   
   <p class="src">Lecture 9 · GEPA · MIPROv2 · DeepSeekMath (GRPO) · Thinking Machines, on-policy distillation · BetterTogether · FireAct</p>
-  <p class="big">Start by testing prompt changes. If gains level off, compare fine-tuning on verified answers with distillation on the student’s own attempts.</p>
-  <div class="terms"><h4>Key terms</h4><dl><div><dt>Prompt optimization</dt><dd>Automatically improving instructions and examples against a metric without changing weights.<span class="from">Source: Opsahl-Ong et al., &quot;MIPROv2&quot;, EMNLP (2024)</span></dd></div><div><dt>GEPA</dt><dd>Reflective prompt evolution: a model reads failures and their text feedback, proposes better instructions, and keeps a Pareto set of candidates. Beat GRPO with far fewer rollouts.<span class="from">Source: Agrawal et al., &quot;GEPA&quot;, ICLR (2026)</span></dd></div><div><dt>SFT</dt><dd>Supervised fine-tuning: train the model on example inputs and the outputs you want.<span class="from">Source: Lecture 9</span></dd></div><div><dt>GRPO</dt><dd>Group Relative Policy Optimization: sample a group of answers per prompt, score them, and push toward those above the group average. No value model needed.<span class="from">Source: Shao et al., &quot;DeepSeekMath&quot; (2024)</span></dd></div><div><dt>On-policy distillation</dt><dd>The student generates a response and learns from the teacher’s token probabilities on that response. This provides feedback throughout generation.<span class="from">Source: Thinking Machines (2025); Lecture 9</span></dd></div><div><dt>Rollout</dt><dd>One full attempt by the system on one input, used to compute a score or a training signal.<span class="from">Source: Lecture 9</span></dd></div></dl></div>
-  <h3>The ladder</h3>
+  <p class="big">Prompt changes are tested first. If gains level off, fine-tuning on verified answers is compared with distillation on the student’s own attempts.</p>
+  <div class="terms"><h4>Key terms</h4><dl><div><dt>Prompt optimization</dt><dd>The automatic improvement of instructions and examples against a metric, without changing model weights.<span class="from">Source: Opsahl-Ong et al., &quot;MIPROv2&quot;, EMNLP (2024)</span></dd></div><div><dt>GEPA</dt><dd>Reflective prompt evolution: a model reads failures and their text feedback, proposes improved instructions and keeps a Pareto set of candidates. It outperformed GRPO with far fewer rollouts.<span class="from">Source: Agrawal et al., &quot;GEPA&quot;, ICLR (2026)</span></dd></div><div><dt>SFT</dt><dd>Supervised fine-tuning: training the model on example inputs paired with the desired outputs.<span class="from">Source: Lecture 9</span></dd></div><div><dt>GRPO</dt><dd>Group Relative Policy Optimization: a reinforcement learning method that samples a group of answers per prompt, scores them and shifts the policy toward those above the group average, without a value model.<span class="from">Source: Shao et al., &quot;DeepSeekMath&quot; (2024)</span></dd></div><div><dt>On-policy distillation</dt><dd>Training in which the student generates a response and learns from the teacher’s token probabilities on that response, which provides feedback throughout generation.<span class="from">Source: Thinking Machines (2025); Lecture 9</span></dd></div><div><dt>Rollout</dt><dd>One complete attempt by the system on one input, used to compute a score or a training signal.<span class="from">Source: Lecture 9</span></dd></div></dl></div>
+  <h3>The optimization ladder</h3>
   <ol>
-    <li><b>Prompt optimization</b> (GEPA, MIPROv2). Hundreds to a few thousand runs. Tells you whether you need training at all.</li>
-    <li><b>Supervised fine-tuning (SFT)</b> on a strong teacher's outputs, keeping only those your checker passes (rejection sampling).</li>
-    <li><b>On-policy distillation</b>: the student writes, the teacher scores every token. Fixes SFT's compounding errors.</li>
-    <li><b>RL (GRPO)</b> only where answers can be checked automatically, and the student already succeeds sometimes.</li>
-    <li><b>Re-optimize prompts</b> on the new model. Often a few more points.</li>
+    <li><b>Prompt optimization</b> (GEPA, MIPROv2). It requires hundreds to a few thousand runs and indicates whether training is needed at all.</li>
+    <li><b>Supervised fine-tuning (SFT)</b> on a strong teacher's outputs, keeping only those that pass the checker (rejection sampling).</li>
+    <li><b>On-policy distillation</b>: the student generates, and the teacher scores every token. This corrects the compounding errors of SFT.</li>
+    <li><b>RL (GRPO)</b>: reinforcement learning, here Group Relative Policy Optimization, used only where answers can be checked automatically and the student already succeeds some of the time.</li>
+    <li><b>Prompt re-optimization</b> on the new model, which often adds a few more points.</li>
   </ol>
   <div class="evidence">
-    <div class="ev"><div class="num">GEPA &gt; GRPO</div><p>On Qwen3-8B, GEPA peaked within a few thousand runs; GRPO was still below it after 24,000 (L9).</p></div>
-    <div class="ev"><div class="num">1,800 vs 17,920</div><p>GPU-hours: on-policy distillation reached 74.4% on AIME'24 vs. 67.6% for RL (Qwen3 report, L9).</p></div>
-    <div class="ev"><div class="num">85% → 45%</div><p>Instruction-following after narrow training on documents. Always run a general check after training (L11).</p></div>
+    <div class="ev"><div class="num">GEPA &gt; GRPO</div><p>On Qwen3-8B, GEPA peaked within a few thousand runs; GRPO remained below it after 24,000 (L9).</p></div>
+    <div class="ev"><div class="num">1,800 vs 17,920</div><p>GPU-hours: on-policy distillation reached 74.4% on AIME'24, compared with 67.6% for RL (Qwen3 report, L9).</p></div>
+    <div class="ev"><div class="num">85% → 45%</div><p>Instruction-following before and after narrow training on documents. A general capability check should always follow training (L11).</p></div>
   </div>
 
 
-<div class="nbhead"><h4>Notebook walkthrough</h4><p>Follow the cells in <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/11_optimization_gepa.ipynb" target="_blank" rel="noopener">11_optimization_gepa.ipynb</a>, in order. Start with the shared setup cell (shown in Module 00), then run the cells below.</p></div>
+<div class="nbhead"><h4>Notebook walkthrough</h4><p>This walkthrough follows the cells of <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/11_optimization_gepa.ipynb" target="_blank" rel="noopener">11_optimization_gepa.ipynb</a> in order. The shared setup cell (shown in Module 00) runs first, followed by the cells below.</p></div>
 <div class="code"><div class="cap"><span class="cell">11_optimization_gepa.ipynb · cell 2</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">import random, re
 import dspy
 from lal.data import contract, sections, labels, ids
@@ -1618,8 +1618,8 @@ from lal.checks import check
 student = dspy.LM(&quot;openai/llama3.2:3b&quot;, api_base=&quot;http://localhost:11434/v1&quot;, api_key=&quot;local&quot;, temperature=0)
 teacher = dspy.LM(&quot;openai/llama3.1:8b&quot;, api_base=&quot;http://localhost:11434/v1&quot;, api_key=&quot;local&quot;, temperature=1.0, max_tokens=2000)
 dspy.configure(lm=student)</code></pre></div>
-<div class="nb-md"><h3>1. The task: pull three numbers out of the renewal and liability clauses</h3>
-<p>Grading is exact, field by field. The metric returns <strong>text feedback</strong> ("expected X, got Y"), which is what GEPA learns from.</p></div>
+<div class="nb-md"><h3>1. Task: extracting three numbers from the renewal and liability clauses</h3>
+<p>Each field is graded by exact match. The metric also returns <strong>text feedback</strong> ("expected X, got Y"), which is the signal GEPA learns from.</p></div>
 <div class="code"><div class="cap"><span class="cell">11_optimization_gepa.ipynb · cell 3</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">class RenewalTerms(dspy.Signature):
     &quot;&quot;&quot;Extract terms from contract clauses.&quot;&quot;&quot;
     clauses: str = dspy.InputField()
@@ -1650,41 +1650,43 @@ def evaluate(program, ds):
         try: scores.append(metric(ex, program(clauses=ex.clauses)).score)
         except Exception: scores.append(0.0)
     return sum(scores) / len(scores)</code></pre></div>
-<div class="nb-md"><h3>2. Baseline: the small model with a plain prompt</h3></div>
+<div class="nb-md"><h3>2. Baseline: the student with an unoptimized prompt</h3>
+<p>Procedure: evaluate the unoptimized program on the held-out test set. This score is the reference for the GEPA comparison below.</p></div>
 <div class="code"><div class="cap"><span class="cell">11_optimization_gepa.ipynb · cell 4</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">program = dspy.Predict(RenewalTerms)
 before = evaluate(program, test)
 print(f&quot;baseline on held-out test: {before:.0%}&quot;)</code></pre></div>
-<div class="nb-md"><h3>3. GEPA: the reflection model rewrites the instructions</h3>
-<p><code>max_metric_calls</code> is the budget. Bigger budgets usually do better; 60 keeps this demo short.</p></div>
+<div class="nb-md"><h3>3. GEPA: instruction rewriting by the reflection model</h3>
+<p><code>max_metric_calls</code> sets the budget. Larger budgets usually yield higher scores. A budget of 60 keeps this demo short. GEPA's output is then scored on the same held-out test set as the baseline.</p></div>
 <div class="code"><div class="cap"><span class="cell">11_optimization_gepa.ipynb · cell 5</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">gepa = dspy.GEPA(metric=metric, max_metric_calls=60, reflection_lm=teacher, track_stats=True)
 optimized = gepa.compile(program, trainset=train, valset=val)
 after = evaluate(optimized, test)
 print(f&quot;held-out test: {before:.0%} -&gt; {after:.0%}&quot;)</code></pre></div>
-<div class="nb-md"><h3>4. What changed? Only the instructions.</h3></div>
+<div class="nb-md"><h3>4. Inspection: only the instructions change</h3>
+<p>Relative to the baseline, the optimized program differs only in its instruction text. This cell prints that text and saves the program to <code>renewal_terms_gepa.json</code> for versioning.</p></div>
 <div class="code"><div class="cap"><span class="cell">11_optimization_gepa.ipynb · cell 6</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">for name, pred in optimized.named_predictors():
     print(f&quot;--- {name} instructions ---\n{pred.signature.instructions}&quot;)
 optimized.save(&quot;renewal_terms_gepa.json&quot;)    # freeze and version the winning prompt</code></pre></div>
-<div class="nb-md"><h3>5. The ladder from here (from the lecture)</h3>
+<div class="nb-md"><h3>5. Next steps: the optimization ladder (from the lecture)</h3>
 <ol>
-<li><strong>Prompt optimization</strong> (this notebook): cheap, tells you whether you need training at all.</li>
-<li><strong>Fine-tune (SFT)</strong> on a teacher's outputs that pass your checker.</li>
-<li><strong>On-policy distillation:</strong> the student writes, the teacher scores every token. Needs an open-weight teacher.</li>
+<li><strong>Prompt optimization</strong> (this notebook): low cost, and indicates whether training is needed at all.</li>
+<li><strong>Fine-tuning (SFT)</strong> on a teacher's outputs that pass the checker.</li>
+<li><strong>On-policy distillation:</strong> the student writes, the teacher scores every token. Requires an open-weight teacher.</li>
 <li><strong>RL (GRPO)</strong> only where answers can be checked automatically.</li>
-<li><strong>Re-tune prompts</strong> on the new model.</li>
+<li><strong>Prompt re-tuning</strong> on the new model.</li>
 </ol>
-<p>The core of GRPO in four lines: sample a group of answers to the same prompt, and push toward those that beat the group average.</p></div>
+<p>The core of GRPO in four lines: sample a group of answers to the same prompt, then increase the probability of those that score above the group average.</p></div>
 <div class="code"><div class="cap"><span class="cell">11_optimization_gepa.ipynb · cell 7</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">import numpy as np
 rewards = np.array([1.0, 0.67, 0.67, 0.33, 1.0, 0.0])        # 6 answers to one contract, scored by our metric
 advantages = (rewards - rewards.mean()) / (rewards.std() + 1e-6)
 print(advantages.round(2), &quot;&lt;- raise the probability of the positive ones&quot;)</code></pre></div>
 <div class="code"><div class="cap"><span class="cell">11_optimization_gepa.ipynb · cell 8</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">check(&quot;GEPA ran and produced a program&quot;, optimized is not None)
 check(&quot;held-out score stayed within 5 points or improved (small test set, so some noise is normal)&quot;, after &gt;= before - 0.05)</code></pre></div>
-<div class="nb-md"><h3>Your turn</h3>
+<div class="nb-md"><h3>Exercises</h3>
 <ol>
-<li>Raise <code>max_metric_calls</code> to 150. Does the held-out score keep rising?</li>
-<li>Make the feedback vague ("wrong") instead of specific. Rerun GEPA. What happens?</li>
+<li>Raise <code>max_metric_calls</code> to 150 and report whether the held-out score continues to rise.</li>
+<li>Replace the specific feedback with vague feedback ("wrong"), rerun GEPA and compare the held-out scores.</li>
 </ol></div>
-<details class="solutions"><summary>Show worked solutions (try the exercises first)</summary><div class="nb-md"><p>Both runs below are long, so they are off by default. Set the flag to True to run one.</p></div><div class="code"><div class="cap"><span class="cell">11_optimization_gepa.ipynb · cell 9</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># Solution 1: a bigger GEPA budget (about 30-40 minutes on a T4)
+<details class="solutions"><summary>Show reference solutions (attempt the exercises first)</summary><div class="nb-md"><p>Both runs below are long and are disabled by default. Set the corresponding flag to True to run one.</p></div><div class="code"><div class="cap"><span class="cell">11_optimization_gepa.ipynb · cell 9</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># Solution 1: a bigger GEPA budget (about 30-40 minutes on a T4)
 RUN_BIG_BUDGET = False
 if RUN_BIG_BUDGET:
     big = dspy.GEPA(metric=metric, max_metric_calls=150, reflection_lm=teacher).compile(program, trainset=train, valset=val)
@@ -1699,14 +1701,14 @@ if RUN_VAGUE:
     print(f&quot;held-out: specific feedback {after:.0%} vs vague feedback {evaluate(vague, test):.0%}&quot;)
 # With specific feedback (&quot;notice_days: expected 15, got 30&quot;) the reflection model can see WHAT to fix.
 # With &quot;Wrong.&quot; it can only guess, so gains are usually smaller.</code></pre></div></details>
-  <div class="pit"><strong>Traps</strong><ul>
-    <li>Optimizing without a trustworthy metric. The optimizer finds the loopholes.</li>
-    <li>Picking the teacher by leaderboard. The strongest model isn't always the best teacher; test by student quality.</li>
-    <li>RL against a weak checker. Models learn to fake passing (editable tests, exit codes). Keep checkpoints; RL can collapse late.</li>
+  <div class="pit"><strong>Common pitfalls</strong><ul>
+    <li>Optimizing without a trustworthy metric. The optimizer exploits its loopholes.</li>
+    <li>Choosing the teacher by leaderboard rank. The strongest model is not always the best teacher; candidate teachers should be compared by the quality of the resulting student.</li>
+    <li>RL against a weak checker. Models learn to fake passing (editable tests, exit codes). Checkpoints should be kept, because RL can collapse late in training.</li>
   </ul></div>
-  <div class="check"><h4>Check yourself</h4>
-    <details><summary>Our 12B local model gets 70% on clause extraction. What do we try first?</summary><p>GEPA prompt optimization with a big model reflecting on its mistakes, using a metric that returns text feedback. Only if it plateaus, build an SFT set by rejection sampling from a teacher.</p></details>
-    <details><summary>Why does on-policy distillation favor open-weight teachers?</summary><p>This method needs the teacher’s probabilities for tokens chosen by the student. Running the teacher yourself gives you access to those scores.</p></details>
+  <div class="check"><h4>Check your understanding</h4>
+    <details><summary>Our 12B local model scores 70% on clause extraction. What should be tried first?</summary><p>GEPA prompt optimization, with a large model reflecting on the mistakes and a metric that returns text feedback. Only if performance plateaus should an SFT set be built by rejection sampling from a teacher.</p></details>
+    <details><summary>Why does on-policy distillation favor open-weight teachers?</summary><p>The method requires the teacher’s probabilities for tokens chosen by the student. Self-hosting an open-weight teacher provides access to those scores.</p></details>
   </div>
 </div></section><nav class="pager"><a class="prev" href="m10.html"><small>← Previous</small>Evaluation</a><a class="next" href="m12.html"><small>Next →</small>Data and flywheels</a></nav></main></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>

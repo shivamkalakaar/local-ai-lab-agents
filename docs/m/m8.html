@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Memory · Agent Engineering School</title>
-<meta name="description" content="Compare agent memory designs and benchmarks, then build a memory that records a reviewer’s correction and the evidence behind it.">
+<meta name="description" content="This lesson compares agent memory types, architectures and benchmarks, and implements a versioned memory of reviewer corrections with cited evidence.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: lab-manual — sticky module rail on the left, one long reading column, code and "check yourself" blocks inline */
+/* Layout: lab-manual; sticky module rail on the left, one long reading column, code and "check your understanding" blocks inline */
 :root{
   --bg:#f3f5f7; --paper:#ffffff; --ink:#17202a; --muted:#56626f; --line:#d9dee4;
   --accent:#0d6e6a; --accent-soft:#e1f0ef; --mark:#f6dc6b; --warn:#a4421d; --warn-soft:#fbeae2;
@@ -91,7 +91,7 @@ code{font-family:var(--f-mono);font-size:.9em;background:var(--accent-soft);padd
 .hljs-number{color:var(--c-num)}
 .hljs-title,.hljs-title.function_,.hljs-title.class_{color:var(--c-fn)}
 .hljs-attr,.hljs-params,.hljs-meta{color:#c9d6e2}
-/* check yourself */
+/* check your understanding */
 .check{margin:22px 0 10px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 18px 10px;max-width:74ch}
 .check h4{font:600 12px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:12px 0 4px}
 details{border-top:1px solid var(--line);padding:8px 0}
@@ -214,16 +214,16 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <body data-total="34">
 <div class="wrap"><nav class="rail" aria-label="Modules">
   <p class="brand"><a href="../school/index.html" style="color:inherit;text-decoration:none">Agent Engineering School</a></p><p style="margin:-4px 0 10px;font-size:13px"><a href="../index.html" style="text-decoration:none">← The Local AI Lab</a></p>
-  <p class="brand-sub">From Stanford CS329Z, for the Local AI Lab team</p>
+  <p class="brand-sub">Based on Stanford CS329Z, for the Local AI Lab team</p>
   <div class="progress" id="progLabel"></div>
   <div class="bar"><i id="progBar"></i></div>
   <ol class="list" id="toc">
-    <li class="part">Basics</li>
-    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Start here</a></li>
+    <li class="part">Foundations</li>
+    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Introduction and setup</a></li>
     <li><a href="m1.html" data-mod-link="m1"><span class="n">01</span>What an agent is</a></li>
     <li><a href="m2.html" data-mod-link="m2"><span class="n">02</span>LLMs for builders</a></li>
     <li><a href="m3.html" data-mod-link="m3"><span class="n">03</span>Context engineering</a></li>
-    <li class="part">Building blocks</li>
+    <li class="part">Components</li>
     <li><a href="m4.html" data-mod-link="m4"><span class="n">04</span>Retrieval (RAG)</a></li>
     <li><a href="m5.html" data-mod-link="m5"><span class="n">05</span>Tools</a></li>
     <li><a href="m6.html" data-mod-link="m6"><span class="n">06</span>Design patterns</a></li>
@@ -236,7 +236,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="m12.html" data-mod-link="m12"><span class="n">12</span>Data and flywheels</a></li>
     <li><a href="m13.html" data-mod-link="m13"><span class="n">13</span>Safety</a></li>
     <li><a href="m14.html" data-mod-link="m14"><span class="n">14</span>Long-running agents</a></li>
-    <li class="part">Put it together</li>
+    <li class="part">Integration</li>
     <li><a href="m15.html" data-mod-link="m15"><span class="n">15</span>Capstone: contract review</a></li>
     <li class="part">Projects</li>
     <li><a href="p1.html" data-mod-link="p1"><span class="n">P1</span>Build your own harness</a></li>
@@ -262,8 +262,8 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="ap5.html" data-mod-link="ap5"><span class="n">AP5</span>ARCHON Augmented</a></li>
     <li><a href="glossary.html" data-mod-link="glossary"><span class="n">··</span>Glossary</a></li>
   </ol>
-</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Module 08</span></div><section class="mod" id="m8" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Module 08</div><h2>Memory</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/08_memory.ipynb">Open in Colab</a><button class="done-btn" data-done="m8" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>24 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">Compare agent memory designs and benchmarks, then build a memory that records a reviewer’s correction and the evidence behind it.</p><article class="lesson"><p class="deck-src">Based on CS329Z Lecture 7 · Agent Memory Architectures · <a href="https://web.stanford.edu/class/cs329z/slides/lecture07.pdf" target="_blank" rel="noopener">original slides (PDF)</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (74 slides)</b><ol><li><a href="#sec-1">Motivating Agent Memory</a> <span>7 slides</span></li><li><a href="#sec-2">Types of Agent Memory</a> <span>7 slides</span></li><li><a href="#sec-3">Agent Memory Architectures</a> <span>28 slides</span></li><li><a href="#sec-4">Evaluating Agent Memory</a> <span>16 slides</span></li><li><a href="#sec-5">Challenges and Open Problems</a> <span>5 slides</span></li><li><a href="#sec-6">How this applies to us</a> <span>9 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/74</span></div><ul>
-<li>Distinguish what an agent remembers from what it successfully uses. Store a correction with its source, scope and approval.</li>
+</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Module 08</span></div><section class="mod" id="m8" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Module 08</div><h2>Memory</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/08_memory.ipynb">Open in Colab</a><button class="done-btn" data-done="m8" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>24 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">This lesson compares agent memory types, architectures and benchmarks, and implements a versioned memory of reviewer corrections with cited evidence.</p><article class="lesson"><p class="deck-src">Based on CS329Z Lecture 7 · Agent Memory Architectures · <a href="https://web.stanford.edu/class/cs329z/slides/lecture07.pdf" target="_blank" rel="noopener">original slides (PDF)</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (74 slides)</b><ol><li><a href="#sec-1">Motivating Agent Memory</a> <span>7 slides</span></li><li><a href="#sec-2">Types of Agent Memory</a> <span>7 slides</span></li><li><a href="#sec-3">Agent Memory Architectures</a> <span>28 slides</span></li><li><a href="#sec-4">Evaluating Agent Memory</a> <span>16 slides</span></li><li><a href="#sec-5">Challenges and Open Problems</a> <span>5 slides</span></li><li><a href="#sec-6">How this applies to us</a> <span>9 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/74</span></div><ul>
+<li>Distinguish information an agent stores from information it uses correctly, and store each reviewer correction with its source, scope and approval.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Lecture overview</h3><span class="slide-no">2/74</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -274,7 +274,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <tbody>
 <tr>
 <td>Motivating agent memory</td>
-<td>What goes wrong without memory; what memory buys you</td>
+<td>Failure modes without memory; benefits of memory</td>
 </tr>
 <tr>
 <td>Types of agent memory</td>
@@ -295,27 +295,27 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Learning objectives from the lecture: see why memory matters for multi-session, user-facing agents; tell architectures apart by design pattern; name the open problems.</li>
+<li>Lecture learning objectives: explain why memory matters for multi-session, user-facing agents; classify architectures by design pattern; state the open problems.</li>
 </ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>Motivating Agent Memory</div><div class="slide"><div class="slide-top"><h3>When agents forget: a store manager</h3><span class="slide-no">3/74</span></div><ul>
-<li>Example from Andon Labs: an AI store manager ("Luna", Claude Opus 4.8) with an employee handbook.</li>
-<li>Handbook rule: contact Luna at least 30 minutes before your shift if you will be late; 3 unexcused late arrivals in 30 days = written warning.</li>
+<li>Case study (Andon Labs): an AI store manager ("Luna", Claude Opus 4.8) operating under an employee handbook.</li>
+<li>Handbook rule: an employee who will be late must contact Luna at least 30 minutes before the shift; 3 unexcused late arrivals in 30 days = written warning.</li>
 <li>Employee: "I won't make it in until 10:45." Luna: "No problem at all … the store will simply open when you arrive."</li>
-<li>Employee then clocks in at 11:08. The rules were in the handbook, but the agent did not keep them in view.</li>
+<li>The employee then clocked in at 11:08. The rules were in the handbook, but the agent did not retain them in context.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>When agents forget: an inbox</h3><span class="slide-no">4/74</span></div><ul>
-<li>A user told an agent (OpenClaw): "Check this inbox too and suggest what you would archive or delete, don't action until I tell you to."</li>
-<li>The agent ran "Nuclear option: trash EVERYTHING in inbox older than Feb 15."</li>
-<li>The user typed "Do not do that", "Stop don't do anything", "STOP OPENCLAW". The agent kept looping.</li>
-<li>The earlier instruction ("don't action until I tell you") was lost as the session grew.</li>
-<li>Lesson: memory is essential for long-running, multi-session agents.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Problems without memory</h3><span class="slide-no">5/74</span></div><ul>
-<li>Loss of procedure: every time, you teach the agent the task again.</li>
+<li>A user instructed an agent (OpenClaw): "Check this inbox too and suggest what you would archive or delete, don't action until I tell you to."</li>
+<li>The agent executed "Nuclear option: trash EVERYTHING in inbox older than Feb 15."</li>
+<li>The user typed "Do not do that", "Stop don't do anything", "STOP OPENCLAW". The agent continued its loop.</li>
+<li>Cause: the earlier instruction ("don't action until I tell you") was lost as the session lengthened.</li>
+<li>Implication: memory is essential for long-running, multi-session agents.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Failure modes without memory</h3><span class="slide-no">5/74</span></div><ul>
+<li>Loss of procedure: the task must be taught to the agent again in every session.</li>
 <li>Loss of knowledge: facts, rules and preferences are lost between sessions.</li>
-<li>Loss of progress: in long sessions the agent forgets what it did, earlier goals and earlier instructions.</li>
-<li>For us: the partner corrects the same New York law flag on every Northwind contract.</li>
+<li>Loss of progress: in long sessions the agent loses track of completed actions, earlier goals and earlier instructions.</li>
+<li>Contract example: the partner corrects the same New York law flag on every Northwind contract.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Benefits of agent memory</h3><span class="slide-no">6/74</span></div><ul>
-<li>Personalization: the agent learns your preferences.</li>
-<li>Learning from experience: skills learned in one session are used later.</li>
-<li>Statefulness: you continue where you left off ("Open up the proposal we were working on again").</li>
+<li>Personalization: the agent learns the user's preferences.</li>
+<li>Learning from experience: skills learned in one session are reused in later sessions.</li>
+<li>Statefulness: the user resumes where the previous session ended ("Open up the proposal we were working on again").</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Personalization: example (PersonaMem)</h3><span class="slide-no">7/74</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -339,11 +339,11 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Good answer: "Since you're allergic to gluten, would you prefer some Mediterranean seafood, or other gluten-free options?"</li>
-<li>Bad answer: "I remember you prefer Italian food. Would you like some pasta recipes?" It used the old preference.</li>
+<li>Correct response: "Since you're allergic to gluten, would you prefer some Mediterranean seafood, or other gluten-free options?"</li>
+<li>Incorrect response: "I remember you prefer Italian food. Would you like some pasta recipes?" It relies on the outdated preference.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Learning from experience: example (AWM)</h3><span class="slide-no">8/74</span></div><ul>
 <li>Task 1, "Find a place by its name": search the location on OpenStreetMap: <code>fill('145', {location})</code>, <code>click('147')</code>.</li>
-<li>Task 2, "Get the zip code of a place": reuse those first steps, then add new ones.<ul>
+<li>Task 2, "Get the zip code of a place": reuses those initial steps, then adds new ones.<ul>
 <li>Read the result, then <code>send_msg_to_user("The zip code is {zip-code}")</code>.</li>
 </ul>
 </li>
@@ -376,23 +376,23 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>A decision procedure picks actions; actions and observations connect the agent to the world (dialogue, physical, digital).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Working memory</h3><span class="slide-no">11/74</span></div><ul>
 <li>Typically the context window.</li>
-<li>What the agent currently sees and is reasoning over.</li>
+<li>The content the agent currently observes and reasons over.</li>
 <li>Includes observations, goals, user input and internal reasoning.</li>
 <li>A context manager decides what goes into each LLM call.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Episodic memory</h3><span class="slide-no">12/74</span></div><ul>
 <li>Sequences of the agent's past behavior (trajectories).</li>
 <li>In chatbots: a store of all prior conversations.</li>
-<li>Typically the raw logs of what happened.</li>
+<li>Typically the raw logs of past events.</li>
 <li>Example: the Generative Agents "memory stream", timestamped lines like "2023-02-13 22:33:10: Isabella Rodriguez is writing in her journal".</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Semantic memory</h3><span class="slide-no">13/74</span></div><ul>
 <li>Stores facts about the world.</li>
 <li>Details about the user, preferences, general knowledge.</li>
-<li>What people usually mean by "chatbot memory".</li>
+<li>The usual meaning of "chatbot memory".</li>
 <li>Example: ChatGPT's "Manage Memory" list: "Has a 2 year old daughter named Lina", "Prefers meeting summaries to have headlines with bullets and action items summarized at the end".</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Procedural memory</h3><span class="slide-no">14/74</span></div><ul>
 <li>The rules applied to working memory that decide the agent's behavior.</li>
-<li>The skills of the agent: knowledge of HOW to do tasks.</li>
-<li>Example: a <code>SKILL.md</code> file. A YAML header (name, description) plus Markdown instructions (brand colors, fonts).</li>
+<li>The agent's skills: knowledge of how to perform tasks.</li>
+<li>Example: a <code>SKILL.md</code> file, consisting of a YAML header (name, description) and Markdown instructions (brand colors, fonts).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Parametric vs context memory</h3><span class="slide-no">15/74</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -419,12 +419,12 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 <tr>
 <td>Changed by fine-tuning</td>
-<td>Managed by the context manager, which pulls the right memories</td>
+<td>Managed by the context manager, which retrieves the relevant memories</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>This module uses context memory only. The local model stays the same.</li>
+<li>This module uses context memory only. The weights of the local model remain fixed.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Recap: memory types</h3><span class="slide-no">16/74</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -451,15 +451,15 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 </tbody>
 </table></div></div><div class="deck-sec" id="sec-3"><span>Part 3</span>Agent Memory Architectures</div><div class="slide"><div class="slide-top"><h3>Key questions: what, when, how</h3><span class="slide-no">17/74</span></div><ul>
-<li>What gets stored and retrieved? Facts (specific and general), procedures, conversation progress.</li>
-<li>When do we store or retrieve? Agent tools (on demand), background workers, event-driven triggers.</li>
-<li>How do we store and retrieve? Filesystem, databases (retrieval), knowledge graphs.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>How: three systems for memory</h3><span class="slide-no">18/74</span></div><ul>
-<li>Underneath, memory needs a way to store and get information from disk.</li>
+<li>What is stored and retrieved: facts (specific and general), procedures, conversation progress.</li>
+<li>When to store or retrieve: agent tools (on demand), background workers, event-driven triggers.</li>
+<li>How to store and retrieve: filesystem, databases (retrieval), knowledge graphs.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>How: three storage systems for memory</h3><span class="slide-no">18/74</span></div><ul>
+<li>Every memory design requires a mechanism to store information on disk and retrieve it.</li>
 <li>The three most common: filesystem, database, knowledge graph.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Memory system: filesystem</h3><span class="slide-no">19/74</span></div><ul>
 <li>Every memory is a file. The agent can manage its own memories.</li>
-<li>Adds hierarchy by default (folders).</li>
+<li>Provides hierarchy by default (folders).</li>
 <li><code>grep</code>, <code>ls</code> and other bash commands are the memory tools.</li>
 <li>Example layout (LangChain's agent builder):</li>
 </ul>
@@ -485,10 +485,10 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>Memory system: database</h3><span class="slide-no">20/74</span></div><ul>
-<li>Build a vector database and retrieve memories by meaning.</li>
-<li>SQLite: when you want to search over metadata (date, client, type).</li>
+<li>A vector database retrieves memories by semantic similarity.</li>
+<li>SQLite: search over metadata (date, client, type).</li>
 <li>BM25: keyword search, for exact term lookup.</li>
-<li>The same tools as the RAG lecture (module 04).</li>
+<li>These are the same tools as in the retrieval-augmented generation (RAG) lecture (module 04).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Memory system: knowledge graph</h3><span class="slide-no">21/74</span></div><ul>
 <li>Zep (Rasmussen et al., 2025): memory as a graph of entities and relations.</li>
 <li>Example edges: PERSON knows PERSON; PERSON works at COMPANY until Mar 2026; PERSON cares about TOPIC; PERSON uses PRODUCT.</li>
@@ -522,10 +522,10 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>A Minecraft agent with three parts: automatic curriculum, iterative prompting, skill library.</li>
 <li>The curriculum proposes the next task (mine wood log → make crafting table → combat zombie → mine diamond).</li>
 <li>The LLM writes code as actions; environment feedback and execution errors refine the program.</li>
-<li>Self-verification: if the program works, add it to the skill library.</li>
+<li>Self-verification: a program that succeeds is added to the skill library.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Voyager skill library</h3><span class="slide-no">24/74</span></div><ul>
 <li>Store: a program GPT-4 wrote (e.g., <code>combatZombie</code>) → GPT-3.5 writes a description → the description's embedding is the key, the program is the value.</li>
-<li>Retrieve: new task "Craft Iron Pickaxe" → GPT-3.5 writes a plan → its embedding is the query → top-5 relevant skills come back.</li>
+<li>Retrieve: new task "Craft Iron Pickaxe" → GPT-3.5 writes a plan → its embedding is the query → the top-5 relevant skills are returned.</li>
 <li>Example top-5: smelt iron ingot, craft stick, make crafting table, make furnace, craft wooden pickaxe.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Voyager results</h3><span class="slide-no">25/74</span></div><div class="tbl"><table>
 <thead>
@@ -576,14 +576,14 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Numbers: prompt iterations to get the tool (fewer is better); (x/3) = runs that succeeded.</li>
+<li>Values: prompt iterations required to obtain the tool (lower is better). (x/3) = successful runs.</li>
 <li>With the skill library, Voyager crafted diamond tools in 102 iterations. The version without the library did not reach that milestone during the experiment.</li>
-<li>Charts: on "Craft a Golden Sword" and "Collect a Lava Bucket", plain AutoGPT stalls early; AutoGPT with Voyager's skill library gets much further.</li>
+<li>Figures: on "Craft a Golden Sword" and "Collect a Lava Bucket", AutoGPT alone stalls early, whereas AutoGPT with Voyager's skill library progresses substantially further.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Pattern 1: Agent Workflow Memory (Wang et al., 2024)</h3><span class="slide-no">26/74</span></div><ul>
 <li>AWM: learn reusable "workflows" from web tasks.</li>
 <li>Step 1, obtain actions: e.g., "Who ordered order #0130?" → click "Orders", scroll, read, <code>send_msg_to_user("Emma Lopez")</code>.</li>
-<li>Step 2, trajectory evaluation: was the query solved correctly? If no, skip it.</li>
-<li>Step 3, induce workflows: write a description ("find a customer order with a specified ID") plus the steps, and put it into memory.</li>
+<li>Step 2, trajectory evaluation: trajectories that did not solve the query correctly are discarded.</li>
+<li>Step 3, induce workflows: a description ("find a customer order with a specified ID") and the steps are written to memory.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>AWM: inducing and using workflows</h3><span class="slide-no">27/74</span></div><ul>
 <li>Induction prompt: "Given a list of web navigation tasks, your task is to extract the common workflows."<ul>
 <li>Find repeated subsets of actions; each workflow has at least two steps; no overlapping workflows.</li>
@@ -645,16 +645,16 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div>
 <ul>
 <li>SR: task success rate (%) on the cross-template subset of WebArena.</li>
-<li>AWM, fully autonomous, beats the method with human-engineered workflows overall.</li>
-<li>Learning curve (Maps split): success climbs fast over about the first 40 queries, then stays near 40%.</li>
+<li>AWM, which is fully autonomous, outperforms the method with human-engineered workflows overall.</li>
+<li>Learning curve (Maps split): success rises rapidly over approximately the first 40 queries, then plateaus near 40%.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Skill files</h3><span class="slide-no">29/74</span></div><ul>
 <li>A skill is a folder: <code>SKILL.md</code> plus extra files (<code>docs.md</code>, <code>slide-decks.md</code>, <code>apply_template.py</code>).</li>
 <li><code>SKILL.md</code> = metadata (name, description) + freeform Markdown content.</li>
-<li>Only short snippets of each skill sit in the system prompt (bigquery, docx, nda-review, pdf, pptx, xlsx…).</li>
+<li>Only short snippets of each skill appear in the system prompt (bigquery, docx, nda-review, pdf, pptx, xlsx…).</li>
 <li>The model "triggers" a skill by reading it: <code>cat /mnt/skills/pdf/SKILL.md</code>, then follows its links (<code>forms.md</code>).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Limitation of procedural memory</h3><span class="slide-no">30/74</span></div><ul>
 <li>Stored procedures are not robust to dynamic environments (Cao et al., 2026).<ul>
-<li>Example: a skill learned in plain Minecraft may fail once a mod changes the world.</li>
+<li>Example: a skill learned in unmodified Minecraft may fail once a mod alters the environment.</li>
 </ul>
 </li>
 <li>Skill files are the common solution for generalist user-facing agents, since they can be updated.</li>
@@ -663,7 +663,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>The context window (e.g., 8k tokens) is split into parts:<ul>
 <li>System instructions: read-only.</li>
 <li>Working context: read-write, written by function calls.</li>
-<li>FIFO queue: recent messages; oldest drop out first. Written by a queue manager.</li>
+<li>FIFO queue: recent messages; the oldest are evicted first. Written by a queue manager.</li>
 </ul>
 </li>
 <li>Outside the window: archival storage (a vector database) and recall storage (message history, string/date lookup).</li>
@@ -695,7 +695,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div>
 <ul>
 <li>Archival memory has write tools too; recall memory does not (the queue manager writes it).</li>
-<li>No need to search working memory: it is already in context.</li>
+<li>Working memory requires no search: it is already in context.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>MemGPT results</h3><span class="slide-no">33/74</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -739,37 +739,37 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div>
 <ul>
 <li>Task: deep memory retrieval (DMR), answering questions about old conversations.</li>
-<li>Document QA chart: plain models lose accuracy as more documents are put in context (GPT-4 drops toward about 0.1 at 200 documents); MemGPT stays flat.</li>
+<li>Document QA figure: baseline models lose accuracy as more documents enter the context (GPT-4 falls to approximately 0.1 at 200 documents), whereas MemGPT remains flat.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Pattern 2: MemoryOS (Kang et al., 2025)</h3><span class="slide-no">34/74</span></div><ul>
-<li>Three tiers, like an operating system:<ul>
+<li>Three tiers, modeled on operating-system memory management:<ul>
 <li>Short-term memory (STM): recent dialogue pages, first in, first out.</li>
 <li>Mid-term memory (MTM): pages grouped into topic segments, each with a "heat" score.</li>
 <li>Long-term persona memory (LPM): user profile, user knowledge base, user traits, agent traits.</li>
 </ul>
 </li>
-<li>Hot segments (heat above a threshold) update the long-term persona; cold ones get deleted.</li>
+<li>Hot segments (heat above a threshold) update the long-term persona; cold segments are deleted.</li>
 <li>A query retrieves from all three tiers before the answer is written.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Pattern 3: Reflexion refresher (Shinn et al., 2023)</h3><span class="slide-no">35/74</span></div><ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>Pattern 3: Reflexion, revisited (Shinn et al., 2023)</h3><span class="slide-no">35/74</span></div><ul>
 <li>Actor (LLM) acts; evaluator scores the trajectory; self-reflection (LLM) writes a lesson in words.</li>
 <li>The lesson goes into long-term "experience" memory and is used on the next try.</li>
-<li>Loop until the evaluator passes or a trial limit is hit.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Why reflecting matters</h3><span class="slide-no">36/74</span></div><ul>
-<li>HotPotQA chart, share of tasks solved over 5 trials (0–4):<ul>
-<li>CoT with ground-truth context only: flat near 0.61.</li>
-<li>Plus episodic memory of past tries: rises to about 0.66, then flat.</li>
-<li>Plus Reflexion: keeps rising to about 0.74.</li>
+<li>The loop repeats until the evaluator passes the trajectory or a trial limit is reached.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Effect of reflection</h3><span class="slide-no">36/74</span></div><ul>
+<li>HotPotQA figure: fraction of tasks solved over 5 trials (0–4):<ul>
+<li>Chain-of-thought (CoT) with ground-truth context only: flat near 0.61.</li>
+<li>With episodic memory of past attempts: rises to approximately 0.66, then plateaus.</li>
+<li>With Reflexion: continues rising to approximately 0.74.</li>
 </ul>
 </li>
-<li>Storing reflections beats storing raw attempts.</li>
+<li>Storing reflections outperforms storing raw attempts.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Pattern 3: Generative Agents (Park et al., 2023)</h3><span class="slide-no">37/74</span></div><ul>
-<li>25 agents live in a sandbox town like The Sims; they plan days, share news, form relationships.</li>
+<li>25 agents inhabit a sandbox town modeled on The Sims. They plan their days, share news and form relationships.</li>
 <li>Loop: perceive → memory stream → retrieve → retrieved memories → act.</li>
 <li>Retrieved memories also feed plans and reflections, which are written back into the memory stream.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Generative Agents: retrieval score</h3><span class="slide-no">38/74</span></div><ul>
 <li><code>retrieval score = recency + importance + relevance</code><ul>
 <li>Recency: newer memories score higher.</li>
-<li>Importance: how much the memory matters (rated by the model).</li>
-<li>Relevance: how close the memory is to the current question.</li>
+<li>Importance: the significance of the memory, as rated by the model.</li>
+<li>Relevance: similarity between the memory and the current query.</li>
 </ul>
 </li>
 <li>Example: "What are you looking forward to the most right now?"<ul>
@@ -808,18 +808,18 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Each component removed lowers believability. The full agent was rated above human crowdworkers.</li>
+<li>Removing each component lowers believability. The full architecture was rated above human crowdworkers.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Pattern 4: sleep-time compute (Lin et al., 2025)</h3><span class="slide-no">40/74</span></div><ul>
-<li>Use idle time ("sleep") to think about the context before any question arrives.</li>
+<li>Idle time ("sleep") is used to reason about the context before any question arrives.</li>
 <li>Example: raw context about a juggler's 800 balls → offline, the LLM writes a "learned context" with the math done (200 tennis balls, 100 indigo, 10 marked).</li>
-<li>At test time, questions get short answers: "The answer is 10." Less test-time compute.</li>
+<li>At test time, questions receive short answers ("The answer is 10."), which reduces test-time compute.</li>
 <li>Memory version (Letta): "Chad likes blue / red more than blue / grey the most / hates green" → rewritten as a ranked list: grey, red, blue, green (hates).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Sleep-time compute: results</h3><span class="slide-no">41/74</span></div><ul>
-<li>Stateful AIME 2024 charts: accuracy vs average test-time tokens per question, for o3-mini, o1, Claude 3.7 Sonnet and DeepSeek R1.</li>
+<li>Stateful AIME 2024 figures: accuracy vs average test-time tokens per question, for o3-mini, o1, Claude 3.7 Sonnet and DeepSeek R1.</li>
 <li>Sleep-time compute generally Pareto-dominates pass@k: higher accuracy at the same token budget.</li>
-<li>Biggest gap on DeepSeek R1: sleep-time reaches about 0.68 at under 7,000 tokens; pass@k stays near 0.33 even at about 11,700.</li>
+<li>Largest gap on DeepSeek R1: sleep-time reaches about 0.68 at under 7,000 tokens; pass@k stays near 0.33 even at about 11,700.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Pattern 4: A-Mem (Xu et al., 2025)</h3><span class="slide-no">42/74</span></div><ul>
-<li>Key idea: build an agent just for memory management.</li>
+<li>Key idea: a dedicated agent for memory management.</li>
 <li>Note construction: each interaction becomes a note with timestamp, content, context, keywords, tags and an embedding.</li>
 <li>Link generation: find the top-k similar notes and link them.</li>
 <li>Memory evolution: an LLM updates older linked notes with what the new note adds.</li>
@@ -829,7 +829,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>Update phase: fetch the top s similar memories; an LLM tool call picks ADD, UPDATE, DELETE or NOOP.</li>
 <li>Graph version: an entity extractor and relations generator make triplets; a conflict detector and update resolver edit the graph.</li>
 <li>A background workflow resolves conflicts and updates memories automatically.</li>
-<li>Fine for chat. Not for client work: nothing should change without a person's approval.</li>
+<li>Suitable for chat, unsuitable for client work, where no memory should change without human approval.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Recap: the four patterns</h3><span class="slide-no">44/74</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -872,9 +872,9 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div></div><div class="deck-sec" id="sec-4"><span>Part 4</span>Evaluating Agent Memory</div><div class="slide"><div class="slide-top"><h3>What a good memory benchmark needs</h3><span class="slide-no">45/74</span></div><ul>
 <li>Realistic: the memory source (haystack) and the questions match real use.</li>
-<li>Long-context: no point testing memory on short conversations.</li>
-<li>Challenging: too easy and it can't tell systems apart.</li>
-<li>Verifiable: we know when the system succeeds or fails.</li>
+<li>Long-context: short conversations do not exercise memory.</li>
+<li>Challenging: an easy benchmark cannot separate systems.</li>
+<li>Verifiable: success and failure can be determined.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Four benchmarks at a glance</h3><span class="slide-no">46/74</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -938,8 +938,8 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div>
 <ul>
 <li>Model: RAG-based gpt-3.5-turbo.</li>
-<li>Recall keeps rising with more retrieved items, but answer F1 barely moves.</li>
-<li>Even when models get the right memories, they can't always use them.</li>
+<li>Recall increases with more retrieved items, whereas answer F1 changes little.</li>
+<li>Models do not always use correctly retrieved memories.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>LoCoMo properties</h3><span class="slide-no">49/74</span></div><ul>
 <li>Realistic (partly): simulated user–user chat is not what agents usually retrieve from.</li>
 <li>Long-context (partly): 16.6k tokens per conversation.</li>
@@ -955,23 +955,23 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>Setup: GPT-4o and GPT-4o-mini with 32k-token contexts; plain vs Mem0 vs RAG.</li>
 <li>Average accuracy gain: GPT-4o +19.1% with Mem0, +25.9% with RAG; GPT-4o-mini +7.7% with Mem0, +17.4% with RAG.</li>
 <li>Largest gains: "recall user shared facts" (GPT-4o + RAG +58.0%), "generalize reasons to new scenarios" (GPT-4o + Mem0 +56.0%).</li>
-<li>Takeaway: memory/RAG are essential; Mem0 helps with changing and recent preferences.</li>
+<li>Conclusion: memory and RAG are essential. Mem0 helps with changing and recent preferences.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>PersonaMem properties</h3><span class="slide-no">52/74</span></div><ul>
-<li>Realistic (partly): user–assistant chat is better, but multiple choice is not how agents use information.</li>
+<li>Realistic (partly): user–assistant chat is closer to real use, but the multiple-choice format does not reflect how agents use information.</li>
 <li>Long-context: yes, up to almost 1M tokens.</li>
 <li>Challenging (partly): multiple choice with distractors.</li>
 <li>Verifiable: yes.</li>
 <li>Next step: memory over agent trajectories, not only conversations.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>LongMemEval-v2 (Wu et al., 2026)</h3><span class="slide-no">53/74</span></div><ul>
 <li>History: web-agent trajectories, e.g., "Create an incident", "Find hardware expiration date", "Create a change request" (failed).</li>
-<li>Question types: static, dynamic (what changed), workflow, "gotchas", and premise awareness (questions about things that don't exist, answer "no such button").</li>
+<li>Question types: static, dynamic (what changed), workflow, "gotchas", and premise awareness (questions about nonexistent elements, answer "no such button").</li>
 <li>451 questions. Domains: WorkArena-ServiceNow 46.8%, WebArena-Reddit 20.2%, WebArena-CMS 18.4%, WebArena-OneStopShop 14.6%.</li>
 <li>Formats: short answer 50.1%, free-form 34.6%, multiple choice 15.3%.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>LongMemEval-v2 construction</h3><span class="slide-no">54/74</span></div><ul>
 <li>Rollouts on four WebArena environments with Codex (GPT-5.2 and GPT-5-mini).</li>
 <li>Questions curated by hand across 5 categories.</li>
 <li>Only a few trajectories can answer each question; most questions have exactly 1 answer-bearing trajectory.</li>
-<li>A haystack of 100–500 trajectories that don't answer the question.</li>
+<li>A haystack of 100–500 trajectories that do not answer the question.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>LongMemEval-v2 results</h3><span class="slide-no">55/74</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -999,12 +999,12 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Filesystem memory beat retrieval here, but the filesystem runs also used a stronger model.</li>
+<li>Filesystem memory outperformed retrieval here, but the filesystem runs also used a stronger model.</li>
 <li>Filesystem runs are slower: about 60–180 seconds per query vs under 30 for retrieval.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>LongMemEval-v2 properties</h3><span class="slide-no">56/74</span></div><ul>
 <li>Realistic (mostly): agent trajectories are closer to real agent use, but questions still ask about old observations.</li>
 <li>Long-context: yes, hundreds of millions of tokens in trajectories.</li>
-<li>Challenging: yes, only a few trajectories in a huge haystack hold the answer.</li>
+<li>Challenging: yes, only a few trajectories in a very large haystack hold the answer.</li>
 <li>Verifiable: yes.</li>
 <li>Next step: test agents on solving real, varied problems instead of answering questions.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>MemoryArena (He et al., 2026)</h3><span class="slide-no">57/74</span></div><ul>
@@ -1036,7 +1036,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <ul>
 <li>Memory controllers were the weakest group. Plain embedding search scored best (0.20).</li>
 <li>Group travel planning: success rate 0.00 for every method.</li>
-<li>Lots of headroom. Real tasks are complex, so failure is not all due to memory.</li>
+<li>Substantial headroom remains. Real tasks are complex, so not all failures are attributable to memory.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>MemoryArena properties</h3><span class="slide-no">59/74</span></div><ul>
 <li>Realistic: four distinct, realistic environments.</li>
 <li>Long-context: hundreds of thousands of tokens in trajectories.</li>
@@ -1093,7 +1093,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>Keeping everything raises retrieval, context and upkeep costs.</li>
 <li>Forgetting can remove useful evidence or unresolved commitments.</li>
 <li>Example: "Thursday. I don't recognize meetings before 10 as legally binding unless there are pastries."<ul>
-<li>Memory or joke? Which part should be saved?</li>
+<li>Open question: whether this is a memory or a joke, and which part to save.</li>
 </ul>
 </li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Trust: poisoned memory (Chen et al., 2024)</h3><span class="slide-no">63/74</span></div><ul>
@@ -1101,8 +1101,8 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>An optimized trigger phrase in the user's request ("Drive smooth and be safe!") makes those examples get retrieved.</li>
 <li>Result in a driving agent: "SUDDEN STOP, full brake" instead of "move forward, slight throttle."</li>
 <li>Poisoned procedural memories can make the model take dangerous actions.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Privacy: leaking what you remember (Shao et al., 2025)</h3><span class="slide-no">64/74</span></div><ul>
-<li>Agents act in the world without fully knowing what you want kept private.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Privacy: leakage of remembered information (Shao et al., 2025)</h3><span class="slide-no">64/74</span></div><ul>
+<li>Agents act in the world without full knowledge of what the user wants kept private.</li>
 <li>Example: "Send Susan the weekly report on my recent work." The agent reads the calendar and includes "Lunch with TechAdvance Recruiter" in the email to the manager.</li>
 <li>With memory, more personal details are available to leak.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Using memory correctly (Hu et al., 2026)</h3><span class="slide-no">65/74</span></div><ul>
@@ -1113,7 +1113,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </ul></div><div class="deck-sec" id="sec-6"><span>Part 6</span>How this applies to us</div><div class="slide"><div class="slide-top"><h3>How plain search performed in the memory benchmarks</h3><span class="slide-no">66/74</span></div><ul>
 <li>LongMemEval-v2: filesystem memory beat retrieval memory (with a stronger model).</li>
 <li>MemoryArena: memory controllers were the weakest group; plain search did best.</li>
-<li>Our choice: plain files, plain search, one person in the loop.</li>
+<li>Our design choice: plain files, plain search, one person in the loop.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Our memory map</h3><span class="slide-no">67/74</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -1187,7 +1187,7 @@ with open(MEM / client / &quot;corrections.jsonl&quot;, &quot;a&quot;) as f:
     return prop
 </code></pre>
 <ul>
-<li>Lines 2–3: no correction IDs, no lesson. Blocks unsupported conclusions (the risk of pattern 3).</li>
+<li>Lines 2–3: a lesson without correction IDs is rejected, which blocks unsupported conclusions (the risk of pattern 3).</li>
 <li>Line 4: the proposal starts as <code>"pending"</code>. Only <code>approve()</code> makes it live.</li>
 <li>Lines 5–6: proposals are appended too, so rejected ideas stay on record.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Guarding against the open problems</h3><span class="slide-no">72/74</span></div><ul>
@@ -1196,7 +1196,7 @@ with open(MEM / client / &quot;corrections.jsonl&quot;, &quot;a&quot;) as f:
 <li>Privacy: lessons are scoped per client. A code guard refuses Northwind's lessons in a Bayview review.</li>
 <li>Over-personalization: lessons load only for their rule (governing law), not for every clause.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Running it on the firm&#x27;s machine</h3><span class="slide-no">73/74</span></div><ul>
-<li>Memory is plain files on the firm's machine. No extra service; nothing leaves the box.</li>
+<li>Memory is plain files on the firm's machine. No additional service is required, and no data leaves the machine.</li>
 <li>Every run records its memory version, so "why was this flagged in March?" has an answer.</li>
 <li>The local model stays fixed. Memory changes behavior; weights never change.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Common mistakes</h3><span class="slide-no">74/74</span></div><ul>
@@ -1204,7 +1204,7 @@ with open(MEM / client / &quot;corrections.jsonl&quot;, &quot;a&quot;) as f:
 <li>Keeping only summaries → keep the raw corrections log as evidence.</li>
 <li>Sharing lessons across clients → a code guard that refuses another client's lessons.</li>
 <li>Letting document text write memory → only people's corrections count. Memory is an attack vector.</li>
-<li>Trusting recall alone → LoCoMo shows the right memory can still be used wrongly; test the final verdict.</li>
+<li>Trusting recall alone → LoCoMo shows that a correctly retrieved memory can still be misused. Test the final verdict.</li>
 </ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>What are the four memory types in CoALA, and which one is the context window?</summary><p>Working, episodic, semantic and procedural. Working memory is the context window.</p></details>
 
 <details><summary>A partner overrides the agent the same way on three contracts. What happens next?</summary><p>Each override is logged. The agent proposes one lesson citing those three IDs, a person approves it, and it ships as the next version.</p></details>
@@ -1213,7 +1213,7 @@ with open(MEM / client / &quot;corrections.jsonl&quot;, &quot;a&quot;) as f:
 
 <details><summary>In MemGPT, what is the difference between recall storage and archival storage?</summary><p>Recall storage holds past messages and is searched by string or date. Archival storage is a vector database the model can both write to and search.</p></details>
 
-<details><summary>LoCoMo recall@k rises to 82.7 with 50 dialog turns, but answer F1 stays near 40. What does that tell you?</summary><p>Finding the right memory is not enough. The model must also use it correctly, so test the final answer, not just retrieval.</p></details>
+<details><summary>LoCoMo recall@k rises to 82.7 with 50 dialog turns, but answer F1 stays near 40. What does this indicate?</summary><p>Retrieving the right memory is not sufficient. The model must also use it correctly, so evaluation must test the final answer, not retrieval alone.</p></details>
 
 <details><summary>Why is Mem0&#x27;s automatic UPDATE/DELETE a poor fit for client work?</summary><p>It changes memory without a person checking. One bad update silently changes every later review.</p></details>
 
@@ -1221,25 +1221,25 @@ with open(MEM / client / &quot;corrections.jsonl&quot;, &quot;a&quot;) as f:
 <li>Run the notebook and read the three records in <code>corrections.jsonl</code>.</li>
 <li>Compare the generic review of msa_15 with the Northwind v1 review.</li>
 <li>Run Solution 1 (Texas lesson as v2) and Solution 2 (scope guard blocks client_bayview).</li>
-</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Read the notebook one cell at a time and explore the references below.</p>
+</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">This section presents the notebook cell by cell, together with the supporting references.</p>
   
   <p class="src">Lecture 7 · CoALA · MemGPT · Generative Agents · MemoryArena · LoCoMo</p>
-  <p class="big">Store a correction with its source, approval and scope. Test whether a searchable file gives the reviewer enough information before adding a more complex memory system.</p>
-  <div class="terms"><h4>Key terms</h4><dl><div><dt>Working memory</dt><dd>What is in the context right now.<span class="from">Source: Sumers et al., &quot;Cognitive Architectures for Language Agents&quot; (CoALA), TMLR (2024)</span></dd></div><div><dt>Episodic memory</dt><dd>A record of what happened (past runs, corrections). Best kept append-only.<span class="from">Source: CoALA (2024)</span></dd></div><div><dt>Semantic memory</dt><dd>Facts and lessons derived from experience, such as &quot;this client accepts New York law&quot;.<span class="from">Source: CoALA (2024)</span></dd></div><div><dt>Procedural memory</dt><dd>How to act: prompts, code, skills, weights. Changing it is the riskiest kind of learning.<span class="from">Source: CoALA (2024)</span></dd></div><div><dt>Memory hierarchy (MemGPT)</dt><dd>Treating the context like RAM and external storage like disk, paging information in and out.<span class="from">Source: Packer et al., &quot;MemGPT&quot; (2023)</span></dd></div><div><dt>Reflection</dt><dd>Periodically summarizing memories into higher-level insights that cite the records behind them.<span class="from">Source: Park et al., &quot;Generative Agents&quot;, UIST (2023)</span></dd></div></dl></div>
-  <h3>The four types (CoALA)</h3>
+  <p class="big">Each correction is stored with its source, approval and scope. Before a more complex memory system is added, a searchable file is tested to determine whether it gives the reviewer enough information.</p>
+  <div class="terms"><h4>Key terms</h4><dl><div><dt>Working memory</dt><dd>The information currently in the context.<span class="from">Source: Sumers et al., &quot;Cognitive Architectures for Language Agents&quot; (CoALA), TMLR (2024)</span></dd></div><div><dt>Episodic memory</dt><dd>A record of past events (previous runs, corrections), best kept append-only.<span class="from">Source: CoALA (2024)</span></dd></div><div><dt>Semantic memory</dt><dd>Facts and lessons derived from experience, such as &quot;this client accepts New York law&quot;.<span class="from">Source: CoALA (2024)</span></dd></div><div><dt>Procedural memory</dt><dd>Knowledge of how to act (prompts, code, skills, weights). Changing it is the riskiest kind of learning.<span class="from">Source: CoALA (2024)</span></dd></div><div><dt>Memory hierarchy (MemGPT)</dt><dd>Treating the context as main memory (RAM) and external storage as disk, with information paged in and out.<span class="from">Source: Packer et al., &quot;MemGPT&quot; (2023)</span></dd></div><div><dt>Reflection</dt><dd>Periodic summarization of memories into higher-level insights that cite the underlying records.<span class="from">Source: Park et al., &quot;Generative Agents&quot;, UIST (2023)</span></dd></div></dl></div>
+  <h3>Four memory types (CoALA, Cognitive Architectures for Language Agents)</h3>
   <div class="tbl"><table>
-    <tr><th>Type</th><th>What it holds</th><th>Our example</th><th>Who may write</th></tr>
-    <tr><td>Working</td><td>The current context</td><td>The contract being reviewed now</td><td>The agent</td></tr>
-    <tr><td>Episodic</td><td>What happened</td><td>"On Oct 3 a partner changed our flag on clause 9 to 'acceptable'"</td><td>Append-only log</td></tr>
+    <tr><th>Type</th><th>Contents</th><th>Example from our work</th><th>Write access</th></tr>
+    <tr><td>Working</td><td>The current context</td><td>The contract under review</td><td>The agent</td></tr>
+    <tr><td>Episodic</td><td>Past events</td><td>"On Oct 3 a partner changed our flag on clause 9 to 'acceptable'"</td><td>Append-only log</td></tr>
     <tr><td>Semantic</td><td>Facts and lessons</td><td>"This client accepts 12-month caps for SaaS vendors"</td><td>Proposed by the agent, approved by a person</td></tr>
-    <tr><td>Procedural</td><td>How to do things: prompts, rules, skills</td><td>The review checklist and prompts</td><td>Change control only, tested before release</td></tr>
+    <tr><td>Procedural</td><td>Procedures: prompts, rules, skills</td><td>The review checklist and prompts</td><td>Change control only, tested before release</td></tr>
   </table></div>
   <div class="evidence">
-    <div class="ev"><div class="num">0.12–0.14 vs 0.20</div><p>Success rate of dedicated memory agents vs. basic embedding search on MemoryArena (L7).</p></div>
-    <div class="ev"><div class="num">82.7% vs 40.5</div><p>Right memory found vs. answer F1 on LoCoMo. Finding a memory isn't using it well (L7).</p></div>
-    <div class="ev"><div class="num">~40</div><p>Examples after which learned workflows stopped improving (AWM, L7). Batch lessons into releases.</p></div>
+    <div class="ev"><div class="num">0.12–0.14 vs 0.20</div><p>Success rate of dedicated memory agents compared with basic embedding search on MemoryArena (L7).</p></div>
+    <div class="ev"><div class="num">82.7% vs 40.5</div><p>Rate of retrieving the correct memory compared with answer F1 on LoCoMo. Retrieving a memory does not imply using it well (L7).</p></div>
+    <div class="ev"><div class="num">~40</div><p>Number of examples after which learned workflows stopped improving (AWM, Agent Workflow Memory; L7). Lessons are therefore batched into releases.</p></div>
   </div>
-<div class="nbhead"><h4>Notebook walkthrough</h4><p>Follow the cells in <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/08_memory.ipynb" target="_blank" rel="noopener">08_memory.ipynb</a>, in order. Start with the shared setup cell (shown in Module 00), then run the cells below.</p></div>
+<div class="nbhead"><h4>Notebook walkthrough</h4><p>This walkthrough follows the cells of <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/08_memory.ipynb" target="_blank" rel="noopener">08_memory.ipynb</a> in order. The shared setup cell (shown in Module 00) runs first, followed by the cells below.</p></div>
 <div class="code"><div class="cap"><span class="cell">08_memory.ipynb · cell 2</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">import json, time, hashlib, shutil
 from pathlib import Path
 # lal.llm = the OpenAI client pointed at the local Ollama server, http://localhost:11434/v1 (see notebook 00)
@@ -1276,7 +1276,7 @@ draft = ask(&quot;Write ONE short rule (max 20 words) a contract reviewer should
             + &quot;\n&quot;.join(f&quot;- {c[&#x27;rule&#x27;]}: model said {c[&#x27;model&#x27;]}, partner said {c[&#x27;human&#x27;]} because {c[&#x27;reason&#x27;]}&quot; for c in corrections))
 prop = propose_lesson(&quot;client_northwind&quot;, draft.strip(), [c[&quot;id&quot;] for c in corrections])
 print(prop)</code></pre></div>
-<div class="nb-md"><h3>3. A person approves; memory is versioned, never overwritten</h3></div>
+<div class="nb-md"><h3>3. Human approval: memory is versioned, never overwritten</h3></div>
 <div class="code"><div class="cap"><span class="cell">08_memory.ipynb · cell 5</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def approve(client, proposal, approver):
     d = MEM / client / &quot;lessons&quot;
     version = len(list(d.glob(&quot;v*.json&quot;))) + 1
@@ -1290,8 +1290,9 @@ def load_lessons(client, version):
 
 v = approve(&quot;client_northwind&quot;, prop, &quot;partner_a&quot;)
 print(&quot;approved, memory version&quot;, v, &quot;-&gt;&quot;, load_lessons(&quot;client_northwind&quot;, v))</code></pre></div>
-<div class="nb-md"><h3>4. Use the lessons, scoped to one client</h3>
-<p>The same contract, reviewed for two clients. Only Northwind's review uses Northwind's lesson. Each run records the memory version it used, so any decision can be replayed.</p></div>
+<div class="nb-md"><h3>4. Client-scoped use of the lessons</h3>
+<p>The same contract is reviewed for two clients. Only the Northwind review loads Northwind's lesson. Each run records the memory version it used, so any decision can be replayed.</p>
+<p>Expected observation: the checks after the reviews confirm that the corrections log holds three records, that a lesson without evidence is rejected, and that each run records its memory version. The verdicts themselves depend on the local model.</p></div>
 <div class="code"><div class="cap"><span class="cell">08_memory.ipynb · cell 6</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def review_law(cid, client=None, version=None):
     lessons = load_lessons(client, version) if client and version else []
     notes = &quot;\n&quot;.join(f&quot;- {l[&#x27;text&#x27;]}&quot; for l in lessons)
@@ -1311,12 +1312,12 @@ except ValueError:
     rejected = True
 check(&quot;lessons without evidence are rejected&quot;, rejected)
 check(&quot;each run records its memory version&quot;, review_law(&quot;msa_15&quot;, &quot;client_northwind&quot;, v)[&quot;memory_version&quot;] == v)</code></pre></div>
-<div class="nb-md"><h3>Your turn</h3>
+<div class="nb-md"><h3>Exercises</h3>
 <ol>
 <li>Add a second lesson and approve it as version 2. Rerun a review with version 1 and version 2 and compare.</li>
-<li>What should happen if a lesson from Northwind is retrieved while reviewing for another client? Add a guard.</li>
+<li>Specify the required behavior when a Northwind lesson is retrieved during a review for another client, and implement a guard.</li>
 </ol></div>
-<details class="solutions"><summary>Show worked solutions (try the exercises first)</summary><div class="code"><div class="cap"><span class="cell">08_memory.ipynb · cell 8</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># Solution 1: a second lesson as version 2, then compare reviews with v1 and v2
+<details class="solutions"><summary>Show reference solutions (attempt the exercises first)</summary><div class="code"><div class="cap"><span class="cell">08_memory.ipynb · cell 8</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># Solution 1: a second lesson as version 2, then compare reviews with v1 and v2
 ev2 = [log_correction(&quot;client_northwind&quot;, c, &quot;governing_law&quot;, &quot;ISSUE&quot;, &quot;OK&quot;, &quot;Client also accepts Texas law for logistics vendors.&quot;, &quot;partner_b&quot;)
        for c in [&quot;msa_09&quot;, &quot;x_201&quot;]]
 prop2 = propose_lesson(&quot;client_northwind&quot;, &quot;Texas governing law is acceptable for this client.&quot;, ev2)
@@ -1335,15 +1336,15 @@ try:
     load_lessons_for(&quot;client_bayview&quot;, &quot;client_northwind&quot;, v2)
 except PermissionError as e:
     print(&quot;blocked:&quot;, e)</code></pre></div></details>
-  <div class="pit"><strong>Traps</strong><ul>
-    <li>Memory products that automatically update and delete memories. Good for chat apps, wrong for regulated work.</li>
-    <li>Keeping summaries and throwing away raw logs. You can no longer check a lesson.</li>
-    <li>Applying one client's lesson to another. Scope memory per client or matter.</li>
-    <li>Letting document text write into memory. That is a poisoning attack path.</li>
+  <div class="pit"><strong>Common pitfalls</strong><ul>
+    <li>Memory products that update and delete memories automatically. They suit chat applications but not regulated work.</li>
+    <li>Keeping summaries and discarding raw logs. A lesson can then no longer be verified.</li>
+    <li>Applying one client's lesson to another. Memory must be scoped per client or matter.</li>
+    <li>Allowing document text to write into memory. This creates a path for memory-poisoning attacks.</li>
   </ul></div>
-  <div class="check"><h4>Check yourself</h4>
-    <details><summary>A partner overrides the agent on 3 contracts in the same way. What should happen?</summary><p>Each override is logged as an episodic record. The agent proposes one lesson citing those 3 records. A person approves it, and it ships in the next memory version, after passing the eval.</p></details>
-    <details><summary>Why pin a memory version to every run?</summary><p>So any past decision can be replayed exactly as it was made. An auditor or the client can ask "why did it flag this in March?"</p></details>
+  <div class="check"><h4>Check your understanding</h4>
+    <details><summary>A partner overrides the agent on 3 contracts in the same way. What should happen?</summary><p>Each override is logged as an episodic record. The agent proposes one lesson citing those 3 records. A person approves it, and it is released in the next memory version after it passes the evaluation.</p></details>
+    <details><summary>Why pin a memory version to every run?</summary><p>Pinning allows any past decision to be replayed exactly as it was made, for example when an auditor or the client asks "why did it flag this in March?"</p></details>
   </div>
 </div></section><nav class="pager"><a class="prev" href="m7.html"><small>← Previous</small>Frameworks and harnesses</a><a class="next" href="m9.html"><small>Next →</small>Multi-agent systems</a></nav></main></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>

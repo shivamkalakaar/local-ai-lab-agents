@@ -1,11 +1,11 @@
 # %% [markdown]
 # # ap1 · AppBench, rebuilt small: generate web apps and grade them automatically
-# **Local AI Lab** · CS329A past project (Winter 2025) · build a mini benchmark for AI-generated web apps
+# **Local AI Lab** · CS329A past project (Winter 2025) · a small-scale benchmark for AI-generated web applications
 #
-# A web app is more than code that runs. A user must be able to click, type and see the right result.
-# In this notebook you write five small app specs, let the local model build each app as one HTML file,
-# and grade every app with an automatic checklist that clicks through the app's logic like a user would.
-# Then you test the grader itself, the step most teams skip.
+# **Objective.** A web application is correct only if a user can click, type and observe the expected result; code
+# that executes without error is not sufficient. We write five small application specifications, have the local model
+# build each application as a single HTML file, and grade every application with an automatic checklist that exercises
+# the application logic as a user would. We then validate the grader itself before using it to compare outputs.
 
 # %% [markdown]
 # ## The original project
@@ -13,34 +13,38 @@
 # (Stanford CS329A, Winter 2025). [Paper](https://cs329a.stanford.edu/winter2025projects/appbench.pdf) ·
 # [Poster](https://cs329a.stanford.edu/winter2025projects/appbenchposter.pdf)
 #
-# **Problem.** Code benchmarks check functions with unit tests. Nobody checked whether an AI-built web app is
-# *usable*: does navigation work, does state survive a refresh, does the page handle errors?
+# **Problem.** Existing code benchmarks evaluate functions with unit tests. They do not test whether an AI-built web
+# application is *usable*: whether navigation works, whether state persists across a page refresh, and whether the
+# page handles errors.
 #
-# **Method.** 9 app requests from L0 (static page) to L4 (real-time collaborative whiteboard), spread over six
-# axes: UI complexity, features, state management, API integration, cross-page navigation, data processing.
-# For each request the authors wrote a checklist of **explicit** requirements (what the user asked for) and
-# **implicit** ones (what a good app would also do, like a back button). They arranged the checklist as a
-# **dependency graph**: you can't test "add to cart" before the product page opens. Each node becomes a scripted
-# test built from shared tools: screenshot + multimodal LLM judging, an LLM-driven browser (Stagehand on
-# Playwright), and network interception to test error states. Scores are weighted and scaled to 0–100.
+# **Method.** The benchmark contains 9 application requests, from L0 (static page) to L4 (real-time collaborative
+# whiteboard), distributed over six axes: UI complexity, features, state management, API integration, cross-page
+# navigation and data processing. For each request the authors wrote a checklist of **explicit** requirements (stated
+# in the request) and **implicit** requirements (expected of a well-built application, such as a back button). The
+# checklist is arranged as a **dependency graph**: a check runs only after its prerequisites pass, since "add to cart"
+# cannot be tested before the product page opens. Each node becomes a scripted test assembled from shared tools:
+# screenshot plus multimodal LLM judging, an LLM-driven browser (Stagehand on Playwright), and network interception to
+# test error states. Scores are weighted and scaled to 0–100.
 #
-# **Setup.** 7 builders: Replit, Bolt, Cursor Agent, Lovable, Claude Sonnet 3.7, GPT-4.5 and OpenHands CodeAct 2.1,
-# each in one shot. Three humans scored every app without seeing the automatic scores.
+# **Setup.** 7 builders, each evaluated in a single attempt: Replit, Bolt, Cursor Agent, Lovable, Claude Sonnet 3.7,
+# GPT-4.5 and OpenHands CodeAct 2.1. Three human raters scored every application without access to the automatic scores.
 #
 # **Key results (as reported).**
-# - Grader vs. humans: mean MSE 0.0302, mean MAE 0.1313, Pearson 0.8173, Spearman 0.6827.
+# - Agreement between the grader and the human raters: mean squared error (MSE) 0.0302, mean absolute error (MAE) 0.1313, Pearson 0.8173, Spearman 0.6827.
 # - Per-builder MSE ranged from 0.0160 (Service 4) to 0.0501 (CodeAct); per-task MSE from 0.0042 (l2-add-to-cart) to 0.0751 (l3-food-order).
-# - All builder types scored above 75% up to level L2; scores fell at L3 and dropped sharply at L4.
-#   2 of 7 builders could not produce a compiling app for one L3 and one L4 task.
+# - All builder types scored above 75% up to level L2; scores declined at L3 and dropped sharply at L4.
+#   2 of 7 builders did not produce a compiling application for one L3 task and one L4 task.
 # - One-shot models were "surprisingly competitive" with full agent products; the gap narrowed at higher levels.
-#   Lovable and Bolt were the top builders.
+#   Lovable and Bolt were the highest-scoring builders.
 #
-# **Limitations they state.** Only 9 tasks, so no strong general claims; the graders need more calibration with UX experts.
+# **Stated limitations.** The benchmark has only 9 tasks, which precludes strong general claims, and the graders
+# require further calibration with user-experience (UX) experts.
 #
-# **Our mini version.** Their apps ran in a real browser. Colab has no browser, so each app must expose its logic
-# as plain JavaScript functions on `window.app`. We check the page structure with Python's built-in HTML parser, and
-# we run the app's own script in Node.js (which Colab has) inside a fake page, then call its functions. Same ideas:
-# explicit vs. implicit checks, a dependency graph, weighted 0–100 scores, and "page refresh" tests for saved state.
+# **Our small-scale version.** The original applications ran in a real browser. Colab provides no browser, so each
+# application must expose its logic as plain JavaScript functions on `window.app`. We check page structure with Python's
+# built-in HTML parser, execute the application's own script in Node.js (available in Colab) inside a simulated page,
+# and then call its functions. The design retains the main elements of AppBench: explicit and implicit checks, a
+# dependency graph, weighted 0–100 scores, and "page refresh" tests for persisted state.
 
 # %%
 import json, re, shutil, subprocess, tempfile
@@ -56,8 +60,8 @@ print("node.js:", NODE or "not found (behavior tests fall back to weak text chec
 OUT = Path("cs329a_projects/ap1_apps"); OUT.mkdir(parents=True, exist_ok=True)
 
 # %% [markdown]
-# ## 1. Read the page like a browser would (pure Python)
-# `Page` collects tag counts, element ids, the text inside each tag, and the inline scripts.
+# ## 1. Parsing the page structure (pure Python)
+# `Page` records tag counts, element ids, the text inside each tag and the inline scripts.
 
 # %%
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
@@ -111,11 +115,11 @@ p = Page("<html><head><title>Hi</title></head><body><header>Acme Labs</header><i
 print(p.tags["input"], p.ids, p.text_has("header", "acme"), p.scripts)
 
 # %% [markdown]
-# ## 2. Run the app's own JavaScript in a fake page (Node.js, in a subprocess with a timeout)
-# The fake page answers every DOM call with a harmless stand-in object, so the app's setup code doesn't crash.
-# `localStorage` is real (a dictionary), so we can test saving. A **phase** is one page load: to test a refresh,
-# we run phase 1, keep `localStorage`, and load the page again for phase 2. The value of the last expression
-# in the last phase is the result.
+# ## 2. Executing the application's JavaScript in a simulated page (Node.js, in a subprocess with a timeout)
+# The simulated page answers every DOM call (Document Object Model: the browser interface to page elements) with a
+# harmless stand-in object, so the application's setup code does not fail. `localStorage` is real (a dictionary), which
+# makes saved state testable. Phase: one page load. To test a refresh, we run phase 1, retain `localStorage`, and load
+# the page again as phase 2. The result is the value of the last expression in the last phase.
 
 # %%
 HARNESS_JS = r"""
@@ -204,9 +208,10 @@ print(run_js("const app = {n: () => Number(localStorage.getItem('k') || 0), inc(
 
 # %% [markdown]
 # ## 3. The checklist as a dependency graph
-# Each check has a weight, a flag for **core** (explicitly asked) vs. **implicit** (a good app would do it),
-# and a list of checks it depends on. If a parent fails, its children are skipped and score 0, the same
-# "conditional test execution" AppBench uses so one missing button doesn't cause a pile of confusing failures.
+# Each check has a weight, a flag that marks it as **core** (explicitly requested) or **implicit** (expected of a
+# well-built application), and a list of checks it depends on. If a parent check fails, its children are skipped and
+# score 0. This is the "conditional test execution" used in AppBench; it prevents one missing button from producing
+# many dependent failures that obscure the cause.
 
 # %%
 def static(fn):
@@ -330,9 +335,10 @@ def grade(name: str, html: str, verbose=False) -> dict:
     return out
 
 # %% [markdown]
-# ## 4. Test the grader before you trust it
-# AppBench's main claim is that its grader agrees with humans. We can't hire three humans here, so we do the
-# cheaper first step: a **known-good** app must score 100, and a **known-broken** one must score low.
+# ## 4. Validating the grader
+# The main claim of AppBench is that its grader agrees with human raters. Human raters are not available here, so we
+# run a less expensive first test: a **known-good** application must score 100, and a **known-broken** application
+# must score low.
 
 # %%
 GOOD_TIP = """<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width"><title>Tips</title></head>
@@ -362,8 +368,8 @@ for n, g in ref.items():
 grade("l1-tip-calculator", BROKEN_TIP, verbose=True);
 
 # %% [markdown]
-# ## 5. Let the model build the five apps (one shot)
-# Like the paper's "one-shot regime": same prompt shape for every task, one turn, no feedback.
+# ## 5. Generating the five applications (one shot)
+# This follows the paper's "one-shot regime": the same prompt structure for every task, one turn and no feedback.
 
 # %%
 BUILD = ("You are an expert front-end developer. Build this web app as ONE complete HTML file with all CSS and "
@@ -394,9 +400,10 @@ for name, html in apps.items():
     grade(name, html, verbose=True)
 
 # %% [markdown]
-# ## 6. Does an "agent loop" help? Build → grade → fix once
-# The paper found agent products only modestly better than one-shot models. Here the "agent" gets the names of its
-# failed checks (not the hidden test code) and one chance to fix the file. Each fix is one more model call.
+# ## 6. Effect of an "agent loop": build → grade → fix once
+# The paper found agent products only modestly better than one-shot models. In this step the "agent" receives the names
+# of its failed checks (not the hidden test code) and one opportunity to revise the file. Each revision costs one
+# additional model call.
 
 # %%
 FIX = ("Here is a web app you built and the user tests it failed.\n\nAPP REQUEST:\n{spec}\n\nFAILED CHECKS:\n{fails}\n\n"
@@ -424,10 +431,11 @@ mean = lambda d: sum(v["score"] for v in d.values()) / len(d)
 print(f"mean                       {mean(one_shot):6.1f}    {mean(with_fix):6.1f}")
 
 # %% [markdown]
-# **What to notice.** Scores usually fall as the level goes up, as in the paper. Look at *which* checks fail:
-# implicit checks (blank tasks, unknown items) and saved state across a refresh are the usual misses. A fix round
-# with precise failure messages often helps a lot here, because our checks name the exact problem. In AppBench the
-# agents got no such feedback, which is one reason their edge over one-shot was small.
+# **Expected observation.** Scores usually decrease as the level increases, as in the paper. The informative quantity
+# is *which* checks fail: implicit checks (blank tasks, unknown items) and saved state across a refresh are the most
+# frequent failures. A fix round with precise failure messages often improves scores substantially here, because our
+# checks name the exact problem. The agents in AppBench received no such feedback, which may partly explain why their
+# advantage over one-shot models was small.
 
 # %%
 check("grader: known-good app scores 100", ref["good"]["score"] == 100)
@@ -437,17 +445,17 @@ check("all five apps were built and graded", len(one_shot) == 5 and all((OUT / f
 check("the model's apps score at least 30/100 on average", mean(one_shot) >= 30)
 
 # %% [markdown]
-# ## Your turn
-# 1. **Add an implicit check.** For `l2-food-order`, a good app would let the user clear the order. Add an implicit
-#    check that `app.clear()` (if it exists) sets the total to 0. How many of the model's apps pass a check nobody asked for?
-# 2. **Calibrate against a human (you).** Open two or three apps in `cs329a_projects/ap1_apps/` (in Colab, use
+# ## Exercises
+# 1. **Add an implicit check.** For `l2-food-order`, a well-built application would let the user clear the order. Add an
+#    implicit check that `app.clear()` (if present) sets the total to 0. Report how many of the model's applications pass a check that the specification did not request.
+# 2. **Calibrate against a human rater.** Open two or three applications in `cs329a_projects/ap1_apps/` (in Colab, use
 #    `IPython.display.HTML`). Score each 0–100 by hand, then compute the Spearman correlation with the grader.
-#    AppBench reported 0.68 with three humans. Where do you and the grader disagree?
+#    AppBench reported 0.68 with three human raters. Identify the applications on which the manual scores and the grader disagree.
 # 3. **Add an LLM judge.** AppBench also used a model to judge screenshots. Ask the local model to score each
-#    HTML file 0–10 against its spec, and compare its ranking with the checklist grader. Which one would you trust, and why?
+#    HTML file 0–10 against its specification, and compare its ranking with that of the checklist grader. State which grader is more trustworthy here, and why.
 
 # %% [markdown]
-# ## Solutions
+# ## Reference solutions
 
 # %%
 # 1. An implicit "clear order" check. It depends on "app loads". Notice: the spec never asked for clear(),

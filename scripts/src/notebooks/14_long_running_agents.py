@@ -1,11 +1,11 @@
 # %% [markdown]
-# # 14 · Long-running agents: checklists, progress files and one step at a time
+# # 14 · Long-running agents: checklists, progress files and one item per session
 # **Local AI Lab** · Anthropic "Effective harnesses for long-running agents", SWE-agent · [Module 14](https://claude.ai/artifact/41sHaxGwFWf7SjJWDdtK5w#m14)
 #
-# When a job is longer than one context window (a whole data room, 200 contracts), the agent's memory must be written down:
+# Objective: when a job exceeds one context window (a whole data room, 200 contracts), the agent's state must be persisted in files. This notebook implements the long-running pattern:
 # 1. A **setup session** writes a checklist where every item starts as "not done".
-# 2. Each **work session** reads the progress file, does **one** item, marks it done only with evidence, and saves.
-# 3. The job can't finish until every item has evidence.
+# 2. Each **work session** reads the progress file, completes **one** item, marks it done only with verified evidence, and saves.
+# 3. The job cannot finish until every item has evidence.
 
 # %%
 import json, shutil, subprocess
@@ -23,7 +23,7 @@ PB = playbook()
 
 # %% [markdown]
 # ## 1. Setup session: write the checklist
-# Code writes it (one item per contract per rule). The agent may only flip `done` and attach evidence; it may never edit the list itself.
+# Code writes the checklist (one item per contract per rule). The agent may only flip `done` and attach evidence. It may never edit the list itself.
 
 # %%
 MATTER = ids()[12:16]           # 4 contracts x 4 rules = 16 items
@@ -35,7 +35,7 @@ subprocess.run(["git", "add", "-A"], cwd=WORK); subprocess.run(["git", "commit",
 print(len(items), "checklist items written")
 
 # %% [markdown]
-# ## 2. One work session = one item, with evidence that code verifies
+# ## 2. Work sessions: one item per session, with evidence verified in code
 
 # %%
 WORD = {"liability_cap": "Liability", "governing_law": "Governing", "auto_renewal": "Renewal", "termination_notice": "Renewal"}
@@ -70,13 +70,14 @@ for _ in range(len(items) + 4):               # a stop rule: never loop forever
 print(open(WORK / "progress.md").read())
 
 # %% [markdown]
-# ## 3. Every step is a commit you can review and replay
+# ## 3. Each step is a commit that can be reviewed and replayed
 
 # %%
 print(subprocess.run(["git", "log", "--oneline", "-n", "6"], cwd=WORK, capture_output=True, text=True).stdout)
 
 # %% [markdown]
-# ## 4. Score the finished matter against the truth
+# ## 4. Scoring the finished matter against the labels
+# The checks after this cell test two criteria: every item finished with verified evidence, and a minimum number of verdicts that match the labels.
 
 # %%
 state = json.loads((WORK / "checklist.json").read_text())
@@ -89,14 +90,14 @@ check("every checklist item finished with verified evidence", all(i["done"] and 
 check("at least 12 of 16 items judged correctly", correct >= 12)
 
 # %% [markdown]
-# ## Your turn
-# 1. Kill the loop halfway (interrupt the cell) and rerun it. Does it pick up where it stopped?
+# ## Exercises
+# 1. Interrupt the loop halfway (stop the cell) and rerun it. Verify that it resumes from the last completed item.
 # 2. Add a "stop hook": the job may only print a final report when every item has evidence.
 #
-# **Next:** 15 · Capstone
+# **Next module:** 15 · Capstone
 
 # %% [markdown]
-# ## Solutions
+# ## Reference solutions
 
 # %%
 # Solution 1: resume after a crash. Mark 3 items as not done (as if the run died) and rerun the loop.

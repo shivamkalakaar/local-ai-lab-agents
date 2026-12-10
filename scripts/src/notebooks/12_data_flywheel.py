@@ -1,10 +1,10 @@
 # %% [markdown]
-# # 12 · Data and flywheels: synthetic cases, traces and corrections
+# # 12 · Data flywheels: synthetic cases, traces and corrections
 # **Local AI Lab** · CS329Z Lecture 11 · [Module 12](https://claude.ai/artifact/41sHaxGwFWf7SjJWDdtK5w#m12)
 #
-# Every run, every correction and every failure is data. Two techniques from the course:
-# 1. **Synthetic cases with known answers** (SWE-smith): take a clean document, inject a known problem in code, and the grader knows the answer by construction.
-# 2. **The flywheel:** log every run, turn corrections into tests at once, and into training data later.
+# Objective: treat every run, every correction and every failure as data. This notebook implements two techniques from the course:
+# 1. **Synthetic cases with known answers** (SWE-smith): a known fault is injected programmatically into a clean document, so the grader knows the answer by construction.
+# 2. **The data flywheel:** every run is logged, and each correction becomes a regression test immediately and training data later.
 
 # %%
 import json, random, re, time
@@ -16,6 +16,7 @@ from lal.checks import check
 
 # %% [markdown]
 # ## 1. Inject faults into a clean contract
+# Each case receives one or two faults sampled from the fault table. An assertion confirms that every fault altered the text, so each label is correct by construction.
 
 # %%
 FAULTS = {
@@ -42,7 +43,7 @@ print(synthetic[0]["issues"], "\n", [l for l in synthetic[0]["text"].splitlines(
 
 # %% [markdown]
 # ## 2. Log every run as a trace
-# A trace is the full record: input hash, prompt, model, output, time. Traces are your audit trail and your future training data.
+# Trace: the full record of one call (input hash, prompt, model, output, time). Traces are the audit trail and the future training data. The cell reviews the first synthetic cases and prints each planted label next to the model's prediction.
 
 # %%
 TRACES = Path("traces.jsonl"); TRACES.unlink(missing_ok=True)
@@ -78,7 +79,7 @@ print(sum(1 for _ in open(TRACES)), "traces logged")
 
 # %% [markdown]
 # ## 3. Corrections become tests immediately
-# When a reviewer fixes a miss, we store input, wrong output, right output and the reason. It goes into a regression set straight away, and later into a training set (never into the held-out eval).
+# When a reviewer corrects a miss, we store the input, the incorrect output, the correct output and the reason. The record enters a regression set immediately and a training set later, never the held-out eval. Here, each mismatch between prediction and planted label is treated as a reviewer correction.
 
 # %%
 REGRESSION = Path("regression.jsonl"); REGRESSION.unlink(missing_ok=True)
@@ -90,7 +91,7 @@ print(len(misses), "misses saved as regression tests")
 
 # %% [markdown]
 # ## 4. Build a fine-tuning set by rejection sampling
-# Keep only outputs that pass the checker. This JSONL file is the standard chat format that TRL or Unsloth fine-tune on.
+# Rejection sampling: retain only outputs that pass the checker (an exact match with the planted issues). The resulting JSONL file uses the standard chat format that TRL or Unsloth fine-tune on.
 
 # %%
 sft = []
@@ -109,14 +110,14 @@ check("30 synthetic cases built with known labels", len(synthetic) == 30)
 check("at least 6 traces were logged", sum(1 for _ in open(TRACES)) >= 6)
 
 # %% [markdown]
-# ## Your turn
+# ## Exercises
 # 1. Add a new fault type (for example, cure period shorter than 10 days) and a playbook rule for it.
-# 2. Mix 50% synthetic and 50% real cases into one eval. Why does the course warn against synthetic-only data?
+# 2. Mix 50% synthetic and 50% real cases into one eval, and explain why the course warns against synthetic-only data.
 #
-# **Next:** 13 · Safety
+# **Next module:** 13 · Safety
 
 # %% [markdown]
-# ## Solutions
+# ## Reference solutions
 
 # %%
 # Solution 1: a new fault type (short cure period) plus a playbook rule for it

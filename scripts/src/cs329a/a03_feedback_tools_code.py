@@ -1,11 +1,11 @@
 # %% [markdown]
 # # a03 · Learning from feedback: tools, code execution and a constitution
-# **Local AI Lab** · CS329A Lecture 4 (Oct 3) · Agents get better when the world talks back: test results, tool outputs, written rules.
+# **Local AI Lab** · CS329A Lecture 4 (Oct 3) · Agents improve when they receive external feedback: test results, tool outputs, written rules.
 #
-# A model guessing alone makes the same mistakes again and again. In this notebook the model gets three kinds of outside signal:
-# **unit-test results** for code it writes (the idea behind RLEF), **tool results** inside a Thought/Action/Observation loop (ReAct),
-# and **a written constitution** it uses to critique and fix its own answers (Constitutional AI). Last, we turn those fixes into
-# preference data, the raw material for training.
+# **Objective.** A model that receives no external evidence tends to repeat the same mistakes. In this notebook the model receives three
+# kinds of external signal: **unit-test results** for the code it writes (the idea behind RLEF), **tool results** inside a
+# Thought/Action/Observation loop (ReAct), and **a written constitution** against which it critiques and revises its own answers
+# (Constitutional AI). Finally, we convert those revisions into preference data, the input format for training.
 
 # %%
 import json, random, re, time
@@ -28,10 +28,10 @@ print(len(TASKS), "coding tasks:", [t["id"] for t in TASKS])
 print("\nExample prompt:\n" + TASKS[4]["prompt"])
 
 # %% [markdown]
-# ## 1. A grader the model cannot argue with
-# Each task has a reference solution and hidden unit tests (some generated with a fixed seed). `run_tests` runs code in a
-# **separate Python process with a timeout**, so a bad or endless program cannot hurt the notebook. It returns
-# `(passed, total, feedback)`, and the feedback is short text we can show the model.
+# ## 1. A programmatic grader
+# Each task has a reference solution and hidden unit tests (some generated with a fixed seed). `run_tests` executes code in a
+# **separate Python process with a timeout**, so a faulty or non-terminating program cannot affect the notebook. It returns
+# `(passed, total, feedback)`, where the feedback is a short text that can be shown to the model.
 
 # %%
 t = task("second_largest")
@@ -43,16 +43,16 @@ print(fb)
 print("endless loop:", run_tests("def second_largest(nums):\n    while True: pass\n", t, timeout=2))
 
 # %% [markdown]
-# ## 2. Execution feedback, at inference time (the idea behind RLEF)
-# **RLEF** (Gehring et al. 2024, *RLEF: Grounding Code LLMs in Execution Feedback with Reinforcement Learning*) sets code
-# writing up as a conversation: the model writes code, sees the results on the **public** tests, and tries again, up to 3
-# attempts. Grading uses **private** tests it never sees. Their key finding: off-the-shelf Llama 3.1 Instruct models barely use
-# the feedback (8B went from 11.8% single-turn to 10.5% multi-turn on CodeContests). After RL training on this loop, the 8B
-# model reached 16.0% and the 70B reached 40.1%.
+# ## 2. Execution feedback at inference time (the idea behind RLEF)
+# **RLEF** (Gehring et al. 2024, *RLEF: Grounding Code LLMs in Execution Feedback with Reinforcement Learning*) formulates code
+# generation as a conversation: the model writes code, observes the results on the **public** tests, and retries, up to 3
+# attempts. Grading uses **private** tests that the model never sees. Their central finding is that off-the-shelf Llama 3.1
+# Instruct models barely use the feedback (8B went from 11.8% single-turn to 10.5% multi-turn on CodeContests). After RL training
+# on this loop, the 8B model reached 16.0% and the 70B model 40.1%.
 #
-# We can't run RL here, but we can run the same loop and measure it. Our prompt examples are too few to catch bugs, so we give
-# the loop a **dev set**: the prompt examples plus half of the hidden tests. We grade on **all** tests and also report the
-# **held-out** half separately. If a fix only passes the tests it was shown, the held-out number tells us.
+# RL training is out of scope here, but the same loop can be run and measured. The prompt examples are too few to expose bugs,
+# so the loop receives a **dev set**: the prompt examples plus half of the hidden tests. We grade on **all** tests and report the
+# **held-out** half separately. A fix that passes only the tests it was shown is revealed by the held-out score.
 
 # %%
 def split(t):
@@ -87,7 +87,7 @@ for tid, (_, log) in fb_runs.items():
     print(f"{tid:18s}", " -> ".join(("PASS" if r["all_ok"] else "fail") for r in log))
 
 # %% [markdown]
-# Pass rate **after each turn**: a task counts as solved at turn k if its last attempt up to turn k passes all tests.
+# Pass rate **after each turn**: a task counts as solved at turn k if its most recent attempt up to turn k passes all tests.
 
 # %%
 def pass_by_turn(runs, max_turns=3):
@@ -106,10 +106,10 @@ print("of the final answers, how many pass the held-out half:",
       sum(log[-1]["held_ok"] for _, log in fb_runs.values()), "/", len(fb_runs))
 
 # %% [markdown]
-# ### The fair baseline: same budget, no feedback
-# RLEF compares against **independent sampling**: just try again from scratch, at a higher temperature, without showing the
-# errors. If feedback doesn't beat this, the model is not really using the feedback. We give each task that failed turn 1
-# the same extra attempts, with the dev tests picking which attempt to keep.
+# ### A compute-matched baseline: same budget, no feedback
+# RLEF compares against **independent sampling**: a fresh attempt from scratch, at a higher temperature, without the error
+# messages. If feedback does not outperform this baseline, the model is not using the feedback. Each task that failed turn 1
+# receives the same number of additional attempts, and the dev tests select which attempt to keep.
 
 # %%
 def resample(t, extra=2):
@@ -130,18 +130,18 @@ print(f"+ 2 fresh samples, no feedback: {first_turn + sum(rs)}/{len(TASKS)}")
 print(CALLS[0], "calls so far")
 
 # %% [markdown]
-# On 10 small tasks the gap is noisy, so read it as a sign, not proof. RLEF's point is that the gap is small for untrained
-# models and grows after RL on exactly this loop. To train, you would log these episodes: (prompt, attempts, feedback,
-# final reward = all private tests pass).
+# On 10 small tasks the difference is noisy and should be read as an indication rather than evidence. RLEF reports that the
+# difference is small for untrained models and grows after RL on exactly this loop. Training would require logging these
+# episodes: (prompt, attempts, feedback, final reward = all private tests pass).
 
 # %% [markdown]
-# ## 3. ReAct: think, act, observe
+# ## 3. ReAct: reason, act, observe
 # **ReAct** (Yao et al. 2022, *ReAct: Synergizing Reasoning and Acting in Language Models*) has the model write a **Thought**,
-# then an **Action** (a tool call), then read the **Observation** (the tool result), and repeat. On HotpotQA, chain-of-thought
-# answers were wrong because of made-up facts in 56% of the failures the authors studied, against 0% for ReAct, which looks facts up.
+# then an **Action** (a tool call), then read the **Observation** (the tool result), and repeat. On HotpotQA, hallucinated facts
+# caused 56% of the chain-of-thought failures the authors analyzed, against 0% for ReAct, which retrieves facts.
 #
-# Our task needs two lookups and one multiplication: the **dollar** liability cap = cap months × monthly fee. Tools: read the
-# section list, read a clause, and a calculator that runs in a subprocess.
+# The task requires two lookups and one multiplication: the **dollar** liability cap = cap months × monthly fee. The tools read the
+# section list, read a clause, and evaluate arithmetic in a subprocess.
 
 # %%
 def tool_sections(cid):
@@ -214,17 +214,17 @@ for cid in react_ids:
 print(CALLS[0], "calls so far")
 
 # %% [markdown]
-# Notice where each fact came from: the clause text, not the model's memory. When a step fails (wrong clause number, bad
-# format), the error comes back as an observation and the model can recover. That is "learning from feedback" inside one episode.
+# **Interpretation.** Each fact comes from the clause text, not from the model's memory. When a step fails (wrong clause number,
+# malformed action), the error returns as an observation and the model can recover. This is "learning from feedback" within one episode.
 
 # %% [markdown]
-# ## 4. Constitutional AI: critique and revise against written rules
+# ## 4. Constitutional AI: critique and revision against written rules
 # **Constitutional AI** (Bai et al. 2022, *Constitutional AI: Harmlessness from AI Feedback*) replaces most human labels
-# with a short list of principles. Phase 1 (supervised): the model answers, **critiques** its answer against a randomly picked
+# with a short list of principles. Phase 1 (supervised): the model answers, **critiques** its answer against a randomly sampled
 # principle, and **revises**. The paper used 16 principles and 4 critique-revision rounds per prompt, then fine-tuned on the
-# revisions. Phase 2 (RLAIF): a model compares two answers using a principle; those AI preferences train a reward model.
+# revisions. Phase 2 (RLAIF): a model compares two answers using a principle, and these AI preferences train a reward model.
 #
-# Our constitution is for contract-review answers. Each rule is also something code can partly check.
+# Our constitution applies to contract-review answers. Code can partly check each rule.
 
 # %%
 PB = playbook()
@@ -274,10 +274,10 @@ print(CALLS[0], "calls so far")
 
 # %% [markdown]
 # ## 5. From revisions to preference data (RLAIF)
-# Each (draft, revision) pair is a training example: *chosen* = revision, *rejected* = draft. In CAI's phase 2, a model is shown
-# two answers and a principle and picks the better one; the paper turned the model's probabilities into soft labels and found
-# clamping them to 40-60% worked best when the judge reasoned step by step first. We ask our model to judge, **shuffle the
-# order** so position bias can't fake agreement, and compare its pick with our code score.
+# Each (draft, revision) pair is a training example: *chosen* = revision, *rejected* = draft. In CAI's phase 2, a model receives
+# two answers and a principle and selects the better one. The paper converted the model's probabilities into soft labels and found
+# that clamping them to 40-60% worked best when the judge first reasoned step by step. We ask our model to judge, **shuffle the
+# order** so that position bias cannot produce spurious agreement, and compare its choice with the code score.
 
 # %%
 def code_total(s):
@@ -306,8 +306,9 @@ for r in cai:
 print(f"\n{len(pairs)} preference pairs built. Total model calls: {CALLS[0]}")
 
 # %% [markdown]
-# A real pipeline would keep only pairs where the AI judge and the code checks agree, then train with DPO or a reward model
-# plus RL. The constitution is the only human input, which makes it cheap to change: edit a rule, regenerate the data.
+# A production pipeline would retain only pairs on which the AI judge and the code checks agree, then train with DPO or with a
+# reward model plus RL. The constitution is the only human input, which makes it inexpensive to change: editing a rule and
+# regenerating the data suffices.
 
 # %%
 n_turn1, n_final = fb_curve[0], fb_curve[-1]
@@ -321,18 +322,18 @@ check("revisions cite real clauses at least as often as drafts",
       sum(r["s_rev"]["cites"] > 0 for r in cai) >= sum(r["s_draft"]["cites"] > 0 for r in cai))
 
 # %% [markdown]
-# ## Your turn
-# 1. **Is the model reading the feedback?** RLEF tested this by sending *random* feedback. Re-run the feedback loop on the tasks
-#    that failed turn 1, but replace the failure details with only "Some tests failed." Does the pass rate drop?
-# 2. **Act without thinking.** Change the ReAct prompt so the model must skip the `Thought:` line (the paper's "Act" baseline) and
-#    run it on one contract. Does it still find both clauses?
-# 3. **Data, not just demos.** Write the preference pairs to `cai_pairs.jsonl` in the `{"prompt","chosen","rejected"}` format that
-#    TRL's DPO trainer reads, keeping only pairs where the AI judge and the code score agree.
+# ## Exercises
+# 1. **Use of feedback.** RLEF tested this by sending *random* feedback. Re-run the feedback loop on the tasks that failed
+#    turn 1, replacing the failure details with only "Some tests failed." Report whether the pass rate drops.
+# 2. **Acting without reasoning.** Modify the ReAct prompt so that the model omits the `Thought:` line (the paper's "Act" baseline)
+#    and run it on one contract. Report whether it still finds both clauses.
+# 3. **Preference data.** Write the preference pairs to `cai_pairs.jsonl` in the `{"prompt","chosen","rejected"}` format that
+#    TRL's DPO trainer reads, retaining only pairs on which the AI judge and the code score agree.
 #
-# **Next:** a04 · Multi-step reasoning and planning
+# **Next module:** a04 · Multi-step reasoning and planning
 
 # %% [markdown]
-# ## Solutions
+# ## Reference solutions
 
 # %%
 # Solution 1: same loop, but the feedback hides WHICH tests failed and why.

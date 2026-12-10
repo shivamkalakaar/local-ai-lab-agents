@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PRIME: Planning with Reflective Iterative Multi-Agentic Exploration · Agent Engineering School</title>
-<meta name="description" content="Use tree search to choose a reasoning method for each subgoal. Compare it with retries that have the same model-call budget.">
+<meta name="description" content="PRIME applies Monte Carlo tree search to select a reasoning technique per subgoal; we compare it with a retry baseline under an equal call budget.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: lab-manual — sticky module rail on the left, one long reading column, code and "check yourself" blocks inline */
+/* Layout: lab-manual; sticky module rail on the left, one long reading column, code and "check your understanding" blocks inline */
 :root{
   --bg:#f3f5f7; --paper:#ffffff; --ink:#17202a; --muted:#56626f; --line:#d9dee4;
   --accent:#0d6e6a; --accent-soft:#e1f0ef; --mark:#f6dc6b; --warn:#a4421d; --warn-soft:#fbeae2;
@@ -91,7 +91,7 @@ code{font-family:var(--f-mono);font-size:.9em;background:var(--accent-soft);padd
 .hljs-number{color:var(--c-num)}
 .hljs-title,.hljs-title.function_,.hljs-title.class_{color:var(--c-fn)}
 .hljs-attr,.hljs-params,.hljs-meta{color:#c9d6e2}
-/* check yourself */
+/* check your understanding */
 .check{margin:22px 0 10px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 18px 10px;max-width:74ch}
 .check h4{font:600 12px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:12px 0 4px}
 details{border-top:1px solid var(--line);padding:8px 0}
@@ -214,16 +214,16 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <body data-total="34">
 <div class="wrap"><nav class="rail" aria-label="Modules">
   <p class="brand"><a href="../school/index.html" style="color:inherit;text-decoration:none">Agent Engineering School</a></p><p style="margin:-4px 0 10px;font-size:13px"><a href="../index.html" style="text-decoration:none">← The Local AI Lab</a></p>
-  <p class="brand-sub">From Stanford CS329Z, for the Local AI Lab team</p>
+  <p class="brand-sub">Based on Stanford CS329Z, for the Local AI Lab team</p>
   <div class="progress" id="progLabel"></div>
   <div class="bar"><i id="progBar"></i></div>
   <ol class="list" id="toc">
-    <li class="part">Basics</li>
-    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Start here</a></li>
+    <li class="part">Foundations</li>
+    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Introduction and setup</a></li>
     <li><a href="m1.html" data-mod-link="m1"><span class="n">01</span>What an agent is</a></li>
     <li><a href="m2.html" data-mod-link="m2"><span class="n">02</span>LLMs for builders</a></li>
     <li><a href="m3.html" data-mod-link="m3"><span class="n">03</span>Context engineering</a></li>
-    <li class="part">Building blocks</li>
+    <li class="part">Components</li>
     <li><a href="m4.html" data-mod-link="m4"><span class="n">04</span>Retrieval (RAG)</a></li>
     <li><a href="m5.html" data-mod-link="m5"><span class="n">05</span>Tools</a></li>
     <li><a href="m6.html" data-mod-link="m6"><span class="n">06</span>Design patterns</a></li>
@@ -236,7 +236,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="m12.html" data-mod-link="m12"><span class="n">12</span>Data and flywheels</a></li>
     <li><a href="m13.html" data-mod-link="m13"><span class="n">13</span>Safety</a></li>
     <li><a href="m14.html" data-mod-link="m14"><span class="n">14</span>Long-running agents</a></li>
-    <li class="part">Put it together</li>
+    <li class="part">Integration</li>
     <li><a href="m15.html" data-mod-link="m15"><span class="n">15</span>Capstone: contract review</a></li>
     <li class="part">Projects</li>
     <li><a href="p1.html" data-mod-link="p1"><span class="n">P1</span>Build your own harness</a></li>
@@ -262,23 +262,23 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="ap5.html" data-mod-link="ap5"><span class="n">AP5</span>ARCHON Augmented</a></li>
     <li><a href="glossary.html" data-mod-link="glossary"><span class="n">··</span>Glossary</a></li>
   </ol>
-</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Past project · AP2</span></div><section class="mod" id="ap2" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Past project · AP2</div><h2>PRIME: Planning with Reflective Iterative Multi-Agentic Exploration</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a_projects/ap2_prime.ipynb">Open in Colab</a><button class="done-btn" data-done="ap2" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>15 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">Use tree search to choose a reasoning method for each subgoal. Compare it with retries that have the same model-call budget.</p><article class="lesson"><p class="deck-src">Based on CS329A past project · PRIME · <a href="https://cs329a.stanford.edu/winter2025projects/prime.pdf" target="_blank" rel="noopener">main paper</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (42 slides)</b><ol><li><a href="#sec-1">The problem and why it matters</a> <span>4 slides</span></li><li><a href="#sec-2">Background they build on</a> <span>5 slides</span></li><li><a href="#sec-3">The method, step by step</a> <span>6 slides</span></li><li><a href="#sec-4">Setup</a> <span>3 slides</span></li><li><a href="#sec-5">Results</a> <span>5 slides</span></li><li><a href="#sec-6">Analysis</a> <span>5 slides</span></li><li><a href="#sec-7">Limitations and future work</a> <span>2 slides</span></li><li><a href="#sec-8">Our smaller Colab rebuild</a> <span>7 slides</span></li><li><a href="#sec-9">How this applies to us</a> <span>4 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/42</span></div><ul>
-<li>Trace how tree search chooses its next move and compare the outcome with a simpler solver given the same number of calls.</li>
+</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Past project · AP2</span></div><section class="mod" id="ap2" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Past project · AP2</div><h2>PRIME: Planning with Reflective Iterative Multi-Agentic Exploration</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a_projects/ap2_prime.ipynb">Open in Colab</a><button class="done-btn" data-done="ap2" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>15 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">PRIME applies Monte Carlo tree search to select a reasoning technique per subgoal; we compare it with a retry baseline under an equal call budget.</p><article class="lesson"><p class="deck-src">Based on CS329A past project · PRIME · <a href="https://cs329a.stanford.edu/winter2025projects/prime.pdf" target="_blank" rel="noopener">main paper</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (42 slides)</b><ol><li><a href="#sec-1">The problem and why it matters</a> <span>4 slides</span></li><li><a href="#sec-2">Background they build on</a> <span>5 slides</span></li><li><a href="#sec-3">The method, step by step</a> <span>6 slides</span></li><li><a href="#sec-4">Setup</a> <span>3 slides</span></li><li><a href="#sec-5">Results</a> <span>5 slides</span></li><li><a href="#sec-6">Analysis</a> <span>5 slides</span></li><li><a href="#sec-7">Limitations and future work</a> <span>2 slides</span></li><li><a href="#sec-8">Our smaller Colab rebuild</a> <span>7 slides</span></li><li><a href="#sec-9">How this applies to us</a> <span>4 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/42</span></div><ul>
+<li>Trace how tree search selects its next move, and compare the outcome with a simpler solver given the same number of calls.</li>
 </ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>The problem and why it matters</div><div class="slide"><div class="slide-top"><h3>The project at a glance</h3><span class="slide-no">2/42</span></div><ul>
 <li>PRIME: Planning with Reflective, Iterative, Multi-agentic Exploration.</li>
 <li>Report authors: Chelsea Zou, Samuel Liu, Jui Khankari.</li>
-<li>The poster lists Chelsea Zou, Jui Khankari, Miriam Cheng.</li>
+<li>Poster authors: Chelsea Zou, Jui Khankari, Miriam Cheng.</li>
 <li>CS329A, Winter 2025. Sources: the 7-page report and the poster.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Top-down planning is unsolved</h3><span class="slide-no">3/42</span></div><ul>
-<li>Many ways reach a goal, so the number of plans explodes.</li>
+<li>A goal admits many paths, so the number of candidate plans grows combinatorially.</li>
 <li>Most research instead searches step by step, bottom-up.</li>
-<li>Tricks that help multi-step reasoning: reflexion, debate, voting, self-feedback.</li>
-<li>Used alone, they are applied "ad hoc":<ul>
-<li>No principled way to know which trick suits which problem.</li>
-<li>Vague signals about whether a step moves toward the goal.</li>
+<li>Techniques that aid multi-step reasoning: reflexion, debate, voting, self-feedback.</li>
+<li>Applied in isolation, they are used "ad hoc":<ul>
+<li>No principled criterion for matching a technique to a problem.</li>
+<li>Weak signals about whether a step advances toward the goal.</li>
 </ul>
 </li>
-</ul></div><div class="slide"><div class="slide-top"><h3>One trick everywhere vs. one trick per step</h3><span class="slide-no">4/42</span></div><div class="tbl"><table>
+</ul></div><div class="slide"><div class="slide-top"><h3>One technique everywhere vs. one technique per step</h3><span class="slide-no">4/42</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Fixed strategy</th>
@@ -291,69 +291,69 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>Easy step: solve once</td>
 </tr>
 <tr>
-<td>Same effort on easy and hard steps</td>
+<td>Equal effort on easy and hard steps</td>
 <td>Hard step: reflect, debate, or drill down</td>
 </tr>
 <tr>
-<td>Nothing learned between tasks</td>
-<td>Keeps stats on which trick worked</td>
+<td>No learning across tasks</td>
+<td>Records which technique succeeded</td>
 </tr>
 </tbody>
-</table></div></div><div class="slide"><div class="slide-top"><h3>Their idea in one line</h3><span class="slide-no">5/42</span></div><ul>
-<li>Treat each reasoning technique as an "option" and search over them with MCTS.</li>
-<li>Option: a reusable sub-policy from reinforcement learning (RL); here, one reasoning trick.</li>
-<li>Hypothesis: choosing tricks per subtask beats mixing them blindly, especially for small models with small budgets.</li>
-<li>Main claim: a structured, learnable way to combine tricks instead of trial and error.</li>
+</table></div></div><div class="slide"><div class="slide-top"><h3>Core idea</h3><span class="slide-no">5/42</span></div><ul>
+<li>Each reasoning technique is treated as an "option", and MCTS searches over the options.</li>
+<li>Option: a reusable sub-policy from reinforcement learning (RL); here, one reasoning technique.</li>
+<li>Hypothesis: per-subtask selection of techniques outperforms unguided mixing, particularly for small models with small budgets.</li>
+<li>Main claim: a structured, learnable method for combining techniques in place of trial and error.</li>
 </ul></div><div class="deck-sec" id="sec-2"><span>Part 2</span>Background they build on</div><div class="slide"><div class="slide-top"><h3>Option discovery (Wan and Sutton, 2022)</h3><span class="slide-no">6/42</span></div><ul>
-<li>A new RL objective that makes planning faster.</li>
-<li>At each step, choose from a better subset of actions ("options") instead of every single action.</li>
-<li>Improved planning speed in four-room grid worlds.</li>
-<li>PRIME borrows the idea: search for the best reflective tool at each subgoal.</li>
+<li>A new RL objective that accelerates planning.</li>
+<li>At each step, the agent selects from a reduced, higher-quality subset of actions ("options") rather than from every primitive action.</li>
+<li>Reported improvement in planning speed in four-room grid worlds.</li>
+<li>PRIME adopts the idea: search for the best reflective tool at each subgoal.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Chain-of-thought and ReAct</h3><span class="slide-no">7/42</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Method</th>
-<th>What it does</th>
+<th>Mechanism</th>
 <th>Gap</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Chain-of-Thought (Wei et al., 2022)</td>
-<td>Write steps before the answer</td>
+<td>Writes intermediate steps before the answer</td>
 <td>No acting, no search</td>
 </tr>
 <tr>
 <td>ReAct (Yao et al., 2023)</td>
-<td>Interleave reasoning with actions in an environment</td>
+<td>Interleaves reasoning with actions in an environment</td>
 <td>No structured search</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>CoT improved math, commonsense and symbolic logic.</li>
-<li>ReAct beat CoT on question answering and web navigation.</li>
+<li>CoT improved math, commonsense and symbolic reasoning.</li>
+<li>ReAct outperformed CoT on question answering and web navigation.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>LATS: tree search for agents (Zhou et al., 2024)</h3><span class="slide-no">8/42</span></div><ul>
 <li>LATS: Language Agent Tree Search.</li>
-<li>MCTS + self-reflection + outside feedback.</li>
-<li>Explores several reasoning paths, backtracks, refines.</li>
+<li>Combines MCTS, self-reflection and external feedback.</li>
+<li>Explores several reasoning paths, backtracks and refines.</li>
 <li>PRIME's critique:<ul>
-<li>Picks reasoning strategies by fixed heuristics.</li>
-<li>Does not split problems into reusable subtasks.</li>
+<li>LATS selects reasoning strategies by fixed heuristics.</li>
+<li>It does not decompose problems into reusable subtasks.</li>
 </ul>
 </li>
-<li>PRIME extends LATS: choose the reflective strategy per state, not one for all.</li>
+<li>PRIME extends LATS: the reflective strategy is chosen per state rather than once for all states.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>MCTS in four moves</h3><span class="slide-no">9/42</span></div><ul>
-<li>MCTS (Monte Carlo Tree Search): grow a tree of choices; spend more tries on branches that pay off.</li>
-<li>Select: walk down by a score that mixes "worked before" and "rarely tried".</li>
-<li>Expand: add children (here: subgoals).</li>
-<li>Evaluate: score the new node (a checker, or a model's judgment).</li>
-<li>Backpropagate: push the result up so parents' values update.</li>
+<li>MCTS (Monte Carlo Tree Search): grows a tree of choices and allocates more trials to branches with higher observed reward.</li>
+<li>Select: descend by a score that combines "worked before" (past reward) and "rarely tried" (few visits).</li>
+<li>Expand: add child nodes (here, subgoals).</li>
+<li>Evaluate: score the new node (with a checker or a model's judgment).</li>
+<li>Backpropagate: propagate the result upward to update the parents' values.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The three benchmarks</h3><span class="slide-no">10/42</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Benchmark</th>
-<th>What the agent does</th>
+<th>Agent's task</th>
 <th>Type</th>
 </tr>
 </thead>
@@ -377,26 +377,26 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div>
 <ul>
 <li>WebShop: 1.18 million real products, 12,000 human-written instructions.</li>
-<li>WebShop success: share of tasks where the chosen item meets every criterion.</li>
+<li>WebShop success: fraction of tasks in which the chosen item meets every criterion.</li>
 </ul></div><div class="deck-sec" id="sec-3"><span>Part 3</span>The method, step by step</div><div class="slide"><div class="slide-top"><h3>Planning framework (Figure 1)</h3><span class="slide-no">11/42</span></div><ul>
 <li>Root: "Problem". Three subgoal children: 1, 2, 3.</li>
 <li>Node 1 → "Backtrack"; its child 4 is crossed out.</li>
 <li>Node 2 → "Drill down" → node 5 "Solve", score 7.</li>
 <li>Node 3 → "Drill down" → 6 → 7 (drill down) → 8 "Solve", score 10.</li>
 <li>"Best path is 3 → 6 → 7 → 8!"</li>
-<li>At each node a self-reflective agent uses "the best tool to determine the next action".</li>
+<li>At each node, a self-reflective agent uses "the best tool to determine the next action".</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Step 1: planning decomposition</h3><span class="slide-no">12/42</span></div><ul>
-<li>A language model writes N plausible, actionable subgoals.</li>
-<li>Together they should reach the final goal.</li>
-<li>These become child nodes of a new tree.</li>
-<li>At each node the planner: checks its state, picks a reflection tool, picks one of three actions.</li>
+<li>A language model generates N plausible, actionable subgoals.</li>
+<li>Jointly, the subgoals should reach the final goal.</li>
+<li>They become the child nodes of a new tree.</li>
+<li>At each node, the planner inspects its state, selects a reflection tool and selects one of three actions.</li>
 <li>Tools: self-reflection, self-refinement, debate.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Step 2: three actions at each node</h3><span class="slide-no">13/42</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Action</th>
-<th>When</th>
-<th>What happens</th>
+<th>Condition</th>
+<th>Effect</th>
 </tr>
 </thead>
 <tbody>
@@ -418,27 +418,27 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Tool choice prompt: "What is the best tool from the following set to accomplish this subgoal?"</li>
-<li>A leaf is decided by ground truth, or by the value function for subjective plans.</li>
+<li>Tool-selection prompt: "What is the best tool from the following set to accomplish this subgoal?"</li>
+<li>A leaf is resolved by ground truth, or by the value function for subjective plans.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Step 3: backpropagation</h3><span class="slide-no">14/42</span></div><ul>
 <li>Formula: <code>N(s_i) = N(s_(i−1)) + 1</code> and <code>V(s_i) = (V(s_(i−1)) · N(s_(i−1)) + r) / N(s_i)</code>.</li>
-<li>N: number of visits to the node.</li>
-<li>V: the node's value.</li>
+<li>N: visit count of the node.</li>
+<li>V: value of the node.</li>
 <li>r: reward for reaching the end state.</li>
-<li>In words: the new value is the running mean of all rewards so far.</li>
-<li>Effect: good strategies get stronger, bad ones weaker.</li>
+<li>Interpretation: the new value is the running mean of all rewards observed so far.</li>
+<li>Effect: successful strategies gain value; unsuccessful ones lose it.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Step 4: pick the next node with UCT</h3><span class="slide-no">15/42</span></div><ul>
 <li>Formula: <code>UCT(s) = w_i / n_i + C · sqrt( ln N(s) / n_i )</code>.</li>
-<li>w_i / n_i: average reward of child i (exploit what works).</li>
-<li>sqrt(ln N / n_i): large when child i was rarely tried (explore).</li>
-<li>N(s): visits to the parent. C: exploration constant, how curious to be.</li>
-<li>Repeat until the best plan is found.</li>
+<li>w_i / n_i: mean reward of child i (exploitation).</li>
+<li>sqrt(ln N / n_i): large when child i has few visits (exploration).</li>
+<li>N(s): visit count of the parent. C: exploration constant, which sets the weight of exploration.</li>
+<li>The loop repeats until the best plan is found.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Step 5: the value function</h3><span class="slide-no">16/42</span></div><ul>
-<li>Leaves: a model judges how well-defined the subgoal is toward the goal ("self-judgement").</li>
+<li>Leaves: a model judges how well-defined the subgoal is with respect to the goal ("self-judgement").</li>
 <li>Non-leaf nodes: <code>V(s) = λ · LM(s) + (1 − λ) · SC(s)</code>.</li>
 <li>LM(s): the language model's score for the state.</li>
-<li>SC(s): self-consistency score; do repeated samples agree?</li>
-<li>λ: a weight that balances the two. The report gives no value for λ.</li>
+<li>SC(s): self-consistency score; the agreement among repeated samples.</li>
+<li>λ: weight between the two terms. The report gives no value for λ.</li>
 </ul></div><div class="deck-sec" id="sec-4"><span>Part 4</span>Setup</div><div class="slide"><div class="slide-top"><h3>Methods compared</h3><span class="slide-no">17/42</span></div><ul>
 <li>PRIME with GPT-4o-mini.</li>
 <li>LATS with GPT-4o-mini.</li>
@@ -450,14 +450,14 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>PlanBench: about 3 hours.</li>
 <li>WebShop: about 30 minutes.</li>
 <li>Game of 24: about 5 minutes.</li>
-<li>WebShop actions: search and click; observations: browser feedback plus the agent's own reflections.</li>
+<li>WebShop actions: search and click; observations: browser feedback and the agent's own reflections.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Two extra evaluations</h3><span class="slide-no">19/42</span></div><ul>
-<li>Counterfactual evaluation: change early plan steps on purpose; does the change carry through to the output?<ul>
-<li>Tests that plans really steer reasoning, not just justify it after the fact.</li>
+<li>Counterfactual evaluation: deliberate changes to early plan steps, to test whether the change propagates to the output.<ul>
+<li>Tests whether plans steer reasoning rather than rationalize it after the fact.</li>
 </ul>
 </li>
-<li>Reverse ablation: upgrade one component at a time, keep the rest on 4o-mini.<ul>
-<li>Shows which part gains most from a better model.</li>
+<li>Reverse ablation: one component upgraded at a time, the rest kept on 4o-mini.<ul>
+<li>Identifies which component benefits most from a stronger model.</li>
 </ul>
 </li>
 </ul></div><div class="deck-sec" id="sec-5"><span>Part 5</span>Results</div><div class="slide"><div class="slide-top"><h3>Table 1: success rates</h3><span class="slide-no">20/42</span></div><div class="tbl"><table>
@@ -509,7 +509,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>The poster shows the same table.</li>
+<li>The poster reports the same table.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>What the text says (Section 4.4)</h3><span class="slide-no">21/42</span></div><ul>
 <li>PlanBench: PRIME 36.2%, "a 2.2% improvement over LATS"; 4o-mini 0%; o1 37.3% (cited from Valmeekam et al.).</li>
 <li>WebShop: PRIME 40%; o1 80%; LATS 38% (cited from the LATS paper).</li>
@@ -519,7 +519,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>Footnote: the exact gap depends on tokens and steps per question.</li>
 </ul>
 </li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Caveat: the numbers disagree with each other</h3><span class="slide-no">22/42</span></div><div class="tbl"><table>
+</ul></div><div class="slide"><div class="slide-top"><h3>Caveat: internal inconsistencies</h3><span class="slide-no">22/42</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Cell</th>
@@ -551,23 +551,23 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>We can't tell which is right. Treat every cell as uncertain.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Caveat: were the LATS rows rerun?</h3><span class="slide-no">23/42</span></div><ul>
-<li>The text says LATS was run with 4o-mini, but cites the LATS paper for its numbers.</li>
+<li>The report does not resolve these discrepancies; every cell should be treated as uncertain.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Caveat: provenance of the LATS rows</h3><span class="slide-no">23/42</span></div><ul>
+<li>The text states that LATS was run with 4o-mini, but cites the LATS paper for its numbers.</li>
 <li>The LATS paper reports exactly 38.0% WebShop success and 0.44 on Game of 24, both with GPT-3.5.</li>
-<li>So the LATS rows may be copied from a different model, not rerun.</li>
+<li>The LATS rows may therefore be copied from a different model rather than rerun.</li>
 <li>The "10x fewer parameters" claim is also unsupported; OpenAI does not publish model sizes.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Reading the reverse ablation</h3><span class="slide-no">24/42</span></div><ul>
-<li>Upgrading only the planner: 95% / 94% / 100%.</li>
-<li>Upgrading only the executor: 96% / 92% / 100%.</li>
-<li>Both jump far above PRIME's 36.2% / 40% / 75%.</li>
-<li>Takeaway: both parts are bottlenecks; neither alone explains the gap.</li>
-<li>Poster: run "to identify performance bottlenecks".</li>
+<li>Planner upgraded only: 95% / 94% / 100%.</li>
+<li>Executor upgraded only: 96% / 92% / 100%.</li>
+<li>Both far exceed PRIME's 36.2% / 40% / 75%.</li>
+<li>Interpretation: both components are bottlenecks; neither alone accounts for the gap.</li>
+<li>Poster: the ablation was run "to identify performance bottlenecks".</li>
 </ul></div><div class="deck-sec" id="sec-6"><span>Part 6</span>Analysis</div><div class="slide"><div class="slide-top"><h3>PlanBench: what helped</h3><span class="slide-no">25/42</span></div><ul>
-<li>Planning helped a little on reasoning questions.</li>
-<li>Bigger gains came from search: more samples, more paths explored.</li>
-<li>More nodes n → consistently better, at more cost (for both LATS and PRIME).</li>
-<li>PRIME beat LATS by combining top-down subgoals with tree search.</li>
+<li>Planning helped slightly on reasoning questions.</li>
+<li>Larger gains came from search: more samples, more paths explored.</li>
+<li>More nodes n → consistently higher accuracy at higher cost (for both LATS and PRIME).</li>
+<li>PRIME outperformed LATS by combining top-down subgoals with tree search.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>PlanBench: clear vs. unclear actions</h3><span class="slide-no">26/42</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -585,42 +585,42 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>Output: a full [PLAN] of clip / wretched / tightfisted / sip steps</td>
 </tr>
 <tr>
-<td>Search wanders tree to tree, stuck in local minima</td>
+<td>Search moves from tree to tree and stalls in local minima</td>
 <td>Plan found despite many steps</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>Their guess: the tree can't be "unrolled" when it's unclear where an action leads.</li>
+<li>Authors' hypothesis: the tree cannot be "unrolled" when the effect of an action is unclear.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>WebShop: no real gain</h3><span class="slide-no">27/42</span></div><ul>
 <li>With k = 60 trajectories, PRIME and LATS scored about the same.</li>
-<li>Subgoals help less in complex, multi-input settings like shopping.</li>
-<li>Reflections were often generic and gave no useful feedback.</li>
-<li>The agent got stuck in local minima.</li>
-<li>(The report calls the method "PRISM" in this paragraph, likely an old name.)</li>
+<li>Subgoals help less in complex, multi-input settings such as shopping.</li>
+<li>Reflections were often generic and provided no useful feedback.</li>
+<li>The agent stalled in local minima.</li>
+<li>(The report calls the method "PRISM" in this paragraph, likely an earlier name.)</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Game of 24 results</h3><span class="slide-no">28/42</span></div><ul>
-<li>PRIME picks tools per puzzle; LATS uses one approach for all.</li>
-<li>Drill down: split hard number combinations into smaller steps.</li>
-<li>Solve: compute simple expressions directly.</li>
-<li>Works because every step's result is exact and checkable.</li>
+<li>PRIME selects tools per puzzle; LATS applies one approach to all puzzles.</li>
+<li>Drill down: decomposes difficult number combinations into smaller steps.</li>
+<li>Solve: computes simple expressions directly.</li>
+<li>The method is effective here because every step's result is exact and checkable.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Counterfactual analysis</h3><span class="slide-no">29/42</span></div><ul>
-<li>Changing early plan steps changed both the subgoals and the final outputs.</li>
-<li>So sub-agents really follow the planner.</li>
-<li>Open question: does the plan's wording mean to the model what it means to a person?</li>
+<li>Changes to early plan steps changed both the subgoals and the final outputs.</li>
+<li>Sub-agents therefore follow the planner.</li>
+<li>Open question: whether the plan's wording carries the same meaning for the model as for a human reader.</li>
 </ul></div><div class="deck-sec" id="sec-7"><span>Part 7</span>Limitations and future work</div><div class="slide"><div class="slide-top"><h3>Limitations</h3><span class="slide-no">30/42</span></div><ul>
-<li>Stated: wanders when action value is unclear; generic reflections on WebShop.</li>
+<li>Stated: the search wanders when action value is unclear; reflections on WebShop are generic.</li>
 <li>Stated: more nodes cost more compute.</li>
 <li>Our notes:<ul>
 <li>Only 60 questions per benchmark, one run, no error bars.</li>
 <li>Table and text disagree; LATS rows may come from another paper and model.</li>
-<li>No equal-budget comparison: PRIME uses more calls than single shots.</li>
+<li>No equal-budget comparison: PRIME uses more calls than single-shot baselines.</li>
 <li>λ, C and N not reported.</li>
 </ul>
 </li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Future work they list</h3><span class="slide-no">31/42</span></div><ul>
-<li>Cluster problems: label training-problem types, learn the best tool set per cluster, reuse at test time.</li>
-<li>Better self-reflection: more tools, "meta-cognitive" reasoning.</li>
-<li>Adaptive value function: change how subgoals are judged as more problems are seen.</li>
+<li>Problem clustering: label training-problem types, learn the best tool set per cluster, reuse it at test time.</li>
+<li>Improved self-reflection: more tools, "meta-cognitive" reasoning.</li>
+<li>Adaptive value function: revise how subgoals are judged as more problems are observed.</li>
 </ul></div><div class="deck-sec" id="sec-8"><span>Part 8</span>Our smaller Colab rebuild</div><div class="slide"><div class="slide-top"><h3>What we change</h3><span class="slide-no">32/42</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -652,20 +652,20 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Game of 24: use four numbers once each, with + − × ÷, to make 24.</li>
-<li>Code drops impossible steps for free (backtrack).</li>
-<li>Tool stats carry over from puzzle to puzzle.</li>
+<li>Game of 24: use each of four numbers once, with + − × ÷, to make 24.</li>
+<li>Code discards impossible steps at no model cost (backtrack).</li>
+<li>Tool statistics carry over from puzzle to puzzle.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The exact checker</h3><span class="slide-no">33/42</span></div><ul>
 <li>Parses the answer with Python's <code>ast</code> module, never <code>eval</code>.</li>
-<li>Checks the numbers used match the puzzle exactly.</li>
-<li>Computes with exact fractions, so 8 / 3 stays exact.</li>
-<li>Returns a message the reflecting agent sees: "it equals 23, not 24".</li>
+<li>Verifies that the numbers used match the puzzle exactly.</li>
+<li>Computes with exact fractions, so 8 / 3 remains exact.</li>
+<li>Returns a message to the reflecting agent: "it equals 23, not 24".</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Our three tools</h3><span class="slide-no">34/42</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Tool</th>
 <th>Calls</th>
-<th>What it does</th>
+<th>Procedure</th>
 </tr>
 </thead>
 <tbody>
@@ -677,7 +677,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <tr>
 <td>reflect</td>
 <td>up to 2</td>
-<td>Solve; if the checker says no, fix once</td>
+<td>Solve; if the checker rejects, revise once</td>
 </tr>
 <tr>
 <td>drill</td>
@@ -687,9 +687,9 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>Starting value of an arm</h3><span class="slide-no">35/42</span></div><ul>
 <li><code>prior = 0.5 * confidence / 10 + 0.5 * successes / tries</code>.</li>
-<li>Our version of <code>V = λ·LM + (1−λ)·SC</code> with λ = 0.5.</li>
-<li>LM part: the planner's own confidence (1–10).</li>
-<li>Second part: how this tool did on earlier puzzles (instead of self-consistency).</li>
+<li>Our instance of <code>V = λ·LM + (1−λ)·SC</code> with λ = 0.5.</li>
+<li>LM term: the planner's own confidence (1–10).</li>
+<li>Second term: the tool's success rate on earlier puzzles (in place of self-consistency).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The selection loop in code</h3><span class="slide-no">36/42</span></div><pre><code class="language-python">uct = lambda a: a[&quot;V&quot;] + C * math.sqrt(math.log(total) / a[&quot;N&quot;])
 arm = max(arms, key=uct)
 ok, used = run_tool(arm[&quot;tool&quot;], nums, steps, arm[&quot;left&quot;], budget - calls)
@@ -699,11 +699,11 @@ arm[&quot;V&quot;] = (arm[&quot;V&quot;] * arm[&quot;N&quot;] + r) / (arm[&quot;
 </code></pre>
 <ul>
 <li>Arm: one (first step, tool) pair, e.g. "8 - 2 = 6, then reflect".</li>
-<li>Line 1: UCT score; <code>V</code> = past success, square root = curiosity bonus, <code>C</code> = how curious.</li>
-<li>Line 2: pick the highest-scoring arm.</li>
-<li>Line 3: run the tool; get success and calls used.</li>
-<li>Line 4: count calls against the budget of 5.</li>
-<li>Lines 5–6: checker gives 1 or 0; update the running mean, as in the paper.</li>
+<li>Line 1: UCT score; <code>V</code> = past success, square-root term = exploration bonus, <code>C</code> = exploration weight.</li>
+<li>Line 2: selects the highest-scoring arm.</li>
+<li>Line 3: runs the tool; returns success and calls used.</li>
+<li>Line 4: counts calls against the budget of 5.</li>
+<li>Lines 5–6: the checker returns 1 or 0; the running mean is updated as in the paper.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Fair comparison: same budget</h3><span class="slide-no">37/42</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -727,12 +727,12 @@ arm[&quot;V&quot;] = (arm[&quot;V&quot;] * arm[&quot;N&quot;] + r) / (arm[&quot;
 </tbody>
 </table></div>
 <ul>
-<li>If PRIME-lite beats one attempt but ties an equal-budget retry baseline, the result does not establish a benefit from tree search.</li>
-<li>PRIME-lite beats retry → the strategy choice did the work.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Solutions: three experiments</h3><span class="slide-no">38/42</span></div><ul>
-<li>Reverse ablation: executor tools on llama3.2:3b, planner stays 8B; 2 puzzles.</li>
-<li>Turn off learning: reset tool stats each puzzle (left as written code; 6 puzzles is too noisy).</li>
-<li>Exploration: <code>C=0.2</code> sticks to the planner's favorite step; <code>C=2.0</code> spreads calls across arms.</li>
+<li>If PRIME-lite outperforms one attempt but ties an equal-budget retry baseline, the result does not establish a benefit from tree search.</li>
+<li>PRIME-lite outperforms retry → the strategy choice accounts for the gain.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Reference solutions: three experiments</h3><span class="slide-no">38/42</span></div><ul>
+<li>Reverse ablation: executor tools on llama3.2:3b, planner kept at 8B; 2 puzzles.</li>
+<li>Learning disabled: tool statistics reset for each puzzle (provided as code only; 6 puzzles are too few for a reliable estimate).</li>
+<li>Exploration: <code>C=0.2</code> concentrates on the planner's preferred step; <code>C=2.0</code> distributes calls across arms.</li>
 </ul></div><div class="deck-sec" id="sec-9"><span>Part 9</span>How this applies to us</div><div class="slide"><div class="slide-top"><h3>Easy and hard steps in a contract review</h3><span class="slide-no">39/42</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -752,57 +752,58 @@ arm[&quot;V&quot;] = (arm[&quot;V&quot;] * arm[&quot;N&quot;] + r) / (arm[&quot;
 </tbody>
 </table></div>
 <ul>
-<li>On the firm's own machine, calls are cheap but not free: spend them on the hard steps.</li>
+<li>On the firm's own machine, calls are inexpensive but not free; the budget should go to the hard steps.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Use search where a checker exists</h3><span class="slide-no">40/42</span></div><ul>
-<li>Tree search worked on Game of 24 (exact check), not on WebShop (fuzzy).</li>
-<li>Contract work has checkable parts: "is the cap ≤ 12 months of fees?" is a number check.</li>
-<li>Put the search there; use a single pass for open-ended summaries.</li>
+<li>Tree search was effective on Game of 24 (exact check), not on WebShop (imprecise signal).</li>
+<li>Contract work has checkable parts: "is the cap ≤ 12 months of fees?" is a numeric check.</li>
+<li>Search belongs on those parts; open-ended summaries need only a single pass.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Find which model deserves the upgrade</h3><span class="slide-no">41/42</span></div><ul>
-<li>Reverse ablation: run the planner on a bigger local model, executor on a small one, then swap.</li>
-<li>Pay for the bigger model only where accuracy jumps.</li>
+<li>Reverse ablation: run the planner on a larger local model and the executor on a small one, then swap.</li>
+<li>Pay for the larger model only where accuracy increases substantially.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Common mistakes</h3><span class="slide-no">42/42</span></div><ul>
-<li>Comparing at unequal budgets → add a retry baseline with the same call count.</li>
-<li>Tree search without a clear reward → use it where a checker exists.</li>
-<li>Upgrading every part at once → upgrade one part at a time.</li>
-<li>Trusting one table → this paper's numbers disagree in places; rerun what matters.</li>
-<li>Quoting a baseline from another paper as your own run → rerun it with your model.</li>
-</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>What does the curiosity bonus in UCT do?</summary><p>The exploration term increases the priority of moves tried less often, giving the search a chance to discover a better move.</p></details>
+<li>Comparison at unequal budgets → add a retry baseline with the same call count.</li>
+<li>Tree search without a clear reward → apply it where a checker exists.</li>
+<li>Upgrading every component at once → upgrade one component at a time.</li>
+<li>Reliance on a single table → this paper's numbers disagree in places; rerun what matters.</li>
+<li>Reporting a baseline from another paper as one's own run → rerun it with the same model.</li>
+</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>What does the exploration bonus in UCT do?</summary><p>The exploration term raises the priority of moves tried less often, which gives the search a chance to discover a better move.</p></details>
 
-<details><summary>How does PRIME update a node&#x27;s value after a try?</summary><p>Running mean: new value = (old value × visits + reward) / (visits + 1).</p></details>
+<details><summary>How does PRIME update a node&#x27;s value after a trial?</summary><p>As a running mean: new value = (old value × visits + reward) / (visits + 1).</p></details>
 
-<details><summary>Why does the notebook include a &quot;retry with feedback&quot; baseline?</summary><p>It uses the same 5-call budget as PRIME-lite. If they tie, the gain came from extra tries, not strategy choice.</p></details>
+<details><summary>Why does the notebook include a &quot;retry with feedback&quot; baseline?</summary><p>It uses the same 5-call budget as PRIME-lite. If the two tie, the gain came from additional attempts, not from strategy choice.</p></details>
 
-<details><summary>Where did PRIME struggle?</summary><p>On WebShop it nearly tied with LATS, with generic reflections. It also wandered when a step&#x27;s value was unclear.</p></details>
+<details><summary>Where did PRIME perform poorly?</summary><p>On WebShop it nearly tied with LATS, and its reflections were generic. It also wandered when a step&#x27;s value was unclear.</p></details>
 
-<details><summary>Name two ways PRIME&#x27;s Table 1 disagrees with its text.</summary><p>Table 1 puts o1 at 100% on PlanBench and WebShop; the text says 37.3% and 80%. And the text calls 36.2% &quot;a 2.2% improvement&quot; over LATS, which the table lists at 2.2%.</p></details>
+<details><summary>Name two ways PRIME&#x27;s Table 1 disagrees with its text.</summary><p>Table 1 puts o1 at 100% on PlanBench and WebShop; the text says 37.3% and 80%. The text also calls 36.2% &quot;a 2.2% improvement&quot; over LATS, which the table lists at 2.2%.</p></details>
 
-<details><summary>What did the reverse ablation show?</summary><p>Upgrading only the planner or only the executor both lifted scores to 92–100%. Both parts were bottlenecks.</p></details></div><h2>Try it in Colab</h2><ul>
-<li>Compare single shot, retry with feedback and PRIME-lite: success rate next to average calls.</li>
-<li>Read the option statistics: which tool did the search learn to prefer?</li>
-<li>Run one puzzle with <code>C=0.2</code> and <code>C=2.0</code>; count the different arms tried.</li>
-</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Read the notebook one cell at a time and explore the references below.</p>
+<details><summary>What did the reverse ablation show?</summary><p>Upgrading only the planner or only the executor raised scores to 92–100% in both cases. Both components were bottlenecks.</p></details></div><h2>Try it in Colab</h2><ul>
+<li>Compare single shot, retry with feedback and PRIME-lite: success rate alongside mean calls.</li>
+<li>Inspect the option statistics to identify which tool the search learned to prefer.</li>
+<li>Run one puzzle with <code>C=0.2</code> and with <code>C=2.0</code>; count the distinct arms tried.</li>
+</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">This section presents the notebook cell by cell, together with the supporting references.</p>
   
   <p class="src">CS329A Winter 2025 · Chelsea Zou, Samuel Liu, Jui Khankari (the poster lists Chelsea Zou, Jui Khankari, Miriam Cheng)</p>
 
   <p class="src"><a href="https://cs329a.stanford.edu/winter2025projects/prime.pdf">Paper</a> · <a href="https://cs329a.stanford.edu/winter2025projects/primeposter.pdf">Poster</a></p>
-<div class="paper"><dl><dt>Problem</dt><dd>Reasoning tricks such as reflection, debate and voting are applied ad hoc, with no principled way to choose the right one for each step of a multi-step plan.</dd><dt>Method</dt><dd>Treat each reasoning technique as an &#x27;option&#x27; and search with Monte Carlo Tree Search. A planner splits the task into subgoals; at each node it can Drill down, Solve with the best-suited self-improvement tool (self-reflection, self-refinement, debate), or Backtrack. Values are backed up with a running mean and nodes chosen with UCT; non-leaf values mix an LM score with self-consistency. Built on LATS. GPT-4o-mini inside PRIME, compared with LATS, plain 4o-mini and one-shot o1 on 60 sampled questions each from PlanBench, WebShop and Game of 24, plus a reverse ablation that upgrades only the planner or only the executor.</dd><dt>Results</dt><dd>Table 1 success rates (PlanBench / WebShop / Game of 24): PRIME 36.2% / 40% / 75%; LATS 2.2% / 38% / 44%; GPT-4o-mini 0% / 0% / 0%; GPT-o1 100% / 100% / 100%; PRIME with upgraded planner 95% / 94% / 100%; with upgraded executor 96% / 92% / 100%. The text gives different figures for some cells (PRIME &#x27;a 2.2% improvement over LATS&#x27; on PlanBench; o1 at 37.3% on PlanBench and 80% on WebShop), so these numbers are internally inconsistent. Estimated about 4x lower cost than o1 despite more API calls.</dd><dt>Lessons</dt><dd>Compare strategies with the same call budget. On WebShop, PRIME and LATS tied. To test whether planning or execution limits performance, upgrade one component at a time and measure the change.</dd><dt>Our rebuild</dt><dd>Game of 24 with an exact ast-based checker. PRIME-lite: the planner proposes first steps with a confidence (LM value); code drops impossible steps (backtrack); a bandit-style MCTS picks (subgoal, tool) arms with UCT across three tools (solve, reflect, drill down), uses the checker as reward, backs up values with the paper&#x27;s running mean, and carries tool statistics across puzzles. Compared at a 5-call budget against single-shot and retry-with-feedback; solutions run a reverse ablation with a 3B executor and vary the exploration constant.</dd></dl></div>
-<div class="nbhead"><h4>Notebook walkthrough</h4><p>Follow the cells in <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a_projects/ap2_prime.ipynb" target="_blank" rel="noopener">ap2_prime.ipynb</a>, in order. Start with the shared setup cell (shown in Module 00), then run the cells below.</p></div>
+<div class="paper"><dl><dt>Problem</dt><dd>Reasoning techniques such as reflection, debate and voting are applied ad hoc. No principled method selects the appropriate technique for each step of a multi-step plan.</dd><dt>Method</dt><dd>Each reasoning technique is treated as an &#x27;option&#x27;, and the search uses Monte Carlo Tree Search. A planner decomposes the task into subgoals. At each node it can Drill down, Solve with the best-suited self-improvement tool (self-reflection, self-refinement, debate), or Backtrack. Values are backed up with a running mean and nodes are selected with UCT. Non-leaf values combine an LM score with self-consistency. The system is built on LATS. PRIME uses GPT-4o-mini internally and is compared with LATS, plain 4o-mini and one-shot o1 on 60 sampled questions each from PlanBench, WebShop and Game of 24, plus a reverse ablation that upgrades only the planner or only the executor.</dd><dt>Results</dt><dd>Table 1 success rates (PlanBench / WebShop / Game of 24): PRIME 36.2% / 40% / 75%; LATS 2.2% / 38% / 44%; GPT-4o-mini 0% / 0% / 0%; GPT-o1 100% / 100% / 100%; PRIME with upgraded planner 95% / 94% / 100%; with upgraded executor 96% / 92% / 100%. The text reports different values for some cells (PRIME &#x27;a 2.2% improvement over LATS&#x27; on PlanBench; o1 at 37.3% on PlanBench and 80% on WebShop), so the reported numbers are internally inconsistent. The estimated cost is about 4x lower than o1 despite more API calls.</dd><dt>Lessons</dt><dd>Strategies should be compared under the same call budget. On WebShop, PRIME and LATS tied. Whether planning or execution limits performance can be tested by upgrading one component at a time and measuring the change.</dd><dt>Our reimplementation</dt><dd>Task: Game of 24 with an exact ast-based checker. PRIME-lite: the planner proposes first steps with a confidence (LM value); code removes impossible steps (backtrack); a bandit-style MCTS selects (subgoal, tool) arms with UCT across three tools (solve, reflect, drill down), uses the checker as reward, backs up values with the paper&#x27;s running mean, and carries tool statistics across puzzles. We compare it at a 5-call budget against single-shot and retry-with-feedback baselines. The solutions run a reverse ablation with a 3B executor and vary the exploration constant.</dd></dl></div>
+<div class="nbhead"><h4>Notebook walkthrough</h4><p>This walkthrough follows the cells of <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a_projects/ap2_prime.ipynb" target="_blank" rel="noopener">ap2_prime.ipynb</a> in order. The shared setup cell (shown in Module 00) runs first, followed by the cells below.</p></div>
 <div class="nb-md"><h3>The original project</h3>
 <p><strong>PRIME: Planning with Reflective, Iterative, Multi-agentic Exploration</strong> by Chelsea Zou, Samuel Liu and Jui Khankari
 (the poster lists Chelsea Zou, Jui Khankari and Miriam Cheng). Stanford CS329A, Winter 2025.
 <a href="https://cs329a.stanford.edu/winter2025projects/prime.pdf">Paper</a> · <a href="https://cs329a.stanford.edu/winter2025projects/primeposter.pdf">Poster</a></p>
-<p><strong>Problem.</strong> Top-down planning with LLMs is unsolved. Reflection, debate and voting are used "ad hoc", with no
-principled way to pick the right one for a given step.</p>
-<p><strong>Method.</strong> Treat each reasoning technique as an <em>option</em> (a reusable sub-policy, from reinforcement learning) and
-search with Monte Carlo Tree Search (MCTS). A planner splits the problem into N subgoals (tree children). At each
-node it chooses <strong>Drill down</strong> (split further), <strong>Solve</strong> (call the best-suited self-improvement tool: self-reflection,
-self-refinement or debate) or <strong>Backtrack</strong> (drop a useless subgoal). Results flow back up the tree with a running
-mean, V(s) ← (V·N + r)/(N+1), and the next node is chosen with UCT = w/n + C·√(ln N / n). Leaves are judged by
-ground truth when it exists, otherwise by V(s) = λ·LM(s) + (1−λ)·SC(s), a mix of a model's score and self-consistency.
-It builds on LATS (Zhou et al. 2024, <em>Language Agent Tree Search</em>).</p>
-<p><strong>Setup.</strong> GPT-4o-mini inside PRIME vs. LATS (4o-mini), plain 4o-mini, and one-shot GPT-o1, on 60 sampled
-questions each from PlanBench, WebShop and Game of 24. Plus a "reverse ablation": upgrade only the planner, or only
-the executor, to a stronger model.</p>
+<p><strong>Problem.</strong> Top-down planning with LLMs remains an open problem. Reflection, debate and voting are applied "ad hoc",
+with no principled method for selecting the appropriate one for a given step.</p>
+<p><strong>Method.</strong> Each reasoning technique is treated as an <em>option</em> (a reusable sub-policy, in the reinforcement-learning
+sense), and the search uses Monte Carlo Tree Search (MCTS). A planner decomposes the problem into N subgoals (the
+children of a tree node). At each node it chooses <strong>Drill down</strong> (decompose further), <strong>Solve</strong> (call the most suitable
+self-improvement tool: self-reflection, self-refinement or debate) or <strong>Backtrack</strong> (discard an unproductive subgoal).
+Rewards propagate up the tree as a running mean, V(s) ← (V·N + r)/(N+1), and the next node is selected with the upper
+confidence bound for trees, UCT = w/n + C·√(ln N / n). Leaves are scored by ground truth when it exists, and otherwise
+by V(s) = λ·LM(s) + (1−λ)·SC(s), a weighted combination of a model's score and self-consistency.
+The method extends LATS (Zhou et al. 2024, <em>Language Agent Tree Search</em>).</p>
+<p><strong>Setup.</strong> GPT-4o-mini inside PRIME is compared with LATS (4o-mini), plain 4o-mini and one-shot GPT-o1 on 60 sampled
+questions each from PlanBench, WebShop and Game of 24. A "reverse ablation" additionally upgrades only the planner, or
+only the executor, to a stronger model.</p>
 <p><strong>Key results (as reported, Table 1, success rate).</strong></p>
 <div class="tbl"><table>
 <thead>
@@ -852,15 +853,15 @@ the executor, to a stronger model.</p>
 </tr>
 </tbody>
 </table></div>
-<p>The text gives some different numbers for the same comparisons: PRIME is "a 2.2% improvement over LATS" on
-PlanBench, and o1 scores 37.3% on PlanBench and 80% on WebShop. We report both and can't tell which is right.
-The authors estimate PRIME costs about 4× less than o1, despite more API calls.</p>
-<p><strong>Limitations they state.</strong> PRIME wanders when the value of an action is unclear (obfuscated PlanBench);
-on WebShop, reflections were generic and the agent got stuck in local minima, so subgoals helped little.</p>
-<p><strong>Our mini version.</strong> Game of 24 only, because a checker can grade it exactly. The planner proposes first steps
-with a confidence (the LM value). Code rejects impossible steps (backtrack). A small bandit-style MCTS picks a
-(subgoal, tool) pair with UCT, where the tools are <em>solve</em>, <em>reflect</em> and <em>drill down</em>. The checker is the reward.
-Tool statistics carry over from puzzle to puzzle, a tiny version of "learning which option works".</p></div>
+<p>The text reports different numbers for some of the same comparisons: PRIME is "a 2.2% improvement over LATS" on
+PlanBench, and o1 scores 37.3% on PlanBench and 80% on WebShop. We report both versions, because we cannot determine
+which is correct. The authors estimate that PRIME costs about 4× less than o1, despite making more API calls.</p>
+<p><strong>Stated limitations.</strong> PRIME explores without direction when the value of an action is unclear (obfuscated PlanBench).
+On WebShop, reflections were generic and the agent became trapped in local minima, so subgoals provided little benefit.</p>
+<p><strong>Our small-scale version.</strong> We use only the Game of 24, because a checker grades it exactly. The planner proposes
+first steps with a confidence (the LM value). Code rejects impossible steps (backtracking). A small bandit-style MCTS
+selects a (subgoal, tool) pair by UCT, where the tools are <em>solve</em>, <em>reflect</em> and <em>drill down</em>. The checker supplies
+the reward. Tool statistics carry over from puzzle to puzzle, a minimal form of "learning which option works".</p></div>
 <div class="code"><div class="cap"><span class="cell">ap2_prime.ipynb · cell 2</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">import ast, itertools, math, random, re
 from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction
@@ -869,8 +870,8 @@ from pydantic import BaseModel, Field
 from lal.llm import ask, chat, structured
 from lal.checks import check</code></pre></div>
 <div class="nb-md"><h3>1. The task and an exact checker</h3>
-<p>Use each of four numbers once with + − × ÷ to make 24. The checker parses the expression with Python's <code>ast</code>
-module (no <code>eval</code>), checks the numbers used, and computes with exact fractions.</p></div>
+<p>Task: use each of four numbers once with + − × ÷ to obtain 24. The checker parses the expression with Python's <code>ast</code>
+module (no <code>eval</code>), verifies the numbers used and computes the result with exact fractions.</p></div>
 <div class="code"><div class="cap"><span class="cell">ap2_prime.ipynb · cell 3</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">OPS = {ast.Add: lambda a, b: a + b, ast.Sub: lambda a, b: a - b, ast.Mult: lambda a, b: a * b, ast.Div: lambda a, b: a / b}
 
 def evaluate(node, used):
@@ -934,8 +935,8 @@ while len(PUZZLES) &lt; 6:
 print(PUZZLES)
 print(check24(&quot;(8-2)*(3+1)&quot;, [1, 2, 3, 8]), check24(&quot;8*3&quot;, [1, 2, 3, 8]), extract_expr(&quot;So: (8 − 2) × (3 + 1) = 24\nANSWER: (8-2)*(3+1) = 24&quot;))</code></pre></div>
 <div class="nb-md"><h3>2. Baselines: one shot, and retry with feedback (same budget as PRIME)</h3>
-<p>The retry baseline is a plain reflection loop: try, get the checker's message, try again. If PRIME only wins
-because it makes more calls, this baseline will catch it.</p></div>
+<p>The retry baseline is a plain reflection loop: attempt, receive the checker's message, attempt again. It controls for
+the number of calls: if PRIME outperforms the single shot only because it makes more calls, this baseline matches it.</p></div>
 <div class="code"><div class="cap"><span class="cell">ap2_prime.ipynb · cell 4</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">BUDGET = 5            # model calls per puzzle for the two search methods
 ASK24 = (&quot;Use each of the numbers {nums} exactly once, with + - * / and brackets, to make exactly 24.\n&quot;
          &quot;Think briefly, then end with one line: ANSWER: &lt;expression&gt;&quot;)
@@ -958,13 +959,13 @@ def retry_with_feedback(nums, budget=BUDGET):
     return {&quot;ok&quot;: False, &quot;calls&quot;: budget}</code></pre></div>
 <div class="nb-md"><h3>3. PRIME-lite</h3>
 <ul>
-<li><strong>Plan</strong> (1 call): propose up to 4 first steps like <code>8 - 2 = 6</code>, each with a confidence 1–10.</li>
-<li><strong>Backtrack</strong> for free: code drops steps that use numbers we don't have or have wrong arithmetic.</li>
-<li><strong>Options</strong> for each surviving subgoal: <code>solve</code> (1 call), <code>reflect</code> (solve, and if the checker says no, fix once: up to 2 calls),
-  <code>drill</code> (propose the next step, code checks it, then solve with both steps fixed: 2 calls).</li>
-<li><strong>Select</strong> the (subgoal, option) arm with the highest UCT score, run it, get reward 1 or 0 from the checker,
-  update the arm with the running mean from the paper. Stop on success or when the budget is used up.</li>
-<li><strong>Learn across puzzles:</strong> each option keeps a global success rate that becomes the starting value of new arms.</li>
+<li><strong>Plan</strong> (1 call): propose up to 4 first steps such as <code>8 - 2 = 6</code>, each with a confidence from 1–10.</li>
+<li><strong>Backtrack</strong> at no cost: code discards steps that use unavailable numbers or contain arithmetic errors.</li>
+<li><strong>Options</strong> for each remaining subgoal: <code>solve</code> (1 call), <code>reflect</code> (solve and, if the checker rejects the result, revise once: up to 2 calls),
+  <code>drill</code> (propose the next step, verify it in code, then solve with both steps fixed: 2 calls).</li>
+<li><strong>Select</strong> the (subgoal, option) arm with the highest UCT score, run it, obtain reward 1 or 0 from the checker,
+  and update the arm with the paper's running mean. Stop on success or when the budget is exhausted.</li>
+<li><strong>Learn across puzzles:</strong> each option keeps a global success rate, which becomes the initial value of new arms.</li>
 </ul></div>
 <div class="code"><div class="cap"><span class="cell">ap2_prime.ipynb · cell 5</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">class Subgoal(BaseModel):
     step: str = Field(description=&quot;one operation on two of the available numbers, like &#x27;8 - 2 = 6&#x27;&quot;)
@@ -1067,8 +1068,8 @@ def prime(nums, budget=BUDGET, C=1.0, log=False):
     return {&quot;ok&quot;: False, &quot;calls&quot;: calls}
 
 print(apply_step(&quot;8 - 2 = 6&quot;, [Fraction(n) for n in (1, 2, 3, 8)]), apply_step(&quot;9 - 2&quot;, [Fraction(n) for n in (1, 2, 3, 8)]))</code></pre></div>
-<div class="nb-md"><h3>4. Run all three methods</h3>
-<p>Puzzles run two at a time. Total model calls: at most 6 + 30 + 30.</p></div>
+<div class="nb-md"><h3>4. Running all three methods</h3>
+<p>Puzzles run two at a time. The total number of model calls is at most 6 + 30 + 30.</p></div>
 <div class="code"><div class="cap"><span class="cell">ap2_prime.ipynb · cell 6</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def run(method):
     with ThreadPoolExecutor(2) as ex:
         return list(ex.map(method, PUZZLES))
@@ -1085,23 +1086,24 @@ for name, rs in results.items():
     calls = sum(r[&quot;calls&quot;] for r in rs) / len(rs)
     print(f&quot;{name:18s} success {acc:4.0%}   avg calls {calls:.1f}&quot;)
 print(&quot;option statistics (successes+1, tries+2):&quot;, TOOL_STATS)</code></pre></div>
-<div class="nb-md"><p><strong>What to notice.</strong> With an 8B model the single shot is often weak, like 4o-mini's 0% in the paper. Compare PRIME-lite
-with <em>retry + feedback</em>, not just with the single shot: both spend up to 5 calls. If PRIME-lite wins, the
-plan + strategy choice is doing work. If they tie, the gain came from more tries, which is the honest result the
-paper's WebShop row also shows. Also look at the option statistics: which tool did the search learn to prefer?</p></div>
+<div class="nb-md"><p><strong>Expected observation.</strong> With an 8B model the single shot is often weak, comparable to 4o-mini's 0% in the paper. The
+informative comparison is PRIME-lite against <em>retry + feedback</em>, not against the single shot alone: both spend up to
+5 calls. If PRIME-lite scores higher, the plan and the strategy choice contribute to the gain. If the two tie, the gain
+came from additional attempts, a pattern the paper's WebShop row also shows. The option statistics indicate which tool
+the search learned to prefer.</p></div>
 <div class="code"><div class="cap"><span class="cell">ap2_prime.ipynb · cell 7</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">acc = {k: sum(r[&quot;ok&quot;] for r in v) / len(v) for k, v in results.items()}
 check(&quot;all three methods ran on every puzzle&quot;, all(len(v) == len(PUZZLES) for v in results.values()))
 check(&quot;search methods stay within the call budget&quot;, all(r[&quot;calls&quot;] &lt;= BUDGET for k in (&quot;retry + feedback&quot;, &quot;PRIME-lite&quot;) for r in results[k]))
 check(&quot;checker rejects a wrong answer&quot;, not check24(&quot;8*3&quot;, [1, 2, 3, 8])[0] and check24(&quot;(8-2)*(3+1)&quot;, [1, 2, 3, 8])[0])
 check(&quot;PRIME-lite solves at least one puzzle&quot;, acc[&quot;PRIME-lite&quot;] &gt; 0)</code></pre></div>
-<div class="nb-md"><h3>Your turn</h3>
+<div class="nb-md"><h3>Exercises</h3>
 <ol>
-<li><strong>Reverse ablation.</strong> PRIME upgraded one part at a time to see where a better model helps. Use <code>llama3.2:3b</code>
-   for the executor tools but keep <code>llama3.1:8b</code> as the planner. Does accuracy drop more than you expected?</li>
-<li><strong>Turn off learning.</strong> Reset <code>TOOL_STATS</code> before every puzzle. Does carrying option statistics across puzzles help?</li>
-<li><strong>Exploration constant.</strong> Try <code>C=0.2</code> and <code>C=2.0</code>. What happens to the number of different arms tried?</li>
+<li><strong>Reverse ablation.</strong> PRIME upgraded one component at a time to locate where a stronger model helps. Use <code>llama3.2:3b</code>
+   for the executor tools and keep <code>llama3.1:8b</code> as the planner. Determine whether accuracy drops more than expected.</li>
+<li><strong>Disable learning.</strong> Reset <code>TOOL_STATS</code> before every puzzle. Determine whether carrying option statistics across puzzles helps.</li>
+<li><strong>Exploration constant.</strong> Run with <code>C=0.2</code> and <code>C=2.0</code>, and report the effect on the number of distinct arms tried.</li>
 </ol></div>
-<details class="solutions"><summary>Show worked solutions (try the exercises first)</summary><div class="code"><div class="cap"><span class="cell">ap2_prime.ipynb · cell 8</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># 1. Reverse ablation on 2 puzzles (up to 10 calls). We swap the model used by the executor tools only.
+<details class="solutions"><summary>Show reference solutions (attempt the exercises first)</summary><div class="code"><div class="cap"><span class="cell">ap2_prime.ipynb · cell 8</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># 1. Reverse ablation on 2 puzzles (up to 10 calls). We swap the model used by the executor tools only.
 #    Notice: in the paper the executor upgrade mattered about as much as the planner upgrade.
 import lal.llm as L
 _ask, _chat = L.ask, L.chat

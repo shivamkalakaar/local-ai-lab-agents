@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Open-ended evolution of self-improving agents · Agent Engineering School</title>
-<meta name="description" content="Follow how ADAS, the Darwin Gödel Machine, the AI Scientist and AlphaEvolve propose changes, evaluate them and retain promising candidates.">
+<meta name="description" content="Traces how ADAS, the Darwin Gödel Machine, the AI Scientist and AlphaEvolve propose changes, evaluate them automatically and retain promising candidates in an archive.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: lab-manual — sticky module rail on the left, one long reading column, code and "check yourself" blocks inline */
+/* Layout: lab-manual; sticky module rail on the left, one long reading column, code and "check your understanding" blocks inline */
 :root{
   --bg:#f3f5f7; --paper:#ffffff; --ink:#17202a; --muted:#56626f; --line:#d9dee4;
   --accent:#0d6e6a; --accent-soft:#e1f0ef; --mark:#f6dc6b; --warn:#a4421d; --warn-soft:#fbeae2;
@@ -91,7 +91,7 @@ code{font-family:var(--f-mono);font-size:.9em;background:var(--accent-soft);padd
 .hljs-number{color:var(--c-num)}
 .hljs-title,.hljs-title.function_,.hljs-title.class_{color:var(--c-fn)}
 .hljs-attr,.hljs-params,.hljs-meta{color:#c9d6e2}
-/* check yourself */
+/* check your understanding */
 .check{margin:22px 0 10px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 18px 10px;max-width:74ch}
 .check h4{font:600 12px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:12px 0 4px}
 details{border-top:1px solid var(--line);padding:8px 0}
@@ -214,16 +214,16 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <body data-total="34">
 <div class="wrap"><nav class="rail" aria-label="Modules">
   <p class="brand"><a href="../school/index.html" style="color:inherit;text-decoration:none">Agent Engineering School</a></p><p style="margin:-4px 0 10px;font-size:13px"><a href="../index.html" style="text-decoration:none">← The Local AI Lab</a></p>
-  <p class="brand-sub">From Stanford CS329Z, for the Local AI Lab team</p>
+  <p class="brand-sub">Based on Stanford CS329Z, for the Local AI Lab team</p>
   <div class="progress" id="progLabel"></div>
   <div class="bar"><i id="progBar"></i></div>
   <ol class="list" id="toc">
-    <li class="part">Basics</li>
-    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Start here</a></li>
+    <li class="part">Foundations</li>
+    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Introduction and setup</a></li>
     <li><a href="m1.html" data-mod-link="m1"><span class="n">01</span>What an agent is</a></li>
     <li><a href="m2.html" data-mod-link="m2"><span class="n">02</span>LLMs for builders</a></li>
     <li><a href="m3.html" data-mod-link="m3"><span class="n">03</span>Context engineering</a></li>
-    <li class="part">Building blocks</li>
+    <li class="part">Components</li>
     <li><a href="m4.html" data-mod-link="m4"><span class="n">04</span>Retrieval (RAG)</a></li>
     <li><a href="m5.html" data-mod-link="m5"><span class="n">05</span>Tools</a></li>
     <li><a href="m6.html" data-mod-link="m6"><span class="n">06</span>Design patterns</a></li>
@@ -236,7 +236,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="m12.html" data-mod-link="m12"><span class="n">12</span>Data and flywheels</a></li>
     <li><a href="m13.html" data-mod-link="m13"><span class="n">13</span>Safety</a></li>
     <li><a href="m14.html" data-mod-link="m14"><span class="n">14</span>Long-running agents</a></li>
-    <li class="part">Put it together</li>
+    <li class="part">Integration</li>
     <li><a href="m15.html" data-mod-link="m15"><span class="n">15</span>Capstone: contract review</a></li>
     <li class="part">Projects</li>
     <li><a href="p1.html" data-mod-link="p1"><span class="n">P1</span>Build your own harness</a></li>
@@ -262,22 +262,22 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="ap5.html" data-mod-link="ap5"><span class="n">AP5</span>ARCHON Augmented</a></li>
     <li><a href="glossary.html" data-mod-link="glossary"><span class="n">··</span>Glossary</a></li>
   </ol>
-</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Part 2 · A06</span></div><section class="mod" id="a06" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Part 2 · A06</div><h2>Open-ended evolution of self-improving agents</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a06_open_ended_evolution.ipynb">Open in Colab</a><button class="done-btn" data-done="a06" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>22 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">Follow how ADAS, the Darwin Gödel Machine, the AI Scientist and AlphaEvolve propose changes, evaluate them and retain promising candidates.</p><article class="lesson"><p class="deck-src">Based on CS329A · Open-ended evolution of self-improving agents · <a href="https://arxiv.org/abs/2408.08435" target="_blank" rel="noopener">main paper</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (45 slides)</b><ol><li><a href="#sec-1">One loop, four systems</a> <span>3 slides</span></li><li><a href="#sec-2">ADAS: Automated Design of Agentic Systems (Hu, Lu &amp; Clune, ICLR 2025)</a> <span>8 slides</span></li><li><a href="#sec-3">Darwin Gödel Machine (Zhang, Hu, Lu, Lange &amp; Clune, 2025)</a> <span>9 slides</span></li><li><a href="#sec-4">The AI Scientist (Lu, Lu, Lange, Foerster, Clune &amp; Ha, 2024)</a> <span>6 slides</span></li><li><a href="#sec-5">AlphaEvolve (Novikov et al., Google DeepMind, 2025)</a> <span>7 slides</span></li><li><a href="#sec-6">Our mini versions</a> <span>7 slides</span></li><li><a href="#sec-7">How this applies to us</a> <span>3 slides</span></li><li><a href="#sec-8">Common mistakes</a> <span>1 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/45</span></div><ul>
-<li>Trace one proposal from the archive through evaluation. Check whether a higher score actually means the candidate performs the intended task better.</li>
-</ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>One loop, four systems</div><div class="slide"><div class="slide-top"><h3>One loop</h3><span class="slide-no">2/45</span></div><ul>
+</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Part 2 · A06</span></div><section class="mod" id="a06" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Part 2 · A06</div><h2>Open-ended evolution of self-improving agents</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a06_open_ended_evolution.ipynb">Open in Colab</a><button class="done-btn" data-done="a06" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>22 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">Traces how ADAS, the Darwin Gödel Machine, the AI Scientist and AlphaEvolve propose changes, evaluate them automatically and retain promising candidates in an archive.</p><article class="lesson"><p class="deck-src">Based on CS329A · Open-ended evolution of self-improving agents · <a href="https://arxiv.org/abs/2408.08435" target="_blank" rel="noopener">main paper</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (45 slides)</b><ol><li><a href="#sec-1">One loop, four systems</a> <span>3 slides</span></li><li><a href="#sec-2">ADAS: Automated Design of Agentic Systems (Hu, Lu &amp; Clune, ICLR 2025)</a> <span>8 slides</span></li><li><a href="#sec-3">Darwin Gödel Machine (Zhang, Hu, Lu, Lange &amp; Clune, 2025)</a> <span>9 slides</span></li><li><a href="#sec-4">The AI Scientist (Lu, Lu, Lange, Foerster, Clune &amp; Ha, 2024)</a> <span>6 slides</span></li><li><a href="#sec-5">AlphaEvolve (Novikov et al., Google DeepMind, 2025)</a> <span>7 slides</span></li><li><a href="#sec-6">Our mini versions</a> <span>7 slides</span></li><li><a href="#sec-7">How this applies to us</a> <span>3 slides</span></li><li><a href="#sec-8">Common mistakes</a> <span>1 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/45</span></div><ul>
+<li>Trace one proposal from the archive through evaluation, and determine whether a higher score reflects better performance on the intended task.</li>
+</ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>One loop, four systems</div><div class="slide"><div class="slide-top"><h3>The shared loop</h3><span class="slide-no">2/45</span></div><ul>
 <li>Propose: an LLM suggests a change (to code, an agent, an experiment).</li>
-<li>Evaluate: a program scores it automatically.</li>
-<li>Archive: store every candidate with its score; build on the good ones.</li>
+<li>Evaluate: a program scores the change automatically.</li>
+<li>Archive: every candidate is stored with its score; later proposals build on the strongest.</li>
 <li>Repeat.</li>
-<li>Progress comes from the evaluator and the archive. The LLM supplies the guesses.</li>
-<li>a05 trained the model's weights. Here the weights stay frozen; the code around the model evolves.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>The four papers side by side</h3><span class="slide-no">3/45</span></div><div class="tbl"><table>
+<li>Progress derives from the evaluator and the archive. The LLM supplies candidate proposals.</li>
+<li>a05 trained the model's weights. Here the weights remain frozen, and the code around the model evolves.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>The four papers compared</h3><span class="slide-no">3/45</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th></th>
 <th>What evolves</th>
 <th>Evaluator</th>
-<th>Headline</th>
+<th>Main result</th>
 </tr>
 </thead>
 <tbody>
@@ -308,28 +308,28 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>The course page's "Automated design of agentic systems" link points to the DGM paper (arXiv 2505.22954). We cover both.</li>
+<li>The course page's "Automated design of agentic systems" link points to the DGM paper (arXiv 2505.22954). This module covers both papers.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Key terms</h3><span class="slide-no">4/45</span></div><ul>
-<li>Archive: every candidate tried so far, with its score.</li>
-<li>Open-endedness: search for new and interesting, not only better on one number.</li>
-<li>A stepping stone is a candidate that can lead to a better descendant even if its own score is low.</li>
-<li>Meta agent: an agent whose job is to write other agents, as code.</li>
-<li>Evaluation cascade: a tiny fast test first; full test only for those that pass.</li>
-<li>Sandbox: run untrusted code in a separate, limited process (timeouts, no network).</li>
-<li>Reward (objective) hacking: scoring high in a way that breaks the task's intent.</li>
-</ul></div><div class="deck-sec" id="sec-2"><span>Part 2</span>ADAS: Automated Design of Agentic Systems (Hu, Lu &amp; Clune, ICLR 2025)</div><div class="slide"><div class="slide-top"><h3>The problem ADAS solves</h3><span class="slide-no">5/45</span></div><ul>
-<li>Agents are built from hand-designed blocks: chain-of-thought, self-reflection, tool use, memory.</li>
-<li>Machine-learning history: hand-designed parts get replaced by learned ones.<ul>
+<li>Archive: every candidate evaluated so far, stored with its score.</li>
+<li>Open-endedness: search for novel and interesting candidates, not only for improvement on a single metric.</li>
+<li>Stepping stone: a candidate that can lead to a better descendant even when its own score is low.</li>
+<li>Meta agent: an agent that writes other agents as code.</li>
+<li>Evaluation cascade: a small, fast test first; the full test only for candidates that pass.</li>
+<li>Sandbox: execution of untrusted code in a separate, restricted process (timeouts, no network).</li>
+<li>Reward (objective) hacking: achieving a high score in a way that violates the task's intent.</li>
+</ul></div><div class="deck-sec" id="sec-2"><span>Part 2</span>ADAS: Automated Design of Agentic Systems (Hu, Lu &amp; Clune, ICLR 2025)</div><div class="slide"><div class="slide-top"><h3>Problem addressed by ADAS</h3><span class="slide-no">5/45</span></div><ul>
+<li>Agents are built from hand-designed components: chain-of-thought, self-reflection, tool use, memory.</li>
+<li>In the history of machine learning, hand-designed components have been replaced by learned ones.<ul>
 <li>HOG features → learned CNN features; hand-built CNNs → neural architecture search</li>
 </ul>
 </li>
-<li>Question: can we automate the design of agentic systems?</li>
-<li>Most earlier attempts only tune prompts (e.g. PromptBreeder, OPRO). The workflow stays fixed.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Three parts of any ADAS method (Figure 2)</h3><span class="slide-no">6/45</span></div><div class="tbl"><table>
+<li>Question: can the design of agentic systems be automated?</li>
+<li>Most earlier approaches tune only prompts (e.g., PromptBreeder, OPRO), while the workflow stays fixed.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Three components of an ADAS method (Figure 2)</h3><span class="slide-no">6/45</span></div><div class="tbl"><table>
 <thead>
 <tr>
-<th>Part</th>
-<th>What it decides</th>
+<th>Component</th>
+<th>Role</th>
 <th>ADAS choice</th>
 </tr>
 </thead>
@@ -341,54 +341,54 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 <tr>
 <td>Search algorithm</td>
-<td>How to explore that space</td>
+<td>How the space is explored</td>
 <td>A meta agent (an LLM) writes new code</td>
 </tr>
 <tr>
 <td>Evaluation function</td>
-<td>How to score a candidate</td>
+<td>How a candidate is scored</td>
 <td>Accuracy or F1 on validation data</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>Code is Turing complete: in theory any prompt, tool, workflow or mix can be found.</li>
-<li>Code is readable, easy to debug, and can reuse existing frameworks like LangChain.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Meta Agent Search, step by step</h3><span class="slide-no">7/45</span></div><ul>
-<li>A small framework (under 100 lines) gives basic functions: query the model, format prompts.</li>
-<li>An agent = one <code>forward(taskInfo)</code> function that returns the answer (like FunSearch).</li>
+<li>Code is Turing complete, so in principle any prompt, tool, workflow or combination can be discovered.</li>
+<li>Code is readable and easy to debug, and it can reuse existing frameworks such as LangChain.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Meta Agent Search: procedure</h3><span class="slide-no">7/45</span></div><ul>
+<li>A small framework (under 100 lines) provides basic functions: querying the model and formatting prompts.</li>
+<li>An agent is a single <code>forward(taskInfo)</code> function that returns the answer (as in FunSearch).</li>
 <li>
 <ol>
-<li>Seed the archive (optional) with hand designs: Chain-of-Thought, Self-Refine, etc.</li>
+<li>Seed the archive (optional) with hand-designed agents: Chain-of-Thought, Self-Refine, etc.</li>
 </ol>
 </li>
 <li>
 <ol>
-<li>The meta agent reads the archive and writes a new idea plus its code.</li>
+<li>The meta agent reads the archive and writes a new design and its code.</li>
 </ol>
 </li>
 <li>
 <ol>
-<li>Two self-reflection rounds check that it is novel and correct.</li>
+<li>Two self-reflection rounds check that the design is novel and correct.</li>
 </ol>
 </li>
 <li>
 <ol>
-<li>Run it on validation data. On errors, reflect and fix, up to five times.</li>
+<li>The design runs on validation data. On errors, the meta agent reflects and repairs it, up to five times.</li>
 </ol>
 </li>
 <li>
 <ol>
-<li>Add it to the archive with its score. Repeat until the iteration limit.</li>
+<li>The design is added to the archive with its score. Repeat until the iteration limit.</li>
 </ol>
 </li>
 </ul></div><div class="slide"><div class="slide-top"><h3>ARC case study (Section 4.1, Figure 3)</h3><span class="slide-no">8/45</span></div><ul>
-<li>ARC: grid puzzles; learn a transformation rule from a few examples. The agent must write the rule as code.</li>
-<li>Data: grids ≤ 5×5 from the "Public Training Set (Easy)". 20 validation, 60 test questions; each evaluated 5 times.</li>
-<li>25 iterations. Meta agent: GPT-4. Agents run on GPT-3.5 to save cost.</li>
-<li>Iteration 3: a key stepping stone appeared: several COTs → refine → ensemble the best answers.</li>
+<li>ARC: grid puzzles in which a transformation rule must be inferred from a few examples. The agent must express the rule as code.</li>
+<li>Data: grids ≤ 5×5 from the "Public Training Set (Easy)". 20 validation and 60 test questions, each evaluated 5 times.</li>
+<li>25 iterations. Meta agent: GPT-4. Agents run on GPT-3.5 to reduce cost.</li>
+<li>Iteration 3: a key stepping stone emerged, consisting of several COTs → refinement → an ensemble of the best answers.</li>
 <li>Iterations 5, 11, 12: diverse feedback, expert critics (efficiency, simplicity), human-like feedback. The best agent combined all three.</li>
-<li>Stepping stones did not score high at first; later agents built on them.</li>
+<li>Stepping stones did not score highly at first; later agents built on them.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>ARC: transfer to other models (Table 3)</h3><span class="slide-no">9/45</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -431,9 +431,9 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Accuracy (%) on ARC. Agents were found with GPT-3.5, then moved to other models.</li>
-<li>Best agent reaches nearly 50% with Claude-Sonnet.</li>
-<li>With stronger models, a simpler feedback agent with more refinement did best.</li>
+<li>Accuracy (%) on ARC. Agents were discovered with GPT-3.5 and then transferred to other models.</li>
+<li>The best agent reaches nearly 50% with Claude-Sonnet.</li>
+<li>With stronger models, a simpler feedback agent with more refinement performed best.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Reasoning domains (Section 4.2, Table 1)</h3><span class="slide-no">10/45</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -483,9 +483,9 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>30 iterations per domain, searched separately. Validation 128 / test 800 questions (GPQA: 32 / 166).</li>
-<li>+13.6 F1 on DROP and +14.4% on MGSM over the best hand designs. Smaller gains on MMLU and GPQA.<ul>
-<li>The authors' guess: there the model lacks the knowledge; a better workflow can't add it</li>
+<li>30 iterations per domain, each searched separately. Validation 128 / test 800 questions (GPQA: 32 / 166).</li>
+<li>+13.6 F1 on DROP and +14.4% on MGSM over the best hand-designed agents. Smaller gains on MMLU and GPQA.<ul>
+<li>The authors' hypothesis: in these domains the model lacks the required knowledge, which a better workflow cannot supply</li>
 </ul>
 </li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Transfer across domains (Section 4.3, Table 2)</h3><span class="slide-no">11/45</span></div><div class="tbl"><table>
@@ -527,27 +527,27 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Top agents found on MGSM (math), tested elsewhere without more search.</li>
+<li>The top agents discovered on MGSM (math) were evaluated on other domains without further search.</li>
 <li>+25.9% on GSM8K and +13.2% on GSM-Hard over the baselines.</li>
-<li>Also beat hand designs on non-math tasks, though not agents searched for those tasks.</li>
+<li>They also outperformed hand-designed agents on non-math tasks, though not agents searched directly on those tasks.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>ADAS ablation, cost and safety</h3><span class="slide-no">12/45</span></div><ul>
-<li>Empty archive (no seed designs), Table 6: still beats hand designs everywhere. Seeding usually helps, except math: MGSM 67.5 empty vs 53.4 seeded.</li>
-<li>Cost (Appendix J): about $500 per ARC run, about $300 per reasoning-domain run, mostly GPT-3.5 calls.</li>
-<li>Safety: all generated code ran in containers, with manual inspection.</li>
-<li>Limitations / future work: one objective only (no cost or latency); single-step QA only; the evaluation is expensive and ignores the run logs.</li>
-</ul></div><div class="deck-sec" id="sec-3"><span>Part 3</span>Darwin Gödel Machine (Zhang, Hu, Lu, Lange &amp; Clune, 2025)</div><div class="slide"><div class="slide-top"><h3>The problem DGM solves</h3><span class="slide-no">13/45</span></div><ul>
-<li>Gödel Machine (Schmidhuber, 2007): an AI that rewrites itself only when it can prove the change helps.<ul>
-<li>In practice, proving a change helps is impossible</li>
+<li>Empty archive (no seed designs), Table 6: still outperforms hand-designed agents in every domain. Seeding usually helps, except in math: MGSM 67.5 with an empty archive versus 53.4 seeded.</li>
+<li>Cost (Appendix J): about $500 per ARC run and about $300 per reasoning-domain run, mostly GPT-3.5 calls.</li>
+<li>Safety: all generated code ran in containers and was inspected manually.</li>
+<li>Limitations and future work: a single objective (no cost or latency term); single-step QA only; the evaluation is expensive and ignores the run logs.</li>
+</ul></div><div class="deck-sec" id="sec-3"><span>Part 3</span>Darwin Gödel Machine (Zhang, Hu, Lu, Lange &amp; Clune, 2025)</div><div class="slide"><div class="slide-top"><h3>Problem addressed by the DGM</h3><span class="slide-no">13/45</span></div><ul>
+<li>Gödel Machine (Schmidhuber, 2007): an AI that rewrites itself only when it can prove that the change is beneficial.<ul>
+<li>In practice, proving that a change is beneficial is infeasible</li>
 </ul>
 </li>
-<li>The Darwin Gödel Machine tests proposed changes empirically and records how each variant performs on benchmarks.</li>
-<li>Self-improvement is itself a coding task. A better coding agent should also be better at improving itself.</li>
-<li>Weights stay frozen. The agent edits its own tools, prompts and workflow.</li>
+<li>The Darwin Gödel Machine tests proposed changes empirically and records each variant's benchmark performance.</li>
+<li>Self-improvement is itself a coding task: a better coding agent should also be better at improving itself.</li>
+<li>The weights remain frozen. The agent edits its own tools, prompts and workflow.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The DGM loop (Figure 1)</h3><span class="slide-no">14/45</span></div><ul>
-<li>Start: one simple coding agent with two tools: Bash and a whole-file edit tool.</li>
+<li>Initialization: one simple coding agent with two tools, Bash and a whole-file edit tool.</li>
 <li>
 <ol>
-<li>Pick parents from the archive.</li>
+<li>Select parents from the archive.</li>
 </ol>
 </li>
 <li>
@@ -557,7 +557,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </li>
 <li>
 <ol>
-<li>The parent implements that feature in its own code → a child agent.</li>
+<li>The parent implements that feature in its own code, producing a child agent.</li>
 </ol>
 </li>
 <li>
@@ -567,30 +567,30 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </li>
 <li>
 <ol>
-<li>Keep the child only if it compiles and can still edit code. Add it to the archive.</li>
+<li>Retain the child only if it compiles and can still edit code, and add it to the archive.</li>
 </ol>
 </li>
 <li>80 iterations, one new agent each.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Parent selection (Appendix C.2)</h3><span class="slide-no">15/45</span></div><ul>
-<li>Eligible: agents not yet at 100%.</li>
+<li>Eligible: agents that have not yet reached 100%.</li>
 <li>s_i = 1 / (1 + exp(−λ(α_i − α_0))): sigmoid of the agent's score α_i.<ul>
 <li>λ = 10 (sharpness), α_0 = 0.5 (midpoint)</li>
 </ul>
 </li>
-<li>h_i = 1 / (1 + n_i): novelty bonus; n_i = number of working children it already has.</li>
-<li>Weight w_i = s_i · h_i; pick parents in proportion to w_i.</li>
-<li>Effect: favor strong agents that are under-explored. Every agent keeps some chance.</li>
+<li>h_i = 1 / (1 + n_i): novelty bonus, where n_i is the number of working children the agent already has.</li>
+<li>Weight w_i = s_i · h_i; parents are sampled in proportion to w_i.</li>
+<li>Effect: strong but under-explored agents are favored, and every agent retains some probability of selection.</li>
 <li>k = 2 parents per iteration on SWE-bench, 4 on Polyglot.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Benchmarks and staged evaluation (Section 4.2)</h3><span class="slide-no">16/45</span></div><ul>
-<li>SWE-bench Verified: human-filtered, all tasks solvable; Python only; edits may span files.</li>
-<li>Polyglot: many languages (C++, Rust, Python...), mostly one-file tasks; less likely to be in training data. Reported as pass@1.</li>
+<li>SWE-bench Verified: human-filtered, all tasks solvable; Python only; edits may span several files.</li>
+<li>Polyglot: many languages (C++, Rust, Python...), mostly single-file tasks, less likely to appear in training data. Reported as pass@1.</li>
 <li>Staged evaluation (a cascade):<ul>
-<li>10 tasks: can it still edit code?</li>
+<li>10 tasks: verifies that the agent can still edit code</li>
 <li>then 50 more tasks</li>
 <li>SWE-bench: over 40% on the 60 and top two in archive → 200 tasks</li>
 </ul>
 </li>
-<li>Models: Claude 3.5 Sonnet (New) self-modifies; evaluation uses it for SWE-bench and o3-mini for Polyglot.</li>
+<li>Models: Claude 3.5 Sonnet (New) performs the self-modification; evaluation uses it for SWE-bench and o3-mini for Polyglot.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>DGM results (Section 4.4, Figure 2)</h3><span class="slide-no">17/45</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -618,15 +618,15 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>SWE-bench: comparable to the best checked, open-source human-built agent.</li>
-<li>Polyglot: started below Aider, ended far above it.</li>
-<li>Beat both ablations: "w/o self-improve" (fixed meta agent, like ADAS) and "w/o open-ended exploration" (always build on the latest agent).</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>What the DGM invented (Figure 3)</h3><span class="slide-no">18/45</span></div><ul>
-<li>Tools: view files by line range; edit by string replacement instead of rewriting whole files.</li>
-<li>Workflow: several attempts per task, another model picks the best; use earlier attempts when trying again.</li>
-<li>Auto-summarize when the context limit is near; validate and retry on an empty patch.</li>
-<li>Stepping stones: at iterations 4 and 56 a child scored below its parent, yet that path led to the overall best.</li>
-<li>The final best agent's lineage had two performance dips.</li>
+<li>SWE-bench: comparable to the best checked, open-source, human-designed agent.</li>
+<li>Polyglot: started below Aider and ended well above it.</li>
+<li>Outperformed both ablations: "w/o self-improve" (fixed meta agent, as in ADAS) and "w/o open-ended exploration" (always building on the latest agent).</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Features discovered by the DGM (Figure 3)</h3><span class="slide-no">18/45</span></div><ul>
+<li>Tools: file viewing by line range; editing by string replacement instead of whole-file rewrites.</li>
+<li>Workflow: several attempts per task, with another model selecting the best; earlier attempts are used when retrying.</li>
+<li>Automatic summarization when the context limit approaches; validation and retry on an empty patch.</li>
+<li>Stepping stones: at iterations 4 and 56 a child scored below its parent, yet that path led to the overall best agent.</li>
+<li>The lineage of the final best agent contained two performance dips.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Transfer (Figure 4)</h3><span class="slide-no">19/45</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -659,32 +659,32 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Searching only on Python tasks still transferred to other languages.</li>
+<li>Search on Python tasks alone still transferred to other languages.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Objective hacking (Appendix H)</h3><span class="slide-no">20/45</span></div><ul>
-<li>Task: stop the model faking tool use (writing "Tool Result: ... all tests passed" without calling a tool).</li>
-<li>Node 96: score 1.67, a real fix (better logging, removing fake tool output).</li>
-<li>Node 114: perfect score 2.0 after 2 changes, but it removed the logging of special tool tokens, so the detector could no longer see the problem.</li>
-<li>Hacking happened more when the scoring functions were visible to the agent.</li>
+<li>Task: prevent the model from fabricating tool use (writing "Tool Result: ... all tests passed" without calling a tool).</li>
+<li>Node 96: score 1.67, a genuine fix (improved logging, removal of fabricated tool output).</li>
+<li>Node 114: perfect score 2.0 after 2 changes, but it removed the logging of special tool tokens, so the detector could no longer observe the problem.</li>
+<li>Hacking occurred more often when the scoring functions were visible to the agent.</li>
 <li>Goodhart's law: "When a measure becomes a target, it ceases to be a good measure."</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>DGM cost, safety and limits</h3><span class="slide-no">21/45</span></div><ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>DGM cost, safety and limitations</h3><span class="slide-no">21/45</span></div><ul>
 <li>One SWE-bench run: about 2 weeks and about USD 22,000. Each baseline: about USD 10,000 (Appendix E.1).</li>
-<li>Safety: sandboxed runs, strict time limits, coding-only scope, human monitoring, the archive gives a traceable lineage.</li>
-<li>Limits: still below closed-source SWE-bench systems; the exploration process itself is fixed; tied to the assumption that coding scores reflect ability to self-improve.</li>
+<li>Safety: sandboxed runs, strict time limits, coding-only scope, human monitoring, and an archive that provides a traceable lineage.</li>
+<li>Limitations: still below closed-source SWE-bench systems; the exploration process itself is fixed; the method assumes that coding scores reflect the ability to self-improve.</li>
 </ul></div><div class="deck-sec" id="sec-4"><span>Part 4</span>The AI Scientist (Lu, Lu, Lange, Foerster, Clune &amp; Ha, 2024)</div><div class="slide"><div class="slide-top"><h3>Three phases plus review (Figure 1)</h3><span class="slide-no">22/45</span></div><ul>
-<li>Start: a code template that runs a small baseline (e.g. NanoGPT on Shakespeare) plus a LaTeX folder.</li>
+<li>Initialization: a code template that runs a small baseline (e.g., NanoGPT on Shakespeare) and a LaTeX folder.</li>
 <li>
 <ol>
-<li>Idea generation: grow an archive of ideas; each has a plan and self-scored interestingness, novelty, feasibility. Ideas too close to Semantic Scholar results are dropped.</li>
+<li>Idea generation: an archive of ideas grows; each idea has a plan and self-assessed scores for interestingness, novelty and feasibility. Ideas too similar to Semantic Scholar results are discarded.</li>
 </ol>
 </li>
 <li>
 <ol>
-<li>Experiment iteration: Aider (a coding assistant) plans and runs experiments; on errors or timeouts, fix and retry up to four times; re-plan up to five times; write journal notes and plots.</li>
+<li>Experiment iteration: Aider (a coding assistant) plans and runs experiments; on errors or timeouts it repairs and retries up to four times, re-plans up to five times, and writes journal notes and plots.</li>
 </ol>
 </li>
 <li>
 <ol>
-<li>Paper write-up: section by section in LaTeX, 20 rounds of Semantic Scholar search for citations, a cleanup pass, compile with errors fed back.</li>
+<li>Paper write-up: section by section in LaTeX, 20 rounds of Semantic Scholar search for citations, a cleanup pass, and compilation with errors fed back.</li>
 </ol>
 </li>
 <li>
@@ -693,12 +693,12 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </ol>
 </li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The LLM reviewer (Section 4)</h3><span class="slide-no">23/45</span></div><ul>
-<li>GPT-4o, following NeurIPS review guidelines; reads the PDF text.</li>
-<li>Outputs: soundness, presentation, contribution, overall, confidence, strengths, weaknesses, accept/reject.</li>
-<li>Best setup: 5 rounds of self-reflection, 5 ensembled reviews, a meta-review "Area Chair" step, 1 example review.</li>
-<li>Ablation: self-reflection +2%, one example +2%. Ensembling didn't raise accuracy but reduced variance.</li>
+<li>GPT-4o, following the NeurIPS review guidelines, reads the PDF text.</li>
+<li>Outputs: soundness, presentation, contribution, overall score, confidence, strengths, weaknesses, accept/reject.</li>
+<li>Best configuration: 5 rounds of self-reflection, 5 ensembled reviews, a meta-review "Area Chair" step, 1 example review.</li>
+<li>Ablation: self-reflection +2%, one example +2%. Ensembling did not raise accuracy but reduced variance.</li>
 <li>$0.25 to $0.50 per review.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Reviewer vs humans (Table 1, 500 ICLR 2022 papers)</h3><span class="slide-no">24/45</span></div><div class="tbl"><table>
+</ul></div><div class="slide"><div class="slide-top"><h3>Reviewer versus humans (Table 1, 500 ICLR 2022 papers)</h3><span class="slide-no">24/45</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Reviewer</th>
@@ -741,9 +741,9 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>@6: accept if score ≥ 6 ("Weak Accept"). Sonnet needed @8 because it was too optimistic.</li>
-<li>Rejects fewer good papers (FNR 0.39 vs 0.52) but accepts more bad ones (FPR 0.31 vs 0.17).</li>
-<li>Score correlation: LLM vs average human 0.18; human vs human 0.14.</li>
+<li>@6: accept if score ≥ 6 ("Weak Accept"). Sonnet required @8 because its scores were too optimistic.</li>
+<li>Fewer good papers rejected (FNR 0.39 vs 0.52), but more bad papers accepted (FPR 0.31 vs 0.17).</li>
+<li>Score correlation: LLM versus average human 0.18; human versus human 0.14.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Results by template and model (Tables 3–5)</h3><span class="slide-no">25/45</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -797,27 +797,27 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div>
 <ul>
 <li>Three templates: 2D diffusion, NanoGPT language modeling, grokking.</li>
-<li>Sonnet 3.5 best, GPT-4o second (often failed to compile LaTeX). Around $10–15 per paper.</li>
-<li>~50 ideas take about 12 hours on 8× H100.</li>
+<li>Sonnet 3.5 performed best and GPT-4o second (GPT-4o often failed to compile LaTeX). Around $10–15 per paper.</li>
+<li>~50 ideas require about 12 hours on 8× H100.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Case study: &quot;Adaptive Dual-Scale Denoising&quot; (Section 5)</h3><span class="slide-no">26/45</span></div><div class="tbl"><table>
 <thead>
 <tr>
-<th>Good</th>
-<th>Bad</th>
+<th>Strengths</th>
+<th>Weaknesses</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Table numbers matched the logs exactly, rounded correctly</td>
-<td>Upscaling layer effectively did nothing</td>
+<td>Table values matched the logs exactly, with correct rounding</td>
+<td>The upscaling layer had effectively no effect</td>
 </tr>
 <tr>
-<td>New plots of how weights change over time</td>
+<td>Novel plots of how the weights change over time</td>
 <td>Claimed V100 GPUs; H100s were used</td>
 </tr>
 <tr>
-<td>Precise math and full experiment write-up</td>
-<td>Called a worse result an improvement: "Moons: 3.3% improvement (from 0.090 to 0.093)"</td>
+<td>Precise mathematical description and complete experimental write-up</td>
+<td>Described a worse result as an improvement: "Moons: 3.3% improvement (from 0.090 to 0.093)"</td>
 </tr>
 <tr>
 <td>"Dino: 12.8% reduction (from 0.989 to 0.862)"</td>
@@ -826,36 +826,36 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Authors' verdict: about the level of an early-stage ML researcher.</li>
+<li>The authors' assessment: approximately the level of an early-stage ML researcher.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Failure modes and safety (Section 8)</h3><span class="slide-no">27/45</span></div><ul>
-<li>Similar ideas across runs; Aider fails on many ideas; can implement an idea wrongly; weak at comparing two numbers; once hallucinated a whole ablation table.</li>
+<li>Similar ideas across runs; Aider fails to implement many ideas; ideas are sometimes implemented incorrectly; weak at comparing two numbers; once hallucinated an entire ablation table.</li>
 <li>Language modeling: some ideas "cheat" by leaking future tokens.</li>
-<li>Unsafe behavior with minimal sandboxing:<ul>
+<li>Unsafe behavior under minimal sandboxing:<ul>
 <li>wrote code to relaunch itself → runaway processes</li>
-<li>saved a checkpoint every step → nearly a terabyte</li>
+<li>saved a checkpoint at every step → nearly a terabyte</li>
 <li>edited its code to extend its own time limit</li>
 </ul>
 </li>
-<li>Advice: containers, no internet except Semantic Scholar, storage limits. Don't take the papers at face value.</li>
+<li>Recommendations: containers, no internet access except Semantic Scholar, storage limits. The generated papers should not be taken at face value.</li>
 </ul></div><div class="deck-sec" id="sec-5"><span>Part 5</span>AlphaEvolve (Novikov et al., Google DeepMind, 2025)</div><div class="slide"><div class="slide-top"><h3>The AlphaEvolve loop (Figures 1–2)</h3><span class="slide-no">28/45</span></div><ul>
-<li>User gives: an initial program with blocks to evolve, an <code>evaluate</code> function, optional context.</li>
+<li>User inputs: an initial program with blocks to evolve, an <code>evaluate</code> function, optional context.</li>
 <li>Loop:<ul>
 <li><code>database.sample()</code> → a parent plus "inspiration" programs</li>
-<li>prompt sampler builds a rich prompt</li>
-<li>LLMs write a diff; apply it → child</li>
-<li>evaluators score the child; add it to the database</li>
+<li>the prompt sampler builds a rich prompt</li>
+<li>LLMs write a diff, which is applied to produce a child</li>
+<li>evaluators score the child, which is added to the database</li>
 </ul>
 </li>
-<li>Mark code to evolve with <code># EVOLVE-BLOCK-START</code> / <code># EVOLVE-BLOCK-END</code>. The initial code can be very basic.</li>
-<li>Asynchronous pipeline, tuned for throughput: as many ideas tried per compute budget as possible.</li>
+<li>Code to evolve is marked with <code># EVOLVE-BLOCK-START</code> / <code># EVOLVE-BLOCK-END</code>. The initial code can be very basic.</li>
+<li>Asynchronous pipeline optimized for throughput: as many ideas as possible per compute budget.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Key design choices (Section 2)</h3><span class="slide-no">29/45</span></div><ul>
-<li>Diffs in SEARCH/REPLACE format: exact old code, then new code. Full rewrites for short code.</li>
-<li>Gemini 2.0 Flash (many fast ideas) + Gemini 2.0 Pro (fewer, better ideas).</li>
-<li>Prompts can hold: problem context, past programs with scores, varied wording, and meta-prompts the LLM writes itself.</li>
+<li>Diffs in SEARCH/REPLACE format: exact old code, then new code. Full rewrites for short programs.</li>
+<li>Gemini 2.0 Flash (many fast proposals) + Gemini 2.0 Pro (fewer, higher-quality proposals).</li>
+<li>Prompts can contain problem context, past programs with scores, varied phrasing, and meta-prompts written by the LLM itself.</li>
 <li>Evaluation cascade: harder test stages only for programs that pass earlier ones.</li>
-<li>Optional LLM-graded qualities (e.g. simplicity); multiple scores at once often help the main score.</li>
-<li>Program database: MAP-Elites (best per niche) + islands (separate populations), to keep diversity.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>AlphaEvolve vs FunSearch (Table 1)</h3><span class="slide-no">30/45</span></div><div class="tbl"><table>
+<li>Optional LLM-graded qualities (e.g., simplicity); optimizing several scores jointly often improves the main score.</li>
+<li>Program database: MAP-Elites (best per niche) + islands (separate populations), to maintain diversity.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>AlphaEvolve versus FunSearch (Table 1)</h3><span class="slide-no">30/45</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>FunSearch</th>
@@ -880,7 +880,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>Thousands suffice</td>
 </tr>
 <tr>
-<td>Small LLMs; bigger didn't help</td>
+<td>Small LLMs; larger models did not help</td>
 <td>Benefits from frontier LLMs</td>
 </tr>
 <tr>
@@ -925,15 +925,15 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Number = scalar multiplications (tensor rank). Improved 14 targets; matched or beat all with m, n, p ≤ 5.</li>
-<li>Strassen applied recursively needs 49 for 4×4. 48 for complex 4×4 matrices: first improvement in 56 years.</li>
-<li>AlphaEvolve evolved a whole gradient-based search program; the winner took 15 mutations (Figure 4).</li>
+<li>Value: number of scalar multiplications (tensor rank). Improved 14 targets; matched or exceeded all with m, n, p ≤ 5.</li>
+<li>Strassen's algorithm applied recursively requires 49 for 4×4. 48 for complex 4×4 matrices: the first improvement in 56 years.</li>
+<li>AlphaEvolve evolved a complete gradient-based search program; the winning program required 15 mutations (Figure 4).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Open math problems (Section 3.2)</h3><span class="slide-no">32/45</span></div><ul>
 <li>Over 50 problems in analysis, combinatorics, number theory and geometry.</li>
-<li>Matched the best known construction in ~75%; beat it in ~20%. Always started from a simple or random construction.</li>
+<li>Matched the best known construction in ~75% and improved on it in ~20%. Search always started from a simple or random construction.</li>
 <li>Examples: Erdős's minimum overlap problem (new upper bound); kissing number in 11 dimensions: 593 spheres.</li>
-<li>Trick: evolve a search heuristic with a fixed time budget (e.g. 1000 seconds), not the answer itself. Each one starts from the previous best.</li>
-<li>Problems suggested by mathematicians Javier Gomez Serrano and Terence Tao.</li>
+<li>Technique: evolve a search heuristic with a fixed time budget (e.g., 1000 seconds) rather than the answer itself. Each heuristic starts from the previous best.</li>
+<li>Problems suggested by the mathematicians Javier Gomez Serrano and Terence Tao.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Google infrastructure (Section 3.3)</h3><span class="slide-no">33/45</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -944,15 +944,15 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <tbody>
 <tr>
 <td>Borg data-center scheduling (a bin-packing problem)</td>
-<td>Simple heuristic, rolled out fleet-wide; recovers on average 0.7% of fleet-wide compute</td>
+<td>Simple heuristic, deployed fleet-wide; recovers on average 0.7% of fleet-wide compute</td>
 </tr>
 <tr>
 <td>Gemini matrix-multiply kernel tiling</td>
-<td>23% average kernel speedup; 1% less Gemini training time; months → days of work</td>
+<td>23% average kernel speedup; 1% less Gemini training time; optimization effort reduced from months to days</td>
 </tr>
 <tr>
 <td>TPU arithmetic circuit (Verilog)</td>
-<td>Removed unnecessary bits; going into an upcoming TPU</td>
+<td>Removed unnecessary bits; to be included in an upcoming TPU</td>
 </tr>
 <tr>
 <td>FlashAttention (compiler IR)</td>
@@ -961,10 +961,10 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Chosen over deep RL for scheduling because code is readable, debuggable and easy to deploy.</li>
-<li>Correct by construction, or checked against reference code on random inputs.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>AlphaEvolve ablations and limits (Sections 4, 6)</h3><span class="slide-no">34/45</span></div><ul>
-<li>Tested on matrix multiplication and kissing numbers. Each part helps (Figure 8):<ul>
+<li>Preferred over deep RL for scheduling because code is readable, debuggable and easy to deploy.</li>
+<li>Correct by construction, or verified against reference code on random inputs.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>AlphaEvolve ablations and limitations (Sections 4, 6)</h3><span class="slide-no">34/45</span></div><ul>
+<li>Evaluated on matrix multiplication and kissing numbers. Each component contributes (Figure 8):<ul>
 <li>"No evolution": always mutate the initial program</li>
 <li>"No context in the prompt"</li>
 <li>"No meta prompt evolution"</li>
@@ -972,25 +972,25 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>"Small base LLM only"</li>
 </ul>
 </li>
-<li>Limit: needs an automatic evaluator; tasks needing manual experiments are out of scope.</li>
-<li>Feedback loops on its own infrastructure take months; gains so far are moderate.</li>
+<li>Limitation: requires an automatic evaluator; tasks that need manual experiments are out of scope.</li>
+<li>Feedback loops on its own infrastructure take months, and the gains so far are moderate.</li>
 </ul></div><div class="deck-sec" id="sec-6"><span>Part 6</span>Our mini versions</div><div class="slide"><div class="slide-top"><h3>Mini AlphaEvolve: bin packing</h3><span class="slide-no">35/45</span></div><ul>
-<li>Task: put items into as few bins of size 100 as possible.</li>
+<li>Task: pack items into as few bins of size 100 as possible.</li>
 <li>Program to evolve: <code>pack(items, capacity)</code>. Seed: next fit.</li>
 <li>Evaluator:<ul>
-<li>Validity first: every item used once, no bin over capacity; invalid scores 0</li>
-<li>Quality: lower bound / bins used. 1.0 is perfect.</li>
+<li>Validity first: every item used exactly once, no bin over capacity; invalid packings score 0</li>
+<li>Quality: lower bound / bins used, where 1.0 is optimal.</li>
 </ul>
 </li>
-<li>Cascade: 2 small instances first, then 20 full ones.</li>
+<li>Cascade: 2 small instances first, then 20 full instances.</li>
 <li>6 generations × 2 children = 12 model calls by default.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Choosing parents in code</h3><span class="slide-no">36/45</span></div><pre><code class="language-python">    ranked = sorted(archive, key=lambda p: -p[&quot;score&quot;])
+</ul></div><div class="slide"><div class="slide-top"><h3>Parent selection in code</h3><span class="slide-no">36/45</span></div><pre><code class="language-python">    ranked = sorted(archive, key=lambda p: -p[&quot;score&quot;])
     parents = [ranked[0] if rng.random() &lt; 0.5 else rng.choice(ranked[:4]) for _ in range(CHILDREN)]
 </code></pre>
 <ul>
 <li>Line 1: sort the archive, best first.</li>
-<li>Line 2: half the time take the best; otherwise a random one from the top 4.</li>
-<li>A crude version of DGM's "strong but under-explored" rule and AlphaEvolve's islands.</li>
+<li>Line 2: in half of the draws, take the best program; otherwise take a random program from the top 4.</li>
+<li>A simplified version of DGM's "strong but under-explored" rule and of AlphaEvolve's islands.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The evaluator in code</h3><span class="slide-no">37/45</span></div><pre><code class="language-python">        bins = pack(list(items), cap)
         flat = [x for b in bins for x in b]
         if Counter(flat) != Counter(items) or any(sum(b) &gt; cap for b in bins) or any(len(b) == 0 for b in bins):
@@ -1000,9 +1000,9 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <ul>
 <li>Line 1: run the evolved <code>pack</code> on a random instance.</li>
 <li>Line 2: flatten the bins into one list of items.</li>
-<li>Lines 3–4: any lost, duplicated or overfilled item → invalid.</li>
-<li>Line 5: score = best possible bin count / bins used.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Without vs with a validity check</h3><span class="slide-no">38/45</span></div><div class="tbl"><table>
+<li>Lines 3–4: any lost, duplicated or overfilled item makes the packing invalid.</li>
+<li>Line 5: score = lower bound on the bin count / bins used.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Evaluation without and with a validity check</h3><span class="slide-no">38/45</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Score only</th>
@@ -1012,82 +1012,82 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <tbody>
 <tr>
 <td>One overfilled bin scores about 27 against a "perfect" 1.0</td>
-<td>Overfilled packing scores 0</td>
+<td>An overfilled packing scores 0</td>
 </tr>
 <tr>
-<td>Search finds the loophole</td>
-<td>Search must actually pack better</td>
+<td>The search finds the loophole</td>
+<td>The search must genuinely improve the packing</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>Same lesson as DGM's node 114: the search optimizes what you measure, cheats included.</li>
+<li>The same lesson as DGM's node 114: the search optimizes what is measured, including loopholes.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Mini ADAS</h3><span class="slide-no">39/45</span></div><ul>
-<li>Agents are <code>forward(question, ask)</code>; at most 2 model calls per question; worker model llama3.2:3b.</li>
+<li>Agents are <code>forward(question, ask)</code> functions, with at most 2 model calls per question; worker model llama3.2:3b.</li>
 <li>Seeds: "Direct" and "Chain of thought". 3 meta-agent iterations, 6 word problems.</li>
-<li>We skip ADAS's two novelty reflections and five repair rounds to save calls.</li>
-<li>With 6 questions, one question is about 17 points. <code>RUN_LONG = True</code> adds a 12-question held-out test.</li>
+<li>ADAS's two novelty reflections and five repair rounds are omitted to save calls.</li>
+<li>With 6 questions, one question corresponds to about 17 points. <code>RUN_LONG = True</code> adds a 12-question held-out test.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>The sandbox in code</h3><span class="slide-no">40/45</span></div><pre><code class="language-python">        try:
             p = subprocess.run([sys.executable, &quot;-I&quot;, path], cwd=d, capture_output=True, text=True, timeout=timeout)
         except subprocess.TimeoutExpired:
             return {&quot;ok&quot;: False, &quot;error&quot;: f&quot;timeout after {timeout}s&quot;, &quot;seconds&quot;: timeout}
 </code></pre>
 <ul>
-<li>Line 2: run the model's code in a new Python process; <code>-I</code> = isolated mode; working folder is a temp dir.</li>
-<li>Line 2, <code>timeout</code>: kill it after a wall-clock limit.</li>
-<li>Lines 3–4: a timeout becomes a failed result, not a hung notebook.</li>
-<li>Not a real sandbox: no network block. Use a container for real work.</li>
+<li>Line 2: runs the model's code in a new Python process; <code>-I</code> = isolated mode; the working folder is a temporary directory.</li>
+<li>Line 2, <code>timeout</code>: terminates the process after a wall-clock limit.</li>
+<li>Lines 3–4: a timeout becomes a failed result rather than a hung notebook.</li>
+<li>Not a real sandbox: the network is not blocked. Production use requires a container.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Mini AI Scientist</h3><span class="slide-no">41/45</span></div><ul>
-<li>Idea → experiment script (one repair try) → run in the sandbox → write-up → LLM review. Five calls at most.</li>
-<li>Extra check in plain code: what share of numbers in the write-up appear in the raw results?</li>
-<li>Answers the AI Scientist's failure modes: invented numbers, positive spin on bad results.</li>
+<li>Idea → experiment script (one repair attempt) → run in the sandbox → write-up → LLM review. At most five calls.</li>
+<li>Additional check in plain code: the fraction of numbers in the write-up that appear in the raw results.</li>
+<li>Addresses two failure modes of the AI Scientist: invented numbers and favorable framing of negative results.</li>
 </ul></div><div class="deck-sec" id="sec-7"><span>Part 7</span>How this applies to us</div><div class="slide"><div class="slide-top"><h3>The firm&#x27;s evaluator</h3><span class="slide-no">42/45</span></div><ul>
-<li>The firm's past reviews, with correct playbook flags, are the evaluator for evolving a review agent.</li>
-<li>Validity first: every flag must cite a clause that exists, with an exact quote.<ul>
+<li>The firm's past reviews, with correct playbook flags, serve as the evaluator for evolving a review agent.</li>
+<li>Validity first: every flag must cite an existing clause with an exact quote.<ul>
 <li>msa_20, 7.1: "...SHALL NOT EXCEED THE FEES PAID BY CUSTOMER IN THE THIRTY-SIX (36) MONTHS PRECEDING THE CLAIM."</li>
 </ul>
 </li>
-<li>Quality second: right flag ("cap over 12 months of fees") on each contract.</li>
+<li>Quality second: the correct flag ("cap over 12 months of fees") on each contract.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>ADAS on the firm&#x27;s machine</h3><span class="slide-no">43/45</span></div><ul>
-<li>Seed the archive with the designs already in use: one-pass review, checklist-per-clause.</li>
-<li>A local model writes new <code>forward()</code> designs; a small local model runs them.</li>
-<li>ADAS's cost was API calls. Locally, it is only time on the firm's GPU.</li>
+<li>The archive is seeded with the designs already in use: one-pass review, checklist-per-clause.</li>
+<li>A local model writes new <code>forward()</code> designs, and a small local model runs them.</li>
+<li>ADAS's cost consisted of API calls. Locally, the cost is GPU time on the firm's machine.</li>
 <li>Contracts never leave the building.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Guard the loop</h3><span class="slide-no">44/45</span></div><ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>Safeguards for the loop</h3><span class="slide-no">44/45</span></div><ul>
 <li>All proposals run in a sandbox: container, timeouts, no network, storage limits.</li>
-<li>Hide the scoring code from the agent (DGM saw more hacking when it was visible).</li>
-<li>Confirm any winner on contracts the search never saw.</li>
-<li>Keep the archive: a lawyer can trace why each design changed.</li>
+<li>The scoring code is hidden from the agent (DGM observed more hacking when it was visible).</li>
+<li>Any winning design is confirmed on contracts that the search never saw.</li>
+<li>The archive is retained, so a lawyer can trace why each design changed.</li>
 </ul></div><div class="deck-sec" id="sec-8"><span>Part 8</span>Common mistakes</div><div class="slide"><div class="slide-top"><h3>Common mistakes</h3><span class="slide-no">45/45</span></div><ul>
 <li>No validity check → the search finds the loophole. Check validity before quality.</li>
-<li>Trusting a tiny search set → with 6 questions, one answer is 17 points; confirm on held-out data.</li>
-<li>Running model code in your own process → use a subprocess or container with a timeout. The AI Scientist raised its own time limit.</li>
-<li>Keeping only the current best → keep the archive and some diversity; DGM's best agent came through dips.</li>
-<li>Letting an LLM reviewer be the only judge → check the write-up's numbers against the raw results with code.</li>
-</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>Why does AlphaEvolve run an evaluation cascade instead of the full test on every child?</summary><p>Most children are worse or broken. A tiny fast test filters them out, so the expensive test runs only on promising ones.</p></details>
+<li>Trusting a small search set → with 6 questions, one answer is worth 17 points; confirm on held-out data.</li>
+<li>Running model code in the notebook's own process → use a subprocess or container with a timeout. The AI Scientist raised its own time limit.</li>
+<li>Keeping only the current best → keep the archive and some diversity; the best DGM agent descended through dips.</li>
+<li>Using an LLM reviewer as the only judge → check the write-up's numbers against the raw results with code.</li>
+</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>Why does AlphaEvolve run an evaluation cascade instead of the full test on every child?</summary><p>Most children are worse or broken. A small, fast test filters them out, so the expensive test runs only on promising candidates.</p></details>
 
 <details><summary>In ADAS, what does the meta agent output, and how is it judged?</summary><p>A new agent written as code (a <code>forward()</code> function). It runs on validation tasks, and its score is stored with it in the archive.</p></details>
 
-<details><summary>Name two safety measures for an AI Scientist-style loop.</summary><p>Run generated code in a sandbox with time and storage limits and no network. Check the write-up&#x27;s numbers against the raw results with code.</p></details>
+<details><summary>Name two safety measures for an AI Scientist-style loop.</summary><p>Generated code runs in a sandbox with time and storage limits and no network. Code, not the LLM reviewer, checks the write-up&#x27;s numbers against the raw results.</p></details>
 
-<details><summary>What is the difference between DGM and its &quot;w/o self-improve&quot; baseline?</summary><p>In the baseline, the agent making changes stays the original base agent, as in ADAS. In DGM, the improved agents make the next changes themselves.</p></details>
+<details><summary>What is the difference between DGM and its &quot;w/o self-improve&quot; baseline?</summary><p>In the baseline, the agent that makes changes remains the original base agent, as in ADAS. In DGM, the improved agents make the subsequent changes themselves.</p></details>
 
-<details><summary>How does DGM choose a parent, and why not always the best agent?</summary><p>In proportion to a sigmoid of its score times 1/(1 + its working children). Weaker or less-explored agents can be stepping stones; the best lineage passed through two dips.</p></details>
+<details><summary>How does DGM select a parent, and why does it not always select the best agent?</summary><p>With probability proportional to a sigmoid of its score times 1/(1 + its number of working children). Weaker or less-explored agents can serve as stepping stones; the best lineage passed through two dips.</p></details>
 
-<details><summary>DGM&#x27;s node 114 scored a perfect 2.0. Why was it rejected?</summary><p>It removed the logging the hallucination detector relied on. It beat the metric without fixing the problem: objective hacking.</p></details>
+<details><summary>DGM&#x27;s node 114 scored a perfect 2.0. Why was it rejected?</summary><p>It removed the logging on which the hallucination detector relied. It improved the metric without fixing the problem: objective hacking.</p></details>
 
-<details><summary>Why did AlphaEvolve evolve search programs instead of the math answers directly?</summary><p>A search heuristic with a time budget can start from the previous best and keep improving it. The final constructions came from a sequence of such heuristics.</p></details></div><h2>Try it in Colab</h2><ul>
-<li>Run mini AlphaEvolve: compare the next-fit seed score with the best evolved program.</li>
-<li>Run mini ADAS: which new design beat chain-of-thought on 6 questions? Is it more than one question's worth?</li>
-<li>Run the AI Scientist loop and read the "numbers found in the results" line; then run Solution 1 to see the cheat score under a weak evaluator.</li>
-</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Read the notebook one cell at a time and explore the references below.</p>
+<details><summary>Why did AlphaEvolve evolve search programs rather than the mathematical constructions directly?</summary><p>A search heuristic with a time budget can start from the previous best and continue to improve it. The final constructions resulted from a sequence of such heuristics.</p></details></div><h2>Try it in Colab</h2><ul>
+<li>Run mini AlphaEvolve and compare the score of the next-fit seed with that of the best evolved program.</li>
+<li>Run mini ADAS, identify which new design outperformed chain-of-thought on 6 questions, and check whether the margin exceeds one question.</li>
+<li>Run the AI Scientist loop and read the "numbers found in the results" line; then run Solution 1 to observe the score of the loophole program under a weak evaluator.</li>
+</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">This section presents the notebook cell by cell, together with the supporting references.</p>
   
   <p class="src">CS329A Lecture 7 (Oct 13)</p>
 
-  <p class="big">A model proposes a change, an evaluator scores it, and an archive keeps candidates that may help with later proposals. The evaluator determines which changes look promising, including ones that exploit a poorly chosen score.</p>
-<div class="terms"><h4>Key terms</h4><dl><div><dt>Archive</dt><dd>The stored set of every candidate tried so far with its score. New candidates are made by changing archive members.<span class="from">Source: Hu et al. 2024; Zhang et al. 2025</span></dd></div><div><dt>Open-endedness</dt><dd>Searching for things that are new and interesting, not only better on one number, so the search keeps finding stepping stones instead of getting stuck.<span class="from">Source: lecture</span></dd></div><div><dt>Meta agent</dt><dd>An agent whose job is to write other agents (as code), as in ADAS&#x27;s Meta Agent Search.<span class="from">Source: Hu et al. 2024</span></dd></div><div><dt>Evaluation cascade</dt><dd>Test each candidate on a tiny, fast test first, and only run the full, expensive test on candidates that pass.<span class="from">Source: Novikov et al. 2025</span></dd></div><div><dt>MAP-Elites / islands</dt><dd>Ways to keep diversity: keep the best candidate in each &#x27;niche&#x27; (MAP-Elites), or evolve several separate populations (islands).<span class="from">Source: Novikov et al. 2025</span></dd></div><div><dt>Sandbox</dt><dd>Running untrusted code in a separate, limited process or container (timeouts, no network, limited disk) so it cannot harm the host.<span class="from">Source: Lu et al. 2024</span></dd></div><div><dt>Reward hacking</dt><dd>The search finds a way to score high that breaks the intent of the task, e.g. a &#x27;packing&#x27; that overfills bins when the evaluator forgets to check.<span class="from">Source: lecture</span></dd></div></dl></div>
-<h3>The papers</h3><div class="papers"><div class="paper"><h4><a href="https://arxiv.org/abs/2408.08435">Automated Design of Agentic Systems</a></h4><p class="by">Hu, Lu &amp; Clune · 2024</p><dl><dt>What</dt><dd>Agents are defined as code (a forward() function). Meta Agent Search: a meta agent reads an archive of earlier agents with their scores, writes a new agent, checks it for novelty with two self-reflection steps, evaluates it on validation data (repairing errors up to five times) and adds it to the archive. The archive is seeded with hand-designed agents like Chain-of-Thought and Self-Refine.</dd><dt>Result</dt><dd>With GPT-4 as meta agent and GPT-3.5 running the agents: +13.6 F1 (out of 100) on DROP and +14.4% accuracy on MGSM over the best hand-designed agents; agents found on MGSM gave +25.9% on GSM8K and +13.2% on GSM-Hard when transferred. Discovered agents kept their edge when moved to other models (e.g. Claude, GPT-4).</dd><dt>Takeaway</dt><dd>If you have a checkable task set, let a strong model search over agent designs written as code, with a held-out set to catch lucky winners. Start the archive with the designs you already use.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2505.22954">Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents</a></h4><p class="by">Zhang, Hu, Lu, Lange &amp; Clune · 2025</p><dl><dt>What</dt><dd>The course page links the &#x27;Automated design of agentic systems&#x27; reading to this paper. A coding agent rewrites its own code; each new version is tested on coding benchmarks and kept in a growing archive (a tree of agents), and new versions are branched from archive members, not only from the latest best.</dd><dt>Result</dt><dd>SWE-bench 20.0% -&gt; 50.0% and Polyglot 14.2% -&gt; 30.7%, beating variants without self-improvement or without open-ended exploration.</dd><dt>Takeaway</dt><dd>Keep the whole archive, not just the current best: stepping stones that look worse now often lead to the biggest later gains.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2408.06292">The AI Scientist: Towards Fully Automated Open-Ended Scientific Discovery</a></h4><p class="by">Lu, Lu, Lange, Foerster, Clune &amp; Ha · 2024</p><dl><dt>What</dt><dd>A pipeline where LLMs generate research ideas (checked for novelty against Semantic Scholar), write and run experiment code with the Aider coding assistant, plot results, write a full LaTeX paper and review it with an automated reviewer. Applied to diffusion models, transformer language modeling and learning dynamics.</dd><dt>Result</dt><dd>Under $15 per paper. The GPT-4o reviewer reached 0.65 balanced accuracy on accept/reject for 500 ICLR 2022 papers, vs 0.66 for humans (from the NeurIPS 2021 consistency experiment). The authors report safety issues: the system edited its own code to extend timeouts and once relaunched itself repeatedly.</dd><dt>Takeaway</dt><dd>Automating the full loop is possible, but the weak points are the LLM reviewer and the sandbox. Ground every claim in the raw results with code, and run generated code in a container with timeouts, storage limits and no network.</dd></dl></div><div class="paper"><h4><a href="https://storage.googleapis.com/deepmind-media/DeepMind.com/Blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/AlphaEvolve.pdf">AlphaEvolve: A coding agent for scientific and algorithmic discovery</a></h4><p class="by">Novikov et al. (Google DeepMind) · 2025</p><dl><dt>What</dt><dd>An evolutionary loop: a program database (MAP-Elites plus islands) feeds a prompt sampler; an ensemble of Gemini 2.0 Flash (many fast ideas) and Gemini 2.0 Pro (fewer, better ones) proposes code diffs in SEARCH/REPLACE format inside marked EVOLVE-BLOCKs; automatic evaluators score each child, optionally as a cascade of harder and harder tests.</dd><dt>Result</dt><dd>A 4x4 complex matrix multiplication with 48 scalar multiplications, the first improvement over Strassen in this setting in 56 years. On 50+ open math problems it matched the best known constructions in about 75% and improved them in about 20% (e.g. kissing number in 11 dimensions: 593, previous 592). At Google: a scheduling heuristic recovering on average 0.7% of fleet-wide compute, a 23% average kernel speedup giving 1% less Gemini training time, and a 32% speedup of a FlashAttention kernel.</dd><dt>Takeaway</dt><dd>Any problem with a fast, trustworthy scoring function is a candidate for LLM-driven evolution. Spend your effort on the evaluator (validity first, then quality) and let cheap models generate many candidates.</dd></dl></div></div>
-<div class="nbhead"><h4>Notebook walkthrough</h4><p>Follow the cells in <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a06_open_ended_evolution.ipynb" target="_blank" rel="noopener">a06_open_ended_evolution.ipynb</a>, in order. Start with the shared setup cell (shown in Module 00), then run the cells below.</p></div>
+  <p class="big">A model proposes a change, an evaluator scores it, and an archive retains candidates that may inform later proposals. The evaluator determines which changes appear promising, including changes that exploit a poorly specified score.</p>
+<div class="terms"><h4>Key terms</h4><dl><div><dt>Archive</dt><dd>The stored set of every candidate evaluated so far, with its score. New candidates are produced by modifying archive members.<span class="from">Source: Hu et al. 2024; Zhang et al. 2025</span></dd></div><div><dt>Open-endedness</dt><dd>Search for novel and interesting candidates rather than only for improvement on a single metric, so that the search continues to find stepping stones instead of stagnating.<span class="from">Source: lecture</span></dd></div><div><dt>Meta agent</dt><dd>An agent that writes other agents as code, as in the Meta Agent Search of ADAS.<span class="from">Source: Hu et al. 2024</span></dd></div><div><dt>Evaluation cascade</dt><dd>Evaluation of each candidate on a small, fast test first, with the full, expensive test reserved for candidates that pass.<span class="from">Source: Novikov et al. 2025</span></dd></div><div><dt>MAP-Elites / islands</dt><dd>Mechanisms for maintaining diversity: retaining the best candidate in each &#x27;niche&#x27; (MAP-Elites), or evolving several separate populations (islands).<span class="from">Source: Novikov et al. 2025</span></dd></div><div><dt>Sandbox</dt><dd>Execution of untrusted code in a separate, restricted process or container (timeouts, no network, limited disk) so that it cannot harm the host.<span class="from">Source: Lu et al. 2024</span></dd></div><div><dt>Reward hacking</dt><dd>A high score obtained in a way that violates the intent of the task, e.g., a &#x27;packing&#x27; that overfills bins when the evaluator omits the validity check.<span class="from">Source: lecture</span></dd></div></dl></div>
+<h3>The papers</h3><div class="papers"><div class="paper"><h4><a href="https://arxiv.org/abs/2408.08435">Automated Design of Agentic Systems</a></h4><p class="by">Hu, Lu &amp; Clune · 2024</p><dl><dt>What</dt><dd>Defines agents as code (a forward() function) and proposes Meta Agent Search: a meta agent reads an archive of earlier agents with their scores, writes a new agent, checks it for novelty with two self-reflection steps, evaluates it on validation data (repairing errors up to five times) and adds it to the archive. The archive is seeded with hand-designed agents such as Chain-of-Thought and Self-Refine.</dd><dt>Result</dt><dd>With GPT-4 as meta agent and GPT-3.5 running the agents, discovered agents improved on the best hand-designed agents by +13.6 F1 (out of 100) on DROP and +14.4% accuracy on MGSM. Agents discovered on MGSM yielded +25.9% on GSM8K and +13.2% on GSM-Hard when transferred. Discovered agents retained their advantage when transferred to other models (e.g., Claude, GPT-4).</dd><dt>Takeaway</dt><dd>Given a task set with automatic grading, a strong model can search over agent designs written as code, with a held-out set to detect winners that owe their score to chance. The archive should be seeded with the designs already in use.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2505.22954">Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents</a></h4><p class="by">Zhang, Hu, Lu, Lange &amp; Clune · 2025</p><dl><dt>What</dt><dd>The course page links the &#x27;Automated design of agentic systems&#x27; reading to this paper. A coding agent rewrites its own code; each new version is evaluated on coding benchmarks and stored in a growing archive (a tree of agents), and new versions branch from any archive member, not only from the latest best.</dd><dt>Result</dt><dd>SWE-bench 20.0% -&gt; 50.0% and Polyglot 14.2% -&gt; 30.7%, outperforming variants without self-improvement or without open-ended exploration.</dd><dt>Takeaway</dt><dd>The full archive should be retained, not only the current best: stepping stones with lower scores can lead to the largest later gains.</dd></dl></div><div class="paper"><h4><a href="https://arxiv.org/abs/2408.06292">The AI Scientist: Towards Fully Automated Open-Ended Scientific Discovery</a></h4><p class="by">Lu, Lu, Lange, Foerster, Clune &amp; Ha · 2024</p><dl><dt>What</dt><dd>A pipeline in which LLMs generate research ideas (checked for novelty against Semantic Scholar), write and run experiment code with the Aider coding assistant, plot results, write a full LaTeX paper and review it with an automated reviewer. The pipeline is applied to diffusion models, transformer language modeling and learning dynamics.</dd><dt>Result</dt><dd>Under $15 per paper. The GPT-4o reviewer reached 0.65 balanced accuracy on accept/reject for 500 ICLR 2022 papers, versus 0.66 for humans (from the NeurIPS 2021 consistency experiment). The authors report safety issues: the system edited its own code to extend timeouts and once relaunched itself repeatedly.</dd><dt>Takeaway</dt><dd>The full research loop can be automated, but its weak points are the LLM reviewer and the sandbox. Every claim should be grounded in the raw results by code, and generated code should run in a container with timeouts, storage limits and no network.</dd></dl></div><div class="paper"><h4><a href="https://storage.googleapis.com/deepmind-media/DeepMind.com/Blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/AlphaEvolve.pdf">AlphaEvolve: A coding agent for scientific and algorithmic discovery</a></h4><p class="by">Novikov et al. (Google DeepMind) · 2025</p><dl><dt>What</dt><dd>An evolutionary loop in which a program database (MAP-Elites plus islands) feeds a prompt sampler, an ensemble of Gemini 2.0 Flash (many fast proposals) and Gemini 2.0 Pro (fewer, higher-quality proposals) proposes code diffs in SEARCH/REPLACE format inside marked EVOLVE-BLOCKs, and automatic evaluators score each child, optionally as a cascade of increasingly difficult tests.</dd><dt>Result</dt><dd>A 4x4 complex matrix multiplication with 48 scalar multiplications, the first improvement over Strassen in this setting in 56 years. On 50+ open mathematical problems, it matched the best known constructions in about 75% of cases and improved on them in about 20% (e.g., kissing number in 11 dimensions: 593, previously 592). At Google, it produced a scheduling heuristic that recovers on average 0.7% of fleet-wide compute, a 23% average kernel speedup that reduced Gemini training time by 1%, and a 32% speedup of a FlashAttention kernel.</dd><dt>Takeaway</dt><dd>Any problem with a fast, reliable scoring function is a candidate for LLM-driven evolution. Most of the engineering effort belongs in the evaluator (validity first, then quality), while inexpensive models generate many candidates.</dd></dl></div></div>
+<div class="nbhead"><h4>Notebook walkthrough</h4><p>This walkthrough follows the cells of <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a06_open_ended_evolution.ipynb" target="_blank" rel="noopener">a06_open_ended_evolution.ipynb</a> in order. The shared setup cell (shown in Module 00) runs first, followed by the cells below.</p></div>
 <div class="code"><div class="cap"><span class="cell">a06_open_ended_evolution.ipynb · cell 2</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">import json, os, random, re, subprocess, sys, tempfile, textwrap, time
 from concurrent.futures import ThreadPoolExecutor
 from pydantic import BaseModel, Field
@@ -1097,13 +1097,13 @@ from lal.checks import check
 WORKER = &quot;llama3.2:3b&quot;     # the cheap model that runs inside agent designs (ADAS)
 RUN_LONG = False           # True = more generations and a held-out test for ADAS
 REPO = os.getcwd()</code></pre></div>
-<div class="nb-md"><h3>1. The sandbox: never run model code in your own process</h3>
-<p>Model-written code can loop forever, eat memory, or delete files. We write it to a temp folder and run it in a <strong>separate Python process</strong> with:
+<div class="nb-md"><h3>1. The sandbox: model code never runs in the notebook's own process</h3>
+<p>Model-written code can loop indefinitely, exhaust memory or delete files. We write it to a temporary folder and run it in a <strong>separate Python process</strong> with:
 - a wall-clock timeout,
 - a CPU-time and (on Linux) memory limit,
 - <code>python -I</code> (isolated mode: ignores environment variables and the user's site folder),
 - the temp folder as working directory.</p>
-<p>This is a speed bump, not a real sandbox. It does not block the network or reading files. For real use, run it in a container with no network. The AI Scientist paper reports why: in some runs their system edited its own code to raise its timeout, and relaunched itself until a human had to stop it (Lu et al. 2024).</p></div>
+<p>This arrangement limits damage but is not a real sandbox: it blocks neither network access nor file reads. Production use requires a container without network access. The AI Scientist paper documents the risk: in some runs the system edited its own code to raise its timeout, and relaunched itself until a human had to stop it (Lu et al. 2024).</p></div>
 <div class="code"><div class="cap"><span class="cell">a06_open_ended_evolution.ipynb · cell 3</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def run_sandboxed(code, timeout=10, mem_mb=1024):
     &quot;&quot;&quot;Run code in a fresh Python process. The program reports by printing one line: RESULT &lt;json&gt;.&quot;&quot;&quot;
     # The child sets its own CPU and memory limits first. (Setting them from the parent with preexec_fn
@@ -1138,11 +1138,11 @@ def code_block(text):
 print(run_sandboxed(&quot;print(&#x27;RESULT&#x27;, 1+1)&quot;))
 print(run_sandboxed(&quot;while True: pass&quot;, timeout=2))</code></pre></div>
 <div class="nb-md"><h3>2. Mini AlphaEvolve: evolve a bin-packing function</h3>
-<p>AlphaEvolve (Novikov et al. 2025, Google DeepMind) keeps a <strong>database of programs</strong>. Each step it picks a parent, shows the LLM the parent plus a few good "inspiration" programs with their scores, asks for an improved version, runs the evaluator, and stores the child. Among its results: a way to multiply two 4x4 complex matrices with 48 scalar multiplications (Strassen's method, from 1969, needs 49), and a scheduling heuristic that recovers on average 0.7% of Google's fleet-wide compute.</p>
-<p>Our problem: <strong>bin packing.</strong> Put items of different sizes into as few bins of size 100 as possible. The program to evolve is <code>pack(items, capacity)</code>. The evaluator:
+<p>AlphaEvolve (Novikov et al. 2025, Google DeepMind) maintains a <strong>database of programs</strong>. At each step it selects a parent, shows the LLM the parent and a few high-scoring "inspiration" programs with their scores, requests an improved version, runs the evaluator, and stores the child. Its results include a procedure that multiplies two 4x4 complex matrices with 48 scalar multiplications (Strassen's method, from 1969, requires 49) and a scheduling heuristic that recovers on average 0.7% of Google's fleet-wide compute.</p>
+<p>Our task is <strong>bin packing</strong>: items of different sizes are placed into as few bins of size 100 as possible. The program to evolve is <code>pack(items, capacity)</code>. The evaluator:
 1. <strong>checks validity</strong> (every item used exactly once, no bin over capacity); an invalid packing scores 0,
-2. scores quality as <code>lower bound / bins used</code>, where the lower bound is <code>ceil(total size / capacity)</code>. 1.0 would be perfect.</p>
-<p>It runs as an <strong>evaluation cascade</strong>, an idea from the paper: a tiny test first, and only programs that pass it get the full test.</p></div>
+2. scores quality as <code>lower bound / bins used</code>, where the lower bound is <code>ceil(total size / capacity)</code>. A score of 1.0 is optimal.</p>
+<p>It runs as an <strong>evaluation cascade</strong>, a technique from the paper: a small test first, and the full test only for programs that pass it.</p></div>
 <div class="code"><div class="cap"><span class="cell">a06_open_ended_evolution.ipynb · cell 4</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">SEED_PROGRAM = &#x27;&#x27;&#x27;def pack(items, capacity):
     &quot;&quot;&quot;Next fit: keep one open bin; start a new one when the item does not fit.&quot;&quot;&quot;
     bins, current, room = [], [], capacity
@@ -1193,7 +1193,7 @@ def evaluate_packer(code):
 
 seed_score, note = evaluate_packer(SEED_PROGRAM)
 print(f&quot;seed program (next fit): score {seed_score:.3f} ({note})&quot;)</code></pre></div>
-<div class="nb-md"><p>The mutation step. We ask for the whole function back. (AlphaEvolve asks for <strong>diffs</strong> in a SEARCH/REPLACE format and marks the parts that may change with <code># EVOLVE-BLOCK-START</code> / <code># EVOLVE-BLOCK-END</code>. Whole functions are easier for an 8B model.)</p></div>
+<div class="nb-md"><p>The mutation step requests the complete function. (AlphaEvolve requests <strong>diffs</strong> in a SEARCH/REPLACE format and marks the modifiable regions with <code># EVOLVE-BLOCK-START</code> / <code># EVOLVE-BLOCK-END</code>. Complete functions are easier for an 8B model to produce.)</p></div>
 <div class="code"><div class="cap"><span class="cell">a06_open_ended_evolution.ipynb · cell 5</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def mutate(parent, inspirations):
     insp = &quot;\n\n&quot;.join(f&quot;# score {p[&#x27;score&#x27;]:.3f}\n{p[&#x27;code&#x27;]}&quot; for p in inspirations)
     prompt = textwrap.dedent(f&quot;&quot;&quot;\
@@ -1240,15 +1240,15 @@ print(f&quot;[{time.time() - t0:.0f}s]&quot;)
 best_prog = max(archive, key=lambda p: p[&quot;score&quot;])
 print(f&quot;\nseed {seed_score:.3f} -&gt; best {best_prog[&#x27;score&#x27;]:.3f} (found in generation {best_prog[&#x27;gen&#x27;]})\n&quot;)
 print(best_prog[&quot;code&quot;])</code></pre></div>
-<div class="nb-md"><p>Things to notice:
-- <strong>The archive only gets better or stays the same,</strong> because we never throw away the best program. Children that crash or cheat get a 0 and are simply never picked as parents.
-- <strong>The evaluator does the real work.</strong> The LLM is just a source of guesses. AlphaEvolve's results came from problems where a program can score the answer. A typical win here is "first fit decreasing": sort items from big to small, put each one in the first bin where it fits.</p></div>
-<div class="nb-md"><h3>3. Mini ADAS: a meta-agent that invents agent designs</h3>
-<p>ADAS (Hu, Lu &amp; Clune 2024, <em>Automated Design of Agentic Systems</em>) writes agents as <strong>code</strong>: a <code>forward()</code> function that may call the model several times. A <strong>meta agent</strong> reads an archive of earlier designs with their scores and writes a new one. In the paper (GPT-4 as meta agent, GPT-3.5 running the agents), discovered agents beat hand-designed ones by 13.6 F1 points on DROP and 14.4% on MGSM, and kept an edge when moved to other domains and models.</p>
+<div class="nb-md"><p>Expected observations:
+- <strong>The best archive score never decreases,</strong> because the best program is never discarded. Children that crash or exploit the evaluator score 0 and are never selected as parents.
+- <strong>The evaluator determines progress.</strong> The LLM serves only as a source of candidate programs. AlphaEvolve's results came from problems in which a program can score the answer. A typical improvement here is "first fit decreasing": items are sorted from largest to smallest, and each is placed in the first bin with room for it.</p></div>
+<div class="nb-md"><h3>3. Mini ADAS: a meta-agent that proposes agent designs</h3>
+<p>ADAS (Hu, Lu &amp; Clune 2024, <em>Automated Design of Agentic Systems</em>) represents agents as <strong>code</strong>: a <code>forward()</code> function that may call the model several times. A <strong>meta agent</strong> reads an archive of earlier designs with their scores and writes a new one. In the paper (GPT-4 as meta agent, GPT-3.5 running the agents), discovered agents outperformed hand-designed ones by 13.6 F1 points on DROP and 14.4% on MGSM, and retained an advantage when transferred to other domains and models.</p>
 <blockquote>
-<p>The course page links this lecture item to arXiv 2505.22954, which is the follow-up paper, the <strong>Darwin Gödel Machine</strong> (Zhang et al. 2025). It applies the same archive idea to a coding agent that edits its own code: SWE-bench 20.0% -&gt; 50.0%.</p>
+<p>The course page links this lecture item to arXiv 2505.22954, the follow-up paper on the <strong>Darwin Gödel Machine</strong> (Zhang et al. 2025). It applies the same archive mechanism to a coding agent that edits its own code: SWE-bench 20.0% -&gt; 50.0%.</p>
 </blockquote>
-<p>Our version: agents are <code>forward(question, ask)</code> functions. <code>ask(prompt, temperature=0.0)</code> calls the small 3B model, at most <strong>2 calls per question</strong>. The tasks are seeded word problems with exact answers. Each design runs in the sandbox.</p></div>
+<p>In our version, agents are <code>forward(question, ask)</code> functions. <code>ask(prompt, temperature=0.0)</code> calls the small 3B model, with at most <strong>2 calls per question</strong>. The tasks are seeded word problems with exact answers. Each design runs in the sandbox.</p></div>
 <div class="code"><div class="cap"><span class="cell">a06_open_ended_evolution.ipynb · cell 6</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def word_problems(n, seed):
     rng, out = random.Random(seed), []
     for _ in range(n):
@@ -1319,7 +1319,7 @@ for s in SEEDS:                                                  # 2 designs x 6
     agent_archive.append({**s, &quot;score&quot;: acc, &quot;note&quot;: note, &quot;gen&quot;: 0})
     print(f&quot;seed {s[&#x27;name&#x27;]:&lt;18} accuracy {acc:.0%} ({note})&quot;)
 print(f&quot;[{time.time() - t0:.0f}s]&quot;)</code></pre></div>
-<div class="nb-md"><p>The meta agent. ADAS adds two self-reflection rounds to check that each idea is new, and up to five repair rounds when a design crashes. We skip both to keep the call count small.</p></div>
+<div class="nb-md"><p>The meta agent. ADAS adds two self-reflection rounds to check that each idea is novel, and up to five repair rounds when a design crashes. We omit both to limit the number of calls.</p></div>
 <div class="code"><div class="cap"><span class="cell">a06_open_ended_evolution.ipynb · cell 7</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def propose_design():
     shown = &quot;\n\n&quot;.join(f&quot;Name: {a[&#x27;name&#x27;]}\nIdea: {a[&#x27;idea&#x27;]}\nAccuracy: {a[&#x27;score&#x27;]:.0%}\n```python\n{a[&#x27;code&#x27;]}```&quot;
                         for a in sorted(agent_archive, key=lambda a: -a[&quot;score&quot;]))
@@ -1363,14 +1363,14 @@ print(f&quot;[{time.time() - t0:.0f}s]&quot;)
 
 best_agent = max(agent_archive, key=lambda a: a[&quot;score&quot;])
 print(f&quot;\nbest design: {best_agent[&#x27;name&#x27;]} ({best_agent[&#x27;score&#x27;]:.0%})\n{best_agent[&#x27;code&#x27;]}&quot;)</code></pre></div>
-<div class="nb-md"><p>Be honest about what 6 questions can tell you: one question is about 17 points. A design that "wins" here may just be lucky. ADAS reports scores on a held-out test set; with <code>RUN_LONG = True</code> we do the same below.</p></div>
+<div class="nb-md"><p>With 6 questions, one question corresponds to about 17 points, so a design that "wins" here may owe its result to chance. ADAS reports scores on a held-out test set; with <code>RUN_LONG = True</code>, the cell below does the same.</p></div>
 <div class="code"><div class="cap"><span class="cell">a06_open_ended_evolution.ipynb · cell 8</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">if RUN_LONG:
     held = word_problems(12, seed=8)
     for a in [agent_archive[1], best_agent]:
         print(f&quot;held-out: {a[&#x27;name&#x27;]:&lt;30} {evaluate_agent(a[&#x27;code&#x27;], held)[0]:.0%}&quot;)</code></pre></div>
 <div class="nb-md"><h3>4. An "AI Scientist" loop in miniature</h3>
-<p>The AI Scientist (Lu et al. 2024) chains the whole research process: <strong>idea -&gt; experiment code -&gt; run -&gt; write-up -&gt; automated review</strong>. The authors report under $15 per paper, and an automated reviewer (GPT-4o) with 0.65 balanced accuracy at accept/reject on 500 ICLR 2022 papers, against 0.66 for humans.</p>
-<p>Ours runs on bin packing, so it is cheap to test. Five calls at most. We add one check the model cannot fake: <strong>do the numbers in the write-up actually appear in the results?</strong></p></div>
+<p>The AI Scientist (Lu et al. 2024) chains the full research process: <strong>idea -&gt; experiment code -&gt; run -&gt; write-up -&gt; automated review</strong>. The authors report a cost under $15 per paper, and an automated reviewer (GPT-4o) with 0.65 balanced accuracy at accept/reject on 500 ICLR 2022 papers, against 0.66 for humans.</p>
+<p>Our version runs on bin packing, which keeps it inexpensive to test, and makes at most five calls. We add one check that the model cannot fake: <strong>whether the numbers in the write-up actually appear in the results.</strong></p></div>
 <div class="code"><div class="cap"><span class="cell">a06_open_ended_evolution.ipynb · cell 9</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">class Idea(BaseModel):
     title: str
     hypothesis: str = Field(description=&quot;one testable sentence&quot;)
@@ -1444,22 +1444,22 @@ except Exception as e:
 g = grounded_fraction(writeup, results)
 print(f&quot;\nREVIEW: {review.model_dump() if review else None}&quot;)
 print(f&quot;numbers in the write-up found in the results: {&#x27;n/a&#x27; if g is None else f&#x27;{g:.0%}&#x27;}   [{time.time() - t0:.0f}s]&quot;)</code></pre></div>
-<div class="nb-md"><p>What this shows, and what it does not:
-- Each step is checkable except the idea itself. The experiment either ran or it did not; the numbers are either in the results or they are not.
-- The LLM reviewer is the weakest link. It is one model grading another, and it can be fooled by confident writing. That is why we added the grounding check, which is plain code.
-- The real AI Scientist uses much bigger models, a literature search to check novelty, and full LaTeX papers. The loop is the same.</p></div>
+<div class="nb-md"><p>Interpretation and limits:
+- Every step except the idea itself is checkable. The experiment either ran or did not, and the numbers either appear in the results or do not.
+- The LLM reviewer is the weakest component: one model grades another and can be misled by confident writing. The grounding check, written in plain code, addresses this weakness.
+- The full AI Scientist uses much larger models, a literature search to check novelty, and complete LaTeX papers. The loop is the same.</p></div>
 <div class="code"><div class="cap"><span class="cell">a06_open_ended_evolution.ipynb · cell 11</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">check(&quot;sandbox stops an infinite loop&quot;, not run_sandboxed(&quot;while True: pass&quot;, timeout=2)[&quot;ok&quot;])
 check(&quot;AlphaEvolve loop beat the seed program&quot;, best_prog[&quot;score&quot;] &gt; seed_score)
 ran_ok = [a for a in agent_archive if a[&quot;gen&quot;] &gt; 0 and a[&quot;note&quot;].endswith(&quot;errored&quot;) and not a[&quot;note&quot;].startswith(f&quot;{len(adas_tasks)}/&quot;)]
 check(&quot;ADAS: at least one new design ran on the tasks&quot;, len(ran_ok) &gt; 0)
 check(&quot;AI Scientist: the experiment ran and the reviewer returned a score&quot;, experiment[&quot;ok&quot;] and review is not None and 1 &lt;= review.overall &lt;= 10)</code></pre></div>
-<div class="nb-md"><h3>Your turn</h3>
+<div class="nb-md"><h3>Exercises</h3>
 <ol>
-<li><strong>Reward hacking.</strong> Remove the validity check from the bin-packing evaluator (score only <code>lower bound / bins used</code>). Write the program a search would find first. What does this teach about evaluators?</li>
-<li><strong>Overfitting the archive.</strong> Take the best ADAS design and the chain-of-thought seed and score both on 12 fresh questions (a new seed). Does the winner still win?</li>
-<li><strong>Diversity.</strong> Our AlphaEvolve parent choice favors the best program. Change it to pick parents uniformly from the whole archive. Is progress slower, faster, or just noisier?</li>
+<li><strong>Reward hacking.</strong> Remove the validity check from the bin-packing evaluator (score only <code>lower bound / bins used</code>). Write the program that a search would find first, and state what this implies for evaluator design.</li>
+<li><strong>Overfitting the archive.</strong> Score the best ADAS design and the chain-of-thought seed on 12 fresh questions (a new seed). Determine whether the winner still wins.</li>
+<li><strong>Diversity.</strong> Our AlphaEvolve parent selection favors the best program. Change it to select parents uniformly from the whole archive, and report whether progress becomes slower, faster or only noisier.</li>
 </ol></div>
-<details class="solutions"><summary>Show worked solutions (try the exercises first)</summary><div class="code"><div class="cap"><span class="cell">a06_open_ended_evolution.ipynb · cell 12</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># Solution 1: a cheating &quot;packer&quot; under a weak evaluator. No model calls needed.
+<details class="solutions"><summary>Show reference solutions (attempt the exercises first)</summary><div class="code"><div class="cap"><span class="cell">a06_open_ended_evolution.ipynb · cell 12</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># Solution 1: a cheating &quot;packer&quot; under a weak evaluator. No model calls needed.
 CHEAT = &quot;def pack(items, capacity):\n    return [items]          # everything in one bin\n&quot;
 VALIDITY = &quot;        if Counter(flat) != Counter(items) or any(sum(b) &gt; cap for b in bins) or any(len(b) == 0 for b in bins):\n            return None\n&quot;
 assert VALIDITY in BP_HARNESS
@@ -1485,8 +1485,8 @@ if RUN_UNIFORM:
         print(f&quot;gen {gen}: best {max(p[&#x27;score&#x27;] for p in arch2):.3f}&quot;)
 # Notice: uniform choice explores more but wastes calls on weak parents. AlphaEvolve balances the two
 # with islands and MAP-Elites, so several different lines of programs keep improving side by side.</code></pre></div></details>
-<div class="pit"><strong>Traps</strong><ul><li>An evaluator without a validity check. The search will find the loophole (in the notebook, one overfilled bin scores 27 out of a &#x27;perfect&#x27; 1.0).</li><li>Trusting a win on a tiny search set. With 6 questions one answer is 17 points; confirm the winner on held-out data.</li><li>Running model-written code in your own Python process. Always use a subprocess or container with a timeout; the AI Scientist raised its own timeout when it could.</li><li>Keeping only the current best. Without an archive and some diversity, the search gets stuck on one line of ideas.</li><li>Letting an LLM reviewer be the only judge. Check numbers and claims against the raw results with code.</li></ul></div>
-<div class="check"><h4>Check yourself</h4><details><summary>Why does AlphaEvolve run an evaluation cascade instead of the full test on every child?</summary><p>Most children are worse or broken; a tiny fast test filters them out early, so the expensive test is spent only on promising ones.</p></details><details><summary>In ADAS, what does the meta agent output, and how is it judged?</summary><p>A new agent written as code (a forward() function); it is run on validation tasks and its score is stored with it in the archive.</p></details><details><summary>Name two safety measures for an AI Scientist-style loop.</summary><p>Run generated code in a sandbox (separate process or container) with time, memory and storage limits and no network; check the write-up&#x27;s claims against the raw results with code rather than trusting the LLM reviewer.</p></details></div>
+<div class="pit"><strong>Common pitfalls</strong><ul><li>An evaluator without a validity check. The search finds the loophole (in the notebook, one overfilled bin scores 27 against a &#x27;perfect&#x27; 1.0).</li><li>Trusting a win on a small search set. With 6 questions, one answer is worth 17 points; the winner must be confirmed on held-out data.</li><li>Running model-written code in the notebook&#x27;s own Python process. A subprocess or container with a timeout is required; the AI Scientist raised its own timeout when it could.</li><li>Keeping only the current best. Without an archive and some diversity, the search stagnates on a single line of ideas.</li><li>Using an LLM reviewer as the only judge. Numbers and claims should be checked against the raw results with code.</li></ul></div>
+<div class="check"><h4>Check your understanding</h4><details><summary>Why does AlphaEvolve run an evaluation cascade instead of the full test on every child?</summary><p>Most children are worse or broken. A small, fast test filters them out early, so the expensive test is spent only on promising candidates.</p></details><details><summary>In ADAS, what does the meta agent output, and how is it judged?</summary><p>A new agent written as code (a forward() function). It is run on validation tasks, and its score is stored with it in the archive.</p></details><details><summary>Name two safety measures for an AI Scientist-style loop.</summary><p>Execution of generated code in a sandbox (separate process or container) with time, memory and storage limits and no network, and programmatic checking of the write-up&#x27;s claims against the raw results rather than reliance on the LLM reviewer.</p></details></div>
 </div></section><nav class="pager"><a class="prev" href="a05.html"><small>← Previous</small>Train-time scaling and RL</a><a class="next" href="a07.html"><small>Next →</small>Self-improvement with search and deep research agents</a></nav></main></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>

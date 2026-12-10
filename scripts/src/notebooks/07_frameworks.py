@@ -2,7 +2,9 @@
 # # 07 · Frameworks and harnesses: DSPy, LangGraph, and crash-safe steps
 # **Local AI Lab** · CS329Z Lecture 5 · [Module 07](https://claude.ai/artifact/41sHaxGwFWf7SjJWDdtK5w#m7)
 #
-# The harness is all the code around the model. For smaller models it matters as much as the model: in one study, the same small model scored 31% to 48% depending only on the harness. Here we use the two frameworks the course teaches, both pointed at our local model.
+# Harness: all the code surrounding the model. For smaller models the harness can matter as much as the model itself: in the Terminal-Bench 2 comparison from the lecture, the same small model (Claude Haiku 4.5) scored between 31% and 48% depending only on the harness.
+#
+# **Objective.** We implement the same contract checks with the two frameworks the course teaches, DSPy and LangGraph, both connected to the local model, and then make the job crash-safe by recording each finished step.
 
 # %%
 # EXTRA: dspy langgraph langchain-openai
@@ -12,8 +14,11 @@ from lal.data import contract, sections, labels, ids
 from lal.checks import check
 
 # %% [markdown]
-# ## 1. DSPy: declare inputs and outputs, not prompts
-# A **signature** says what goes in and what comes out, with types. A **module** composes signatures with plain Python.
+# ## 1. DSPy: declared inputs and outputs instead of prompts
+# - **Signature**: a typed specification of a model call's inputs and outputs.
+# - **Module**: a callable that composes signatures with plain Python.
+#
+# The next cell extracts the liability cap of `msa_08` with `dspy.Predict` and prints the labeled value for comparison.
 
 # %%
 lm = dspy.LM(f"openai/{MODEL}", api_base="http://localhost:11434/v1", api_key="local", temperature=0)
@@ -32,7 +37,7 @@ print(p)
 print("truth:", labels()["msa_08"]["terms"]["liability_cap_months"])
 
 # %% [markdown]
-# A module mixes model calls with Python logic. Here code decides whether the cap breaks the playbook.
+# A module combines model calls with Python logic. In `CapReview`, the model extracts the cap and code decides whether it violates the playbook (more than 12 months, or no cap). The cell ends by printing the exact prompt DSPy sent, which should always be inspected.
 
 # %%
 class CapReview(dspy.Module):
@@ -52,7 +57,9 @@ lm.inspect_history(n=1)
 
 # %% [markdown]
 # ## 2. LangGraph: state, nodes and edges
-# A graph with a fixed path plus one decision made by code: if extraction fails, skip straight to "needs human".
+# **Procedure.** We build a graph with a fixed path and one decision made by code: if the extracted governing law does not resemble a state name, the graph routes directly to "needs human".
+#
+# **Expected observation.** `msa_10` (Florida law) receives status ISSUE.
 
 # %%
 from typing import TypedDict
@@ -95,7 +102,9 @@ for cid in ["msa_04", "msa_10"]:
 
 # %% [markdown]
 # ## 3. Crash-safe steps (the idea behind Temporal)
-# Long jobs crash: the GPU runs out of memory, the runtime disconnects. Record each finished step. On restart, reuse recorded results instead of calling the model again. The course demo used Temporal for this; here is the same idea in 20 lines with SQLite.
+# Long jobs fail for reasons unrelated to the task: the GPU runs out of memory, or the runtime disconnects. The remedy is to record each finished step and, on restart, reuse the recorded results instead of calling the model again. The course demo used Temporal for this. The next cell implements the same idea in 20 lines with SQLite.
+#
+# **Expected observation.** The rerun returns the same results as the first run and takes less time, because no model calls are repeated.
 
 # %%
 from pathlib import Path
@@ -130,14 +139,14 @@ check("LangGraph flags Florida law in msa_10", app.invoke({"cid": "msa_10"})["st
 check("rerun reused recorded steps", t2 < t1)
 
 # %% [markdown]
-# ## Your turn
-# 1. Use `dspy.ReAct("question -> answer", tools=[...])` with `get_clause` from notebook 01 as a tool. One line gives you an agent.
+# ## Exercises
+# 1. Use `dspy.ReAct("question -> answer", tools=[...])` with `get_clause` from notebook 01 as a tool. One line yields an agent.
 # 2. Add a LangGraph node that drafts a redline only when status is ISSUE.
 #
-# **Next:** 08 · Memory
+# **Next module:** 08 · Memory
 
 # %% [markdown]
-# ## Solutions
+# ## Reference solutions
 
 # %%
 # Solution 1: an agent in one line with dspy.ReAct

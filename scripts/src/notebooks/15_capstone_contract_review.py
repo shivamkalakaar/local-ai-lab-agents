@@ -1,8 +1,10 @@
 # %% [markdown]
-# # 15 · Capstone: a contract-review agent on a local box
+# # 15 · Capstone: a contract-review agent on a local machine
 # **Local AI Lab** · Everything together · [Module 15](https://claude.ai/artifact/41sHaxGwFWf7SjJWDdtK5w#m15)
 #
-# A fixed workflow, typed at every step, code making the decisions, citations checked, a review packet for a lawyer to sign off, and an eval with pass^k and time per contract.
+# Objective: we assemble the components of the earlier modules into one contract reviewer: a fixed workflow with typed outputs at every step, decisions made in code, verified citations, a review packet for lawyer sign-off, and an evaluation that reports pass^k and time per contract. Figure 1 shows the pipeline.
+#
+# Figure 1. Stages of the review pipeline.
 #
 # ```
 # contract → split by section → read terms (forced JSON, no tools) → playbook rules in code
@@ -67,7 +69,7 @@ def apply_playbook(t: Terms, text):
     return issues, holds
 
 # %% [markdown]
-# ## 3. Draft redlines with a code checker
+# ## 3. Redline drafting with a code checker
 
 # %%
 class Redline(BaseModel):
@@ -91,7 +93,8 @@ def redline(issue, tries=2):
     return "[needs a person: draft failed the check]"
 
 # %% [markdown]
-# ## 4. The whole pipeline and the review packet
+# ## 4. The full pipeline and the review packet
+# This cell prints the packet for msa_15, followed by the labeled issues for comparison.
 
 # %%
 def review_contract(cid, temperature=0.0, with_redlines=True):
@@ -110,8 +113,8 @@ print(json.dumps(packet, indent=2))
 print("truth:", [i["rule"] for i in labels()["msa_15"]["issues"]])
 
 # %% [markdown]
-# ## 5. Evaluate: all 20 contracts, 3 runs each
-# Precision, recall, pass^3 and time per contract. This is the three-way test we'd run with a law firm: our local box vs. their current tool vs. the same open model rented in the cloud.
+# ## 5. Evaluation: all 20 contracts, 3 runs each
+# The evaluation reports precision, recall, pass^3 with a bootstrap confidence interval, and time per contract. Each contract's first run uses temperature 0, and later runs use a higher temperature. This is the measurement we would use in a three-way test with a law firm: our local machine vs. the firm's current tool vs. the same open model rented in the cloud. The checks that follow set minimum values for precision and recall.
 
 # %%
 N = 3
@@ -136,17 +139,17 @@ check("recall at least 80%", tp / max(tp + fn, 1) >= 0.8)
 check("precision at least 80%", tp / max(tp + fp, 1) >= 0.8)
 
 # %% [markdown]
-# ## What you built
+# ## Summary of the system
 # - **Workflow, not an agent** (notebooks 01, 06) · **forced JSON** (02) · **only the needed sections in context** (03)
 # - **No tools in the reader, injections reported** (05, 13) · **rules in code, quotes verified** (04)
 # - **Generator + code checker** for redlines (06) · **eval with pass^k** (10)
 #
-# **Next steps:** add GEPA (11) to the reader, log lawyer corrections (08, 12), and run the same notebook against a bigger local model.
+# **Next steps:** apply GEPA (11) to the reader, log lawyer corrections (08, 12), and run the same notebook with a larger local model.
 #
-# Then try the projects: **P1 · Build your own agent harness** and **P2 · Build an eval task**.
+# The two projects follow: **P1 · Build your own agent harness** and **P2 · Build an eval task**.
 
 # %% [markdown]
-# ## Solutions to the next steps
+# ## Reference solutions to the next steps
 
 # %%
 # Next step 1: compare two local models in the SAME harness (the fair way to compare models)

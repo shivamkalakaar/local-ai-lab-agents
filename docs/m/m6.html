@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Design patterns · Agent Engineering School</title>
-<meta name="description" content="Compare ways to organize model calls, from fixed workflows to agent loops. Use a checker to decide when a draft is ready.">
+<meta name="description" content="This module compares workflow and agent design patterns for organizing model calls and uses a checker to decide when a draft is accepted.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: lab-manual — sticky module rail on the left, one long reading column, code and "check yourself" blocks inline */
+/* Layout: lab-manual; sticky module rail on the left, one long reading column, code and "check your understanding" blocks inline */
 :root{
   --bg:#f3f5f7; --paper:#ffffff; --ink:#17202a; --muted:#56626f; --line:#d9dee4;
   --accent:#0d6e6a; --accent-soft:#e1f0ef; --mark:#f6dc6b; --warn:#a4421d; --warn-soft:#fbeae2;
@@ -91,7 +91,7 @@ code{font-family:var(--f-mono);font-size:.9em;background:var(--accent-soft);padd
 .hljs-number{color:var(--c-num)}
 .hljs-title,.hljs-title.function_,.hljs-title.class_{color:var(--c-fn)}
 .hljs-attr,.hljs-params,.hljs-meta{color:#c9d6e2}
-/* check yourself */
+/* check your understanding */
 .check{margin:22px 0 10px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 18px 10px;max-width:74ch}
 .check h4{font:600 12px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:12px 0 4px}
 details{border-top:1px solid var(--line);padding:8px 0}
@@ -214,16 +214,16 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <body data-total="34">
 <div class="wrap"><nav class="rail" aria-label="Modules">
   <p class="brand"><a href="../school/index.html" style="color:inherit;text-decoration:none">Agent Engineering School</a></p><p style="margin:-4px 0 10px;font-size:13px"><a href="../index.html" style="text-decoration:none">← The Local AI Lab</a></p>
-  <p class="brand-sub">From Stanford CS329Z, for the Local AI Lab team</p>
+  <p class="brand-sub">Based on Stanford CS329Z, for the Local AI Lab team</p>
   <div class="progress" id="progLabel"></div>
   <div class="bar"><i id="progBar"></i></div>
   <ol class="list" id="toc">
-    <li class="part">Basics</li>
-    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Start here</a></li>
+    <li class="part">Foundations</li>
+    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Introduction and setup</a></li>
     <li><a href="m1.html" data-mod-link="m1"><span class="n">01</span>What an agent is</a></li>
     <li><a href="m2.html" data-mod-link="m2"><span class="n">02</span>LLMs for builders</a></li>
     <li><a href="m3.html" data-mod-link="m3"><span class="n">03</span>Context engineering</a></li>
-    <li class="part">Building blocks</li>
+    <li class="part">Components</li>
     <li><a href="m4.html" data-mod-link="m4"><span class="n">04</span>Retrieval (RAG)</a></li>
     <li><a href="m5.html" data-mod-link="m5"><span class="n">05</span>Tools</a></li>
     <li><a href="m6.html" data-mod-link="m6" aria-current="page" style="background:var(--accent-soft);font-weight:600"><span class="n">06</span>Design patterns</a></li>
@@ -236,7 +236,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="m12.html" data-mod-link="m12"><span class="n">12</span>Data and flywheels</a></li>
     <li><a href="m13.html" data-mod-link="m13"><span class="n">13</span>Safety</a></li>
     <li><a href="m14.html" data-mod-link="m14"><span class="n">14</span>Long-running agents</a></li>
-    <li class="part">Put it together</li>
+    <li class="part">Integration</li>
     <li><a href="m15.html" data-mod-link="m15"><span class="n">15</span>Capstone: contract review</a></li>
     <li class="part">Projects</li>
     <li><a href="p1.html" data-mod-link="p1"><span class="n">P1</span>Build your own harness</a></li>
@@ -262,11 +262,11 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="ap5.html" data-mod-link="ap5"><span class="n">AP5</span>ARCHON Augmented</a></li>
     <li><a href="glossary.html" data-mod-link="glossary"><span class="n">··</span>Glossary</a></li>
   </ol>
-</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Module 06</span></div><section class="mod" id="m6" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Module 06</div><h2>Design patterns</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/06_design_patterns.ipynb">Open in Colab</a><button class="done-btn" data-done="m6" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>22 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">Compare ways to organize model calls, from fixed workflows to agent loops. Use a checker to decide when a draft is ready.</p><article class="lesson"><p class="deck-src">Based on CS329Z Lecture 6 · Agent Design Patterns and Scaffolds · <a href="https://web.stanford.edu/class/cs329z/slides/lecture06.pdf" target="_blank" rel="noopener">original slides (PDF)</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (75 slides)</b><ol><li><a href="#sec-1">Review: Workflows vs Agents</a> <span>4 slides</span></li><li><a href="#sec-2">Workflow Design Patterns</a> <span>18 slides</span></li><li><a href="#sec-3">Agent Design Patterns: Reasoning/Acting</a> <span>22 slides</span></li><li><a href="#sec-4">Agent Design Patterns: Context</a> <span>17 slides</span></li><li><a href="#sec-5">Case Study: Pi</a> <span>6 slides</span></li><li><a href="#sec-6">How this applies to us</a> <span>5 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/75</span></div><ul>
-<li>Choose a workflow for a task, decide which context each step needs, and trace how the Pi harness makes those choices.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Patterns are half-baked</h3><span class="slide-no">2/75</span></div><ul>
+</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Module 06</span></div><section class="mod" id="m6" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Module 06</div><h2>Design patterns</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/06_design_patterns.ipynb">Open in Colab</a><button class="done-btn" data-done="m6" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>22 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">This module compares workflow and agent design patterns for organizing model calls and uses a checker to decide when a draft is accepted.</p><article class="lesson"><p class="deck-src">Based on CS329Z Lecture 6 · Agent Design Patterns and Scaffolds · <a href="https://web.stanford.edu/class/cs329z/slides/lecture06.pdf" target="_blank" rel="noopener">original slides (PDF)</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (75 slides)</b><ol><li><a href="#sec-1">Review: Workflows vs Agents</a> <span>4 slides</span></li><li><a href="#sec-2">Workflow Design Patterns</a> <span>18 slides</span></li><li><a href="#sec-3">Agent Design Patterns: Reasoning/Acting</a> <span>22 slides</span></li><li><a href="#sec-4">Agent Design Patterns: Context</a> <span>17 slides</span></li><li><a href="#sec-5">Case Study: Pi</a> <span>6 slides</span></li><li><a href="#sec-6">How this applies to us</a> <span>5 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/75</span></div><ul>
+<li>Select a workflow pattern for a task, determine the context each step requires, and trace how the Pi harness makes these choices.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Patterns as incomplete designs</h3><span class="slide-no">2/75</span></div><ul>
 <li>"Patterns are half-baked: you always have to finish them yourself and adapt them to your own environment." (Martin Fowler, <em>Patterns of Enterprise Application Architecture</em>)</li>
-<li>The same workflow pattern can use different tools, stopping conditions and checks. Choose those details for the task you are testing.</li>
+<li>One workflow pattern admits different tools, stopping conditions and checks. These details are chosen for the task under evaluation.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Lecture overview</h3><span class="slide-no">3/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -277,7 +277,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <tbody>
 <tr>
 <td>Review: workflows vs agents</td>
-<td>Where the control flow lives</td>
+<td>Location of the control flow</td>
 </tr>
 <tr>
 <td>Workflow design patterns</td>
@@ -293,10 +293,10 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 <tr>
 <td>Case study: Pi</td>
-<td>A minimal harness, taken apart</td>
+<td>Analysis of a minimal harness</td>
 </tr>
 </tbody>
-</table></div></div><div class="deck-sec" id="sec-1"><span>Part 1</span>Review: Workflows vs Agents</div><div class="slide"><div class="slide-top"><h3>Where does the control flow lie?</h3><span class="slide-no">4/75</span></div><div class="tbl"><table>
+</table></div></div><div class="deck-sec" id="sec-1"><span>Part 1</span>Review: Workflows vs Agents</div><div class="slide"><div class="slide-top"><h3>Location of the control flow</h3><span class="slide-no">4/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Model</th>
@@ -307,8 +307,8 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <tbody>
 <tr>
 <td>A small part of a larger system</td>
-<td>Logic and orchestration live in the program</td>
-<td>Control flow is the AI model's job</td>
+<td>Logic and orchestration reside in the program</td>
+<td>Control flow is delegated to the AI model</td>
 </tr>
 <tr>
 <td>e.g. GPT-6 Sol, Claude Fable 5.1</td>
@@ -318,16 +318,16 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Contract example: "extract the cap, then check it" is a workflow. "Review this data room" is an agent.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Predictability vs agency</h3><span class="slide-no">5/75</span></div><ul>
+<li>Contract example: "extract the cap, then check it" is a workflow. "Review this data room" is an agent task.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Predictability versus agency</h3><span class="slide-no">5/75</span></div><ul>
 <li>Chart (LangChain): y-axis predictability, x-axis agency.<ul>
-<li>Workflows sit top-left: high predictability, low agency.</li>
-<li>Agents sit bottom-right: the curve drops sharply as agency grows.</li>
+<li>Workflows occupy the top left: high predictability, low agency.</li>
+<li>Agents occupy the bottom right: the curve falls steeply as agency increases.</li>
 </ul>
 </li>
-<li>Workflows are more predictable: the control flow is in the program logic.</li>
-<li>Agents are more adaptable: the control flow is in the LLM's decisions.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Workflows vs agents (example graphs)</h3><span class="slide-no">6/75</span></div><div class="tbl"><table>
+<li>Workflows are more predictable, because the control flow resides in program logic.</li>
+<li>Agents are more adaptable, because the control flow resides in the LLM's decisions.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Workflows and agents: example graphs</h3><span class="slide-no">6/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Workflow graph</th>
@@ -340,14 +340,14 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>start → model ⇄ tools; model → end</td>
 </tr>
 <tr>
-<td>A dotted edge from extract can skip straight to end</td>
-<td>The model decides each turn: call a tool or stop</td>
+<td>A dotted edge from extract can skip directly to end</td>
+<td>At each turn the model decides whether to call a tool or stop</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>Same graph tools (LangGraph, module 07) draw both.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Workflows vs agents (table)</h3><span class="slide-no">7/75</span></div><div class="tbl"><table>
+<li>The same graph library (LangGraph, module 07) expresses both.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Workflows and agents: comparison</h3><span class="slide-no">7/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th></th>
@@ -379,22 +379,22 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Real systems often combine workflows and agents.</li>
+<li>Deployed systems often combine workflows and agents.</li>
 </ul></div><div class="deck-sec" id="sec-2"><span>Part 2</span>Workflow Design Patterns</div><div class="slide"><div class="slide-top"><h3>Anthropic&#x27;s workflow taxonomy</h3><span class="slide-no">8/75</span></div><ul>
 <li>Source: Anthropic, "Building Effective Agents" (anthropic.com/engineering/building-effective-agents).</li>
-<li>Prompt chaining: break the problem into smaller steps.</li>
-<li>Routing: send the task to the right LLM.</li>
-<li>Parallelization: split the work across several threads.</li>
-<li>Orchestrator-workers: find subtasks, send workers to do them.</li>
-<li>Evaluator-optimizer: generate, critique, iterate on the output.</li>
+<li>Prompt chaining: decomposition of the problem into smaller sequential steps.</li>
+<li>Routing: dispatch of the task to the appropriate LLM.</li>
+<li>Parallelization: division of the work across several threads.</li>
+<li>Orchestrator-workers: identification of subtasks and delegation to workers.</li>
+<li>Evaluator-optimizer: generation, critique and iterative revision of the output.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Prompt chaining</h3><span class="slide-no">9/75</span></div><pre><code>In → LLM call 1 → Gate ─pass→ LLM call 2 → LLM call 3 → Out
                        └fail→ Exit
 </code></pre>
 <ul>
-<li>Split a larger task into a series of smaller steps.</li>
-<li>Gate: a check between steps; on fail, stop early.</li>
+<li>Decomposes a larger task into a sequence of smaller steps.</li>
+<li>Gate: a check between steps. On failure, the chain exits early.</li>
 <li>Trades latency for accuracy.</li>
-<li>Use when a task is complicated and gains from being split.</li>
+<li>Applicable when a task is complex and benefits from decomposition.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Prompt chaining in code</h3><span class="slide-no">10/75</span></div><pre><code class="language-python">cap = structured(f&quot;{s['text']}\n\nExtract the cap in months of fees (null if unlimited) and quote the sentence.&quot;, Cap)   # step 1: LLM
 if not quote_is_in_doc(cap.quote, contract(cid)):                                                                     # gate: code
     return {&quot;status&quot;: &quot;HOLD&quot;, &quot;why&quot;: &quot;quote not found in contract&quot;}
@@ -402,40 +402,40 @@ ok = cap.months is not None and cap.months &lt;= PB[&quot;max_cap_months&quot;] 
 return {&quot;status&quot;: &quot;OK&quot; if ok else &quot;ISSUE&quot;, &quot;months&quot;: cap.months}
 </code></pre>
 <ul>
-<li>Line 1: the model extracts the cap and quotes the sentence.</li>
-<li>Lines 2–3: the gate. Quote not in the contract → HOLD for a person.</li>
-<li>Line 4: the 12-month rule, in code. No cap counts as not OK.</li>
-<li>Line 5: OK or ISSUE. The notebook's check expects ISSUE on msa_07 (24 months).</li>
+<li>Line 1: the model extracts the cap and quotes the supporting sentence.</li>
+<li>Lines 2–3: the gate. A quote absent from the contract → HOLD for human review.</li>
+<li>Line 4: the 12-month rule, implemented in code. A missing cap does not count as OK.</li>
+<li>Line 5: returns OK or ISSUE. The notebook's check expects ISSUE on msa_07 (24 months).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Routing</h3><span class="slide-no">11/75</span></div><pre><code>In → LLM router → LLM call 1 / LLM call 2 / LLM call 3 → Out
 </code></pre>
 <ul>
-<li>Classify the input, then send it to the right LLM (different model or prompt per case).</li>
-<li>Helps when a complex task has several categories that are best handled differently.</li>
-<li>Saves money and time: a weaker model for easier cases.</li>
-<li>Notebook: a regex finds "State of ..." → code answers, no model call. No match → model.</li>
+<li>Classifies the input, then dispatches it to the appropriate LLM (a different model or prompt per category).</li>
+<li>Useful when a complex task contains several categories that are best handled differently.</li>
+<li>Reduces cost and latency: a weaker model handles easier cases.</li>
+<li>Notebook: a regex detects "State of ..." → code answers, with no model call. No match → model.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Parallelization</h3><span class="slide-no">12/75</span></div><pre><code>In → LLM call 1 / 2 / 3 (at once) → Aggregator → Out
 </code></pre>
 <ul>
-<li>Sectioning: split independent work and run it in parallel (e.g. flag a query safe/unsafe while also answering it).</li>
-<li>Voting: inference-time scaling. Run the same input several times; the aggregator decides.</li>
+<li>Sectioning: independent subtasks run in parallel (e.g., classifying a query as safe/unsafe while also answering it).</li>
+<li>Voting: inference-time scaling. The same input runs several times, and the aggregator decides.</li>
 <li>Each call can focus on one aspect.</li>
-<li>Notebook: 4 playbook rules on msa_15 in parallel threads. Truth: liability_cap and governing_law fail.</li>
+<li>Notebook: 4 playbook rules checked on msa_15 in parallel threads. Ground truth: liability_cap and governing_law fail.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Orchestrator-workers</h3><span class="slide-no">13/75</span></div><pre><code>In → Orchestrator → LLM call 1 / 2 / 3 → Synthesizer → Out
 </code></pre>
 <ul>
-<li>One LLM breaks the task down at runtime and hands parts to worker LLMs.</li>
-<li>Use when you can't predict the kind or number of subtasks.</li>
-<li>Like parallelization, but the subtasks are created on the fly.</li>
-<li>Contract example: a data room with unknown documents. A fixed playbook check doesn't need it.</li>
+<li>One LLM decomposes the task at runtime and delegates parts to worker LLMs.</li>
+<li>Applicable when the type or number of subtasks cannot be predicted.</li>
+<li>Similar to parallelization, but the subtasks are created dynamically.</li>
+<li>Contract example: a data room with unknown documents requires it. A fixed playbook check does not.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Evaluator-optimizer</h3><span class="slide-no">14/75</span></div><pre><code>In → Generator ─solution→ Evaluator ─accepted→ Out
          ↑───rejected + feedback───┘
 </code></pre>
 <ul>
-<li>One LLM generates; another evaluates and gives feedback, in a loop.</li>
-<li>Two necessary conditions: (1) clear, stateable feedback; (2) something able to give it.</li>
-<li>Also needed: the generator can improve from the feedback.</li>
-<li>Notebook: rewrite msa_08's 36-month cap. Code reads the new text, finds every "N months", checks the largest ≤ 12.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Who should check: the model or code?</h3><span class="slide-no">15/75</span></div><div class="tbl"><table>
+<li>One LLM generates. Another evaluates and returns feedback, in a loop.</li>
+<li>Two necessary conditions: (1) the feedback can be stated clearly; (2) some component can provide it.</li>
+<li>Additional requirement: the generator can improve from the feedback.</li>
+<li>Notebook: rewrite msa_08's 36-month cap. Code reads the new text, finds every "N months" and checks that the largest is ≤ 12.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Checker choice: model or code</h3><span class="slide-no">15/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>LLM checker</th>
@@ -449,26 +449,26 @@ return {&quot;status&quot;: &quot;OK&quot; if ok else &quot;ISSUE&quot;, &quot;m
 </tr>
 <tr>
 <td>A model judging with no outside signal</td>
-<td>Reads the draft but has no independent evidence to check it against</td>
+<td>Reads the draft but has no independent evidence against which to check it</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>Notebook feedback is specific: "the text says {N} months; the playbook max is 12."</li>
+<li>The notebook's feedback is specific: "the text says {N} months; the playbook max is 12."</li>
 <li>The checker reads the draft text, not the model's own claim (<code>d.months</code>).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Composition of workflow patterns</h3><span class="slide-no">16/75</span></div><ul>
-<li>Real systems are compositions of these basic patterns.</li>
+<li>Deployed systems are compositions of these basic patterns.</li>
 <li>Two examples from the lecture: STORM (writing) and Archon (inference-time search).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Example: STORM, the task</h3><span class="slide-no">17/75</span></div><ul>
-<li>STORM (Shao et al., 2024): writes a Wikipedia-style article on a topic from scratch.</li>
+<li>STORM (Shao et al., 2024): generates a Wikipedia-style article on a topic from scratch.</li>
 <li>Input: "I'd like to know more about: 2024 Hualien City earthquake."</li>
 <li>Output: a table of contents (background, the earthquake, impact, response, aftermath) and a full cited article.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Example: STORM, the pipeline</h3><span class="slide-no">18/75</span></div><ul>
 <li>① Survey related articles on topic t.</li>
 <li>② Identify perspectives (several writer personas).</li>
-<li>③ Read &amp; ask: a Wikipedia-writer agent asks questions to an expert agent.</li>
+<li>③ Read &amp; ask: a Wikipedia-writer agent poses questions to an expert agent.</li>
 <li>④ Split queries, ⑤ search &amp; sift, ⑥ synthesize: the expert answers from trusted sources.</li>
-<li>Gather all conversations; ⑦ direct-generate a draft outline; ⑧ refine into the final outline, with references.</li>
+<li>Collect all conversations; ⑦ direct-generate a draft outline; ⑧ refine it into the final outline, with references.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>STORM as composed patterns</h3><span class="slide-no">19/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -483,7 +483,7 @@ return {&quot;status&quot;: &quot;OK&quot; if ok else &quot;ISSUE&quot;, &quot;m
 </tr>
 <tr>
 <td>Writer asks, expert answers, repeat</td>
-<td>Roughly evaluator-optimizer</td>
+<td>Approximately evaluator-optimizer</td>
 </tr>
 <tr>
 <td>Several perspectives each run a conversation</td>
@@ -562,11 +562,11 @@ return {&quot;status&quot;: &quot;OK&quot; if ok else &quot;ISSUE&quot;, &quot;m
 </table></div>
 <ul>
 <li>ROUGE / entity recall: overlap with human-written articles. Rubric grading: 1–5 scale.</li>
-<li>Dropping the outline stage loses most of the gain: each piece of the composition matters.</li>
+<li>Removing the outline stage eliminates most of the gain, which indicates that each component of the composition contributes.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Archon: architecture search over inference-time techniques</h3><span class="slide-no">21/75</span></div><ul>
-<li>Archon (Saad-Falcon et al., 2024): searches for the best way to combine LLM calls.</li>
+<li>Archon (Saad-Falcon et al., 2024): searches for the best combination of LLM calls.</li>
 <li>Inputs: target benchmarks, an inference-call budget, available LLMs, available techniques.</li>
-<li>Optimizer: Bayesian optimization proposes an architecture, scores it on sample benchmark results, repeats.</li>
+<li>Optimizer: Bayesian optimization proposes an architecture, scores it on sample benchmark results, and repeats.</li>
 <li>Output: an optimized stack of layers (e.g. generators → critic → ranker → fuser).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Archon&#x27;s building blocks</h3><span class="slide-no">22/75</span></div><div class="tbl"><table>
 <thead>
@@ -622,27 +622,27 @@ return {&quot;status&quot;: &quot;OK&quot; if ok else &quot;ISSUE&quot;, &quot;m
 </tr>
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>Archon&#x27;s architecture for math</h3><span class="slide-no">23/75</span></div><ul>
-<li>Found by search; worked across the MATH benchmarks explored.</li>
+<li>Found by search. Effective across the MATH benchmarks explored.</li>
 <li>Layer 1: 4 generators (GPT-4o, Llama 3.1 405B, Qwen 2.5 72B, Wizard 8x22B), n = 5 samples each.</li>
 <li>Then: critic (Claude 3.5 Sonnet) → ranker (Claude 3.5 Sonnet).</li>
 <li>Then: 4 fusers (same four models) → verifier (GPT-4o) → final fuser (Claude 3.5 Sonnet).</li>
-<li>It is parallelization + evaluator steps + aggregation, stacked.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Archon scales with budget</h3><span class="slide-no">24/75</span></div><ul>
-<li>Chart: average score on ArenaHardAuto, MATH, CodeContests vs max input/output token budget (10K–100K).</li>
-<li>Archon: about 52–53% at 10K, about 69% at 50K, about 76% at 100K. Highest from 25K on.</li>
-<li>ADAS and AFlow (other search methods) level off around 63–65%.</li>
-<li>Flat lines for reference: MoA about 61%, o1 about 68–69%.</li>
-<li>Archon passes o1 around the 50K budget.</li>
+<li>Structure: parallelization, evaluator steps and aggregation, stacked.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Archon performance versus budget</h3><span class="slide-no">24/75</span></div><ul>
+<li>Chart: average score on ArenaHardAuto, MATH and CodeContests versus maximum input/output token budget (10K–100K).</li>
+<li>Archon: about 52–53% at 10K, about 69% at 50K, about 76% at 100K. Highest from 25K onward.</li>
+<li>ADAS and AFlow (alternative search methods) plateau at around 63–65%.</li>
+<li>Horizontal reference lines: MoA about 61%, o1 about 68–69%.</li>
+<li>Archon surpasses o1 at around the 50K budget.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Workflow recap</h3><span class="slide-no">25/75</span></div><ul>
 <li>Workflows are simpler to reproduce and debug than agents.</li>
 <li>Five common patterns: prompt chaining, routing, parallelization, orchestrator-workers, evaluator-optimizer.</li>
-<li>Real workflows are usually larger compositions of these pieces.</li>
-</ul></div><div class="deck-sec" id="sec-3"><span>Part 3</span>Agent Design Patterns: Reasoning/Acting</div><div class="slide"><div class="slide-top"><h3>Agents: design how the LLM reasons</h3><span class="slide-no">26/75</span></div><pre><code>Human ⇢ LLM call ─action→ Environment
+<li>Deployed workflows are usually larger compositions of these components.</li>
+</ul></div><div class="deck-sec" id="sec-3"><span>Part 3</span>Agent Design Patterns: Reasoning/Acting</div><div class="slide"><div class="slide-top"><h3>Agent design: reasoning and interaction</h3><span class="slide-no">26/75</span></div><pre><code>Human ⇢ LLM call ─action→ Environment
             ↑──feedback────┘
             ⇣ stop
 </code></pre>
 <ul>
-<li>Beyond the tools, we design <em>how</em> the LLM reasons and interacts with the environment.</li>
+<li>Beyond the tools, the designer specifies <em>how</em> the LLM reasons and interacts with the environment.</li>
 <li>Four ideas follow, each with one key insight.</li>
 </ul>
 <div class="tbl"><table>
@@ -694,7 +694,7 @@ return {&quot;status&quot;: &quot;OK&quot; if ok else &quot;ISSUE&quot;, &quot;m
 </tr>
 <tr>
 <td>Act only</td>
-<td>Searches, but never thinks; finishes with "yes"</td>
+<td>Searches without reasoning; finishes with "yes"</td>
 <td>Wrong</td>
 </tr>
 <tr>
@@ -704,11 +704,11 @@ return {&quot;status&quot;: &quot;OK&quot; if ok else &quot;ISSUE&quot;, &quot;m
 </tr>
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>ReAct: fine-tuning for agents</h3><span class="slide-no">28/75</span></div><ul>
-<li>Chart: HotpotQA exact match (EM) by model size (8B, 62B, 540B), prompting vs fine-tuning.</li>
-<li>Prompting, 8B: ReAct about 5, worse than standard (about 16).</li>
+<li>Chart: HotpotQA exact match (EM) by model size (8B, 62B, 540B), prompting versus fine-tuning.</li>
+<li>Prompting, 8B: ReAct about 5, below standard prompting (about 16).</li>
 <li>Prompting, 540B: all four methods about 26–29.</li>
-<li>Fine-tuned, 62B: ReAct about 33, best of all; Act about 31.</li>
-<li>The paper found you need fine-tuning for best results. Now fine-tuning models to act as agents is common in post-training.</li>
+<li>Fine-tuned, 62B: ReAct about 33, the best overall; Act about 31.</li>
+<li>The paper found that fine-tuning was required for the best results. Fine-tuning models to act as agents is now common in post-training.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>ReAct: importance of reasoning</h3><span class="slide-no">29/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -731,13 +731,13 @@ return {&quot;status&quot;: &quot;OK&quot; if ok else &quot;ISSUE&quot;, &quot;m
 </tbody>
 </table></div>
 <ul>
-<li>Thinking before acting helps on both tasks.</li>
-<li>Thoughts before actions are still very common today.</li>
+<li>Reasoning before acting improves results on both tasks.</li>
+<li>Thoughts preceding actions remain common in current agents.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Reflexion (Shinn et al., 2023): the algorithm</h3><span class="slide-no">30/75</span></div><ul>
-<li>Three LMs: Actor (acts), Evaluator (scores the try), Self-reflection (writes a lesson).</li>
-<li>Trajectory = short-term memory. Reflections = long-term memory ("experience").</li>
-<li>Loop: act → evaluate → reflect → append the reflection to memory → try again, until pass or max trials.</li>
-<li>Key insight: turn evaluations and reflections into "memory" (context) for the actor.</li>
+<li>Three LMs: Actor (acts), Evaluator (scores the attempt), Self-reflection (writes a lesson).</li>
+<li>Trajectory: short-term memory. Reflections: long-term memory ("experience").</li>
+<li>Loop: act → evaluate → reflect → append the reflection to memory → retry, until success or the maximum number of trials.</li>
+<li>Key insight: evaluations and reflections become "memory" (context) for the actor.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Reflexion: example trajectories</h3><span class="slide-no">31/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -794,8 +794,8 @@ return {&quot;status&quot;: &quot;OK&quot; if ok else &quot;ISSUE&quot;, &quot;m
 </tbody>
 </table></div>
 <ul>
-<li>Second chart (episodic memory): CoT (GT) only stays about 0.61; adding past trajectories (EPM) reaches about 0.66; EPM + Reflexion reaches about 0.74.</li>
-<li>It's the written reflection that helps, not just replaying past tries.</li>
+<li>Second chart (episodic memory): CoT (GT) only remains at about 0.61; adding past trajectories (EPM) reaches about 0.66; EPM + Reflexion reaches about 0.74.</li>
+<li>The gain comes from the written reflection, not only from replaying past attempts.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Limitations of self-reflection</h3><span class="slide-no">33/75</span></div><ul>
 <li>Huang et al. (Google DeepMind, 2024), "Large Language Models Cannot Self-Correct Reasoning Yet."</li>
 </ul>
@@ -837,12 +837,12 @@ return {&quot;status&quot;: &quot;OK&quot; if ok else &quot;ISSUE&quot;, &quot;m
 </table></div>
 <ul>
 <li>Asking an LLM to judge its own answers lowered scores in every row.</li>
-<li>Reflexion avoids this by using outside feedback from the environment.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Self-reflection today</h3><span class="slide-no">34/75</span></div><ul>
-<li>The Huang finding predates reasoning models, which self-correct well while reasoning.</li>
-<li>Today, self-reflection is usually built into the model's reasoning, not forced by the harness.</li>
-<li>Contract example: the model checking "is my 12-month answer right?" adds little. A code check against the contract text adds a real signal.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>CRITIC (Gou et al., 2024): give the verifier tools</h3><span class="slide-no">35/75</span></div><ul>
+<li>Reflexion avoids this by using external feedback from the environment.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Self-reflection in current models</h3><span class="slide-no">34/75</span></div><ul>
+<li>The Huang finding predates reasoning models, which self-correct effectively during reasoning.</li>
+<li>Self-reflection is now usually part of the model's reasoning rather than imposed by the harness.</li>
+<li>Contract example: the model asking "is my 12-month answer right?" adds little. A code check against the contract text adds an independent signal.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>CRITIC (Gou et al., 2024): tool-augmented verification</h3><span class="slide-no">35/75</span></div><ul>
 <li>Loop: output → verify → critiques → correct → output.</li>
 <li>The verifier calls external tools: knowledge base (Wikipedia), code interpreter, calculator, text APIs, search engine.</li>
 <li>Chart, AmbigNQ (F1) over 3 iterations:<ul>
@@ -851,11 +851,11 @@ return {&quot;status&quot;: &quot;OK&quot; if ok else &quot;ISSUE&quot;, &quot;m
 <li>CRITIC with an oracle: about 80. ReAct baseline: about 65.</li>
 </ul>
 </li>
-<li>Adding external tools to the verifier helps. Make the verifier an agent.</li>
+<li>External tools improve the verifier, which motivates implementing the verifier as an agent.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>CodeAct (Wang et al., 2024): JSON actions</h3><span class="slide-no">36/75</span></div><ul>
-<li>Task: find the cheapest country (USA, Japan, Germany, India) to buy the phone "CodeAct 1".</li>
+<li>Task: find the cheapest country (USA, Japan, Germany, India) in which to buy the phone "CodeAct 1".</li>
 <li>Tools: lookup_rates, lookup_phone_price, convert_and_tax, estimate_shipping_cost, estimate_final_price.</li>
-<li>With JSON actions, one tool call per turn: <code>{"tool": "lookup_rates", "country": "Germany"}</code> → 1.1, 0.19 → next call → ...</li>
+<li>With JSON actions, each turn holds one tool call: <code>{"tool": "lookup_rates", "country": "Germany"}</code> → 1.1, 0.19 → next call → ...</li>
 <li>Many turns, repeated for every country.</li>
 <li>Answer: Japan, 904.00 USD.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>CodeAct: code actions</h3><span class="slide-no">37/75</span></div><pre><code class="language-python">for country in countries:
@@ -864,17 +864,17 @@ return {&quot;status&quot;: &quot;OK&quot; if ok else &quot;ISSUE&quot;, &quot;m
 most_cost_effective_country = min(final_prices, key=final_prices.get)
 </code></pre>
 <ul>
-<li>One action holds the whole loop over four countries.</li>
-<li>Control and data flow of code simplify complex operations.</li>
+<li>A single action contains the whole loop over four countries.</li>
+<li>The control and data flow of code simplify complex operations.</li>
 <li>Reuses <code>min</code> from the Python library.</li>
-<li>Environment returns "Japan 904.0" in one turn.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>CodeAct: more accurate and more efficient</h3><span class="slide-no">38/75</span></div><ul>
-<li>Chart: success rate and average turns for 8 models, code vs JSON vs text actions.</li>
-<li>gpt-4-1106-preview: about 74% success with code vs about 52% JSON; about 5.5 turns vs about 7.6.</li>
-<li>gpt-3.5-turbo-0613: about 51% with code vs about 27% JSON.</li>
-<li>Llama-2-70b-chat: about 11% with code vs about 4% JSON.</li>
-<li>Code as action: higher success and fewer turns.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>JSON actions vs code actions (our notebook)</h3><span class="slide-no">39/75</span></div><div class="tbl"><table>
+<li>The environment returns "Japan 904.0" in one turn.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>CodeAct: accuracy and efficiency</h3><span class="slide-no">38/75</span></div><ul>
+<li>Chart: success rate and average turns for 8 models, with code, JSON and text actions.</li>
+<li>gpt-4-1106-preview: about 74% success with code versus about 52% with JSON; about 5.5 turns versus about 7.6.</li>
+<li>gpt-3.5-turbo-0613: about 51% with code versus about 27% with JSON.</li>
+<li>Llama-2-70b-chat: about 11% with code versus about 4% with JSON.</li>
+<li>Code as action: higher success with fewer turns.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>JSON actions and code actions (our notebook)</h3><span class="slide-no">39/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>JSON tool call (ReAct)</th>
@@ -888,20 +888,20 @@ most_cost_effective_country = min(final_prices, key=final_prices.get)
 </tr>
 <tr>
 <td>Many turns</td>
-<td>Fewer turns when the task needs loops</td>
+<td>Fewer turns when the task requires loops</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>Question: "Which contract ids are governed by Texas, Florida or New York law?" Truth: msa_09, msa_10, msa_15.</li>
-<li>Runs in a restricted namespace: a toy sandbox. Real systems use containers.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Planning then executing</h3><span class="slide-no">40/75</span></div><ul>
+<li>Question: "Which contract ids are governed by Texas, Florida or New York law?" Ground truth: msa_09, msa_10, msa_15.</li>
+<li>Executed in a restricted namespace, which is a toy sandbox. Production systems use containers.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Plan-then-execute</h3><span class="slide-no">40/75</span></div><ul>
 <li>Key insight: planning turns the agent's actions back into a workflow.</li>
-<li>Plan all tool calls first; run them without asking the model after each step.</li>
+<li>All tool calls are planned first and then executed without consulting the model after each step.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>ReWOO (Xu et al., 2023): reasoning without observation</h3><span class="slide-no">41/75</span></div><ul>
 <li>Planner: writes the full plan with placeholders. <code>#E1 = Wikipedia[The Hennchata]</code>, <code>#E2 = LLM[main ingredient? Given #E1]</code>, <code>#E3 = Wikipedia[#E2]</code>, <code>#E4 = LLM[cognac house? Given #E3]</code>.</li>
-<li>Worker: runs each step, fills in the evidence.</li>
-<li>Solver: reads the plans plus evidence, gives the answer: "Jas Hennessy &amp; Co."</li>
+<li>Worker: executes each step and fills in the evidence.</li>
+<li>Solver: reads the plans and the evidence and gives the answer: "Jas Hennessy &amp; Co."</li>
 <li>The model is not called between tool steps.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>ReWOO: fewer tokens, higher accuracy</h3><span class="slide-no">42/75</span></div><div class="tbl"><table>
 <thead>
@@ -925,21 +925,21 @@ most_cost_effective_country = min(final_prices, key=final_prices.get)
 </tbody>
 </table></div>
 <ul>
-<li>Read from the chart. Direct answers: about 0.53–0.55 with almost no tokens; CoT: about 0.60.</li>
-<li>Planning, then executing, gives higher accuracy with fewer tokens.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Plan then execute (our notebook)</h3><span class="slide-no">43/75</span></div><pre><code class="language-python">class Plan(BaseModel):
+<li>Values read from the chart. Direct answers: about 0.53–0.55 with almost no tokens; CoT: about 0.60.</li>
+<li>Planning before execution yields higher accuracy with fewer tokens.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Plan-then-execute (our notebook)</h3><span class="slide-no">43/75</span></div><pre><code class="language-python">class Plan(BaseModel):
     checks: list[Literal[&quot;liability_cap&quot;, &quot;governing_law&quot;, &quot;auto_renewal&quot;, &quot;termination_notice&quot;]]
 </code></pre>
 <ul>
-<li><code>Plan</code>: the plan's shape. A list of checks from a fixed menu.</li>
-<li><code>Literal[...]</code>: the model can only pick these four names.</li>
-<li>One call writes the plan; code runs <code>check_rule</code> for each check.</li>
+<li><code>Plan</code>: the schema of the plan, a list of checks from a fixed menu.</li>
+<li><code>Literal[...]</code>: restricts the model to these four names.</li>
+<li>One call writes the plan, and code then runs <code>check_rule</code> for each check.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>LLMCompiler (Kim et al., 2024)</h3><span class="slide-no">44/75</span></div><ul>
 <li>Question: "How much does Microsoft's market cap need to increase to exceed Apple's?"</li>
-<li>Function-calling planner writes a DAG (graph of tasks): <code>$1 = search(Microsoft)</code>, <code>$2 = search(Apple)</code>, <code>$3 = math($1 / $2)</code>, <code>$4 = llm($3)</code>.</li>
-<li>Task fetching unit sends ready tasks to the executor and resolves dependencies.</li>
+<li>Function-calling planner: writes a DAG (directed acyclic graph of tasks): <code>$1 = search(Microsoft)</code>, <code>$2 = search(Apple)</code>, <code>$3 = math($1 / $2)</code>, <code>$4 = llm($3)</code>.</li>
+<li>Task fetching unit: dispatches ready tasks to the executor and resolves dependencies.</li>
 <li>Differences from ReWOO: parallel execution and dynamic replanning.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>LLMCompiler vs ReAct</h3><span class="slide-no">45/75</span></div><div class="tbl"><table>
+</ul></div><div class="slide"><div class="slide-top"><h3>LLMCompiler and ReAct compared</h3><span class="slide-no">45/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>ReAct</th>
@@ -1052,22 +1052,22 @@ most_cost_effective_country = min(final_prices, key=final_prices.get)
 </tbody>
 </table></div>
 <ul>
-<li>OpenAI parallel function calling sat in between (e.g. HotpotQA 4.42 s, 1.61x).</li>
+<li>OpenAI parallel function calling fell between the two (e.g. HotpotQA 4.42 s, 1.61x).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Reasoning/acting recap</h3><span class="slide-no">47/75</span></div><ul>
 <li>ReAct: reasoning before acting is useful.</li>
 <li>Reflexion: self-reflection is now part of the model's reasoning.</li>
-<li>CodeAct: code is a good form for actions.</li>
-<li>ReWOO / LLMCompiler: today this is mostly parallel tool calls. Planning still matters.<ul>
-<li>Workflows are still sometimes used to orchestrate sub-agents.</li>
+<li>CodeAct: code is an effective form for actions.</li>
+<li>ReWOO / LLMCompiler: now mostly realized as parallel tool calls. Planning still matters.<ul>
+<li>Workflows are still used in some systems to orchestrate sub-agents.</li>
 </ul>
 </li>
-</ul></div><div class="deck-sec" id="sec-4"><span>Part 4</span>Agent Design Patterns: Context</div><div class="slide"><div class="slide-top"><h3>Agents: the context manager</h3><span class="slide-no">48/75</span></div><pre><code>Human ⇢ [ Context manager ( LLM call ) ] ─action→ Environment
+</ul></div><div class="deck-sec" id="sec-4"><span>Part 4</span>Agent Design Patterns: Context</div><div class="slide"><div class="slide-top"><h3>The context manager</h3><span class="slide-no">48/75</span></div><pre><code>Human ⇢ [ Context manager ( LLM call ) ] ─action→ Environment
                     ↑──────feedback─────────┘
 </code></pre>
 <ul>
-<li>Context manager: the code that decides what goes into each LLM call.</li>
-<li>It sits around the LLM call, inside the agent loop.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Prompt engineering vs context engineering</h3><span class="slide-no">49/75</span></div><div class="tbl"><table>
+<li>Context manager: the code that determines what enters each LLM call.</li>
+<li>It wraps the LLM call, inside the agent loop.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Prompt engineering and context engineering</h3><span class="slide-no">49/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Prompt engineering (single turn)</th>
@@ -1081,17 +1081,17 @@ most_cost_effective_country = min(final_prices, key=final_prices.get)
 </tr>
 <tr>
 <td>One answer comes back</td>
-<td>Curation picks what fits in the window each turn; tool results feed back into history</td>
+<td>Curation selects what fits in the window each turn; tool results feed back into history</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
 <li>Source: Anthropic, "Effective context engineering for AI agents."</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Why focus matters: needle in a haystack</h3><span class="slide-no">50/75</span></div><ul>
-<li>Test: hide a fact in a document; ask Claude 2.1 (200K window) to retrieve it.</li>
-<li>Run at 35 document depths × 35 context lengths (1K to 200K tokens); GPT-4 graded the answers.</li>
-<li>Heatmap: almost all green (correct) at short lengths; more and more red (missed) as length grows.</li>
-<li>Retrieval accuracy dropped as the context got longer.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Needle-in-a-haystack test: the value of focus</h3><span class="slide-no">50/75</span></div><ul>
+<li>Test: a fact is hidden in a document, and Claude 2.1 (200K window) is asked to retrieve it.</li>
+<li>Run at 35 document depths × 35 context lengths (1K to 200K tokens). GPT-4 graded the answers.</li>
+<li>Heatmap: almost entirely green (correct) at short lengths, with increasing red (missed) as length grows.</li>
+<li>Retrieval accuracy decreased as the context grew longer.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Context engineering: two principles</h3><span class="slide-no">51/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -1105,20 +1105,20 @@ most_cost_effective_country = min(final_prices, key=final_prices.get)
 <td>Keep requirements, goals, constraints and progress across turns</td>
 </tr>
 <tr>
-<td>The whole history does not need to be there</td>
-<td>In practice, also preserve the KV cache (the model's saved work on the prompt prefix)</td>
+<td>The full history need not be present</td>
+<td>In practice, also preserve the KV cache (key–value cache: stored attention keys and values for the prompt prefix)</td>
 </tr>
 <tr>
-<td>Too much information is context bloat</td>
+<td>Context bloat: excess information in the window</td>
 <td></td>
 </tr>
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>Five context patterns</h3><span class="slide-no">52/75</span></div><ul>
-<li>Persistent event log: rebuild the context from the system's events.</li>
-<li>Memory offloading: store knowledge in memory so the context can be pruned.</li>
-<li>Compaction: summarize earlier context into a short description.</li>
-<li>Observation masking: hide or cut old tool outputs.</li>
-<li>Context isolation: sub-agents for specific tasks; each sees only what it needs.</li>
+<li>Persistent event log: reconstruction of the context from the system's events.</li>
+<li>Memory offloading: storage of knowledge in memory so that the context can be pruned.</li>
+<li>Compaction: summarization of earlier context into a short description.</li>
+<li>Observation masking: hiding or truncation of old tool outputs.</li>
+<li>Context isolation: sub-agents for specific tasks, each seeing only what it needs.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Persistent event log: OpenHands</h3><span class="slide-no">53/75</span></div><ul>
 <li>Event stream: every action and observation, in order (user message, run code, file created, run server, browse page, ...).</li>
 <li>Agent: event history → new action. Runtime: action → observation (Docker sandbox with Python, bash, browser).</li>
@@ -1126,9 +1126,9 @@ most_cost_effective_country = min(final_prices, key=final_prices.get)
 </ul></div><div class="slide"><div class="slide-top"><h3>Event log → LLM input</h3><span class="slide-no">54/75</span></div><pre><code>Event list → filter LLM-convertible events → group action events by llm_response_id → convert to messages → LLM input
 </code></pre>
 <ul>
-<li>Everything is kept exactly as it happened, even if the LLM input must change. The log can be append-only.</li>
-<li>Every LLM call rebuilds its input from the log.</li>
-<li>Outside observers can hook into the log to monitor the system.</li>
+<li>All events are kept exactly as they occurred, even when the LLM input must change. The log can be append-only.</li>
+<li>Every LLM call reconstructs its input from the log.</li>
+<li>External observers can hook into the log to monitor the system.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Memory offloading: MemGPT</h3><span class="slide-no">55/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -1152,7 +1152,7 @@ most_cost_effective_country = min(final_prices, key=final_prices.get)
 </tbody>
 </table></div>
 <ul>
-<li>MemGPT (Packer et al., 2023): storing facts in memory or files frees parts of the context to prune.</li>
+<li>MemGPT (Packer et al., 2023): storing facts in memory or files allows parts of the context to be pruned.</li>
 <li>Module 08 covers memory in depth.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Compaction</h3><span class="slide-no">56/75</span></div><div class="tbl"><table>
 <thead>
@@ -1181,13 +1181,13 @@ most_cost_effective_country = min(final_prices, key=final_prices.get)
 </tbody>
 </table></div>
 <ul>
-<li>Have the LLM summarize earlier reasoning, actions and observations.</li>
-<li>Fewer tokens for the same history.</li>
-<li>The compaction step itself can be an agent.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Observation masking: where the tokens go</h3><span class="slide-no">57/75</span></div><ul>
+<li>The LLM summarizes earlier reasoning, actions and observations.</li>
+<li>The same history in fewer tokens.</li>
+<li>The compaction step can itself be an agent.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Observation masking: token distribution</h3><span class="slide-no">57/75</span></div><ul>
 <li>Pie chart (raw coding agent, arxiv 2508.21433): observations 83.9%, reasoning 9.6%, actions 6.5% of tokens.</li>
-<li>Tool outputs are most of the context.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Observation masking: how it works</h3><span class="slide-no">58/75</span></div><div class="tbl"><table>
+<li>Tool outputs constitute most of the context.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Observation masking: mechanism</h3><span class="slide-no">58/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Raw agent</th>
@@ -1204,8 +1204,8 @@ most_cost_effective_country = min(final_prices, key=final_prices.get)
 </tbody>
 </table></div>
 <ul>
-<li>Instead of an LLM summary, cut old observations.</li>
-<li>Especially useful for coding agents, where observations can be very long.</li>
+<li>Old observations are truncated instead of summarized by an LLM.</li>
+<li>Particularly useful for coding agents, whose observations can be very long.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Observation masking: results</h3><span class="slide-no">59/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -1237,25 +1237,25 @@ most_cost_effective_country = min(final_prices, key=final_prices.get)
 </tbody>
 </table></div>
 <ul>
-<li>Solve rate vs cost per task. Masking cut cost about in half; solve rate held or rose in 2 of 3 models.</li>
-<li>A simple cut can match an LLM summary.</li>
+<li>Solve rate versus cost per task. Masking reduced cost by about half, and the solve rate held or increased for 2 of 3 models.</li>
+<li>A simple truncation can match an LLM summary.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Context isolation</h3><span class="slide-no">60/75</span></div><ul>
-<li>A planner sends work to Agent 1 and Agent 2; each has its own context window.</li>
-<li>Parallelize work with isolated context windows.</li>
-<li>Each sub-agent sees only what its task needs.</li>
+<li>A planner dispatches work to Agent 1 and Agent 2, each with its own context window.</li>
+<li>Isolated context windows permit parallel work.</li>
+<li>Each sub-agent sees only what its task requires.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Context isolation: progressive disclosure</h3><span class="slide-no">61/75</span></div><ul>
-<li>You don't need every tool and document in the first prompt. Reveal them when needed.</li>
+<li>Progressive disclosure: tools and documents are revealed when needed rather than all placed in the first prompt.</li>
 <li>Example: a skill file, <code>pdf/SKILL.md</code>.<ul>
 <li>YAML front matter: <code>name: pdf</code>, a one-line description. Always loaded.</li>
-<li>Markdown body: how-to and code. Read only when the task needs PDFs.</li>
+<li>Markdown body: instructions and code. Read only when the task involves PDFs.</li>
 <li>Further files (<code>./reference.md</code>, <code>./forms.md</code>) loaded only if needed.</li>
 </ul>
 </li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Patterns combine</h3><span class="slide-no">62/75</span></div><ul>
-<li>These strategies are all compatible.</li>
-<li>Offload knowledge to memory, then compact the context.</li>
-<li>Build the context from an event log and also truncate observations.</li>
-<li>Real systems combine many or all of them.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Combining patterns</h3><span class="slide-no">62/75</span></div><ul>
+<li>These strategies are mutually compatible.</li>
+<li>Knowledge can be offloaded to memory and the context then compacted.</li>
+<li>The context can be built from an event log while observations are also truncated.</li>
+<li>Deployed systems combine many or all of them.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Context management taxonomy (LangChain)</h3><span class="slide-no">63/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -1295,13 +1295,13 @@ most_cost_effective_country = min(final_prices, key=final_prices.get)
 <ul>
 <li>Long-term memory → module 08 (memory). Multi-agent partitioning → module 09.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Context recap</h3><span class="slide-no">64/75</span></div><ul>
-<li>Event logs, memory, compaction, observation masking and context isolation are key context patterns.</li>
-<li>Real systems combine them.</li>
-<li>Two principles drive them: keep the context focused, and preserve continuity.</li>
+<li>Key context patterns: event logs, memory, compaction, observation masking and context isolation.</li>
+<li>Deployed systems combine them.</li>
+<li>Two principles motivate them: focus the context, and preserve continuity.</li>
 </ul></div><div class="deck-sec" id="sec-5"><span>Part 5</span>Case Study: Pi</div><div class="slide"><div class="slide-top"><h3>Pi: design philosophy</h3><span class="slide-no">65/75</span></div><ul>
 <li>"Pi is a minimal agent harness. Adapt Pi to your workflows, not the other way around."</li>
-<li>Very basic; people build many extensions on top to add features of mainstream harnesses.</li>
-<li>What Pi lacks: no sub-agents, no permission checks, no plan mode, no agent to-do lists, no bash in the background.</li>
+<li>Deliberately basic. The community has built many extensions that add features of mainstream harnesses.</li>
+<li>Absent by design: sub-agents, permission checks, plan mode, agent to-do lists, background bash.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Pi tools</h3><span class="slide-no">66/75</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -1337,95 +1337,95 @@ most_cost_effective_country = min(final_prices, key=final_prices.get)
 </tbody>
 </table></div>
 <ul>
-<li>Only read, bash, edit and write are on by default. Minimal tool bloat.</li>
+<li>Only read, bash, edit and write are enabled by default, which minimizes tool bloat.</li>
 <li>All other tools are subsets of bash.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Pi agent loop</h3><span class="slide-no">67/75</span></div><ul>
-<li>ReAct-style: reason before acting, with JSON tool calls.</li>
-<li>Context is a tree, not a list: go back to an earlier message and branch to a different thread.</li>
+<li>ReAct-style: reasoning before acting, with JSON tool calls.</li>
+<li>Context is a tree rather than a list: a session can return to an earlier message and branch into a different thread.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Pi context management</h3><span class="slide-no">68/75</span></div><ul>
 <li>Uses three patterns from this lesson:</li>
 <li>Event log → LLM input conversion.</li>
 <li>Progressive disclosure through skill files.</li>
 <li>Compaction.</li>
 <li>What the LLM sees: <code>system | summary | usr | ass | tool | tool | ass | tool</code>.<ul>
-<li>system: the prompt. summary: from compaction. The rest: messages kept since the cut point (<code>firstKeptEntryId</code>).</li>
+<li>system: the prompt. summary: the compaction output. Remainder: messages kept since the cut point (<code>firstKeptEntryId</code>).</li>
 </ul>
 </li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Pi safety</h3><span class="slide-no">69/75</span></div><ul>
 <li>Pi runs with the same permissions as its process.</li>
-<li>No pop-ups asking for permission.</li>
-<li>Treat it as always on auto-mode with no protections.</li>
+<li>It displays no permission prompts.</li>
+<li>It should be treated as permanently in auto-mode, with no protections.</li>
 <li>Module 13 covers guardrails.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Pi recap</h3><span class="slide-no">70/75</span></div><ul>
-<li>Minimalist harness; the community has built many extensions.</li>
+<li>Minimalist harness. The community has built many extensions.</li>
 <li>Default tools: bash, read, write, edit.</li>
 <li>ReAct-style agent.</li>
 <li>Context: event log, progressive disclosure, compaction.</li>
-<li>No safeguards built in.</li>
+<li>No built-in safeguards.</li>
 </ul></div><div class="deck-sec" id="sec-6"><span>Part 6</span>How this applies to us</div><div class="slide"><div class="slide-top"><h3>Contract review is mostly a workflow</h3><span class="slide-no">71/75</span></div><ul>
-<li>The steps are known: find the clause, extract the term, check the rule, flag or draft.</li>
-<li>So most of it is chaining plus parallel checks. No orchestrator needed.</li>
-<li>Routing sends easy clauses ("State of Delaware") to code and only odd ones to the model.</li>
+<li>The steps are known in advance: locate the clause, extract the term, check the rule, flag or draft.</li>
+<li>Most of the task is therefore chaining plus parallel checks, with no orchestrator.</li>
+<li>Routing sends simple clauses ("State of Delaware") to code and only atypical ones to the model.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Narrow questions for a small local model</h3><span class="slide-no">72/75</span></div><ul>
-<li>Each step asks the local model one narrow question; code does the rest.</li>
-<li>Plan then execute: one planning call, then fixed steps. Fewer open decisions and fewer tokens.</li>
-<li>LLMCompiler's numbers held on an open model too (LLaMA-2 70B ran 1.4x–2.8x faster).</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Checkers that use outside signals</h3><span class="slide-no">73/75</span></div><ul>
-<li>Playbook rules live in code: exact and repeatable.</li>
-<li>The code checker reads the draft text, like CRITIC's tool-using verifier.</li>
-<li>Don't ask the same small model "is this good?": Huang et al. showed that lowers scores.</li>
+<li>Each step asks the local model one narrow question, and code handles the rest.</li>
+<li>Plan-then-execute: one planning call, then fixed steps. Fewer open decisions and fewer tokens.</li>
+<li>LLMCompiler's gains also held on an open model (LLaMA-2 70B ran 1.4x–2.8x faster).</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Checkers with external signals</h3><span class="slide-no">73/75</span></div><ul>
+<li>Playbook rules reside in code, where they are exact and repeatable.</li>
+<li>The code checker reads the draft text, analogous to CRITIC's tool-using verifier.</li>
+<li>Asking the same small model "is this good?" is counterproductive: Huang et al. showed that it lowers scores.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Context on a firm&#x27;s own machine</h3><span class="slide-no">74/75</span></div><ul>
-<li>Local models have smaller windows; focus matters more.</li>
-<li>Mask old tool outputs (whole contract texts) once a clause is extracted.</li>
-<li>Keep an append-only event log of every step: an audit trail for the firm.</li>
+<li>Local models have smaller context windows, so focus matters more.</li>
+<li>Mask old tool outputs (full contract texts) once a clause has been extracted.</li>
+<li>Keep an append-only event log of every step as an audit trail for the firm.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Common mistakes</h3><span class="slide-no">75/75</span></div><ul>
 <li>Checker = same model asking "is this good?" → use code, rules or tools.</li>
-<li>Orchestrator-workers for known steps → if you can list the steps, write a chain.</li>
-<li>Starting complex → begin with a chain; add patterns when your eval shows a gain.</li>
+<li>Orchestrator-workers for known steps → if the steps can be listed, write a chain.</li>
+<li>Starting with a complex design → begin with a chain, and add patterns only when the eval shows a gain.</li>
 <li>Checking the model's claim (<code>d.months</code>) → check the draft text itself.</li>
 <li>Keeping every tool output in context → mask or compact old observations.</li>
-</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>When does an evaluator-optimizer loop help?</summary><p>When feedback can be stated clearly, something can give it reliably (tests, rules, a tool), and the generator can act on it.</p></details>
+</ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>When does an evaluator-optimizer loop help?</summary><p>When the feedback can be stated clearly, some component can provide it reliably (tests, rules, a tool), and the generator can act on it.</p></details>
 
-<details><summary>Why does the chain put a contract on HOLD instead of guessing?</summary><p>The model&#x27;s quote wasn&#x27;t found in the contract, a sign the answer may be wrong, so a person looks.</p></details>
+<details><summary>Why does the chain put a contract on HOLD instead of guessing?</summary><p>The model&#x27;s quote was not found in the contract, which indicates the answer may be wrong, so a person reviews it.</p></details>
 
-<details><summary>Reflexion and the Huang et al. study both ask a model to reflect. Why does one help and the other hurt?</summary><p>Reflexion reflects on outside feedback (test results, environment reward). Huang et al. asked the model to judge itself with no outside signal, and scores dropped.</p></details>
+<details><summary>Reflexion and the Huang et al. study both ask a model to reflect. Why does one help and the other hurt?</summary><p>Reflexion reflects on external feedback (test results, environment reward). Huang et al. asked the model to judge itself without an external signal, and scores dropped.</p></details>
 
-<details><summary>Why do code actions take fewer turns than JSON actions?</summary><p>One code snippet can loop, store values and call <code>min</code>, so it does many tool calls in one turn. JSON allows one call per turn.</p></details>
+<details><summary>Why do code actions take fewer turns than JSON actions?</summary><p>One code snippet can loop, store values and call <code>min</code>, so it performs many tool calls in one turn. JSON permits one call per turn.</p></details>
 
-<details><summary>How do ReWOO and LLMCompiler differ?</summary><p>Both plan first. LLMCompiler also runs independent steps in parallel and can replan.</p></details>
+<details><summary>How do ReWOO and LLMCompiler differ?</summary><p>Both plan first. LLMCompiler additionally runs independent steps in parallel and can replan.</p></details>
 
-<details><summary>What is the difference between compaction and observation masking?</summary><p>Compaction has an LLM summarize old turns. Masking just cuts old tool outputs and keeps reasoning and actions.</p></details>
+<details><summary>What is the difference between compaction and observation masking?</summary><p>Compaction has an LLM summarize old turns. Masking truncates old tool outputs and keeps reasoning and actions.</p></details>
 
-<details><summary>Name the three context patterns Pi uses.</summary><p>Event log to LLM input, progressive disclosure through skill files, and compaction.</p></details></div><h2>Try it in Colab</h2><ul>
-<li>Run the chain on msa_01, msa_07 and msa_16 and compare with the printed truth.</li>
-<li>Run the redline loop on msa_08 and see how many rounds it takes.</li>
-<li>In the solutions, count how many of the 3 known-bad drafts the LLM checker approves vs the code checker.</li>
-</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Read the notebook one cell at a time and explore the references below.</p>
+<details><summary>Which three context patterns does Pi use?</summary><p>Event log to LLM input, progressive disclosure through skill files, and compaction.</p></details></div><h2>Try it in Colab</h2><ul>
+<li>Run the chain on msa_01, msa_07 and msa_16 and compare the output with the printed ground truth.</li>
+<li>Run the redline loop on msa_08 and record the number of rounds.</li>
+<li>In the solutions, count how many of the 3 known-bad drafts the LLM checker approves, compared with the code checker.</li>
+</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">This section presents the notebook cell by cell, together with the supporting references.</p>
   
   <p class="src">Lecture 6 · Anthropic, "Building Effective Agents" · ReAct · Reflexion · CodeAct · ReWOO</p>
-  <p class="big">A second model call can perform a separate check, revise a draft or choose the next step. Measure whether it helps enough to justify the extra cost.</p>
-  <div class="terms"><h4>Key terms</h4><dl><div><dt>Prompt chaining</dt><dd>Fixed sequence of calls, each using the previous output, with checks between steps.<span class="from">Source: Anthropic, &quot;Building Effective Agents&quot; (2024)</span></dd></div><div><dt>Routing</dt><dd>Classify the input first and send it to the best prompt, model or code path; easy cases can go to a cheaper path.<span class="from">Source: Anthropic (2024); Lecture 6</span></dd></div><div><dt>Orchestrator–workers</dt><dd>An LLM breaks a task into subtasks at run time and delegates them, then combines results.<span class="from">Source: Anthropic (2024)</span></dd></div><div><dt>Evaluator–optimizer</dt><dd>A generator and a checker in a loop. Works only when feedback is clear, reliable and actionable.<span class="from">Source: Anthropic (2024); Lecture 6</span></dd></div><div><dt>Reflexion</dt><dd>After a failure with an outside signal, the agent writes a short lesson and retries with it in context.<span class="from">Source: Shinn et al., &quot;Reflexion&quot;, NeurIPS (2023)</span></dd></div><div><dt>CodeAct</dt><dd>The agent&#x27;s actions are small programs instead of JSON tool calls, which handle loops and data better.<span class="from">Source: Wang et al., &quot;Executable Code Actions Elicit Better LLM Agents&quot;, ICML (2024)</span></dd></div><div><dt>ReWOO (plan then execute)</dt><dd>Plan all steps in one call, then execute them without re-asking the model each step; fewer tokens.<span class="from">Source: Xu et al., ReWOO (2023), cited in Lecture 6</span></dd></div></dl></div>
+  <p class="big">A second model call can perform a separate check, revise a draft or choose the next step. Whether its benefit justifies the additional cost must be measured.</p>
+  <div class="terms"><h4>Key terms</h4><dl><div><dt>Prompt chaining</dt><dd>A fixed sequence of calls, each consuming the previous output, with checks between steps.<span class="from">Source: Anthropic, &quot;Building Effective Agents&quot; (2024)</span></dd></div><div><dt>Routing</dt><dd>Classifying the input first and dispatching it to the most suitable prompt, model or code path. Easy cases can take a cheaper path.<span class="from">Source: Anthropic (2024); Lecture 6</span></dd></div><div><dt>Orchestrator–workers</dt><dd>A pattern in which an LLM decomposes a task into subtasks at run time, delegates them and combines the results.<span class="from">Source: Anthropic (2024)</span></dd></div><div><dt>Evaluator–optimizer</dt><dd>A generator and a checker in a loop, effective only when the feedback is clear, reliable and actionable.<span class="from">Source: Anthropic (2024); Lecture 6</span></dd></div><div><dt>Reflexion</dt><dd>A method in which, after a failure indicated by an external signal, the agent writes a short lesson and retries with that lesson in context.<span class="from">Source: Shinn et al., &quot;Reflexion&quot;, NeurIPS (2023)</span></dd></div><div><dt>CodeAct</dt><dd>An action format in which the agent emits small programs instead of JSON tool calls. Programs handle loops and data better.<span class="from">Source: Wang et al., &quot;Executable Code Actions Elicit Better LLM Agents&quot;, ICML (2024)</span></dd></div><div><dt>ReWOO (plan then execute)</dt><dd>Planning all steps in one call and then executing them without querying the model at each step, which uses fewer tokens.<span class="from">Source: Xu et al., ReWOO (2023), cited in Lecture 6</span></dd></div></dl></div>
   <h3>Five workflow patterns</h3>
   <div class="tbl"><table>
-    <tr><th>Pattern</th><th>What it does</th><th>Use when</th><th>Contract-review example</th></tr>
-    <tr><td>Chaining</td><td>Fixed steps, each feeding the next, with checks between</td><td>Task splits cleanly into steps</td><td>Extract → check → draft</td></tr>
-    <tr><td>Routing</td><td>Classify input, send to the right prompt or model</td><td>Inputs fall into types; easy ones can go to a cheap model</td><td>NDA → small model; complex MSA → bigger model</td></tr>
-    <tr><td>Parallel</td><td>Independent checks at once, or the same check several times then vote</td><td>Separate aspects, or you want confidence</td><td>Check liability, IP and termination clauses in parallel</td></tr>
-    <tr><td>Orchestrator–workers</td><td>An LLM splits the job at runtime and delegates</td><td>You can't predict the subtasks</td><td>Review a data room with unknown documents</td></tr>
-    <tr><td>Generator + checker</td><td>Draft, critique, revise in a loop</td><td>Feedback is clear and something can give it reliably</td><td>Draft a redline, check it against the playbook, revise</td></tr>
+    <tr><th>Pattern</th><th>What it does</th><th>Appropriate when</th><th>Contract-review example</th></tr>
+    <tr><td>Chaining</td><td>Fixed steps, each feeding the next, with checks in between</td><td>The task divides cleanly into steps</td><td>Extract → check → draft</td></tr>
+    <tr><td>Routing</td><td>Classifies the input and sends it to the appropriate prompt or model</td><td>Inputs fall into types; easy inputs can go to a cheap model</td><td>NDA → small model; complex MSA (master services agreement) → larger model</td></tr>
+    <tr><td>Parallel</td><td>Runs independent checks concurrently, or repeats one check and takes a vote</td><td>Aspects are separable, or higher confidence is required</td><td>Check liability, intellectual property (IP) and termination clauses in parallel</td></tr>
+    <tr><td>Orchestrator–workers</td><td>An LLM divides the job at runtime and delegates the parts</td><td>The subtasks cannot be predicted in advance</td><td>Review a data room with unknown documents</td></tr>
+    <tr><td>Generator + checker</td><td>Drafts, critiques and revises in a loop</td><td>The feedback is clear and a reliable source can provide it</td><td>Draft a redline, check it against the playbook, revise</td></tr>
   </table></div>
   <h3>Four agent patterns</h3>
   <ul>
-    <li><b>ReAct</b>: think, act, observe, repeat. The default agent loop.</li>
-    <li><b>Reflexion</b>: after a failure with an outside signal (a failing test), write a short lesson and retry with it. It added about 8 points over replaying raw history.</li>
-    <li><b>CodeAct</b>: the model writes code as its action instead of JSON tool calls. Up to 20% higher success with fewer turns across 17 models, when tasks involve loops or data handling.</li>
-    <li><b>Plan then execute (ReWOO)</b>: plan all steps first, then run them. About 40–60% fewer tokens. This turns agent work back into a workflow.</li>
+    <li><b>ReAct</b>: the model alternates reasoning, action and observation. It is the default agent loop.</li>
+    <li><b>Reflexion</b>: after a failure indicated by an external signal (such as a failing test), the agent writes a short lesson and retries with it. This added about 8 points over replaying the raw history.</li>
+    <li><b>CodeAct</b>: the model writes code as its action instead of JSON tool calls. Across 17 models, it achieved up to 20% higher success with fewer turns on tasks involving loops or data handling.</li>
+    <li><b>Plan then execute (ReWOO)</b>: the model plans all steps first and then executes them, using about 40–60% fewer tokens. This converts agent work back into a workflow.</li>
   </ul>
   <div class="evidence">
-    <div class="ev"><div class="num">~75 vs ~67</div><p>F1 for a critic that used tools (search, code) vs. one that didn't (CRITIC, L6).</p></div>
-    <div class="ev"><div class="num">Hurts</div><p>Self-correction without an outside signal made even GPT-4-class models worse (L6 p.41).</p></div>
+    <div class="ev"><div class="num">~75 vs ~67</div><p>F1 score (the harmonic mean of precision and recall) for a critic that used tools (search, code), compared with one that did not (CRITIC, L6).</p></div>
+    <div class="ev"><div class="num">Negative</div><p>Self-correction without an external signal degraded even GPT-4-class models (L6 p.41).</p></div>
   </div>
-<div class="nbhead"><h4>Notebook walkthrough</h4><p>Follow the cells in <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/06_design_patterns.ipynb" target="_blank" rel="noopener">06_design_patterns.ipynb</a>, in order. Start with the shared setup cell (shown in Module 00), then run the cells below.</p></div>
+<div class="nbhead"><h4>Notebook walkthrough</h4><p>This walkthrough follows the cells of <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/06_design_patterns.ipynb" target="_blank" rel="noopener">06_design_patterns.ipynb</a> in order. The shared setup cell (shown in Module 00) runs first, followed by the cells below.</p></div>
 <div class="code"><div class="cap"><span class="cell">06_design_patterns.ipynb · cell 2</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">import re, time
 from concurrent.futures import ThreadPoolExecutor
 from pydantic import BaseModel
@@ -1438,7 +1438,9 @@ from lal.checks import quote_is_in_doc, check
 PB = playbook()
 def section(cid, word):
     return next(s for s in sections(contract(cid)) if word in s[&quot;title&quot;])</code></pre></div>
-<div class="nb-md"><h3>1. Chaining: fixed steps with checks between them</h3></div>
+<div class="nb-md"><h3>1. Chaining: fixed steps with checks between them</h3>
+<p><strong>Procedure.</strong> The model extracts the liability cap and quotes its supporting sentence. A code gate verifies that the quote occurs in the contract (otherwise the result is HOLD), and the 12-month playbook rule is applied in code.</p>
+<p><strong>Expected observation.</strong> Each result can be compared with the printed ground truth. <code>msa_07</code> (24 months) should receive ISSUE.</p></div>
 <div class="code"><div class="cap"><span class="cell">06_design_patterns.ipynb · cell 3</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">class Cap(BaseModel):
     months: int | None
     quote: str
@@ -1453,8 +1455,8 @@ def chain(cid):
 
 for cid in [&quot;msa_01&quot;, &quot;msa_07&quot;, &quot;msa_16&quot;]:
     print(cid, chain(cid), &quot;| truth:&quot;, labels()[cid][&quot;terms&quot;][&quot;liability_cap_months&quot;])</code></pre></div>
-<div class="nb-md"><h3>2. Routing: classify first, then send to the right handler</h3>
-<p>Easy inputs can go to a cheaper path. Here a cheap regex check handles most cases and the model handles the rest.</p></div>
+<div class="nb-md"><h3>2. Routing: classify first, then dispatch to the appropriate handler</h3>
+<p>Simple inputs can follow a cheaper path. Here an inexpensive regex check handles most cases, and the model handles the remainder. The second element of each output records which path answered.</p></div>
 <div class="code"><div class="cap"><span class="cell">06_design_patterns.ipynb · cell 4</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def route_law(cid):
     text = section(cid, &quot;Governing&quot;)[&quot;text&quot;]
     m = re.search(r&quot;State of (\w+(?: \w+)?)&quot;, text)
@@ -1464,8 +1466,8 @@ for cid in [&quot;msa_01&quot;, &quot;msa_07&quot;, &quot;msa_16&quot;]:
 
 for cid in [&quot;msa_03&quot;, &quot;msa_09&quot;, &quot;msa_15&quot;]:
     print(cid, route_law(cid))</code></pre></div>
-<div class="nb-md"><h3>3. Parallel: independent checks at the same time</h3>
-<p>Separate checks don't depend on each other, so run them together. Ollama runs them in parallel when <code>OLLAMA_NUM_PARALLEL</code> &gt; 1 (our setup sets 2); otherwise they queue.</p></div>
+<div class="nb-md"><h3>3. Parallel: independent checks run concurrently</h3>
+<p>The four playbook checks do not depend on one another, so they are submitted together. Ollama runs them in parallel when <code>OLLAMA_NUM_PARALLEL</code> &gt; 1 (our setup sets 2); otherwise they are queued. The cell prints each verdict, the elapsed time and the ground-truth issues for <code>msa_15</code>.</p></div>
 <div class="code"><div class="cap"><span class="cell">06_design_patterns.ipynb · cell 5</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def check_rule(args):
     cid, rule = args
     word = {&quot;liability_cap&quot;: &quot;Liability&quot;, &quot;governing_law&quot;: &quot;Governing&quot;, &quot;auto_renewal&quot;: &quot;Renewal&quot;, &quot;termination_notice&quot;: &quot;Renewal&quot;}[rule]
@@ -1479,8 +1481,8 @@ with ThreadPoolExecutor(4) as ex:
     results = list(ex.map(check_rule, [(cid, r) for r in PB[&quot;rules&quot;]]))
 print(results, f&quot;{time.time()-t0:.1f}s&quot;)
 print(&quot;truth issues:&quot;, [i[&quot;rule&quot;] for i in labels()[cid][&quot;issues&quot;]])</code></pre></div>
-<div class="nb-md"><h3>4. Generator + checker: draft, check with real checks, revise</h3>
-<p>The checker is code first. Asking the same model "is this good?" without an outside signal doesn't help; the course showed it can make results worse.</p></div>
+<div class="nb-md"><h3>4. Generator + checker: draft, verify with real checks, revise</h3>
+<p>The checker is implemented in code. Asking the same model "is this good?" without an external signal does not help, and the course showed that it can lower results. The code checker reads the drafted text, not the model's own claim, and returns specific feedback for the next round.</p></div>
 <div class="code"><div class="cap"><span class="cell">06_design_patterns.ipynb · cell 6</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">class Redline(BaseModel):
     new_text: str
     months: int
@@ -1503,7 +1505,8 @@ def draft_redline(cid, rounds=3):
 d, n = draft_redline(&quot;msa_08&quot;)
 print(f&quot;after {n} round(s):&quot;, d.new_text)</code></pre></div>
 <div class="nb-md"><h3>5. ReAct vs code-as-action (CodeAct)</h3>
-<p>Instead of one JSON tool call per turn, the model writes a small Python snippet that does several steps at once. Fewer turns when a task needs loops. We run the code in a restricted namespace (a toy sandbox; real systems use containers).</p></div>
+<p>Instead of one JSON tool call per turn, the model writes a short Python snippet that performs several steps at once, which requires fewer turns when a task involves loops. We execute the code in a restricted namespace (a toy sandbox; production systems use containers).</p>
+<p><strong>Expected observation.</strong> The printed result can be compared with the ground truth: <code>msa_09</code>, <code>msa_10</code> and <code>msa_15</code>.</p></div>
 <div class="code"><div class="cap"><span class="cell">06_design_patterns.ipynb · cell 7</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def code_act(question):
     code = ask(&quot;You can use these Python functions: contract(cid) -&gt; str, ids() -&gt; list of ids, &quot;
                &quot;sections(text) -&gt; list of {&#x27;id&#x27;,&#x27;title&#x27;,&#x27;text&#x27;}.\n&quot;
@@ -1525,12 +1528,12 @@ print(code, &quot;\n-&gt;&quot;, result)
 print(&quot;truth:&quot;, [c for c, l in labels().items() if l[&quot;terms&quot;][&quot;governing_law&quot;] in (&quot;Texas&quot;, &quot;Florida&quot;, &quot;New York&quot;)])</code></pre></div>
 <div class="code"><div class="cap"><span class="cell">06_design_patterns.ipynb · cell 8</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">check(&quot;chain flags the 24-month cap in msa_07&quot;, chain(&quot;msa_07&quot;)[&quot;status&quot;] == &quot;ISSUE&quot;)
 check(&quot;redline text meets the playbook&quot;, bool(re.findall(r&quot;(\d+)\)? months&quot;, d.new_text)) and max(int(n) for n in re.findall(r&quot;(\d+)\)? months&quot;, d.new_text)) &lt;= PB[&quot;max_cap_months&quot;])</code></pre></div>
-<div class="nb-md"><h3>Your turn</h3>
+<div class="nb-md"><h3>Exercises</h3>
 <ol>
 <li>Add a sixth pattern, <strong>plan then execute</strong>: one call writes a list of checks, then code runs each check.</li>
-<li>Replace the code checker in step 4 with "ask the model if the draft is good". Compare how often it catches a 24-month cap.</li>
+<li>Replace the code checker in step 4 with "ask the model if the draft is good". Compare how often each checker catches a 24-month cap.</li>
 </ol></div>
-<details class="solutions"><summary>Show worked solutions (try the exercises first)</summary><div class="code"><div class="cap"><span class="cell">06_design_patterns.ipynb · cell 9</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># Solution 1: plan then execute. One call writes the plan; code runs every step.
+<details class="solutions"><summary>Show reference solutions (attempt the exercises first)</summary><div class="code"><div class="cap"><span class="cell">06_design_patterns.ipynb · cell 9</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># Solution 1: plan then execute. One call writes the plan; code runs every step.
 class Plan(BaseModel):
     checks: list[Literal[&quot;liability_cap&quot;, &quot;governing_law&quot;, &quot;auto_renewal&quot;, &quot;termination_notice&quot;]]
 
@@ -1556,13 +1559,13 @@ def code_checker(text):
     return bool(vals) and max(vals) &lt;= 12
 print(&quot;LLM checker wrongly approved:&quot;, sum(llm_checker(t) for t in bad_drafts), &quot;of&quot;, len(bad_drafts))
 print(&quot;code checker wrongly approved:&quot;, sum(code_checker(t) for t in bad_drafts), &quot;of&quot;, len(bad_drafts))</code></pre></div></details>
-  <div class="pit"><strong>Traps</strong><ul>
-    <li>A generator–checker loop where the checker is the same model asked "is this good?". Without an outside signal it just burns tokens.</li>
-    <li>Using orchestrator–workers for work whose steps you already know.</li>
+  <div class="pit"><strong>Common pitfalls</strong><ul>
+    <li>A generator–checker loop in which the checker is the same model asked "is this good?". Without an external signal, the loop consumes tokens without improving the result.</li>
+    <li>Using orchestrator–workers for work whose steps are already known.</li>
   </ul></div>
-  <div class="check"><h4>Check yourself</h4>
-    <details><summary>What are the conditions for a generator + checker loop to help?</summary><p>The feedback can be stated clearly, something can give it reliably (tests, rules, a tool-using critic), and the generator can act on it.</p></details>
-    <details><summary>How does "plan then execute" help a small local model?</summary><p>One planning call, then simple fixed steps. Fewer open-ended decisions means fewer chances for a weak model to drift, and it uses 40–60% fewer tokens.</p></details>
+  <div class="check"><h4>Check your understanding</h4>
+    <details><summary>What are the conditions for a generator + checker loop to help?</summary><p>The feedback can be stated clearly, a reliable source can provide it (tests, rules, a tool-using critic), and the generator can act on it.</p></details>
+    <details><summary>How does "plan then execute" help a small local model?</summary><p>It requires one planning call followed by simple fixed steps. Fewer open-ended decisions give a weak model fewer opportunities to drift, and the approach uses 40–60% fewer tokens.</p></details>
   </div>
 </div></section><nav class="pager"><a class="prev" href="m5.html"><small>← Previous</small>Tools and function calling</a><a class="next" href="m7.html"><small>Next →</small>Frameworks and harnesses</a></nav></main></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>

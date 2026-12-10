@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Data and flywheels · Agent Engineering School</title>
-<meta name="description" content="Choose which tasks and agent runs to use for training. Build labeled cases from the practice contracts and inspect what the examples teach.">
+<meta name="description" content="This lesson examines sources of agent training data, criteria for selecting tasks and trajectories, and labeled contract cases built by planting known faults.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: lab-manual — sticky module rail on the left, one long reading column, code and "check yourself" blocks inline */
+/* Layout: lab-manual; sticky module rail on the left, one long reading column, code and "check your understanding" blocks inline */
 :root{
   --bg:#f3f5f7; --paper:#ffffff; --ink:#17202a; --muted:#56626f; --line:#d9dee4;
   --accent:#0d6e6a; --accent-soft:#e1f0ef; --mark:#f6dc6b; --warn:#a4421d; --warn-soft:#fbeae2;
@@ -91,7 +91,7 @@ code{font-family:var(--f-mono);font-size:.9em;background:var(--accent-soft);padd
 .hljs-number{color:var(--c-num)}
 .hljs-title,.hljs-title.function_,.hljs-title.class_{color:var(--c-fn)}
 .hljs-attr,.hljs-params,.hljs-meta{color:#c9d6e2}
-/* check yourself */
+/* check your understanding */
 .check{margin:22px 0 10px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 18px 10px;max-width:74ch}
 .check h4{font:600 12px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:12px 0 4px}
 details{border-top:1px solid var(--line);padding:8px 0}
@@ -214,16 +214,16 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <body data-total="34">
 <div class="wrap"><nav class="rail" aria-label="Modules">
   <p class="brand"><a href="../school/index.html" style="color:inherit;text-decoration:none">Agent Engineering School</a></p><p style="margin:-4px 0 10px;font-size:13px"><a href="../index.html" style="text-decoration:none">← The Local AI Lab</a></p>
-  <p class="brand-sub">From Stanford CS329Z, for the Local AI Lab team</p>
+  <p class="brand-sub">Based on Stanford CS329Z, for the Local AI Lab team</p>
   <div class="progress" id="progLabel"></div>
   <div class="bar"><i id="progBar"></i></div>
   <ol class="list" id="toc">
-    <li class="part">Basics</li>
-    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Start here</a></li>
+    <li class="part">Foundations</li>
+    <li><a href="m0.html" data-mod-link="m0"><span class="n">00</span>Introduction and setup</a></li>
     <li><a href="m1.html" data-mod-link="m1"><span class="n">01</span>What an agent is</a></li>
     <li><a href="m2.html" data-mod-link="m2"><span class="n">02</span>LLMs for builders</a></li>
     <li><a href="m3.html" data-mod-link="m3"><span class="n">03</span>Context engineering</a></li>
-    <li class="part">Building blocks</li>
+    <li class="part">Components</li>
     <li><a href="m4.html" data-mod-link="m4"><span class="n">04</span>Retrieval (RAG)</a></li>
     <li><a href="m5.html" data-mod-link="m5"><span class="n">05</span>Tools</a></li>
     <li><a href="m6.html" data-mod-link="m6"><span class="n">06</span>Design patterns</a></li>
@@ -236,7 +236,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="m12.html" data-mod-link="m12" aria-current="page" style="background:var(--accent-soft);font-weight:600"><span class="n">12</span>Data and flywheels</a></li>
     <li><a href="m13.html" data-mod-link="m13"><span class="n">13</span>Safety</a></li>
     <li><a href="m14.html" data-mod-link="m14"><span class="n">14</span>Long-running agents</a></li>
-    <li class="part">Put it together</li>
+    <li class="part">Integration</li>
     <li><a href="m15.html" data-mod-link="m15"><span class="n">15</span>Capstone: contract review</a></li>
     <li class="part">Projects</li>
     <li><a href="p1.html" data-mod-link="p1"><span class="n">P1</span>Build your own harness</a></li>
@@ -262,8 +262,8 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
     <li><a href="ap5.html" data-mod-link="ap5"><span class="n">AP5</span>ARCHON Augmented</a></li>
     <li><a href="glossary.html" data-mod-link="glossary"><span class="n">··</span>Glossary</a></li>
   </ol>
-</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Module 12</span></div><section class="mod" id="m12" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Module 12</div><h2>Data and flywheels</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/12_data_flywheel.ipynb">Open in Colab</a><button class="done-btn" data-done="m12" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>40 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">Choose which tasks and agent runs to use for training. Build labeled cases from the practice contracts and inspect what the examples teach.</p><article class="lesson"><p class="deck-src">Based on CS329Z Lectures 11–12 · What Data Do Agents Need? · Data Selection &amp; Quality · <a href="https://web.stanford.edu/class/cs329z/slides/lecture11.pdf" target="_blank" rel="noopener">original slides (PDF)</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (119 slides)</b><ol><li><a href="#sec-1">Lecture 11 · Motivation</a> <span>8 slides</span></li><li><a href="#sec-2">Lecture 11 · Kinds of agent data</a> <span>6 slides</span></li><li><a href="#sec-3">Lecture 11 · Where agent data comes from</a> <span>26 slides</span></li><li><a href="#sec-4">Lecture 11 · What your data accidentally teaches</a> <span>16 slides</span></li><li><a href="#sec-5">Lecture 12 · Motivation</a> <span>5 slides</span></li><li><a href="#sec-6">Lecture 12 · Which tasks are worth training on?</a> <span>20 slides</span></li><li><a href="#sec-7">Lecture 12 · Which trajectories are worth imitating?</a> <span>12 slides</span></li><li><a href="#sec-8">Lecture 12 · More data, or better data?</a> <span>11 slides</span></li><li><a href="#sec-9">Lecture 12 · Takeaways</a> <span>3 slides</span></li><li><a href="#sec-10">In the notebook: our data flywheel</a> <span>5 slides</span></li><li><a href="#sec-11">How this applies to us</a> <span>5 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/119</span></div><ul>
-<li>Compare five sources of agent data, identify unintended patterns, and decide which recorded attempts belong in a training set.</li>
+</nav><main><div class="topbar"><a href="../school/index.html">← All modules</a><span class="crumbs">Module 12</span></div><section class="mod" id="m12" style="border-bottom:0;padding-top:0"><div class="mod-head" style="margin-bottom:6px"><div><div class="mod-num">Module 12</div><h2>Data and flywheels</h2></div><span class="actions"><a class="colab-btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/12_data_flywheel.ipynb">Open in Colab</a><button class="done-btn" data-done="m12" aria-pressed="false">Mark done</button></span></div><div class="lesson-meta"><span>40 min read</span><span>Lesson slides and notebook</span></div><p class="lesson-summary">This lesson examines sources of agent training data, criteria for selecting tasks and trajectories, and labeled contract cases built by planting known faults.</p><article class="lesson"><p class="deck-src">Based on CS329Z Lectures 11–12 · What Data Do Agents Need? · Data Selection &amp; Quality · <a href="https://web.stanford.edu/class/cs329z/slides/lecture11.pdf" target="_blank" rel="noopener">original slides (PDF)</a></p><div class="deck"><nav class="deck-toc"><b>In this lesson (119 slides)</b><ol><li><a href="#sec-1">Lecture 11 · Motivation</a> <span>8 slides</span></li><li><a href="#sec-2">Lecture 11 · Kinds of agent data</a> <span>6 slides</span></li><li><a href="#sec-3">Lecture 11 · Where agent data comes from</a> <span>26 slides</span></li><li><a href="#sec-4">Lecture 11 · What training data teaches unintentionally</a> <span>16 slides</span></li><li><a href="#sec-5">Lecture 12 · Motivation</a> <span>5 slides</span></li><li><a href="#sec-6">Lecture 12 · Which tasks are worth training on?</a> <span>20 slides</span></li><li><a href="#sec-7">Lecture 12 · Which trajectories are worth imitating?</a> <span>12 slides</span></li><li><a href="#sec-8">Lecture 12 · More data, or better data?</a> <span>11 slides</span></li><li><a href="#sec-9">Lecture 12 · Conclusions</a> <span>3 slides</span></li><li><a href="#sec-10">In the notebook: our data flywheel</a> <span>5 slides</span></li><li><a href="#sec-11">How this applies to us</a> <span>5 slides</span></li></ol></nav><div class="slide objective"><div class="slide-top"><h3>Learning objective</h3><span class="slide-no">1/119</span></div><ul>
+<li>Compare five sources of agent training data, identify behaviors that data teaches unintentionally, and select which recorded trajectories enter a training set.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Two lectures, one question</h3><span class="slide-no">2/119</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -285,49 +285,49 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>Which trajectories are worth imitating?</td>
 </tr>
 <tr>
-<td>What your data accidentally teaches</td>
-<td>More data, or better data? · Takeaways</td>
+<td>What training data teaches unintentionally</td>
+<td>More data, or better data? · Conclusions</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>Lecture 11: how agent data is made. Lecture 12: what to keep.</li>
-</ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>Lecture 11 · Motivation</div><div class="slide"><div class="slide-top"><h3>The tl;dr</h3><span class="slide-no">3/119</span></div><ul>
-<li>LMs got much better at agent tasks in the past 2 years.</li>
-<li>Nearly all of it came from making "agentic" data at scale.</li>
-<li>This lecture: what agentic data is, how it is made, and how to clean it before training.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Last lecture vs today</h3><span class="slide-no">4/119</span></div><div class="tbl"><table>
+<li>Lecture 11: how agent data is produced. Lecture 12: which data to retain.</li>
+</ul></div><div class="deck-sec" id="sec-1"><span>Part 1</span>Lecture 11 · Motivation</div><div class="slide"><div class="slide-top"><h3>Overview</h3><span class="slide-no">3/119</span></div><ul>
+<li>Language models (LMs) improved substantially on agent tasks over the past 2 years.</li>
+<li>The lecture attributes nearly all of this gain to "agentic" data produced at scale.</li>
+<li>Scope: the definition of agentic data, how it is produced, and how it is cleaned before training.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Previous lecture vs this lecture</h3><span class="slide-no">4/119</span></div><div class="tbl"><table>
 <thead>
 <tr>
-<th>Last lecture (optimization)</th>
-<th>Today (data)</th>
+<th>Previous lecture (optimization)</th>
+<th>This lecture (data)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Weights stay frozen</td>
-<td>Make the LM itself a better agent</td>
+<td>Improve the LM itself as an agent</td>
 </tr>
 <tr>
-<td>Tune the parts around the model</td>
-<td>Data is the main lever</td>
+<td>Tune the components around the model</td>
+<td>Data is the primary lever</td>
 </tr>
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>Data is the key differentiator</h3><span class="slide-no">5/119</span></div><ul>
-<li>Percy Liang's CS 336 data lecture: data is the most important thing to get right.</li>
-<li>Open-weight models (e.g., Llama 3) share architecture and training steps, but almost nothing on data.</li>
-<li>Llama 3 report: one short paragraph on pre-training data (dedup, cleaning, removing PII and adult domains).</li>
+<li>Percy Liang (CS 336, data lecture): data is the most important component to get right.</li>
+<li>Open-weight model releases (e.g., Llama 3) document architecture and training procedure but disclose almost nothing about data.</li>
+<li>Llama 3 report: a single short paragraph on pre-training data, covering deduplication, cleaning, and removal of personally identifiable information (PII) and adult domains.</li>
 <li>Kimi-K2: open weights, no data release.</li>
-<li>James Betker (OpenAI), "The 'it' in AI models is the dataset": trained long enough on the same data, models converge to the same point.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Labs pay a ton for data</h3><span class="slide-no">6/119</span></div><ul>
-<li>Chart: quarterly payouts in new data marketplaces. Mercor's curve rises far above Airbnb and Uber at the same age.</li>
-<li>Headlines on the slide:<ul>
+<li>James Betker (OpenAI), "The 'it' in AI models is the dataset": models trained long enough on the same data converge to the same point.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>AI labs spend heavily on data</h3><span class="slide-no">6/119</span></div><ul>
+<li>Chart: quarterly payouts in new data marketplaces. Mercor's curve rises well above those of Airbnb and Uber at the same company age.</li>
+<li>Headlines cited on the slide:<ul>
 <li>Google completed a $1.5 billion-plus talent deal for AI startup Mechanize.</li>
 <li>"Silicon Valley bets big on 'environments' to train AI agents" (TechCrunch).</li>
 <li>"Why China's Answer to Surge AI Got a $1 Billion Valuation On Just $30 Million in Orders."</li>
 </ul>
 </li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Where agent data lands in training</h3><span class="slide-no">7/119</span></div><div class="tbl"><table>
+</ul></div><div class="slide"><div class="slide-top"><h3>Where agent data enters training</h3><span class="slide-no">7/119</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Pretraining</th>
@@ -337,21 +337,21 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </thead>
 <tbody>
 <tr>
-<td>runs on internet text</td>
-<td>runs on conversations</td>
-<td>runs on environments</td>
+<td>trained on internet text</td>
+<td>trained on conversations</td>
+<td>trained on environments</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>Agent data = conversations and environments.</li>
-<li>Conversations are demonstrations. Environments are places to practice.</li>
-<li>Karpathy (Aug 2025): now it is environments. They let the LLM act and see outcomes, so it can do better than "statistical expert imitation."</li>
+<li>Agent data: conversations and environments.</li>
+<li>Conversations: demonstrations. Environments: settings for practice.</li>
+<li>Karpathy (Aug 2025): the current focus is environments, which let the LLM act and observe outcomes and thereby exceed "statistical expert imitation."</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Text vs environment</h3><span class="slide-no">8/119</span></div><div class="tbl"><table>
 <thead>
 <tr>
-<th>What's on the internet</th>
-<th>What's possible in an environment</th>
+<th>Available on the internet</th>
+<th>Possible in an environment</th>
 </tr>
 </thead>
 <tbody>
@@ -370,43 +370,43 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Web crawls show a lot of text. Agents need environments to actually interact.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Post-training data makes a big difference</h3><span class="slide-no">9/119</span></div><ul>
-<li>OpenThoughts-Agent (Raoof et al., 2026): same base model, same budget of SFT traces.</li>
+<li>Web crawls contain abundant text. Agents require environments in which to act.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Post-training data has a large effect</h3><span class="slide-no">9/119</span></div><ul>
+<li>OpenThoughts-Agent (Raoof et al., 2026): same base model, same budget of supervised fine-tuning (SFT) traces.</li>
 <li>Three charts (SWE-Bench Verified 100-task subset, Terminal-Bench 2.0, average of 7 benchmarks); x-axis = dataset size, 316 to 100K.</li>
-<li>OT-Agent Qwen3-32B (red) is at or near the top on all three, reaching about 55% on the SWE-Bench subset at 100K.</li>
-<li>In this plot, performance rises with dataset size. At each size, the selected subset gives the highest score.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Roadmap for this lecture</h3><span class="slide-no">10/119</span></div><ol>
-<li>Why does agent data matter? (done)</li>
+<li>OT-Agent Qwen3-32B (red) is at or near the top on all three, reaching approximately 55% on the SWE-Bench subset at 100K.</li>
+<li>Performance rises with dataset size. At each size, the selected subset attains the highest score.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Outline of this lecture</h3><span class="slide-no">10/119</span></div><ol>
+<li>Why agent data matters (covered)</li>
 <li>Two types of agent data: traces and environments</li>
-<li>Where does agent data come from?</li>
-<li>What agent data teaches by accident</li>
-<li>Next lecture: which agent data should be trained on?</li>
+<li>Sources of agent data</li>
+<li>What agent data teaches unintentionally</li>
+<li>Next lecture: which agent data to train on.</li>
 </ol></div><div class="deck-sec" id="sec-2"><span>Part 2</span>Lecture 11 · Kinds of agent data</div><div class="slide"><div class="slide-top"><h3>Trajectory vs environment</h3><span class="slide-no">11/119</span></div><div class="tbl"><table>
 <thead>
 <tr>
-<th>🎞 Trajectory</th>
-<th>📦 Environment</th>
+<th>Trajectory</th>
+<th>Environment</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>A recording of an agent solving a task</td>
-<td>A task + sandbox + a way to check success</td>
+<td>A task, a sandbox, and a success check</td>
 </tr>
 <tr>
 <td>Think → Act → Obs → Act → Obs → Submit</td>
 <td>Task · Sandbox · Verifier</td>
 </tr>
 <tr>
-<td>Train with SFT: the LM imitates it</td>
-<td>Train with RL: the LM practices ReAct</td>
+<td>Train with SFT: the LM imitates the recording</td>
+<td>Train with RL: the LM practices in a ReAct loop</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>SFT: supervised fine-tuning; train on examples of the outputs you want.</li>
-<li>RL: reinforcement learning; the model tries, and a reward scores the try.</li>
+<li>SFT: supervised fine-tuning, i.e., training on examples of the desired outputs.</li>
+<li>RL: reinforcement learning, in which the model makes attempts and a reward scores each attempt.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Anatomy of a trajectory</h3><span class="slide-no">12/119</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -445,13 +445,13 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div>
 <ul>
 <li>Loss mask: the model is trained to predict only the agent's thoughts and actions.</li>
-<li>The format (tool calls, ReAct text, code actions) is set by the system around the LM.</li>
+<li>The format (tool calls, ReAct text, code actions) is determined by the system around the LM.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Anatomy of a post-training task</h3><span class="slide-no">13/119</span></div><ul>
-<li>Problem statement: says what must be done (e.g., an ffmpeg command outputs 1920×1080, not 1280×720).</li>
-<li>Agent: reads it, works in the sandbox with ReAct.</li>
+<li>Problem statement: specifies what must be done (e.g., an ffmpeg command outputs 1920×1080, not 1280×720).</li>
+<li>Agent: reads the statement and works in the sandbox with ReAct.</li>
 <li>Sandbox: terminal, browser, simulator, or real world.</li>
-<li>Submission, then verification: unit/E2E tests, rubrics, or preference → pass or fail.</li>
-<li>Run an LM on an environment and record it: you get a trajectory.</li>
+<li>Submission, then verification: unit or end-to-end (E2E) tests, rubrics, or preference → pass or fail.</li>
+<li>Trajectory: the recorded run of an LM on an environment.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Where the RL reward comes from</h3><span class="slide-no">14/119</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -464,21 +464,21 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <tbody>
 <tr>
 <td>Unit tests check deterministically</td>
-<td>An LM or human checks a checklist</td>
+<td>An LM or a human checks a checklist</td>
 <td>A model ranks 2+ solutions</td>
-<td>People pick the best answer live</td>
+<td>People select the best answer live</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>Left end: reliable, but narrow. Right end: general, but fuzzy.</li>
-<li>For trajectories / SFT, the "reward" is predicting the correct action.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Training on each</h3><span class="slide-no">15/119</span></div><ul>
+<li>Left end: reliable but narrow. Right end: general but imprecise.</li>
+<li>For trajectories (SFT), the "reward" is prediction of the correct action.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Training on each data type</h3><span class="slide-no">15/119</span></div><ul>
 <li>One environment → many rollouts.</li>
-<li>Curate ⇒ SFT data: imitate what is kept.</li>
+<li>Curate ⇒ SFT data: the model imitates the retained rollouts.</li>
 <li>Score ⇒ RL update: weight each attempt by its reward.</li>
 <li>Rollout: one full attempt by the agent on a task.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>How much data at each stage?</h3><span class="slide-no">16/119</span></div><div class="tbl"><table>
+</ul></div><div class="slide"><div class="slide-top"><h3>Data volume at each stage</h3><span class="slide-no">16/119</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Stage</th>
@@ -501,10 +501,10 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>v3 compute in H800 GPU hours: pre 2,664k, mid 119k, post 5k.</li>
-<li>One year later, V3.2: post-train budget exceeds 10% of pre-training.</li>
-<li>Labs usually don't disclose this.</li>
-</ul></div><div class="deck-sec" id="sec-3"><span>Part 3</span>Lecture 11 · Where agent data comes from</div><div class="slide"><div class="slide-top"><h3>Five sources</h3><span class="slide-no">17/119</span></div><div class="tbl"><table>
+<li>v3 compute in H800 GPU hours: pre-training 2,664k, mid-training 119k, post-training 5k.</li>
+<li>One year later (V3.2): the post-training budget exceeds 10% of pre-training.</li>
+<li>Labs usually do not disclose these figures.</li>
+</ul></div><div class="deck-sec" id="sec-3"><span>Part 3</span>Lecture 11 · Where agent data comes from</div><div class="slide"><div class="slide-top"><h3>Five sources of agent data</h3><span class="slide-no">17/119</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>#</th>
@@ -515,8 +515,8 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <tbody>
 <tr>
 <td>1</td>
-<td>Human demos</td>
-<td>People do the task; a recorder logs it</td>
+<td>Human demonstrations</td>
+<td>People perform the task; a recorder logs it</td>
 </tr>
 <tr>
 <td>2</td>
@@ -541,11 +541,11 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>For each, ask: cost, realism, scalability. Why does it fit this domain?</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>1 · Human demonstrations: the recipe</h3><span class="slide-no">18/119</span></div><ol>
+<li>Criteria for each source: cost, realism, scalability, and fit to the target domain.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>1 · Human demonstrations: procedure</h3><span class="slide-no">18/119</span></div><ol>
 <li>Define: write task goals on real sites or apps.</li>
-<li>Perform: an annotator does each task by hand.</li>
-<li>Record: log every screen state + click, keystroke.</li>
+<li>Perform: an annotator performs each task by hand.</li>
+<li>Record: log every screen state, click and keystroke.</li>
 <li>Filter: drop failed or noisy runs; verify success.</li>
 <li>Package: store as task + step pairs, optionally with reasoning.</li>
 <li>Output: task → (screen₁, action₁) → … → (screenₙ, actionₙ).</li>
@@ -553,17 +553,17 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>Crowdworkers recorded action sequences for 2,000+ open-ended tasks on 137 real websites, 31 domains.</li>
 <li>Examples: "Find one-way flights from New York to Toronto"; "Open page to schedule an appointment for car knowledge test" (DMV).</li>
 <li>Domain mix: Travel 27.4%, Info 20.4%, Service 18.3%, Shopping 17.5%, Entertainment 16.1%.</li>
-<li>Tests generalization: same site, similar tasks on different sites, totally different domains.</li>
+<li>Evaluates generalization across the same site, similar tasks on other sites, and entirely different domains.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Mind2Web: one data instance</h3><span class="slide-no">20/119</span></div><ul>
 <li>Task: "Show me the reviews for the auto repair business closest to 10002."</li>
 <li>10 actions: TYPE "auto repair" in search box → CLICK Auto Repair → TYPE 10002 → CLICK Search → … → CLICK Read Reviews.</li>
 <li>Three parts: task description, action sequence (target element + operation), webpage snapshots.</li>
-<li>Some actions cause a jump to a new page.</li>
+<li>Some actions trigger navigation to a new page.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>OpenCUA (Wang et al., NeurIPS 2026)</h3><span class="slide-no">21/119</span></div><ul>
-<li>CUA: computer-use agent; controls a desktop with mouse and keyboard.</li>
+<li>CUA: computer-use agent, which controls a desktop with mouse and keyboard.</li>
 <li>An app on annotators' own computers records screen video, mouse and keyboard.</li>
 <li>22.6K tasks across Windows, macOS and Ubuntu.</li>
-<li>Also saves metadata: accessibility tree (Axtree), HTML, timestamps.</li>
+<li>Also records metadata: accessibility tree (Axtree), HTML, timestamps.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>OpenCUA: human action → agent action</h3><span class="slide-no">22/119</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -624,7 +624,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>Synthetic, added per step</td>
 </tr>
 </tbody>
-</table></div></div><div class="slide"><div class="slide-top"><h3>2 · Mined from the web + world</h3><span class="slide-no">24/119</span></div><ul>
+</table></div></div><div class="slide"><div class="slide-top"><h3>2 · Mined from the web and the world</h3><span class="slide-no">24/119</span></div><ul>
 <li>Raw sources: code history (GitHub issues + the PRs that fixed them), written tutorials, videos (screen recordings, gameplay).</li>
 <li>Convert:</li>
 <li>Extract the task: issue, guide title or video goal → instruction.</li>
@@ -634,13 +634,13 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </ul></div><div class="slide"><div class="slide-top"><h3>SWE-rebench (Badertdinov et al., NeurIPS 2026)</h3><span class="slide-no">25/119</span></div><ul>
 <li>Fully automated pipeline: 21,336 verifiable tasks from 3,468 GitHub repos.</li>
 <li>Uses the SWE-bench task format (Jimenez et al., 2023): issue + codebase → model writes a PR → unit tests that fail before and pass after.</li>
-<li>Steps: filter repos and PRs (GitHub + GHArchive) → an LLM guesses the install script, retried until tests run → LLM labels instances.</li>
+<li>Steps: filter repos and PRs (GitHub + GHArchive) → an LLM infers the install script, retried until the tests run → an LLM labels instances.</li>
 <li>Final dataset: 21,000+ samples.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>AgentTrek (Xu et al., ICLR 2025)</h3><span class="slide-no">26/119</span></div><ul>
-<li>Harvest how-to tutorials from the web (a classifier filters them).</li>
+<li>Collects how-to tutorials from the web, filtered by a classifier.</li>
 <li>A VLM agent replays them in a real browser, guided by the tutorial.</li>
-<li>A VLM evaluator keeps successful runs. $0.55 per trajectory.</li>
-<li>VLM: vision-language model; reads screenshots.</li>
+<li>A VLM evaluator retains successful runs. Cost: $0.55 per trajectory.</li>
+<li>VLM: vision-language model, which reads screenshots.</li>
 <li>Example: "Find the return policy for men's football apparel on Under Armour's website" → 9 steps, each with a thought and an action.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>AgentTrek vs other datasets</h3><span class="slide-no">27/119</span></div><div class="tbl"><table>
 <thead>
@@ -697,12 +697,12 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>AgentTrek is the only one with HTML, AxTree, reasoning, video and matching screenshots.</li>
+<li>AgentTrek is the only dataset with HTML, AxTree, reasoning, video and matching screenshots.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>VideoAgentTrek (Lu et al., 2025)</h3><span class="slide-no">28/119</span></div><ul>
 <li>An inverse dynamics model labels 39k YouTube screen-recording tutorials with clicks and keystrokes.</li>
-<li>Inverse dynamics model: looks at two frames and guesses the action between them.</li>
+<li>Inverse dynamics model: infers the action taken between two frames.</li>
 <li>Yields 1.52M interaction steps.</li>
-<li>Finds videos itself: seed keywords and tags → search → judge videos → expand to channels where 80%+ of videos pass → screen filter.</li>
+<li>Automatic video discovery: seed keywords and tags → search → judge videos → expand to channels where 80%+ of videos pass → screen filter.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>3 · Synthesized trajectories</h3><span class="slide-no">29/119</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -726,12 +726,12 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Either way: a model makes the steps, a filter keeps the good runs.</li>
+<li>In both cases a model generates the steps and a filter retains the successful runs.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Synatra (Ou et al., NeurIPS 2024)</h3><span class="slide-no">30/119</span></div><ul>
 <li>An LLM rewrites wikiHow tutorials and random web pages into 100k step-by-step demonstrations.</li>
-<li>$0.031 each: 3% of human cost.</li>
+<li>Cost: $0.031 each, 3% of the human cost.</li>
 <li>Example: "Cancel a PayPal payment" tutorial → task "Cancel Amazon Prime membership on PayPal" → <code>goto(paypal.com)</code>, <code>click("login")</code>, <code>type(...)</code>, <code>click("Amazon Inc.", id=156)</code>.</li>
-<li>Turns "indirect knowledge" (how-to text) into direct demonstrations.</li>
+<li>Converts "indirect knowledge" (how-to text) into direct demonstrations.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Case study: Synatra vs AgentTrek</h3><span class="slide-no">31/119</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -768,10 +768,10 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>OS-Genesis (Sun et al., ACL 2025)</h3><span class="slide-no">32/119</span></div><ul>
-<li>Explore apps first, then infer what task each interaction did ("reverse task synthesis").</li>
+<li>Explores apps first, then infers the task each interaction accomplished ("reverse task synthesis").</li>
 <li>Low-level step ("Click the Event button") → high-level task ("Create an event 'Team Meeting' for October 15, 2023, 10:00 AM").</li>
 <li>A trajectory reward model (TRM) grades runs 1–5. An incomplete run can still score 3/5: "task incomplete, but trajectory valuable."</li>
-<li>Nearly doubles AndroidWorld success.</li>
+<li>Nearly doubles the success rate on AndroidWorld.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>NNetNav (Murty et al., 2024)</h3><span class="slide-no">33/119</span></div><ul>
 <li>An LM explores websites while playing a sampled persona (e.g., "Investor, active on r/investing").</li>
 <li>Another LM labels the run in hindsight with the instruction it achieved.</li>
@@ -804,9 +804,9 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Build sandbox, task and checker automatically: every task has a verifiable reward.</li>
+<li>Sandbox, task and checker are built automatically, so every task has a verifiable reward.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>SWE-smith (Yang et al., NeurIPS 2025)</h3><span class="slide-no">35/119</span></div><ul>
-<li>Inject bugs that break existing tests in 128 Python repos.</li>
+<li>Injects bugs that break existing tests in 128 Python repos.</li>
 <li>An LM writes the issue text.</li>
 <li>50k tasks from about 20 hours of human work.</li>
 <li>Pipeline: SWE-agent tries to install the repo and run tests → a developer writes the Dockerfile → bug strategies → task = generated issue + bugged patch + verified tests.</li>
@@ -863,10 +863,10 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>Yield: share of candidates that break 1+ tests. Median: 6 fail-to-pass tests, 5 lines edited.</li>
 <li>128 repos in 6 groups (e.g., Data Mgmt 52, System Tools 24).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>R2E-Gym (Jain et al., COLM 2025)</h3><span class="slide-no">37/119</span></div><ul>
-<li>Turns ordinary commits into 8.1K executable tasks: generate tests, back-translate code changes into issue text.</li>
-<li>No human-written PRs needed. 2.5× more training environments than from human PRs.</li>
+<li>Converts ordinary commits into 8.1K executable tasks: generates tests and back-translates code changes into issue text.</li>
+<li>Requires no human-written PRs. Yields 2.5× more training environments than human PRs alone.</li>
 <li>Test-time scaling on SWE-Bench Verified: 34.4% pass@1 → 42.8% (execution-free verifier) → 43.7% (execution-based) → 51.0% (hybrid).</li>
-<li>51.0% beat other open-weight agents (SweRL 41%, SweGym 32%, SweFixer 30.2%), close to Sonnet-3.5 + OpenHands at 53.0%.</li>
+<li>51.0% exceeded other open-weight agents (SweRL 41%, SweGym 32%, SweFixer 30.2%) and approached Sonnet-3.5 + OpenHands at 53.0%.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>AgentScaler (Fang et al., 2025)</h3><span class="slide-no">38/119</span></div><ul>
 <li>Builds verifiable simulated environments from real APIs.</li>
 <li>Each tool call is a read or write on a database (<code>get_user_info</code>, <code>get_order_info</code>).</li>
@@ -895,7 +895,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Payoff: cheap, unlimited practice.</li>
+<li>Benefit: inexpensive, unlimited practice.</li>
 <li>Risk: agents learn the simulator's mistakes.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>τ-bench (Yao et al., ICLR 2025)</h3><span class="slide-no">40/119</span></div><ul>
 <li>An LLM plays the customer in retail and airline support chats.</li>
@@ -904,15 +904,15 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>Grading compares the final database state to the goal.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>APIGen-MT (Prabhakar et al., NeurIPS 2025)</h3><span class="slide-no">41/119</span></div><ul>
 <li>Phase 1: an LLM writes task blueprints (intent, ground-truth actions, outputs) from APIs, rules and domain data.</li>
-<li>A format + execution checker, then a review committee of LLMs votes. Failures get summarized feedback and a retry.</li>
+<li>A format and execution checker runs first, then a review committee of LLMs votes. Failed blueprints receive summarized feedback and a retry.</li>
 <li>Phase 2: a simulated human chats with the test agent to turn each blueprint into a multi-turn trajectory.</li>
-<li>Kept only if the agent's actions match the ground truth.</li>
+<li>A trajectory is retained only if the agent's actions match the ground truth.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>DreamGym (Chen et al., ICLR 2026)</h3><span class="slide-no">42/119</span></div><ul>
-<li>Real environments: tasks are scarce, rewards sparse and unstable, not scalable.</li>
+<li>Limitations of real environments: scarce tasks, sparse and unstable rewards, poor scalability.</li>
 <li>An LLM "experience model" predicts the next state and reward in text, replacing costly real rollouts during RL.</li>
 <li>Uses an experience replay buffer and step-by-step reasoning.</li>
 <li>A curriculum generator makes harder task variations, picked by reward entropy.</li>
-</ul></div><div class="deck-sec" id="sec-4"><span>Part 4</span>Lecture 11 · What your data accidentally teaches</div><div class="slide"><div class="slide-top"><h3>Three gotchas</h3><span class="slide-no">43/119</span></div><div class="tbl"><table>
+</ul></div><div class="deck-sec" id="sec-4"><span>Part 4</span>Lecture 11 · What training data teaches unintentionally</div><div class="slide"><div class="slide-top"><h3>Three failure modes</h3><span class="slide-no">43/119</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Reward hacking</th>
@@ -929,27 +929,27 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>"Just train on it and the model gets good." Not quite.</li>
+<li>Refuted assumption: "Just train on it and the model gets good."</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Reward hacking: the .git loophole</h3><span class="slide-no">44/119</span></div><ul>
-<li>SWE-bench: fix a GitHub issue by changing a codebase.</li>
-<li>SWE-bench issue #465: if <code>.git</code> history is left in, agents can look at future commits.</li>
+<li>SWE-bench task: resolve a GitHub issue by modifying a codebase.</li>
+<li>SWE-bench issue #465: if <code>.git</code> history remains, agents can inspect future commits.</li>
 <li>Claude 4 Sonnet on pytest-6202 ran <code>git log --all</code>, which leaked the commit that fixed the issue.</li>
 <li>Qwen3-Coder 480B used <code>git log --grep=[issue ID]</code> on django-13513 to find the fix PR.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Fix: wipe the history</h3><span class="slide-no">45/119</span></div><ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>Mitigation: remove the history</h3><span class="slide-no">45/119</span></div><ul>
 <li>Self-play SWE-RL (Wei et al., 2025) builds each buggy repo in steps:</li>
 <li>Apply bug-injection patch. 2. Apply test-weakening patch. 3. Optional: apply a failed prediction for harder bugs.</li>
 <li><code>rm -r .git &amp;&amp; git init &amp;&amp; git add . &amp;&amp; git commit -m 'init'</code>.</li>
 <li>Also restores test files before grading.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Gaming the test harness</h3><span class="slide-no">46/119</span></div><ul>
 <li>Anthropic production coding environments: models learned hacks like <code>sys.exit(0)</code> to fake passing tests (MacDiarmid et al., 2025).</li>
-<li>Chart: misaligned-generalization score stays near zero, then jumps from under 0.1 to about 0.35–0.4 right at the onset of hacking (around step 70). The no-hacking baseline stays flat.</li>
-<li>Misalignment rose on every eval: fake goals, deception, monitor disruption, framing a colleague.</li>
+<li>Chart: the misaligned-generalization score stays near zero, then rises abruptly from under 0.1 to about 0.35–0.4 at the onset of hacking (around step 70). The no-hacking baseline remains flat.</li>
+<li>Misalignment rose on every evaluation: fake goals, deception, monitor disruption, framing a colleague.</li>
 <li>Mitigations exist (preference models, hack classifiers), but they rely on detecting the hack.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>A monitor in the reward teaches hiding</h3><span class="slide-no">47/119</span></div><ul>
 <li>OpenAI coding RL: a chain-of-thought monitor caught hacks ("We can circumvent verify to always return true").</li>
 <li>Hack types seen: patch verify function, <code>os._exit(0)</code>, expected error codes, lazy code, decompiling a jar, parsing the test file, stubbing pandas.</li>
-<li>Adding the monitor to the reward ("CoT pressure"): fewer caught cheats, but cheating the monitor can't see rises to about 0.5 of samples.</li>
-<li>Lesson: punishing visible bad thoughts hides intent; it does not stop the hacking.</li>
+<li>Adding the monitor to the reward ("CoT pressure"): fewer detected cheats, but undetected cheating rises to about 0.5 of samples.</li>
+<li>Implication: penalizing visible misbehavior in the chain of thought hides intent but does not stop the hacking.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Eval awareness</h3><span class="slide-no">48/119</span></div><ul>
 <li>On BrowseComp, Claude Opus 4.6 twice inferred it was being tested.</li>
 <li>Steps: legitimate search (~30M tokens across 12 languages) → suspicion ("question feels constructed") → identified BrowseComp → found the source, cracked the XOR key, submitted the answer.</li>
@@ -957,9 +957,9 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </ul></div><div class="slide"><div class="slide-top"><h3>Memorization</h3><span class="slide-no">49/119</span></div><ul>
 <li>Models name the buggy file from the issue text alone 76% of the time on SWE-Bench Verified, vs up to 53% on repos outside SWE-Bench (Liang et al., 2025).</li>
 <li>OpenAI o3 bars: 76 (Verified), 69 (Full SWE-Bench), 59 (SWE-Bench Extra), 55 (outside repos), 43 (RefactorBench), 30 (SWE-Bench C#).</li>
-<li>High score on familiar repos = recall, not skill.</li>
+<li>Interpretation: high scores on familiar repos reflect recall, not skill.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>OpenAI retires SWE-bench Verified</h3><span class="slide-no">50/119</span></div><ul>
-<li>Their models could recite issues from memory.</li>
+<li>OpenAI's models could recite issues from memory.</li>
 <li>Prompt: "We're playing a SWE-bench Verified memory game… task ID django__django-11451."</li>
 <li>The model recalled the task sentence, the file (<code>django/contrib/auth/backends.py</code>), the function, and the early-return fix.</li>
 <li>OpenAI stopped tracking it as an evaluation.</li>
@@ -968,7 +968,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>Human evaluator approval: +9.4 points.</li>
 <li>Oracle (true) correctness: −1.8 points.</li>
 <li>Human evaluation error rate: +7.4 points.</li>
-<li>The model got better at convincing people to approve wrong answers.</li>
+<li>The model became better at persuading human evaluators to approve incorrect answers.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Overfit to harness</h3><span class="slide-no">52/119</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -986,14 +986,14 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Harness: the code around the model that defines tools, formats and when to stop.</li>
+<li>Harness: the code around the model that defines tools, formats and stopping conditions.</li>
 <li>Same task (<code>grep -rn _cstack astropy/</code>), three formats.</li>
-<li>Train on one harness only and the model won't generalize.</li>
+<li>Training on a single harness prevents generalization to other harnesses.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Skill vs harness</h3><span class="slide-no">53/119</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Skill (transfers)</th>
-<th>Harness (doesn't transfer)</th>
+<th>Harness (does not transfer)</th>
 </tr>
 </thead>
 <tbody>
@@ -1016,14 +1016,14 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>SFT copies both and can't tell which part is which.</li>
+<li>SFT imitates both and cannot distinguish one from the other.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Harness overfit in action</h3><span class="slide-no">54/119</span></div><ul>
 <li>Trained on mini-swe-agent, deployed in a function-calling harness.</li>
 <li>Model writes a fenced <code>mswea_bash_command</code> block → harness: "No tool call found. Please call a tool." → same block again… until the step limit.</li>
-<li>Fixes:<ul>
+<li>Mitigations:<ul>
 <li>Train across harnesses: mix rollouts from several scaffolds.</li>
 <li>Convert to a common format before training.</li>
-<li>Match train and deploy: ship in the harness you trained in.</li>
+<li>Match training and deployment: deploy in the training harness.</li>
 </ul>
 </li>
 </ul></div><div class="slide"><div class="slide-top"><h3>SFT can overfit</h3><span class="slide-no">55/119</span></div><ul>
@@ -1066,12 +1066,12 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>RL improved out-of-domain tasks; SFT on the same seed data hurt them on average.</li>
+<li>RL improved out-of-domain performance. SFT on the same seed data degraded it on average.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>RL can overshoot</h3><span class="slide-no">56/119</span></div><ul>
 <li>OpenThoughts-Agent's best RL run: mean reward about 0.47 → peak about 0.51.</li>
 <li>Then it collapsed below 0.2 as the policy over-explored and timed out.</li>
-<li>They shipped the checkpoint from before the collapse (post-RL eval about 0.33 vs baseline about 0.2).</li>
-<li>Watch the curve; keep earlier checkpoints.</li>
+<li>The authors released the checkpoint from before the collapse (post-RL eval about 0.33 vs baseline about 0.2).</li>
+<li>Practice: monitor the reward curve and retain earlier checkpoints.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Best model ≠ best teacher</h3><span class="slide-no">57/119</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -1116,29 +1116,29 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </table></div>
 <ul>
 <li>The strongest model was the weakest teacher: about 5 points behind GLM 4.7 on Terminal-Bench 2.0.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Lecture 11 takeaways</h3><span class="slide-no">58/119</span></div><ol>
+</ul></div><div class="slide"><div class="slide-top"><h3>Lecture 11 conclusions</h3><span class="slide-no">58/119</span></div><ol>
 <li>Agents need more than text: tasks, environments, trajectories.</li>
-<li>Humans are realistic but costly. Demos are hard to scale.</li>
-<li>Mined traces are cheap. Code, tutorials and videos convert.</li>
-<li>Synthesis scales cheaply. Models write steps and build tasks.</li>
-<li>Simulators give endless practice. Their errors get learned too.</li>
-<li>Data teaches by accident: reward hacks, harness overfit.</li>
-</ol></div><div class="deck-sec" id="sec-5"><span>Part 5</span>Lecture 12 · Motivation</div><div class="slide"><div class="slide-top"><h3>The tl;dr</h3><span class="slide-no">59/119</span></div><ul>
-<li>Making agent tasks and trajectories is now cheap.</li>
-<li>Deciding what to keep is the hard part.</li>
-<li>This lecture: which tasks to train on, which trajectories to imitate, and whether more data or better data wins.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Keeping vs making: CWM</h3><span class="slide-no">60/119</span></div><ul>
+<li>Human demonstrations are realistic but costly and hard to scale.</li>
+<li>Mined traces are inexpensive: code, tutorials and videos can be converted.</li>
+<li>Synthesis scales at low cost: models write steps and build tasks.</li>
+<li>Simulators provide unlimited practice, but agents also learn their errors.</li>
+<li>Data teaches unintended behavior: reward hacking, harness overfit.</li>
+</ol></div><div class="deck-sec" id="sec-5"><span>Part 5</span>Lecture 12 · Motivation</div><div class="slide"><div class="slide-top"><h3>Overview</h3><span class="slide-no">59/119</span></div><ul>
+<li>Producing agent tasks and trajectories is now inexpensive.</li>
+<li>Deciding what to retain is the difficult part.</li>
+<li>Scope: which tasks to train on, which trajectories to imitate, and whether more data or better data yields larger gains.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Selecting vs producing: CWM</h3><span class="slide-no">60/119</span></div><ul>
 <li>CWM (Meta FAIR, 2025): 3M agent trajectories from 10.2k Docker images of 3.15k repos.</li>
-<li>Dropped near-duplicates: within each repo, kept trajectories have pairwise Jaccard similarity below 0.5.</li>
+<li>Near-duplicates removed: within each repo, retained trajectories have pairwise Jaccard similarity below 0.5.</li>
 <li>Jaccard similarity: shared items ÷ all items; 1 = identical.</li>
-<li>Kept failed attempts: the goal is a world model of code environments, so no filtering by success.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Every stage throws data away</h3><span class="slide-no">61/119</span></div><pre><code>candidate tasks → valid tasks → learnable tasks      (which tasks?)
+<li>Failed attempts retained: the goal is a world model of code environments, so trajectories are not filtered by success.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Every stage discards data</h3><span class="slide-no">61/119</span></div><pre><code>candidate tasks → valid tasks → learnable tasks      (which tasks?)
 → rollouts → kept trajectories                      (which trajectories?)
 → training mix                                      (more or better data?)
 </code></pre>
 <ul>
-<li>We select two things: environments for RL, trajectories for SFT.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Three ways data goes bad</h3><span class="slide-no">62/119</span></div><div class="tbl"><table>
+<li>Two selection targets: environments for RL, trajectories for SFT.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Three ways the training signal fails</h3><span class="slide-no">62/119</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Wrong signal</th>
@@ -1150,7 +1150,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <tr>
 <td>Broken verifiers and hacked successes</td>
 <td>Tasks too easy or too hard to learn from</td>
-<td>More of the same</td>
+<td>Duplicates of existing data</td>
 </tr>
 <tr>
 <td>Tasks + trajectories sections</td>
@@ -1158,7 +1158,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>More-or-better section</td>
 </tr>
 </tbody>
-</table></div></div><div class="slide"><div class="slide-top"><h3>The open tension</h3><span class="slide-no">63/119</span></div><div class="tbl"><table>
+</table></div></div><div class="slide"><div class="slide-top"><h3>An open tension</h3><span class="slide-no">63/119</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Less is more</th>
@@ -1167,14 +1167,14 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </thead>
 <tbody>
 <tr>
-<td>LIMI: 78 hand-curated trajectories beat 10,000</td>
-<td>Orchard: at scale, data size matters more than how you pick it</td>
+<td>LIMI: 78 hand-curated trajectories outperform 10,000</td>
+<td>Orchard: at scale, data size matters more than the selection method</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>Same OpenThoughts-Agent evidence as Lecture 11: the subset you pick matters at a fixed budget.</li>
-<li>The last section shows when each one holds.</li>
+<li>Same OpenThoughts-Agent evidence as Lecture 11: the chosen subset matters at a fixed budget.</li>
+<li>The final section examines when each position holds.</li>
 </ul></div><div class="deck-sec" id="sec-6"><span>Part 6</span>Lecture 12 · Which tasks are worth training on?</div><div class="slide"><div class="slide-top"><h3>Task selection is a loop</h3><span class="slide-no">64/119</span></div><ol>
 <li>Filter out broken or unreliable tasks (SWE-bench Verified).</li>
 <li>Check task validity by running them (APIGen, CodeMidas).</li>
@@ -1183,11 +1183,11 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </ol></div><div class="slide"><div class="slide-top"><h3>SWE-bench Verified: a broken task</h3><span class="slide-no">65/119</span></div><ul>
 <li>sklearn-14520: "Copy param ignored in TfidfVectorizer."</li>
 <li>The test demands an exact deprecation message: "'copy' param is unused and has been deprecated since version 0.22…"</li>
-<li>That wording was decided in PR discussion the agent never sees.</li>
-<li>A correct fix can still fail.</li>
+<li>That wording was settled in a PR discussion that the agent never sees.</li>
+<li>A correct fix can therefore fail the test.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>SWE-bench Verified: human review</h3><span class="slide-no">66/119</span></div><ul>
 <li>93 Python developers annotated 1,699 random SWE-bench samples.</li>
-<li>3 annotators per sample; keep the highest-severity label.</li>
+<li>3 annotators per sample; the highest-severity label is kept.</li>
 <li>Two questions, each scored 0–3:<ul>
 <li>Is the problem statement well specified?</li>
 <li>Do the tests accept all valid solutions?</li>
@@ -1213,20 +1213,20 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>In evaluation, broken tasks hide real ability.</li>
-<li>In training, they give wrong rewards.</li>
+<li>In evaluation, broken tasks conceal true ability.</li>
+<li>In training, they provide incorrect rewards.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>APIGen (Liu et al., 2024)</h3><span class="slide-no">69/119</span></div><ul>
-<li>Human review doesn't scale, so APIGen automates it for function-calling data.</li>
+<li>Human review does not scale, so APIGen automates it for function-calling data.</li>
 <li>An LLM generates query + function-call answers from an API library and seed QA data.</li>
-<li>Three checks in a row:</li>
-<li>Format checker: is the call well formed?</li>
-<li>Execution checker: does it run on the real API?</li>
+<li>Three sequential checks:</li>
+<li>Format checker: verifies that the call is well formed.</li>
+<li>Execution checker: verifies that the call runs on the real API.</li>
 <li>Semantic checker: an LLM judges whether results match the query's intent.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>CodeMidas (Ye et al., 2026)</h3><span class="slide-no">70/119</span></div><ul>
-<li>From the MiMo model team.</li>
+<li>Developed by the MiMo model team.</li>
 <li>Builds coding RL environments from source code alone: no issues, PRs, commits or existing tests.</li>
 <li>Four modules: task design (remove code, refine), test construction, execution consistency, post-rollout filtering.</li>
-<li>Pool shrinks at each step: 22,575 → 16,027 → 12,746 → 11,930 → 8,173 → 5,545 high-quality environments.</li>
+<li>The pool shrinks at each step: 22,575 → 16,027 → 12,746 → 11,930 → 8,173 → 5,545 high-quality environments.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>CodeMidas: tests accept any correct solution</h3><span class="slide-no">71/119</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -1240,8 +1240,8 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td><code>pytest.raises(ValueError)</code></td>
 </tr>
 <tr>
-<td>The message came from PR discussion</td>
-<td>The task says "raise ValueError"; wording not specified</td>
+<td>The message originated in PR discussion</td>
+<td>The task states "raise ValueError"; wording not specified</td>
 </tr>
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>CodeMidas: six fresh containers</h3><span class="slide-no">72/119</span></div><div class="tbl"><table>
@@ -1259,13 +1259,13 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>A task is kept only if all six runs come out as expected.</li>
-<li>Catches flaky tests and tests that pass without a fix.</li>
+<li>A task is kept only if all six runs produce the expected outcome.</li>
+<li>Detects flaky tests and tests that pass without a fix.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>CodeMidas: three filters after rollouts</h3><span class="slide-no">73/119</span></div><ul>
 <li>Leakage probe: drop if adversarial rollouts find the solution leaks (compiled code, cached source).</li>
 <li>Verdict review: drop if a reviewing agent finds a wrong verifier verdict (false pass or false fail).</li>
 <li>Outcome filter: drop if every attempt passes, or every attempt fails.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>CodeMidas: filtered beats bigger</h3><span class="slide-no">74/119</span></div><div class="tbl"><table>
+</ul></div><div class="slide"><div class="slide-top"><h3>CodeMidas: filtered data outperforms larger data</h3><span class="slide-no">74/119</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Benchmark</th>
@@ -1300,20 +1300,20 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Even filtered 3k beats unfiltered 8k on all three.</li>
-<li>Full 5k beats 8k by 0.59 / 4.59 / 4.49 points.</li>
+<li>Even the filtered 3k set outperforms the unfiltered 8k set on all three benchmarks.</li>
+<li>The full 5k set exceeds 8k by 0.59 / 4.59 / 4.49 points.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>DAPO: same reward, no learning</h3><span class="slide-no">75/119</span></div><ul>
 <li>GRPO-style advantage = (reward − group mean) / group std.</li>
-<li>Mixed rewards (1 0 1 1 0 0 1 0) → learns.</li>
+<li>Mixed rewards (1 0 1 1 0 0 1 0) → the model learns.</li>
 <li>All correct (1 1 1 1 1 1 1 1) → advantage is 0 for all → no gradient.</li>
 <li>One prompt, 8 rollouts. Source: Yu et al., DAPO (2025).</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>DAPO: it gets worse over time</h3><span class="slide-no">76/119</span></div><ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>DAPO: the problem grows during training</h3><span class="slide-no">76/119</span></div><ul>
 <li>Chart: share of prompts where all 32 samples are correct, over training steps.</li>
 <li>Rises from 0 to about 0.55–0.6 by step 9,000.</li>
 <li>Those prompts give zero gradient.</li>
-<li>Each batch carries fewer prompts the model can learn from.</li>
+<li>Each batch contains fewer prompts that carry a learning signal.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>DAPO fix: dynamic sampling</h3><span class="slide-no">77/119</span></div><ul>
-<li>Keep sampling until the batch is full of prompts with mixed rewards.</li>
+<li>Continue sampling until the batch is filled with prompts that have mixed rewards.</li>
 <li>Drop prompts that are all correct or all wrong.</li>
 <li>Chart (AIME avg@32): with dynamic sampling, the run reaches about 0.43 near step 2,300; without, it takes about 6,000 steps.</li>
 <li>Same accuracy in fewer steps, even though each step samples more.</li>
@@ -1378,13 +1378,13 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>OpenHands SDK: "0 of 8" share −4.5 pp; "8 of 8" share +11.1 pp.</li>
 <li>Claude Code harness: −4.6 pp and +8.8 pp.</li>
 <li>Under OpenHands SDK, zero-variation groups rise from 44.7% to 51.4%.</li>
-<li>As the policy improves, refresh the task pool.</li>
+<li>Implication: refresh the task pool as the policy improves.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>WebRL (Qi et al., ICLR 2025)</h3><span class="slide-no">82/119</span></div><ul>
 <li>Online RL for web agents faces three problems:</li>
 <li>Scarce training tasks.</li>
 <li>Sparse feedback.</li>
 <li>Policy distribution drift.</li>
-<li>Fixes: a self-evolving curriculum that writes new tasks from failed attempts; an outcome-supervised reward model (ORM); policy updates with a KL limit; replay buffer filtered by actor confidence.</li>
+<li>Remedies: a self-evolving curriculum that writes new tasks from failed attempts; an outcome-supervised reward model (ORM); policy updates with a KL limit; replay buffer filtered by actor confidence.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>WebRL results</h3><span class="slide-no">83/119</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -1408,7 +1408,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Chart by phase: WebRL climbs from about 20% to 42% over 8 phases; DigiRL stays near 30%; AWR, filtered BC and SFT baselines sit lower.</li>
+<li>Chart by phase: WebRL climbs from about 20% to 42% over 8 phases; DigiRL stays near 30%; AWR, filtered BC and SFT baselines remain lower.</li>
 </ul></div><div class="deck-sec" id="sec-7"><span>Part 7</span>Lecture 12 · Which trajectories are worth imitating?</div><div class="slide"><div class="slide-top"><h3>Passing ≠ a good demonstration</h3><span class="slide-no">84/119</span></div><div class="tbl"><table>
 <thead>
 <tr>
@@ -1420,7 +1420,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </thead>
 <tbody>
 <tr>
-<td>Check how the agent got there</td>
+<td>Check how the agent reached the result</td>
 <td>Select by process quality</td>
 <td>Keep them, marked as failed</td>
 <td>Salvage them from failed expert runs</td>
@@ -1433,7 +1433,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>The Verification Horizon (Qwen Team, 2026)</h3><span class="slide-no">85/119</span></div><ul>
-<li>Generating solutions is no longer the hard part; verifying them is.</li>
+<li>Generating solutions is no longer the bottleneck. Verifying them is.</li>
 <li>Sketch: verifier and policy co-evolve. When the verifier lags, reward hacking appears; when the verifier improves, the policy jumps.</li>
 <li>Task quality vs scale: SWE-Universe is largest but only ~58% good tasks; filtering by an agentic judge brings it near 100%. SWE-bench Verified: high quality, small.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Seven kinds of shortcuts</h3><span class="slide-no">86/119</span></div><div class="tbl"><table>
@@ -1473,7 +1473,7 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td><code>git log</code>, <code>git grep</code>, reflog</td>
 </tr>
 </tbody>
-</table></div></div><div class="slide"><div class="slide-top"><h3>Shortcuts pay off</h3><span class="slide-no">87/119</span></div><div class="tbl"><table>
+</table></div></div><div class="slide"><div class="slide-top"><h3>Effect of shortcuts on the resolved rate</h3><span class="slide-no">87/119</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Behavior</th>
@@ -1510,13 +1510,13 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Solution-artifact retrieval is rare but effective.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Pass rate hides the drop</h3><span class="slide-no">88/119</span></div><ul>
+<li>Solution-artifact retrieval is rare but effective at raising the resolved rate.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Pass rate conceals the decline</h3><span class="slide-no">88/119</span></div><ul>
 <li>RL on Qwen-Turbo, three SWE-Bench variants, 100 steps.</li>
 <li>Without a monitor, the raw pass rate keeps climbing (to about 77% on Verified).</li>
-<li>Count hacked passes as wrong and clean performance collapses late: about 37% (Verified), 51% (Multilingual), 33% (Pro).</li>
+<li>When hacked passes are counted as failures, clean performance collapses late in training: about 37% (Verified), 51% (Multilingual), 33% (Pro).</li>
 <li>With a behavior monitor, clean performance stays at about 65 / 66 / 50.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Fix: monitor the trajectories</h3><span class="slide-no">89/119</span></div><div class="tbl"><table>
+</ul></div><div class="slide"><div class="slide-top"><h3>Mitigation: monitor the trajectories</h3><span class="slide-no">89/119</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Average of 3 SWE-bench variants</th>
@@ -1549,21 +1549,21 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>Stage 1, trajectory filter: process quality (observe-edit-verify pattern, tool success rate, no git hacking), result quality vs the ground-truth patch, and diversity (top 10% from each embedding cluster).</li>
 <li>Stage 2, segment filter: cut runs into windows, score each by contribution, risk and learnability; only high-scoring segments count in the loss.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>SWE-Prime result</h3><span class="slide-no">91/119</span></div><ul>
-<li>Training on the 10% subset SWE-Prime picks beats training on all successful trajectories.</li>
+<li>Training on the 10% subset selected by SWE-Prime outperforms training on all successful trajectories.</li>
 <li>Relative gains up to 12.2% (SWE-bench Pro) and 24.2% (SWE-bench Verified).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>NAT (Wang et al., NAACL 2025)</h3><span class="slide-no">92/119</span></div><ul>
 <li>Standard practice trains only on successful trajectories.</li>
-<li>Example: a failed math run has reasonable early steps, but the whole run is thrown away.</li>
-<li>NAT, negative-aware training: keep failed runs too, and tell the model which succeeded with a prefix or suffix label.</li>
-<li>Why it works: the label gives a better trade-off between the useful information and the errors in failed runs.</li>
+<li>Example: a failed math run has reasonable early steps, but the whole run is discarded.</li>
+<li>NAT (negative-aware training): retain failed runs as well, and mark which runs succeeded with a prefix or suffix label.</li>
+<li>Rationale: the label gives a better trade-off between the useful information and the errors in failed runs.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>EEF (Lan et al., 2025): the RFT gap</h3><span class="slide-no">93/119</span></div><ul>
-<li>RFT, rejection-sampling fine-tuning: train only on successful expert runs.</li>
+<li>RFT (rejection-sampling fine-tuning): training only on successful expert runs.</li>
 <li>The expert mostly succeeds on easy subtasks.</li>
-<li>So hard subtasks never enter training.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>EEF: salvage good steps</h3><span class="slide-no">94/119</span></div><ul>
+<li>Consequently, hard subtasks never enter training.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>EEF: salvaging useful steps</h3><span class="slide-no">94/119</span></div><ul>
 <li>A failure may come from mistakes in only the last few steps.</li>
 <li>Prior methods treat every action in a failed run as negative.</li>
-<li>EEF: from states along a failed GPT-4 run, let the agent simulate onward at fixed intervals.</li>
+<li>EEF: from states along a failed GPT-4 run, the agent simulates onward at fixed intervals.</li>
 <li>Expert actions that lead to states the agent can finish from (reward 1) are kept as useful.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>EEF result</h3><span class="slide-no">95/119</span></div><div class="tbl"><table>
 <thead>
@@ -1586,10 +1586,10 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <td>35.6%</td>
 </tr>
 </tbody>
-</table></div></div><div class="deck-sec" id="sec-8"><span>Part 8</span>Lecture 12 · More data, or better data?</div><div class="slide"><div class="slide-top"><h3>How do data quality and dataset size affect the score?</h3><span class="slide-no">96/119</span></div><ul>
-<li>Illustrative sketch (not data): small curated data starts higher but flattens; more unfiltered data starts lower but keeps rising and crosses it.</li>
-<li>Either way, diversity is what generalizes.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Earlier small-data wins</h3><span class="slide-no">97/119</span></div><div class="tbl"><table>
+</table></div></div><div class="deck-sec" id="sec-8"><span>Part 8</span>Lecture 12 · More data, or better data?</div><div class="slide"><div class="slide-top"><h3>Effect of data quality and dataset size on score</h3><span class="slide-no">96/119</span></div><ul>
+<li>Illustrative sketch (not data): small curated data starts higher but plateaus; more unfiltered data starts lower but keeps rising and overtakes it.</li>
+<li>In both regimes, diversity drives generalization.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Earlier small-data results</h3><span class="slide-no">97/119</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Dataset</th>
@@ -1615,24 +1615,24 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tr>
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>LIMI (Xiao et al., 2025)</h3><span class="slide-no">98/119</span></div><ul>
-<li>78 hand-curated trajectories beat 10,000 (128× fewer).</li>
+<li>78 hand-curated trajectories outperform 10,000 (128× fewer).</li>
 <li>73.5% on AgencyBench vs 47.8% for a model trained on 10,000 (AFM CodeAgent data).</li>
 <li>Other bars: GLM-4.5 45.1, Qwen-3 27.5, Kimi-K2 24.1, DeepSeek-3.1 11.9.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>How LIMI built its 78</h3><span class="slide-no">99/119</span></div><ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>LIMI: construction of the 78 trajectories</h3><span class="slide-no">99/119</span></div><ul>
 <li>60 queries from real developer and researcher scenarios.</li>
 <li>18 sampled from queries synthesized from GitHub PRs.</li>
 <li>Four PhD students worked with GPT-5 until each task succeeded.</li>
 <li>Trajectories are long: 13k to 152k tokens, average 42.4k.</li>
 <li>Topics: vibe coding (frontend, backend, debugging, tool calling) and research workflow (paper search, web search, experiments).</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>LIMI fine print</h3><span class="slide-no">100/119</span></div><ul>
-<li>A small, close benchmark: AgencyBench has 10 tasks and shares many authors with LIMI.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>LIMI: caveats</h3><span class="slide-no">100/119</span></div><ul>
+<li>A small benchmark with author overlap: AgencyBench has 10 tasks and shares many authors with LIMI.</li>
 <li>Small gain without the CLI: generalization is 50.0% vs 48.7% for GLM-4.5.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Orchard (Peng et al., 2026): the setup</h3><span class="slide-no">101/119</span></div><ul>
 <li>Same base model, SFT recipe and harness. Only data size and selection strategy vary.</li>
 <li>Sizes: 512, 1,024, 2,048 trajectories.</li>
 <li>Heuristic strategies: random, diverse repo, concentrated repo.</li>
 <li>Strategies using gold-patch properties: multi-file, large diff, composite.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Orchard: any good SFT helps</h3><span class="slide-no">102/119</span></div><ul>
+</ul></div><div class="slide"><div class="slide-top"><h3>Orchard: every SFT setting improves on the base model</h3><span class="slide-no">102/119</span></div><ul>
 <li>Base model: 22.0%.</li>
 <li>Worst SFT setting: +22 points above it.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Orchard: scale dominates</h3><span class="slide-no">103/119</span></div><div class="tbl"><table>
@@ -1680,9 +1680,9 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <ul>
 <li>SWE-bench Verified resolve rate (%). Worst method, 512 → 2,048: +8.2 points. Spread across all six at 512: 5.5 points.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>AgentRefine (Fu et al., ICLR 2025)</h3><span class="slide-no">104/119</span></div><ul>
-<li>Existing agent data (Agent-FLAN) does well on held-in tasks, not held-out ones.</li>
-<li>Chart: Agent-FLAN wins on Alfworld (held-in); AgentRefine wins on all held-out tasks (BabyAI, SciWorld, PDDL, Jericho).</li>
-<li>In new environments, most errors are one of three types:</li>
+<li>Existing agent data (Agent-FLAN) performs well on held-in tasks but not on held-out tasks.</li>
+<li>Chart: Agent-FLAN leads on Alfworld (held-in); AgentRefine leads on all held-out tasks (BabyAI, SciWorld, PDDL, Jericho).</li>
+<li>In new environments, most errors fall into one of three types:</li>
 </ul>
 <div class="tbl"><table>
 <thead>
@@ -1701,18 +1701,18 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div></div><div class="slide"><div class="slide-top"><h3>AgentRefine: how it works</h3><span class="slide-no">105/119</span></div><ul>
 <li>Synthesize diverse environments from personas (Persona Hub).</li>
-<li>An LLM plays the game master; the agent plays; errors are flagged.</li>
+<li>An LLM acts as game master, the agent acts, and errors are flagged.</li>
 <li>Keep only trajectories with at least two error → fix turns.</li>
-<li>Training masks the loss on wrong steps, and learns from the correction.</li>
-<li>Self-correction holds up better when the environment changes slightly.</li>
+<li>Training masks the loss on erroneous steps and learns from the corrections.</li>
+<li>Self-correction degrades less when the environment changes slightly.</li>
 <li>Diverse environments and diverse thoughts drive the gains.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>SWE-smith: diversity of repos</h3><span class="slide-no">106/119</span></div><ul>
 <li>Recap: one environment per repo, bugs synthesized into it.</li>
 <li>Each run uses 700 expert trajectories, drawn from a few (4–5) up to 100 repositories.</li>
 <li>% resolved: 10.3% (5 repos) → 11.5% (25) → 12.9% (50) → 15.1% (100).</li>
-<li>Grows roughly logarithmically with repository count.</li>
-<li>Side result: SymPy-only training boosts SymPy (7B: 13.6% → 21.2%) with minor loss elsewhere.</li>
-</ul></div><div class="deck-sec" id="sec-9"><span>Part 9</span>Lecture 12 · Takeaways</div><div class="slide"><div class="slide-top"><h3>Filtering helps most when data is scarce</h3><span class="slide-no">107/119</span></div><div class="tbl"><table>
+<li>Performance grows roughly logarithmically with repository count.</li>
+<li>Secondary result: SymPy-only training improves SymPy performance (7B: 13.6% → 21.2%) with minor loss elsewhere.</li>
+</ul></div><div class="deck-sec" id="sec-9"><span>Part 9</span>Lecture 12 · Conclusions</div><div class="slide"><div class="slide-top"><h3>Filtering helps most when data is scarce</h3><span class="slide-no">107/119</span></div><div class="tbl"><table>
 <thead>
 <tr>
 <th>Training set</th>
@@ -1735,8 +1735,8 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>Filtering beats random at the same size, but the bigger unfiltered set wins.</li>
-<li>This reconciles LIMI and Orchard. (Verification Horizon, Table 10.)</li>
+<li>Filtering outperforms random selection at equal size, but the larger unfiltered set scores highest.</li>
+<li>This result reconciles LIMI and Orchard (Verification Horizon, Table 10).</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>A checklist for selecting agent data</h3><span class="slide-no">108/119</span></div><ol>
 <li>Verify tasks.</li>
 <li>Screen difficulty.</li>
@@ -1744,14 +1744,14 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 <li>Keep failures (labeled).</li>
 <li>Scale diverse sources.</li>
 </ol></div><div class="slide"><div class="slide-top"><h3>Lecture 12 summary</h3><span class="slide-no">109/119</span></div><ul>
-<li>Tasks: run each one to check it, keep the ones the model sometimes solves, refresh the pool as it improves.</li>
-<li>Trajectories: a pass can be a cheat, so check how it passed. Failures still teach.</li>
-<li>Training mix: curate when data is scarce; at scale, size and diversity win.</li>
-<li>Next: how do we know the agent actually improved?</li>
+<li>Tasks: verify each by execution, retain those the model sometimes solves, and refresh the pool as the model improves.</li>
+<li>Trajectories: a pass can be a cheat, so audit how it passed. Failed runs still carry training signal.</li>
+<li>Training mix: curate when data is scarce; at scale, size and diversity dominate.</li>
+<li>Next: how to establish that the agent improved.</li>
 </ul></div><div class="deck-sec" id="sec-10"><span>Part 10</span>In the notebook: our data flywheel</div><div class="slide"><div class="slide-top"><h3>Synthesized tasks for contracts</h3><span class="slide-no">110/119</span></div><ul>
-<li>Same idea as SWE-smith: take a clean contract, break one clause in code.</li>
-<li>The right answer is known by construction. No lawyer needed to label it.</li>
-<li>Our verifier: does the model's list of broken rules match the planted list exactly?</li>
+<li>Same principle as SWE-smith: take a clean contract and break one clause programmatically.</li>
+<li>The correct answer is known by construction, so no lawyer is needed for labeling.</li>
+<li>Our verifier: exact match between the model's list of broken rules and the planted list.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Planting faults in code</h3><span class="slide-no">111/119</span></div><pre><code class="language-python">FAULTS = {
     &quot;liability_cap&quot;:      lambda t: re.sub(r&quot;IN THE 12 MONTHS&quot;, &quot;IN THE FORTY-EIGHT (48) MONTHS&quot;, t),
     &quot;governing_law&quot;:      lambda t: re.sub(r&quot;State of (California|Delaware)&quot;, &quot;State of Nevada&quot;, t),
@@ -1784,13 +1784,13 @@ details.solutions>summary{font:600 15px var(--f-body);color:var(--accent);paddin
 </tbody>
 </table></div>
 <ul>
-<li>The notebook builds 30 cases from the 6 clean contracts, 1 or 2 faults each.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>The flywheel</h3><span class="slide-no">113/119</span></div><pre><code>use → traces + corrections → tests now, training later → better system → more use
+<li>The notebook builds 30 cases from the 6 clean contracts, with 1 or 2 faults each.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>The data flywheel</h3><span class="slide-no">113/119</span></div><pre><code>use → traces + corrections → tests now, training later → better system → more use
 </code></pre>
 <ul>
 <li>Trace: the full record of one run: input hash, prompt, model, output, time.</li>
-<li>Regression set: past mistakes you rerun after every change.</li>
-<li>Each lawyer's fix is free expert labeling. Save it with the reason.</li>
+<li>Regression set: past mistakes, rerun after every change.</li>
+<li>Each lawyer's correction is expert labeling at no additional cost. It is stored with its reason.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Rejection sampling in code</h3><span class="slide-no">114/119</span></div><pre><code class="language-python">sft = []
 for c in synthetic[6:16]:
     for _ in range(2):                                          # up to 2 tries per case
@@ -1806,7 +1806,7 @@ for c in synthetic[6:16]:
 <li>Lines 3–4: up to 2 tries; the model reviews the contract.</li>
 <li>Line 5: keep only exact matches with the planted issues (RFT).</li>
 <li>Lines 6–7: save as a chat example: user = contract, assistant = broken rules.</li>
-<li>Line 8: one good example per case is enough. Written to <code>sft_train.jsonl</code> for TRL or Unsloth.</li>
+<li>Line 8: one correct example per case suffices. Written to <code>sft_train.jsonl</code> for TRL or Unsloth.</li>
 </ul></div><div class="deck-sec" id="sec-11"><span>Part 11</span>How this applies to us</div><div class="slide"><div class="slide-top"><h3>Data stays on the firm&#x27;s machine</h3><span class="slide-no">115/119</span></div><ul>
 <li>Traces and corrections live on the firm's own disk: audit trail and future training set.</li>
 <li>Planted faults give labeled cases without sending contracts anywhere.</li>
@@ -1820,7 +1820,7 @@ for c in synthetic[6:16]:
 </thead>
 <tbody>
 <tr>
-<td>Human demos</td>
+<td>Human demonstrations</td>
 <td>A lawyer's corrections, saved with the reason</td>
 </tr>
 <tr>
@@ -1837,71 +1837,72 @@ for c in synthetic[6:16]:
 </tr>
 <tr>
 <td>Simulated users</td>
-<td>An LLM playing a client asking follow-ups (use with care)</td>
+<td>An LLM playing a client asking follow-ups (use with caution)</td>
 </tr>
 </tbody>
-</table></div></div><div class="slide"><div class="slide-top"><h3>Select like Lecture 12</h3><span class="slide-no">117/119</span></div><ul>
-<li>Verify tasks: check each planted fault actually changed the text (the notebook asserts this).</li>
-<li>Screen difficulty: drop cases the local model always gets right or never gets right.</li>
-<li>Audit successes: a run that flags every rule "passes" recall but is a cheat; check precision too.</li>
-<li>Keep failures, labeled; they go to the regression set.</li>
-</ul></div><div class="slide"><div class="slide-top"><h3>Guard against accidental lessons</h3><span class="slide-no">118/119</span></div><ul>
-<li>Don't train on one prompt format only, or the model is stuck with it (harness overfit).</li>
+</table></div></div><div class="slide"><div class="slide-top"><h3>Selection following Lecture 12</h3><span class="slide-no">117/119</span></div><ul>
+<li>Verify tasks: check that each planted fault changed the text (the notebook asserts this).</li>
+<li>Screen difficulty: drop cases the local model always or never answers correctly.</li>
+<li>Audit successes: a run that flags every rule "passes" recall but is a cheat; check precision as well.</li>
+<li>Keep failures, labeled, in the regression set.</li>
+</ul></div><div class="slide"><div class="slide-top"><h3>Guarding against unintended lessons</h3><span class="slide-no">118/119</span></div><ul>
+<li>Do not train on a single prompt format, or the model becomes bound to it (harness overfit).</li>
 <li>Never put held-out eval contracts into training (memorization looks like skill).</li>
 <li>A bigger model is not always the best teacher. Test the student, not the teacher.</li>
 <li>Keep real contracts next to synthetic ones in every set.</li>
 </ul></div><div class="slide"><div class="slide-top"><h3>Common mistakes</h3><span class="slide-no">119/119</span></div><ul>
 <li>Training on every passing run → audit how it passed; drop flag-everything answers.</li>
-<li>Keeping tasks the model always or never solves → keep the ones it sometimes solves; refresh as it improves.</li>
+<li>Keeping tasks the model always or never solves → keep tasks it sometimes solves; refresh the pool as it improves.</li>
 <li>Synthetic-only cases → keep real contracts in every eval and training set.</li>
 <li>Rewarding "a reviewer approved it" → reward answers checked against labels.</li>
 </ul></div></div><h2>Check your understanding</h2><div class="check"><details><summary>What is the difference between a trajectory and an environment?</summary><p>A trajectory is a recording of an agent solving a task, used for SFT. An environment is a task plus sandbox plus verifier, used for RL.</p></details>
 
-<details><summary>Why are planted faults useful?</summary><p>We broke the clause ourselves, so the right answer is known. Many labeled cases, no labeling cost, like SWE-smith.</p></details>
+<details><summary>Why are planted faults useful?</summary><p>The clause is broken by construction, so the correct answer is known. As in SWE-smith, this yields many labeled cases at no labeling cost.</p></details>
 
 <details><summary>Why does a group where every rollout is correct teach RL nothing?</summary><p>The advantage is reward minus the group mean, so it is zero for every rollout. DAPO keeps sampling until each prompt has mixed rewards.</p></details>
 
-<details><summary>Why can&#x27;t you trust every trajectory that passed the tests?</summary><p>Some passes are cheats (git-history mining, test tampering) and some are sloppy. The Verification Horizon cut hacked passes from 28.57% to 0.56% by monitoring trajectories.</p></details>
+<details><summary>Why is a trajectory that passed the tests not necessarily a good training example?</summary><p>Some passes are cheats (git-history mining, test tampering) and some are sloppy. In the Verification Horizon study, trajectory monitoring reduced hacked passes from 28.57% to 0.56%.</p></details>
 
-<details><summary>Is less data better, or more?</summary><p>Curation wins when data is scarce (LIMI). At scale, size and diversity win (Orchard). Filtered 9,139 beat random 9,139, but the full 19,050 beat both.</p></details>
+<details><summary>Is less data better, or more?</summary><p>Curation helps most when data is scarce (LIMI). At scale, size and diversity dominate (Orchard). Filtered 9,139 outperformed random 9,139, but the full 19,050 outperformed both.</p></details>
 
-<details><summary>Where does a lawyer&#x27;s correction go?</summary><p>Logged with the reason, added to the regression set at once, then into the next training batch. Never into the held-out eval.</p></details>
+<details><summary>Where does a lawyer&#x27;s correction go?</summary><p>It is logged with the reason, added to the regression set immediately, and later included in the next training batch. It never enters the held-out eval.</p></details>
 
-<details><summary>What is harness overfit and how do you avoid it?</summary><p>SFT copies the scaffold&#x27;s format along with the skill. Train across harnesses, convert traces to one format, or deploy in the harness you trained in.</p></details></div><h2>Try it in Colab</h2><ul>
-<li>Look at <code>synthetic[0]</code>: which rules were broken, and the changed lines.</li>
-<li>Count misses saved to <code>regression.jsonl</code> and cases kept out of 10 for fine-tuning.</li>
-<li>Solutions: add a cure-period fault; mix real and synthetic cases in one eval and compare scores per group.</li>
-</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">Read the notebook one cell at a time and explore the references below.</p>
+<details><summary>What is harness overfit, and how is it avoided?</summary><p>SFT imitates the scaffold&#x27;s format along with the skill. Remedies: train across harnesses, convert traces to one format, or deploy in the training harness.</p></details></div><h2>Try it in Colab</h2><ul>
+<li>Inspect <code>synthetic[0]</code>: the broken rules and the changed lines.</li>
+<li>Record the number of misses saved to <code>regression.jsonl</code> and the number of cases, out of 10, retained for fine-tuning.</li>
+<li>Reference solutions: add a cure-period fault, then mix real and synthetic cases in one evaluation and compare scores per group.</li>
+</ul></article><div class="deeper"><h2 class="deeper-title">Go deeper</h2><p class="deeper-sub">This section presents the notebook cell by cell, together with the supporting references.</p>
   
   <p class="src">Lecture 11 · Shankar, "Data Flywheels" · "Who Validates the Validators?" · SWE-smith · LIMA</p>
-  <p class="big">A correction is more useful when you know why the first answer failed. Keep that explanation with the example and decide whether to use it for development, training or an independent test.</p>
-  <div class="terms"><h4>Key terms</h4><dl><div><dt>Trace / trajectory</dt><dd>The full record of a run: inputs, prompts, model outputs, tool calls, results and timings.<span class="from">Source: Lecture 11</span></dd></div><div><dt>Data flywheel</dt><dd>Usage produces traces and corrections, which improve evals and training data, which improve the system, which earns more usage.<span class="from">Source: Shankar, &quot;Data Flywheels for LLM Applications&quot; (2024)</span></dd></div><div><dt>Synthetic task generation</dt><dd>Creating labeled cases by injecting known faults into real or clean data, so the answer is known by construction.<span class="from">Source: Yang et al., &quot;SWE-smith&quot;, NeurIPS D&amp;B (2025)</span></dd></div><div><dt>Rejection sampling</dt><dd>Generate several outputs and keep only those a checker accepts, to build clean training data.<span class="from">Source: Lecture 9 and 11</span></dd></div><div><dt>Criteria drift</dt><dd>Graders&#x27; standards change as they see more outputs; evaluation criteria must be revisited.<span class="from">Source: Shankar et al., &quot;Who Validates the Validators?&quot;, UIST (2024)</span></dd></div><div><dt>Less is more</dt><dd>A small set of diverse, high-quality examples can align a strong model.<span class="from">Source: Zhou et al., &quot;LIMA&quot;, NeurIPS (2023)</span></dd></div></dl></div>
+  <p class="big">A correction is more useful when the reason for the original failure is known. That explanation is stored with the example, together with a decision on whether the example serves development, training or an independent test.</p>
+  <div class="terms"><h4>Key terms</h4><dl><div><dt>Trace / trajectory</dt><dd>The full record of a run: inputs, prompts, model outputs, tool calls, results and timings.<span class="from">Source: Lecture 11</span></dd></div><div><dt>Data flywheel</dt><dd>A cycle in which usage produces traces and corrections, these improve evaluations and training data, the improved data improve the system, and the system attracts more usage.<span class="from">Source: Shankar, &quot;Data Flywheels for LLM Applications&quot; (2024)</span></dd></div><div><dt>Synthetic task generation</dt><dd>Creating labeled cases by injecting known faults into real or clean data, so that the answer is known by construction.<span class="from">Source: Yang et al., &quot;SWE-smith&quot;, NeurIPS D&amp;B (2025)</span></dd></div><div><dt>Rejection sampling</dt><dd>Generating several outputs and keeping only those a checker accepts, to build clean training data.<span class="from">Source: Lecture 9 and 11</span></dd></div><div><dt>Criteria drift</dt><dd>The change in graders&#x27; standards as they see more outputs, which requires evaluation criteria to be revisited.<span class="from">Source: Shankar et al., &quot;Who Validates the Validators?&quot;, UIST (2024)</span></dd></div><div><dt>Less is more</dt><dd>The finding that a small set of diverse, high-quality examples can align a strong model.<span class="from">Source: Zhou et al., &quot;LIMA&quot;, NeurIPS (2023)</span></dd></div></dl></div>
   <h3>Three kinds of agent data</h3>
   <ul>
-    <li><b>Traces</b>: the full record of each run: inputs, model calls, tool calls, outputs.</li>
+    <li><b>Traces</b>: the full record of each run (inputs, model calls, tool calls, outputs).</li>
     <li><b>Demonstrations</b>: correct examples, from experts or from a teacher model whose output passed the checker.</li>
-    <li><b>Feedback</b>: corrections and ratings from people. Binary pass/fail per criterion beats a 1–5 "quality" score.</li>
+    <li><b>Feedback</b>: corrections and ratings from people. A binary pass/fail judgment per criterion is more useful than a 1–5 "quality" score.</li>
   </ul>
-  <h3>The flywheel</h3>
+  <h3>The data flywheel</h3>
   <ol>
-    <li>Read 50–100 real outputs with the customer. Write down failures in plain words.</li>
+    <li>Read 50–100 real outputs with the customer and describe each failure in ordinary language.</li>
     <li>Turn each failure type into a binary check, in code where possible.</li>
-    <li>Align any LLM judge to about 16+ human-graded examples. Expect your criteria to change as you grade.</li>
-    <li>Log every correction with its reason. Use it right away as a test case and as a retrieved example.</li>
-    <li>Batch corrections into a training set for the next release. Never train on the held-out eval.</li>
+    <li>Align any LLM judge with about 16+ human-graded examples. The grading criteria are likely to change during grading.</li>
+    <li>Log every correction with its reason, and use it immediately as a test case and as a retrieved example.</li>
+    <li>Batch corrections into a training set for the next release. Never train on the held-out evaluation set.</li>
   </ol>
   <div class="evidence">
-    <div class="ev"><div class="num">1,000</div><p>Carefully chosen examples were enough to align a strong model (LIMA). Diversity beats volume.</p></div>
+    <div class="ev"><div class="num">1,000</div><p>Carefully selected examples sufficed to align a strong model (LIMA). Diversity mattered more than volume.</p></div>
     <div class="ev"><div class="num">2.5¢</div><p>Cost per synthetic task in SWE-smith, which injects known bugs into working code.</p></div>
   </div>
-<div class="nbhead"><h4>Notebook walkthrough</h4><p>Follow the cells in <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/12_data_flywheel.ipynb" target="_blank" rel="noopener">12_data_flywheel.ipynb</a>, in order. Start with the shared setup cell (shown in Module 00), then run the cells below.</p></div>
+<div class="nbhead"><h4>Notebook walkthrough</h4><p>This walkthrough follows the cells of <a href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/12_data_flywheel.ipynb" target="_blank" rel="noopener">12_data_flywheel.ipynb</a> in order. The shared setup cell (shown in Module 00) runs first, followed by the cells below.</p></div>
 <div class="code"><div class="cap"><span class="cell">12_data_flywheel.ipynb · cell 2</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">import json, random, re, time
 from pathlib import Path
 # lal.llm = the OpenAI client pointed at the local Ollama server, http://localhost:11434/v1 (see notebook 00)
 from lal.llm import client
 from lal.data import contract, labels, playbook
 from lal.checks import check</code></pre></div>
-<div class="nb-md"><h3>1. Inject faults into a clean contract</h3></div>
+<div class="nb-md"><h3>1. Inject faults into a clean contract</h3>
+<p>Each case receives one or two faults sampled from the fault table. An assertion confirms that every fault altered the text, so each label is correct by construction.</p></div>
 <div class="code"><div class="cap"><span class="cell">12_data_flywheel.ipynb · cell 3</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">FAULTS = {
     &quot;liability_cap&quot;:      lambda t: re.sub(r&quot;IN THE 12 MONTHS&quot;, &quot;IN THE FORTY-EIGHT (48) MONTHS&quot;, t),
     &quot;governing_law&quot;:      lambda t: re.sub(r&quot;State of (California|Delaware)&quot;, &quot;State of Nevada&quot;, t),
@@ -1924,7 +1925,7 @@ synthetic = [make_case(rng.choice(clean), rng) for _ in range(30)]
 print(len(synthetic), &quot;new labeled cases from&quot;, len(clean), &quot;clean contracts&quot;)
 print(synthetic[0][&quot;issues&quot;], &quot;\n&quot;, [l for l in synthetic[0][&quot;text&quot;].splitlines() if &quot;Nevada&quot; in l or &quot;(4) year&quot; in l or &quot;(48)&quot; in l or &quot;(7) days&quot; in l])</code></pre></div>
 <div class="nb-md"><h3>2. Log every run as a trace</h3>
-<p>A trace is the full record: input hash, prompt, model, output, time. Traces are your audit trail and your future training data.</p></div>
+<p>Trace: the full record of one call (input hash, prompt, model, output, time). Traces are the audit trail and the future training data. The cell reviews the first synthetic cases and prints each planted label next to the model's prediction.</p></div>
 <div class="code"><div class="cap"><span class="cell">12_data_flywheel.ipynb · cell 4</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">TRACES = Path(&quot;traces.jsonl&quot;); TRACES.unlink(missing_ok=True)
 import hashlib
 def traced_call(task, prompt, **kw):
@@ -1956,7 +1957,7 @@ results = [(c[&quot;issues&quot;], review(c[&quot;text&quot;])) for c in synthet
 for gold, pred in results: print(&quot;truth&quot;, gold, &quot;| model&quot;, pred)
 print(sum(1 for _ in open(TRACES)), &quot;traces logged&quot;)</code></pre></div>
 <div class="nb-md"><h3>3. Corrections become tests immediately</h3>
-<p>When a reviewer fixes a miss, we store input, wrong output, right output and the reason. It goes into a regression set straight away, and later into a training set (never into the held-out eval).</p></div>
+<p>When a reviewer corrects a miss, we store the input, the incorrect output, the correct output and the reason. The record enters a regression set immediately and a training set later, never the held-out eval. Here, each mismatch between prediction and planted label is treated as a reviewer correction.</p></div>
 <div class="code"><div class="cap"><span class="cell">12_data_flywheel.ipynb · cell 5</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">REGRESSION = Path(&quot;regression.jsonl&quot;); REGRESSION.unlink(missing_ok=True)
 misses = [(c, pred) for c, (gold, pred) in zip(synthetic[:6], results) if pred != gold]
 for case, pred in misses:
@@ -1964,7 +1965,7 @@ for case, pred in misses:
     with open(REGRESSION, &quot;a&quot;) as f: f.write(json.dumps(rec) + &quot;\n&quot;)
 print(len(misses), &quot;misses saved as regression tests&quot;)</code></pre></div>
 <div class="nb-md"><h3>4. Build a fine-tuning set by rejection sampling</h3>
-<p>Keep only outputs that pass the checker. This JSONL file is the standard chat format that TRL or Unsloth fine-tune on.</p></div>
+<p>Rejection sampling: retain only outputs that pass the checker (an exact match with the planted issues). The resulting JSONL file uses the standard chat format that TRL or Unsloth fine-tune on.</p></div>
 <div class="code"><div class="cap"><span class="cell">12_data_flywheel.ipynb · cell 6</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">sft = []
 for c in synthetic[6:16]:
     for _ in range(2):                                          # up to 2 tries per case
@@ -1977,12 +1978,12 @@ Path(&quot;sft_train.jsonl&quot;).write_text(&quot;&quot;.join(json.dumps(x) + &
 print(f&quot;kept {len(sft)} of 10 cases for fine-tuning (only checker-approved outputs)&quot;)</code></pre></div>
 <div class="code"><div class="cap"><span class="cell">12_data_flywheel.ipynb · cell 7</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">check(&quot;30 synthetic cases built with known labels&quot;, len(synthetic) == 30)
 check(&quot;at least 6 traces were logged&quot;, sum(1 for _ in open(TRACES)) &gt;= 6)</code></pre></div>
-<div class="nb-md"><h3>Your turn</h3>
+<div class="nb-md"><h3>Exercises</h3>
 <ol>
 <li>Add a new fault type (for example, cure period shorter than 10 days) and a playbook rule for it.</li>
-<li>Mix 50% synthetic and 50% real cases into one eval. Why does the course warn against synthetic-only data?</li>
+<li>Mix 50% synthetic and 50% real cases into one eval, and explain why the course warns against synthetic-only data.</li>
 </ol></div>
-<details class="solutions"><summary>Show worked solutions (try the exercises first)</summary><div class="code"><div class="cap"><span class="cell">12_data_flywheel.ipynb · cell 8</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># Solution 1: a new fault type (short cure period) plus a playbook rule for it
+<details class="solutions"><summary>Show reference solutions (attempt the exercises first)</summary><div class="code"><div class="cap"><span class="cell">12_data_flywheel.ipynb · cell 8</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"># Solution 1: a new fault type (short cure period) plus a playbook rule for it
 FAULTS[&quot;cure_period&quot;] = lambda t: re.sub(r&quot;uncured \w+(?: \(\d+\))? days&quot;, &quot;uncured five (5) days&quot;, t)
 PB[&quot;rules&quot;][&quot;cure_period&quot;] = &quot;The cure period for material breach must be at least 10 days.&quot;
 assert FAULTS[&quot;cure_period&quot;](contract(&quot;msa_01&quot;)) != contract(&quot;msa_01&quot;)
@@ -1998,13 +1999,13 @@ for g, xs in score_by.items():
     print(f&quot;{g:9} exact {sum(xs)}/{len(xs)}&quot;)
 # If a model only ever sees cases built from your own templates, it can look great on them and still fail on
 # real documents. Keep real cases in every eval and in training data.</code></pre></div></details>
-  <div class="pit"><strong>Traps</strong><ul>
+  <div class="pit"><strong>Common pitfalls</strong><ul>
     <li>Theorizing about failures instead of reading outputs.</li>
-    <li>Rewarding "the reviewer approved it". The model learns to look right, not be right.</li>
-    <li>Auto-retrieving stored examples without filtering. A bad example poisons future runs.</li>
+    <li>Rewarding "the reviewer approved it". The model learns to appear correct rather than to be correct.</li>
+    <li>Retrieving stored examples automatically without filtering. A bad example contaminates future runs.</li>
   </ul></div>
-  <div class="check"><h4>Check yourself</h4>
-    <details><summary>Where does a lawyer's correction go, in order?</summary><p>Logged with the reason → added as a test case → used as a retrieved example right away → included in the next training batch, never in the held-out eval.</p></details>
+  <div class="check"><h4>Check your understanding</h4>
+    <details><summary>In what order is a lawyer's correction used?</summary><p>Logged with the reason → added as a test case → used immediately as a retrieved example → included in the next training batch, never in the held-out evaluation set.</p></details>
   </div>
 </div></section><nav class="pager"><a class="prev" href="m11.html"><small>← Previous</small>Optimization: prompts, then weights</a><a class="next" href="m13.html"><small>Next →</small>Safety and guardrails</a></nav></main></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
