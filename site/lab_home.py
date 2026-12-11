@@ -275,8 +275,8 @@ PRODUCTS = [
          label="Legal search · In development", home_summary="Search and answers over contracts, each claim cited to a sentence.",
          summary="Legal RAG retrieves passages from a collection of legal documents and answers questions about them. "
                  "Each statement in an answer cites a sentence of a source document, which opens highlighted in context.",
-         home=[("Read the design", "products/legal-rag.html")],
-         full=[("Product page", "products/legal-rag.html"), ("Evaluation plan (S9)", "research/#s9")]),
+         home=[("Try it", "demo/legal-rag.html")],
+         full=[("Product page", "products/legal-rag.html"), ("Try the demonstration", "demo/legal-rag.html"), ("Evaluation plan (S9)", "research/#s9")]),
 ]
 
 
@@ -576,6 +576,96 @@ def demo_page():
             + DEMO_SCRIPT % (json.dumps(DEMO_BROKER), json.dumps(tasks).replace("</", "<\\/")))
 
 
+LEGAL_BROKER = "https://shivamkalakaar--legal-rag-demo-broker.us-east.modal.run"
+
+LEGAL_SCRIPT = """<script>
+(() => {
+  const broker = %s, $ = (id) => document.getElementById(id);
+  const say = (text) => { $("demo-status").textContent = text; };
+  const stages = {scheduling: "Allocating a dedicated GPU.", "loading-index": "Loading the search index.",
+    "search-ready": "Search is available. The answer model is still loading.", "model-ready": "Starting answer mode.",
+    ready: "Search and answers are available."};
+  let session = null, timer = null;
+  const store = (value) => { try { value ? sessionStorage.setItem("lr-demo", value) : sessionStorage.removeItem("lr-demo"); } catch (e) {} };
+  async function call(path, body) {
+    const init = body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {};
+    const response = await fetch(broker + path, init);
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "The demonstration service did not respond.");
+    return data;
+  }
+  function finish(text) {
+    clearTimeout(timer); session = null; store(null);
+    $("demo-open").hidden = $("demo-end").hidden = true; $("demo-form").hidden = false; say(text);
+  }
+  async function poll() {
+    try {
+      const s = await call("/api/status?session=" + encodeURIComponent(session));
+      if (s.state === "ended") return finish("The session has ended.");
+      if (s.state === "failed") return finish((s.detail ? s.detail.replace(/[.]?$/, ". ") : "The session could not be started. ") + "The session was ended.");
+      say((stages[s.state] || "Starting the session.") + (s.remaining_seconds ? " Time remaining: " + Math.ceil(s.remaining_seconds / 60) + " min." : ""));
+      if (s.url) { $("demo-open").href = s.url; $("demo-open").hidden = false; }
+      $("demo-end").hidden = false;
+    } catch (error) { say(error.message); }
+    timer = setTimeout(poll, 4000);
+  }
+  async function begin(event) {
+    event.preventDefault();
+    say("Verifying the invite code.");
+    try {
+      session = (await call("/api/start", {code: $("demo-code").value})).session;
+      store(session); $("demo-form").hidden = true; poll();
+    } catch (error) { say(error.message); }
+  }
+  async function end() { try { await call("/api/end", {session}); } catch (e) {} finish("The session has ended."); }
+  if (!broker) { $("demo-form").hidden = true; return say("The hosted demonstration is not yet available."); }
+  $("demo-form").addEventListener("submit", begin); $("demo-end").addEventListener("click", end);
+  call("/api/health").then((h) => { if (h.paused) { $("demo-form").hidden = true; say("The demonstration is paused until the next calendar month."); } })
+    .catch(() => say("The demonstration service is not responding."));
+  try { session = sessionStorage.getItem("lr-demo"); } catch (e) {}
+  if (session) { $("demo-form").hidden = true; poll(); }
+})();
+</script>"""
+
+# Questions checked in a hosted session on 2026-12-11 (answer mode, pipeline): each routed to the named contract and
+# returned cited statements that the support check accepted.
+LEGAL_EXAMPLES = [
+    "Consider the Confidential Disclosure Agreement between Oracle and Hyperion; may the receiving party share "
+    "confidential information with its advisers?",
+    "Consider the Online Hosting Agreement between Diplomat Direct Marketing and Tadeo E-Commerce; how can either party "
+    "terminate the agreement?",
+]
+
+
+def legal_demo_page():
+    console = ('<form id="demo-form" class="demo-form">'
+               '<div class="field"><label for="demo-code">Invite code</label>'
+               '<input id="demo-code" name="code" autocomplete="off" spellcheck="false" placeholder="ABCD-EFGH-JKLM" required></div>'
+               '<div><button class="action" type="submit">Start a session</button></div></form>'
+               '<p id="demo-status" class="demo-status" role="status" aria-live="polite"></p>'
+               '<div class="links-row"><a id="demo-open" class="action" target="_blank" rel="noopener noreferrer" hidden>Open Legal RAG <span aria-hidden="true">→</span></a>'
+               '<button id="demo-end" class="text-link demo-end" type="button" hidden>End the session</button></div>')
+    examples = ("<p>A question that begins by naming a contract, as in the examples below, is searched within that "
+                "contract; other questions are searched across the whole collection.</p><ul>"
+                + "".join(f"<li>{esc(q)}</li>" for q in LEGAL_EXAMPLES) + "</ul>") if LEGAL_EXAMPLES else ""
+    return (mast("Try Legal RAG",
+                 "Each session runs Legal RAG with Gemma 4 31B on a dedicated NVIDIA L40S GPU, so no request goes to an external "
+                 "model provider. A session lasts at most 20 minutes (5 without activity), and access requires an invite code.")
+            + feature("Start a session", console)
+            + feature("Documents",
+                      "<p>The collection contains 1,115 contracts from CUAD (Hendrycks et al., 2021) and ContractNLI "
+                      "(Koreeda and Manning, 2021), both released under the Creative Commons Attribution 4.0 licence.</p>" + examples)
+            + feature("Answers and citations",
+                      "<p>Search mode returns ranked passages with the matching sentences highlighted. Answer mode returns "
+                      "statements, each citing one or more sentences by identifier. The server replaces each identifier with "
+                      "the exact sentence from the contract, so the model never writes the quoted text. A separate classifier "
+                      "(MiniCheck) checks each statement against its cited sentences and marks the statements it does not support.</p>"
+                      "<p>The answers are research output and are not legal advice. The evaluation on LegalBench-RAG is in "
+                      "progress, and no results are reported yet.</p>"
+                      '<div class="links-row">' + link("Legal RAG", "../products/legal-rag.html") + link("Study S9", "../research/#s9") + "</div>")
+            + LEGAL_SCRIPT % json.dumps(LEGAL_BROKER))
+
+
 def legal_rag_page():
     design = ("<ul>"
               "<li>Every sentence keeps its identifier and exact character offsets.</li>"
@@ -589,10 +679,10 @@ def legal_rag_page():
                   "<li>The configuration is fixed on the development set before the test run.</li>"
                   "<li>Measures: character-level precision and recall, document-routing accuracy, citation validity and unsupported statements, compared with BM25 and the harnesses of Study S3.</li>"
                   "</ul><p>No results are reported yet.</p>" + link("Study S9", "../research/#s9"))
-    corpus = ("<p>The hosted demonstration will index the full CUAD and ContractNLI collections, both released under the "
-              "Creative Commons Attribution 4.0 licence.</p>")
+    corpus = ("<p>The hosted demonstration indexes 1,115 contracts from CUAD and ContractNLI, both released under the "
+              "Creative Commons Attribution 4.0 licence. Access requires an invite code.</p>" + link("Try Legal RAG", "../demo/legal-rag.html"))
     return (hero_split("Legal RAG", "Legal RAG retrieves passages from legal documents and answers questions about them, citing a source sentence for each statement.",
-                       link("Evaluation plan", "../research/#s9", True), "legal-rag-art.svg",
+                       link("Try it", "../demo/legal-rag.html", True) + link("Evaluation plan", "../research/#s9"), "legal-rag-art.svg",
                        kicker="Legal search · In development", sand=True)
             + feature("How it works", design) + feature("Evaluation plan", evaluation) + feature("Demonstration documents", corpus))
 
@@ -624,6 +714,7 @@ def build():
         ("products/legal-rag.html", "Legal RAG", "products", "A retrieval system for legal documents with sentence-level citations, in development.", legal_rag_page()),
         ("products/local-coder.html", "Local Coder", "products", "A coding agent for locally served language models.", coder_page()),
         ("demo/index.html", "Try Local Coder", "products", "A hosted Local Coder session on a dedicated GPU, by invite code.", demo_page()),
+        ("demo/legal-rag.html", "Try Legal RAG", "products", "A hosted Legal RAG session on a dedicated GPU, by invite code.", legal_demo_page()),
         ("research/index.html", "Research", "research", "Controlled comparisons of agent harnesses for code editing and document analysis.", research_page()),
         ("about/index.html", "About", "about", "The team behind Local Coder and Legal RAG.", about_page()),
         ("join/index.html", "Join us", "join", "Research collaboration and open-source contributions at Local AI Lab.", join_page()),
