@@ -214,7 +214,7 @@ def product_cards(prefix, full):
         ("Local Coder", "local-coder", "local-coder.png", "Proposed code change with test output and review controls",
          "Local Coder reads and edits repository files, runs tests, and presents each change for a developer’s review. The language model runs on a local server.", CODER_CODE, "s4"),
         ("Agent Studio", "agent-studio", "agent-studio-sources.png", "Policy answer with the supporting source passage highlighted",
-         "Agent Studio searches policies and email. Readers can inspect the passage cited in an answer and the sequence of tool calls that retrieved it.", STUDIO_CODE, "s2"),
+         "Agent Studio answers questions about a collection of documents and email messages. Each answer links to the passages that support it, and readers can inspect the tool calls that retrieved them.", STUDIO_CODE, "s2"),
     ]:
         url = f'{prefix}products/{slug}.html'
         actions = link(f"Explore {name}", url)
@@ -227,10 +227,47 @@ def product_cards(prefix, full):
     return '<div class="catalog">' + "".join(cards) + "</div>"
 
 
+def cost_ratio_item() -> str:
+    """The S5 result for the home page, computed from the Agent Studio results file like model_comparison()."""
+    bake = ROOT / "products" / "agent-studio" / "studio" / "bakeoff_results.json"
+    rows = sorted(json.loads(bake.read_text()), key=lambda r: (-r["correct"], r["cost_usd"]))
+    best = rows[0]
+    alt = min((r for r in rows[1:] if r["correct"] >= best["correct"] - 1.5), key=lambda r: r["cost_usd"])
+    ratio = round(best["cost_usd"] / alt["cost_usd"])
+    return (f"1/{ratio}", "of the cost",
+            f"In Agent Studio, {esc(alt['label'])} answered {alt['correct']:.1f} of {alt['total']} questions per run at "
+            f"${alt['cost_usd']:.3f}. The most accurate model, {esc(best['label'])}, answered {best['correct']:.1f} at "
+            f"${best['cost_usd']:.3f}.", "research/#s5", "S5")
+
+
+def selected_results() -> str:
+    items = [
+        ("197", "of 219 exercises",
+         "Local Coder solved 197 of 219 Aider Polyglot code-editing exercises (90.0%). With the same model, mini-swe-agent "
+         "solved 182 (83.1%) and Pi 158 (72.1%). Preliminary.", "research/#s4", "S4"),
+        ("0", "of 63 attempts",
+         "Agent Studio executed a command planted in a source document in none of 63 attempts across three models. "
+         "mini-swe-agent, which gives the model a shell, executed it in 17.", "research/#s2", "S2"),
+        cost_ratio_item(),
+    ]
+    cells = "".join(f'<article><p class="num">{n}<span>{unit}</span></p><p>{text}</p>'
+                    f'<a class="text-link" href="{url}">Study {sid} <span aria-hidden="true">→</span></a></article>'
+                    for n, unit, text, url, sid in items)
+    return (f'<section class="results" id="results" aria-labelledby="results-h"><h2 id="results-h">Selected results</h2>'
+            f'<div class="results-grid">{cells}</div>'
+            '<p class="results-note">The effect of the harness depends on the model and the task. On document question '
+            'answering with two of three models, and on legal evidence retrieval with all three, a general-purpose harness '
+            'was more accurate than Agent Studio. ' + link("All results and limitations", "research/#findings") + '</p></section>')
+
+
 def home_page():
-    intro = mast("Software for code editing and document analysis",
-                 "Local AI Lab develops two open-source products. Local Coder edits code and tests proposed changes. Agent Studio answers questions about policies and email and cites the passages that support each answer.",
-                 link("View products", "products/", True))
+    intro = mast("Open-source agents for self-hosted language models",
+                 "Organizations that handle confidential data may need to run language models on hardware they control. "
+                 "The harness, the software that connects a model to its tools, affects accuracy substantially: with the "
+                 "model held fixed, changing the harness changed accuracy by up to 51.6 percentage points in our studies. "
+                 "We build two open-source systems for self-hosted models, Local Coder for code editing and Agent Studio "
+                 "for document question answering, and evaluate them against established harnesses.",
+                 link("View products", "products/", True) + link("Read the research", "research/"))
     research = feature("Research", "<p>We compare task-specific and general-purpose agent harnesses using the same model and tasks. Our studies cover code editing, document question answering, and legal evidence retrieval.</p>"
                        + link("Read the studies", "research/"))
     # Bookmarks to sections of earlier homepages arrive at the equivalent page.
@@ -248,7 +285,7 @@ def home_page():
     followSectionBookmark();
     window.addEventListener("hashchange", followSectionBookmark);
     </script>''' % json.dumps(redirects)
-    return intro + product_cards("", False) + research + legacy
+    return intro + product_cards("", False) + selected_results() + research + legacy
 
 
 def coder_page():
@@ -266,7 +303,7 @@ def coder_page():
 
 
 def about_page():
-    profiles = "".join(f'<article class="person"><img src="../{esc(photo)}" alt="{esc(name)}" loading="lazy">'
+    profiles ="".join(f'<article class="person"><img src="../{esc(photo)}" alt="{esc(name)}" loading="lazy">'
                        f'<h3>{esc(name)}</h3><p>{esc(role)}</p>{link("LinkedIn profile", url)}</article>'
                        for name, role, photo, url in TEAM)
     return (mast("About Local AI Lab", "We develop open-source software for code editing and document analysis. We evaluate how the choice of tools and agent harness affects each system’s performance.")
