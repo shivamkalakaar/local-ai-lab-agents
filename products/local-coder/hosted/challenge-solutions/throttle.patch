@@ -1,0 +1,52 @@
+--- a/bucket.go
++++ b/bucket.go
+@@ -13,6 +13,7 @@
+ 	interval time.Duration
+ 	tokens   int
+ 	last     time.Time
++	seen     time.Time
+ }
+ 
+ // NewBucket returns a full bucket for limit l, created at now.
+@@ -22,16 +23,32 @@
+ 		interval: l.Interval,
+ 		tokens:   l.Burst,
+ 		last:     now,
++		seen:     now,
+ 	}
+ }
+ 
+ func (b *Bucket) refill(now time.Time) {
++	if now.After(b.seen) {
++		b.seen = now
++	}
+ 	if now.Before(b.last) {
+ 		return
+ 	}
++	if b.tokens >= b.capacity {
++		b.last = now
++		return
++	}
+ 	earned := int(now.Sub(b.last) / b.interval)
+-	b.tokens = min(b.capacity, b.tokens+earned)
+-	b.last = now
++	if earned == 0 {
++		return
++	}
++	b.tokens += earned
++	if b.tokens >= b.capacity {
++		b.tokens = b.capacity
++		b.last = now
++		return
++	}
++	b.last = b.last.Add(time.Duration(earned) * b.interval)
+ }
+ 
+ // Allow takes one token if one is available at now.
+@@ -79,5 +96,5 @@
+ func (b *Bucket) LastActive() time.Time {
+ 	b.mu.Lock()
+ 	defer b.mu.Unlock()
+-	return b.last
++	return b.seen
+ }

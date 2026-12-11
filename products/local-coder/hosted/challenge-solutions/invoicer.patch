@@ -1,0 +1,32 @@
+--- a/invoicer/invoice.py
++++ b/invoicer/invoice.py
+@@ -7,7 +7,7 @@
+ 
+ from .catalog import Cart
+ from .discounts import Coupon
+-from .money import ZERO
++from .money import ZERO, allocate
+ from .tax import Region, TaxLine, compute_tax
+ 
+ 
+@@ -67,11 +67,17 @@
+     )
+ 
+     discount = ZERO
++    shares = [ZERO] * len(lines)
+     if coupon is not None:
+-        eligible = sum((line.amount for line in lines if coupon.applies_to(line.category)), ZERO)
+-        discount = coupon.amount_off(eligible)
++        covered = [i for i, line in enumerate(lines) if coupon.applies_to(line.category)]
++        discount = coupon.amount_off(sum((lines[i].amount for i in covered), ZERO))
++        if discount:
++            parts = allocate(discount, [lines[i].amount for i in covered])
++            for i, part in zip(covered, parts):
++                shares[i] = part
+ 
+-    taxes = compute_tax(region, [(line.category, line.amount) for line in lines])
++    taxable = [(line.category, line.amount - share) for line, share in zip(lines, shares)]
++    taxes = compute_tax(region, taxable)
+     return Invoice(
+         number=number,
+         region=region,

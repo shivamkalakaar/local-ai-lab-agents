@@ -1,5 +1,6 @@
 """Loopback web server for one workspace. All browser tabs share the active session."""
 
+import io
 import json
 import mimetypes
 import os
@@ -7,7 +8,9 @@ import re
 import secrets
 import threading
 import time
+import zipfile
 from functools import partialmethod
+from itertools import islice
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
@@ -245,10 +248,11 @@ class WebSession:
     def get(self, action, query):
         if action == "tree" and query.get("session_id") == self.id:
             root = self.agent.root
-            paths = {str(p.relative_to(root)) for p in workspace_files(root)}
+            paths = {str(p.relative_to(root)) for p in islice(workspace_files(root), TREE_LIMIT + 1)}
             with self.cond:
                 changes = self.review.changes()
-            return {"files": sorted(paths | changes.keys()), "changes": changes}
+            files = sorted(paths | changes.keys())
+            return {"files": files[:TREE_LIMIT], "changes": changes, "truncated": len(paths) > TREE_LIMIT}
         with self.cond:
             if action == "session":
                 return self.info()
@@ -305,6 +309,8 @@ class Handler(BaseHTTPRequestHandler):
         name. Colab's proxy forwards each request with Host set to the runtime's internal name
         (<runtime>.<zone>.c.<project>.internal:<port>), not the public proxy host. Public DNS never serves the
         reserved .internal names, so a DNS-rebinding page cannot send one."""
+        if self.server.public_host is not None:  # hosted demo: only loopback and the one public tunnel host
+            return host in {"127.0.0.1", "localhost", self.server.public_host}
         proxy = self.server.proxy_host
         return host in {"127.0.0.1", "localhost"} or (proxy is not None and (host == proxy or host.endswith(".internal")))
 
@@ -340,6 +346,28 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", "0")
         self.end_headers()
+
+    def download(self):
+        """The workspace as a zip: the files the tree shows (no Git data, secrets, environments or build outputs)."""
+        root = self.server.session.agent.root
+        buffer, total = io.BytesIO(), 0
+        with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+            for path in workspace_files(root):
+                if path.is_symlink():
+                    continue
+                total += path.stat().st_size
+                if total > DOWNLOAD_LIMIT:
+                    raise ValueError("The project is too large to download from the workspace.")
+                archive.write(path, f"{root.name}/{path.relative_to(root)}")
+        data = buffer.getvalue()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/zip")
+        self.send_header("Content-Disposition", f'attachment; filename="{re.sub(r"[^A-Za-z0-9._-]", "_", root.name)}.zip"')
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(data)
 
     def stream(self, since):
         self.send_response(200)
@@ -382,6 +410,8 @@ class Handler(BaseHTTPRequestHandler):
                     raise KeyError("Asset not found.")
                 return self.send_bytes(asset.read_bytes(), mimetypes.guess_type(asset)[0] or "application/octet-stream")
             action = url.path[5:]
+            if method == "GET" and action == "download":
+                return self.download()
             if method == "POST":
                 if self.headers.get_content_type() != "application/json":
                     raise ValueError("Use an application/json request.")
@@ -393,6 +423,8 @@ class Handler(BaseHTTPRequestHandler):
                 if not isinstance(data, dict):
                     raise ValueError("Expected a JSON object.")
                 if action == "colab-host":
+                    if self.server.public_host is not None:
+                        return self.deny(403, "The public host is fixed at startup.")
                     if host not in {"localhost", "127.0.0.1"} or not self.server.matches(self.headers.get("X-Local-Coder-Token", "")):
                         return self.deny(403, "Configure the proxy from the notebook kernel.")
                     proxy = urlsplit(required_text(data, "origin"))
@@ -431,17 +463,35 @@ class Handler(BaseHTTPRequestHandler):
 
 
 class LocalServer(ThreadingHTTPServer):
-    def __init__(self, address, handler):
+    def __init__(self, address, handler, token=None, public_host=None):
         super().__init__(address, handler)
-        self.token = secrets.token_urlsafe(32)
+        self.token = token or secrets.token_urlsafe(32)
         self.cookie_name = f"local_coder_{self.server_port}"
         self.proxy_host = None
+        self.public_host = public_host
 
     def matches(self, value):
         return secrets.compare_digest(value.encode(), self.token.encode())
 
 
-def create_server(session, port=0, static=None):
+LOOPBACK = {"127.0.0.1", "localhost", "::1"}
+TREE_LIMIT = 3000
+DOWNLOAD_LIMIT = 100 * 2**20
+PUBLIC_HOST = re.compile(r"[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+")
+
+
+def create_server(session, port=0, static=None, host="127.0.0.1", public_host=None, token=None):
+    """Bind to loopback by default. A hosted demo binds a wider address only together with the one public host
+    its HTTPS tunnel uses, and may supply the access token so the launcher that created it knows the link."""
+    if public_host is not None:
+        public_host = public_host.lower()
+        # "localhost": bind wider but accept only loopback Host names, for a browser behind an SSH port forward.
+        if public_host != "localhost" and not PUBLIC_HOST.fullmatch(public_host):
+            raise ValueError("--public-host must be a DNS name such as abc.example.com, or localhost.")
+    if host not in LOOPBACK and public_host is None:
+        raise ValueError("Binding beyond loopback requires --public-host.")
+    if token is not None and len(token) < 32:
+        raise ValueError("LOCAL_CODER_TOKEN must be at least 32 characters.")
     if static is None:
         package = Path(__file__).resolve().parent
         static = package / "static"
@@ -450,7 +500,7 @@ def create_server(session, port=0, static=None):
     static = Path(static).resolve()
     if not (static / "index.html").is_file():
         raise ValueError("The web export is missing. Build web/ or install the packaged wheel.")
-    server = LocalServer(("127.0.0.1", port), Handler)
+    server = LocalServer((host, port), Handler, token=token, public_host=public_host)
     server.session, server.static = session, static
     return server
 
@@ -464,8 +514,12 @@ def serve(args):
                        api_key=os.getenv("OPENROUTER_API_KEY"), dollar_cap=args.dollar_cap)
     session = WebSession(model, args.workspace, args.state_dir, gpu=args.gpu, quant=args.quant,
                          auto=args.auto, test_cmd=args.test_command)
-    with create_server(session, args.port) as server:
-        print(f"Local Coder ready at http://127.0.0.1:{server.server_port}/?token={server.token}", flush=True)
+    supplied = os.getenv("LOCAL_CODER_TOKEN") or None
+    with create_server(session, args.port, host=args.host, public_host=args.public_host, token=supplied) as server:
+        if supplied:  # the launcher already holds the link; keep the token out of logs
+            print(f"Local Coder ready on port {server.server_port} (token from LOCAL_CODER_TOKEN)", flush=True)
+        else:
+            print(f"Local Coder ready at http://127.0.0.1:{server.server_port}/?token={server.token}", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

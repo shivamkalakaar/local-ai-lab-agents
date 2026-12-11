@@ -28,6 +28,12 @@ def python_dirs():
     return {p for path in named for p in (path, path.resolve())}
 
 
+def cache_dir():
+    """Optional writable folder for toolchain caches and a pip venv (LOCAL_CODER_CACHE_DIR), outside the workspace."""
+    value = os.environ.get("LOCAL_CODER_CACHE_DIR")
+    return Path(value).resolve() if value and Path(value).is_dir() else None
+
+
 def _jail_argv(root):
     # Include interpreter installations (symlinked and real) as well as the virtual environment.
     runtime = python_dirs()
@@ -49,6 +55,10 @@ def _jail_argv(root):
         return ["/usr/bin/sandbox-exec", "-p", profile]
     if sys.platform == "linux" and shutil.which("bwrap"):
         argv = [shutil.which("bwrap"), "--unshare-all", "--die-with-parent", "--new-session"]
+        if os.environ.get("LOCAL_CODER_SHARE_NET") == "1":
+            # Hosted demonstration only: package registries are reachable, and the host's outbound policy
+            # (not this jail) limits which destinations are allowed.
+            argv.append("--share-net")
         for p in sorted(
             {Path("/usr"), Path("/bin"), Path("/sbin"), Path("/lib"), Path("/lib64"), Path("/etc"), *runtime}
         ):
@@ -64,15 +74,19 @@ def _jail_argv(root):
             "--bind",
             str(root),
             str(root),
+            *(["--bind", str(cache), str(cache)] if (cache := cache_dir()) else []),
             "--chdir",
             str(root),
         ]
-        # Hide workspace secrets and keep Git metadata read-only in the child.
+        # Hide workspace secrets and keep Git metadata read-only in the child. With package access (hosted
+        # demonstration), installing dependencies is the purpose of many commands, so .venv and node_modules
+        # stay writable there; the agent's file tools still cannot name them.
+        frozen = {".git"} if os.environ.get("LOCAL_CODER_SHARE_NET") == "1" else {".git", ".venv", "node_modules"}
         for directory, dirs, files in os.walk(root):
             for name in files:
                 if name == ".env" or name.startswith(".env."):
                     argv += ["--ro-bind", "/dev/null", str(Path(directory) / name)]
-            for d in [d for d in dirs if d in {".git", ".venv", "node_modules"}]:
+            for d in [d for d in dirs if d in frozen]:
                 path = str(Path(directory) / d)
                 argv += ["--ro-bind", path, path]
                 dirs.remove(d)

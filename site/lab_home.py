@@ -290,7 +290,7 @@ def home_page():
 
 def coder_page():
     return (mast("Local Coder", "Local Coder uses a locally served language model to read and edit a repository. Developers inspect the proposed changes and test output before accepting an edit.",
-                 link("Open launch notebook", COLAB, True) + link("Source code", CODER_CODE))
+                 link("Try the hosted demonstration", "../demo/", True) + link("Open launch notebook", COLAB) + link("Source code", CODER_CODE))
             + feature("Workspace and review",
                       '<figure class="plate"><img src="img/local-coder.png" width="1420" height="890" alt="Local Coder showing a proposed edit, test output and review controls"><figcaption>Figure 1. A proposed change in the bundled Pacekit workspace.</figcaption></figure>'
                       '<p>The interface records file changes and command output in the same session (Figure 1). Git snapshots allow a developer to restore an earlier workspace state.</p>')
@@ -299,7 +299,219 @@ def coder_page():
                       + link("Launch in Colab", COLAB))
             + feature("Code-editing evaluation",
                       '<p>With Inkling 2 Mini, Local Coder solved 197 of 219 scored Aider Polyglot exercises. Under the same settings, mini-swe-agent solved 182 and Pi solved 158. These results are preliminary and describe one model on one benchmark.</p>'
-                      + link("Read the study and protocol", "../research/#s4")))
+                      '<p>The session replays indicate that much of the difference arose from how each harness responded to model replies that reached the 8,192-token output limit before a complete tool call.</p>'
+                      '<div class="links-row">' + link("View the session replays", "local-coder-replays.html")
+                      + link("Read the study and protocol", "../research/#s4") + '</div>'))
+
+
+# The hosted demonstration's broker (products/local-coder/hosted/modal_app.py), filled in after `modal deploy`.
+# While it is empty the page says the demonstration is not yet available.
+DEMO_BROKER = "https://shivamkalakaar--local-coder-demo-broker.us-east.modal.run"
+CODER_DIR = ROOT / "products" / "local-coder"
+REPLAYS = "../products/local-coder-replays.html"
+SOLVED_FOR_CARD = 3  # a challenge appears as a card when solved in at least this many of its measured runs
+
+DEMO_SCRIPT = """<script>
+(() => {
+  const broker = %s, tasks = %s, $ = (id) => document.getElementById(id);
+  const say = (text) => { $("demo-status").textContent = text; };
+  const stages = {scheduling: "Allocating a dedicated GPU.", loading: "Loading Inkling 2 Mini onto the GPU (approximately one minute).",
+    "model-ready": "Preparing the workspace.", preparing: "Preparing the workspace.", "starting-ui": "Starting the workspace.",
+    ready: "The workspace is ready."};
+  let session = null, timer = null, task = "";
+  const store = (key, value) => { try { value ? sessionStorage.setItem(key, value) : sessionStorage.removeItem(key); } catch (e) {} };
+  const kind = () => document.querySelector('input[name="source"]:checked').value;
+  const show = () => document.querySelectorAll("[data-for]").forEach((el) => { el.hidden = !el.dataset.for.split(" ").includes(kind()); });
+  async function call(path, body) {
+    const init = body instanceof FormData ? {method: "POST", body}
+      : body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {};
+    const response = await fetch(broker + path, init);
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "The demonstration service did not respond.");
+    return data;
+  }
+  function finish(text) {
+    clearTimeout(timer); session = null; task = ""; store("lc-demo", null); store("lc-demo-task", null);
+    $("demo-open").hidden = $("demo-end").hidden = true; $("demo-form").hidden = false; say(text);
+  }
+  async function poll() {
+    try {
+      const s = await call("/api/status?session=" + encodeURIComponent(session));
+      if (s.state === "ended") return finish("The session has ended.");
+      if (s.state.startsWith("failed")) {
+        const reason = s.state.slice(7).trim();
+        await call("/api/end", {session}).catch(() => {});
+        return finish((/[.]$/.test(reason) ? reason + " " : "The session could not be started. ") + "The session was ended.");
+      }
+      say((stages[s.state] || "Starting the session.") + (s.remaining_seconds ? " Time remaining: " + Math.ceil(s.remaining_seconds / 60) + " min." : ""));
+      if (s.url) { $("demo-open").href = s.url + (task ? "&task=" + encodeURIComponent(task) : ""); $("demo-open").hidden = false; }
+      $("demo-end").hidden = false;
+    } catch (error) { say(error.message); }
+    timer = setTimeout(poll, 4000);
+  }
+  async function begin(event) {
+    event.preventDefault();
+    const source = {kind: kind()}, body = {code: $("demo-code").value, source, test_command: ""};
+    let archive = null;
+    if (source.kind === "gallery") source.slug = $("demo-challenge").value;
+    if (source.kind === "github") {
+      source.url = $("demo-github").value.trim();
+      if (!/^https:[/][/]github[.]com[/][^/]+[/][^/]+/.test(source.url)) return say("Enter an address of the form https://github.com/owner/repository.");
+    }
+    if (source.kind === "zip") {
+      archive = $("demo-zip").files[0];
+      if (!archive) return say("Select a zip archive.");
+      if (archive.size > 10485760) return say("The archive exceeds 10 MB.");
+    }
+    if (source.kind === "github" || source.kind === "zip") body.test_command = $("demo-test").value.trim();
+    task = source.kind === "gallery" ? (tasks[source.slug] || "") : "";
+    say("Verifying the invite code.");
+    try {
+      session = (await call("/api/start", body)).session;
+      store("lc-demo", session); store("lc-demo-task", task); $("demo-form").hidden = true;
+      if (archive) {
+        say("Uploading the archive.");
+        const form = new FormData(); form.append("archive", archive);
+        await call("/api/upload?session=" + encodeURIComponent(session), form);
+      }
+      poll();
+    } catch (error) {
+      if (session) { await call("/api/end", {session}).catch(() => {}); return finish(error.message); }
+      say(error.message);
+    }
+  }
+  async function end() { try { await call("/api/end", {session}); } catch (e) {} finish("The session has ended."); }
+  document.querySelectorAll("[data-challenge]").forEach((button) => button.addEventListener("click", () => {
+    document.querySelector('input[name="source"][value="gallery"]').checked = true; show();
+    $("demo-challenge").value = button.dataset.challenge; $("demo-form").scrollIntoView({behavior: "smooth"}); $("demo-code").focus();
+  }));
+  document.querySelectorAll('input[name="source"]').forEach((radio) => radio.addEventListener("change", show));
+  show();
+  if (!broker) { $("demo-form").hidden = true; return say("The hosted demonstration is not yet available."); }
+  $("demo-form").addEventListener("submit", begin); $("demo-end").addEventListener("click", end);
+  call("/api/health").then((h) => { if (h.paused) { $("demo-form").hidden = true; say("The demonstration is paused until the next calendar month."); } })
+    .catch(() => say("The demonstration service is not responding."));
+  try { session = sessionStorage.getItem("lc-demo"); task = sessionStorage.getItem("lc-demo-task") || ""; } catch (e) {}
+  if (session) { $("demo-form").hidden = true; poll(); }
+})();
+</script>"""
+
+
+def gallery_data():
+    """Challenges (gallery/manifest.json) and their measured runs (hosted/measurements.json, written by measure.py)."""
+    manifest, measured = CODER_DIR / "gallery" / "manifest.json", CODER_DIR / "hosted" / "measurements.json"
+    challenges = json.loads(manifest.read_text()) if manifest.exists() else []
+    results = json.loads(measured.read_text()) if measured.exists() else {}
+    return challenges, results
+
+
+LANGUAGES = {"python": "Python", "go": "Go", "typescript": "TypeScript", "javascript": "JavaScript", "rust": "Rust",
+             "cpp": "C++", "c++": "C++", "java": "Java"}
+
+
+def language(name):
+    return LANGUAGES.get(str(name).lower(), str(name))
+
+
+def origin_cell(origin):
+    """Table cell: authored, or the upstream repository with a link to the commit that fixed the defect."""
+    if origin == "authored":
+        return "Written by the authors"
+    repo = str(origin.get("repo", ""))
+    fix = f'{repo}/commit/{origin["fix_commit"]}' if origin.get("fix_commit") else repo
+    return (f'{esc(repo.removeprefix("https://github.com/"))}, historical defect '
+            f'(<a href="{esc(fix)}">fix</a>, {esc(origin.get("license", ""))})')
+
+
+def minutes(seconds):
+    return f"{seconds / 60:.1f} min"
+
+
+def gallery_section(challenges, results):
+    runs = results.get("challenges", {})
+    if not runs:
+        return ""
+    conditions = results.get("conditions", {})
+    cards, rows = [], []
+    for c in challenges:
+        r = runs.get(c["slug"])
+        if not r:
+            continue
+        rate = f'{r["solved"]} of {r["runs"]} runs'
+        rows.append(f'<tr><th scope="row">{esc(c["title"])}</th><td>{esc(language(c["language"]))}</td><td>{origin_cell(c["origin"])}</td>'
+                    f'<td class="n">{c["lines"]:,}</td><td class="n">{c["failing_tests"]}</td><td class="n">{rate}</td>'
+                    f'<td class="n">{minutes(r["median_seconds"])}</td></tr>')
+        if r["solved"] >= SOLVED_FOR_CARD:
+            cards.append(f'<article><p class="eyebrow">{esc(language(c["language"]))} · {"Feature request" if c["kind"] == "feature" else "Bug report"}</p>'
+                         f'<h3>{esc(c["title"])}</h3><p>{esc(c["summary"])}</p>'
+                         f'<p class="rate"><b>{rate}</b> solved · median {minutes(r["median_seconds"])}</p>'
+                         f'<button class="text-link" type="button" data-challenge="{esc(c["slug"])}">Use this challenge <span aria-hidden="true">→</span></button></article>')
+    method = (f'<p>Each challenge is a small repository with an issue report and tests that fail on the supplied code. '
+              f'We ran Local Coder {conditions.get("runs_per_challenge", 5)} times on each challenge, giving the agent only the issue text. '
+              f'All runs used {esc(conditions.get("setup", "Inkling 2 Mini (UD-Q4_K_XL) on one NVIDIA L4 GPU"))}. '
+              f'After each run we restored the original test files and counted the run as solved if they passed. '
+              f'A run that reached the time limit was scored on the files it left. '
+              f'Cards show the challenges solved in at least {SOLVED_FOR_CARD} of {conditions.get("runs_per_challenge", 5)} runs, and Table 1 lists every challenge we evaluated.</p>')
+    table = ('<div class="table-wrap"><table class="data"><caption>Table 1. Measured runs per challenge.</caption>'
+             '<thead><tr><th scope="col">Challenge</th><th scope="col">Language</th><th scope="col">Origin</th><th scope="col" class="n">Lines</th>'
+             '<th scope="col" class="n">Failing tests</th><th scope="col" class="n">Solved</th><th scope="col" class="n">Median time</th></tr></thead>'
+             f'<tbody>{"".join(rows)}</tbody></table></div>')
+    authored = sum(1 for c in challenges if c["origin"] == "authored")
+    limits = ('<p><b>Limitations.</b> The sample is small, and five runs per challenge leave wide uncertainty about each rate. '
+              f'We wrote {authored} of the {len(challenges)} challenges and also developed the harness, which may favor it. '
+              'Each historical defect is vendored at the parent of its upstream fix commit. In the sqlparse snapshot, an upstream source '
+              'comment remains next to the defect and may make that challenge easier. '
+              'All results describe one model, one quantization and one configuration.</p>')
+    return feature("Challenge gallery", method + f'<div class="challenges">{"".join(cards)}</div>' + table + limits, "gallery")
+
+
+def demo_page():
+    challenges, results = gallery_data()
+    runs = results.get("challenges", {})
+    options = "".join(f'<option value="{esc(c["slug"])}">{esc(c["title"])} ({esc(language(c["language"]))})</option>'
+                      for c in sorted(challenges, key=lambda c: -(runs.get(c["slug"], {}).get("solved", 0))))
+    tasks = {c["slug"]: c["task"] for c in challenges}
+    radios = "".join(f'<label><input type="radio" name="source" value="{value}"{" checked" if i == 0 else ""}> {label}</label>'
+                     for i, (value, label) in enumerate([("gallery", "A challenge from the gallery"),
+                                                         ("github", "A public GitHub repository"),
+                                                         ("zip", "A zip archive of at most 10 MB"),
+                                                         ("starter", "The sample project (Pacekit)")]))
+    console = ('<form id="demo-form" class="demo-form">'
+               f'<fieldset><legend>Workspace</legend>{radios}</fieldset>'
+               f'<div class="field" data-for="gallery"><label for="demo-challenge">Challenge</label><select id="demo-challenge">{options}</select>'
+               '<small>The challenge\'s issue report is entered as the first request.</small></div>'
+               '<div class="field" data-for="github"><label for="demo-github">Repository address</label>'
+               '<input id="demo-github" type="url" inputmode="url" spellcheck="false" placeholder="https://github.com/owner/repository">'
+               '<small>The default branch is cloned (at most 20,000 files and 200 MB).</small></div>'
+               '<div class="field" data-for="zip"><label for="demo-zip">Archive</label><input id="demo-zip" type="file" accept=".zip,application/zip">'
+               '<small>At most 5,000 files and 50 MB when unpacked.</small></div>'
+               '<div class="field" data-for="github zip"><label for="demo-test">Test command (optional)</label>'
+               '<input id="demo-test" maxlength="300" spellcheck="false" placeholder="go test ./...">'
+               '<small>When left empty, a command is inferred from the build files.</small></div>'
+               '<div class="field"><label for="demo-code">Invite code</label>'
+               '<input id="demo-code" name="code" autocomplete="off" spellcheck="false" placeholder="ABCD-EFGH-JKLM" required></div>'
+               '<div><button class="action" type="submit">Start a session</button></div></form>'
+               '<p id="demo-status" class="demo-status" role="status" aria-live="polite"></p>'
+               '<div class="links-row"><a id="demo-open" class="action" target="_blank" rel="noopener noreferrer" hidden>Open Local Coder <span aria-hidden="true">→</span></a>'
+               '<button id="demo-end" class="text-link demo-end" type="button" hidden>End the session</button></div>')
+    return (mast("Try Local Coder",
+                 "Each session runs Local Coder with Inkling 2 Mini on a dedicated NVIDIA L4 GPU. The model runs on that GPU, "
+                 "so requests are not sent to an external model provider. A session ends after 20 minutes, or after 5 minutes "
+                 "without activity, and its files are deleted when it ends. Access requires an invite code.")
+            + feature("Start a session", console)
+            + gallery_section(challenges, results)
+            + feature("Environment",
+                      "<p>The agent's commands run in an isolated environment with Python 3.12, Node.js 22, Go 1.27, Rust 1.93, "
+                      "Java with Maven, and C++ with CMake. Commands can install dependencies from PyPI, npm, crates.io, the Go "
+                      "module proxy and Maven Central, and can clone from GitHub. All other network destinations are blocked.</p>"
+                      "<p>Auto mode is enabled at the start of each session, so commands run without a confirmation for each step. "
+                      "The rules that block destructive commands and protect files outside the workspace still apply. "
+                      "The download button beside the project name saves the edited workspace as a zip archive.</p>")
+            + feature("Benchmark replays",
+                      "<p>The replays show complete sessions from our Aider Polyglot evaluation, in which Local Coder, "
+                      "mini-swe-agent and Pi used the same model and settings. They include the exercises that only Local Coder "
+                      "solved and the exercises on which it failed.</p>" + link("View the replays", REPLAYS))
+            + DEMO_SCRIPT % (json.dumps(DEMO_BROKER), json.dumps(tasks).replace("</", "<\\/")))
 
 
 def about_page():
@@ -327,6 +539,7 @@ def build():
         ("products/index.html", "Products", "products", "Local Coder and Agent Studio, with documentation, source code and evaluations.",
          mast("Products", "We develop Local Coder for code editing and Agent Studio for document analysis. Both systems expose the steps that produced a result, from the tests run on a proposed edit to the passages retrieved for an answer.") + product_cards("../", True)),
         ("products/local-coder.html", "Local Coder", "products", "A coding agent for locally served language models.", coder_page()),
+        ("demo/index.html", "Try Local Coder", "products", "A hosted Local Coder session on a dedicated GPU, by invite code.", demo_page()),
         ("research/index.html", "Research", "research", "Controlled comparisons of agent harnesses for code editing and document analysis.", research_page()),
         ("about/index.html", "About", "about", "The team behind Local Coder and Agent Studio.", about_page()),
         ("join/index.html", "Join us", "join", "Research collaboration and open-source contributions at Local AI Lab.", join_page()),

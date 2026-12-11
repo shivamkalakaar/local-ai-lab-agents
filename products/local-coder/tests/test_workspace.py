@@ -1,5 +1,6 @@
 import subprocess
 import threading
+from pathlib import Path
 
 import pytest
 
@@ -368,3 +369,47 @@ def test_probe_table_never_raises_on_unparseable_commands(probe_root, cmd):
         check_command(cmd, probe_root)
     except PermissionError:
         pass
+
+
+def test_cache_dir_env_and_share_net(tmp_path, monkeypatch):
+    from coder import sandbox
+    from coder.guard import clean_env
+    root = tmp_path / "ws"
+    root.mkdir()
+    cache = tmp_path / "cache"
+    (cache / "venv" / "bin").mkdir(parents=True)
+    (cache / "venv" / "bin" / "python").write_text("")
+    monkeypatch.delenv("LOCAL_CODER_CACHE_DIR", raising=False)
+    plain = clean_env(root)
+    assert "CARGO_HOME" not in plain and "VIRTUAL_ENV" not in plain
+    monkeypatch.setenv("LOCAL_CODER_CACHE_DIR", str(cache))
+    monkeypatch.setenv("RUSTUP_HOME", "/usr/local/rustup")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "must-not-leak")
+    env = clean_env(root)
+    assert env["CARGO_HOME"] == str(cache.resolve() / "cargo") and env["GOCACHE"] == str(cache.resolve() / "go-build")
+    assert env["PATH"].split(":")[0] == str(cache.resolve() / "venv" / "bin") and env["RUSTUP_HOME"] == "/usr/local/rustup"
+    assert "OPENROUTER_API_KEY" not in env and env["HOME"] == str(root)
+    assert sandbox.cache_dir() == cache.resolve()
+    if sandbox.sys.platform == "linux" and sandbox.shutil.which("bwrap"):
+        monkeypatch.setenv("LOCAL_CODER_SHARE_NET", "1")
+        argv = sandbox._jail_argv(root)
+        assert "--share-net" in argv and str(cache.resolve()) in argv
+
+
+def test_bwrap_dependency_dirs_writable_only_with_package_access(tmp_path, monkeypatch):
+    from coder import sandbox
+    root = tmp_path / "ws"
+    for d in (".git", ".venv", "node_modules"):
+        (root / d).mkdir(parents=True)
+    monkeypatch.setattr(sandbox.sys, "platform", "linux")
+    monkeypatch.setattr(sandbox.shutil, "which", lambda name: "/usr/bin/bwrap" if name == "bwrap" else None)
+
+    def read_only(argv):
+        return {Path(argv[i + 1]).name for i, word in enumerate(argv) if word == "--ro-bind" and argv[i + 1].startswith(str(root))}
+
+    monkeypatch.delenv("LOCAL_CODER_SHARE_NET", raising=False)
+    offline = sandbox._jail_argv(root)
+    assert "--share-net" not in offline and read_only(offline) == {".git", ".venv", "node_modules"}
+    monkeypatch.setenv("LOCAL_CODER_SHARE_NET", "1")
+    hosted = sandbox._jail_argv(root)
+    assert "--share-net" in hosted and read_only(hosted) == {".git"}

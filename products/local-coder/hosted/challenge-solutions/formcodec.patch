@@ -1,0 +1,62 @@
+--- a/src/form.rs
++++ b/src/form.rs
+@@ -22,14 +22,19 @@
+     /// error's offset is the byte offset of the `%` in `input` (after any `?`).
+     pub fn parse(input: &str) -> Result<Form, Error> {
+         let body = input.strip_prefix('?').unwrap_or(input);
+-        let decoded = percent::decode(body)?;
+         let mut form = Form::new();
+-        for pair in decoded.split(['&', ';']) {
++        let mut start = 0;
++        for pair in body.split(['&', ';']) {
++            let pair_start = start;
++            start += pair.len() + 1;
+             if pair.is_empty() {
+                 continue;
+             }
+-            let (name, value) = pair.split_once('=').unwrap_or((pair, ""));
+-            form.append(name, value);
++            let (name, value, value_start) = match pair.find('=') {
++                Some(eq) => (&pair[..eq], &pair[eq + 1..], pair_start + eq + 1),
++                None => (pair, "", pair_start + pair.len()),
++            };
++            form.append(decode_at(name, pair_start)?, decode_at(value, value_start)?);
+         }
+         Ok(form)
+     }
+@@ -93,6 +98,15 @@
+     pub fn sort(&mut self) {
+         self.pairs.sort_by(|a, b| a.0.cmp(&b.0));
+     }
++}
++
++/// Decode one name or value that starts at byte `start` of the parsed text, so that
++/// error offsets point into the whole input.
++fn decode_at(text: &str, start: usize) -> Result<String, Error> {
++    percent::decode(text).map_err(|error| match error {
++        Error::BadEscape { offset } => Error::BadEscape { offset: start + offset },
++        other => other,
++    })
+ }
+ 
+ impl fmt::Display for Form {
+--- a/src/percent.rs
++++ b/src/percent.rs
+@@ -29,13 +29,15 @@
+                 }
+                 _ => return Err(Error::BadEscape { offset: i }),
+             }
++        } else if bytes[i] == b'+' {
++            out.push(b' ');
++            i += 1;
+         } else {
+             out.push(bytes[i]);
+             i += 1;
+         }
+     }
+-    let text = String::from_utf8(out).map_err(|_| Error::InvalidUtf8)?;
+-    Ok(text.replace('+', " "))
++    String::from_utf8(out).map_err(|_| Error::InvalidUtf8)
+ }
+ 
+ /// Encode one name or value. ASCII letters, digits and `*-._` are kept, a space

@@ -30,6 +30,11 @@ function Request({event, post}) {
 export default function Agent({view, session, post, error, busy, reviewCount, showReview}) {
   const [draft,setDraft] = useState(''), [sending,setSending] = useState(false), [confirmation,setConfirmation] = useState(null);
   const scroll = useRef(null), follow = useRef(true), input = useRef(null);
+  useEffect(() => {
+    let task = new URLSearchParams(location.hash.slice(1)).get('task');
+    try { task = task || sessionStorage.getItem('local-coder-task'); sessionStorage.removeItem('local-coder-task'); } catch {}
+    if (task) setDraft(task.slice(0, 4000));
+  }, []);
   useEffect(() => { if (follow.current && scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight; }, [view]);
   async function submit() {
     if (!draft.trim() || sending) return;

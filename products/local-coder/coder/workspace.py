@@ -6,6 +6,10 @@ from pathlib import Path
 
 PRIVATE = {".git", ".env", ".envrc", ".netrc", ".npmrc", ".venv", "__pycache__", ".pytest_cache", "node_modules", ".local-coder"}
 DRIVE = Path("/content/drive")
+# Build outputs and tool caches: still readable by the agent, but not walked for the file tree, checkpoints or the
+# project download, where they would add thousands of generated files.
+BUILD_OUTPUTS = {"target", "build", "dist", ".gradle", ".mypy_cache", ".ruff_cache", ".tox", "cmake-build-debug",
+                 "cmake-build-release"}
 
 
 def hidden(parts):
@@ -45,7 +49,7 @@ def workspace_files(root):
 
     for directory, dirs, files in os.walk(root, onerror=raise_error):
         here = Path(directory)
-        dirs[:] = sorted(d for d in dirs if not hidden((d,)) and here / d != DRIVE)
+        dirs[:] = sorted(d for d in dirs if not hidden((d,)) and d not in BUILD_OUTPUTS and here / d != DRIVE)
         links = [d for d in dirs if (here / d).is_symlink()]
         dirs[:] = [d for d in dirs if d not in links]
         for name in sorted(files + links):

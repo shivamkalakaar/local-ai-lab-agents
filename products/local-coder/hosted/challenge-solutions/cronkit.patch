@@ -1,0 +1,95 @@
+--- a/src/describe.js
++++ b/src/describe.js
+@@ -30,7 +30,20 @@
+  *   [1, 2, 3, 5]   -> "hour 1 through 3 and 5"
+  * Named fields (months, weekdays) leave the unit out of plain lists: "Monday and Friday".
+  */
++export function ordinal(n) {
++  const lastTwo = n % 100;
++  if (lastTwo >= 11 && lastTwo <= 13) {
++    return `${n}th`;
++  }
++  return `${n}${{ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] ?? 'th'}`;
++}
++
+ function listPhrase(spec, field, label = String) {
++  if (spec.step) {
++    const { every, start, end, full } = spec.step;
++    const phrase = `every ${ordinal(every)} ${field.label}`;
++    return full ? phrase : `${phrase} from ${label(start)} through ${label(end)}`;
++  }
+   const groups = runs(spec.values);
+   if (groups.length === 1 && groups[0][1] - groups[0][0] >= 2) {
+     const [first, last] = groups[0];
+--- a/src/parse.js
++++ b/src/parse.js
+@@ -7,7 +7,8 @@
+  *   { text, wildcard, values }
+  *
+  * `text` is the field as written, `wildcard` is true for a bare "*", and `values` is
+- * the sorted list of every value the field matches.
++ * the sorted list of every value the field matches. A field that is a single step
++ * item, such as "9-17/2" or "5/10", also has `step: { every, start, end, full }`.
+  */
+ export function parse(expression) {
+   if (typeof expression !== 'string') {
+@@ -30,19 +31,56 @@
+ 
+ export function parseField(text, field, expression = text) {
+   const values = new Set();
+-  for (const item of text.split(',')) {
++  const items = text.split(',');
++  let step;
++  for (const item of items) {
+     if (item === '') {
+       throw new CronSyntaxError(`empty list item in ${field.label} field`, { expression, field: field.name });
+     }
+-    for (const value of parseItem(item, field, expression)) {
++    const parsed = parseStepItem(item, field, expression);
++    for (const value of parsed.values) {
+       values.add(field.name === 'dayOfWeek' && value === 7 ? 0 : value);
+     }
++    if (items.length === 1) {
++      step = parsed.step;
++    }
+   }
+-  return {
++  const spec = {
+     text,
+     wildcard: text === '*',
+     values: [...values].sort((a, b) => a - b),
+   };
++  if (step) {
++    spec.step = step;
++  }
++  return spec;
++}
++
++// "base/step": base is "*", a range "a-b", or a start value "a" (meaning a through the field maximum).
++function parseStepItem(item, field, expression) {
++  const [base, stepText, ...rest] = item.split('/');
++  if (stepText === undefined) {
++    return { values: parseItem(item, field, expression) };
++  }
++  if (rest.length > 0 || !/^\d+$/.test(stepText) || Number(stepText) === 0) {
++    throw new CronSyntaxError(`invalid step "${item.slice(base.length + 1)}" in ${field.label} field`, {
++      expression,
++      field: field.name,
++    });
++  }
++  const every = Number(stepText);
++  let start = field.min;
++  let end = field.max;
++  if (base !== '*') {
++    const span = parseItem(base, field, expression);
++    start = span[0];
++    end = base.indexOf('-', 1) === -1 ? field.max : span[span.length - 1];
++  }
++  const values = [];
++  for (let v = start; v <= end; v += every) {
++    values.push(v);
++  }
++  return { values, step: { every, start, end, full: base === '*' } };
+ }
+ 
+ function parseItem(item, field, expression) {

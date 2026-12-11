@@ -537,7 +537,25 @@ def clean_env(root):
         venv_bin = Path(sys.prefix) / "bin"
         if not venv_bin.resolve().is_relative_to(root):
             paths = [str(venv_bin), *(p for p in paths if p != str(venv_bin))]
+    extra = {}
+    cache = os.environ.get("LOCAL_CODER_CACHE_DIR")
+    if cache and Path(cache).is_dir() and not Path(cache).resolve().is_relative_to(root):
+        # Toolchain caches outside the workspace, so downloads persist between commands and stay out of the file
+        # tree. A venv there (created by the launcher) takes `pip install`.
+        c = Path(cache).resolve()
+        extra = {"CARGO_HOME": str(c / "cargo"), "GOPATH": str(c / "go"), "GOMODCACHE": str(c / "go" / "pkg" / "mod"),
+                 "GOCACHE": str(c / "go-build"), "npm_config_cache": str(c / "npm"),
+                 "GRADLE_USER_HOME": str(c / "gradle"), "MAVEN_OPTS": f"-Dmaven.repo.local={c / 'm2'}",
+                 "PIP_CACHE_DIR": str(c / "pip")}
+        venv = c / "venv"
+        if (venv / "bin" / "python").exists():
+            extra["VIRTUAL_ENV"] = str(venv)
+            paths = [str(venv / "bin"), *(p for p in paths if p != str(venv / "bin"))]
+    for name in ("RUSTUP_HOME", "JAVA_HOME", "GOROOT", "GOTOOLCHAIN"):  # toolchain locations, never credentials
+        if os.environ.get(name):
+            extra[name] = os.environ[name]
     return {
+        **extra,
         "PATH": os.pathsep.join(paths),
         "HOME": str(root),
         "LANG": "C.UTF-8",

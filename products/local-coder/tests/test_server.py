@@ -248,3 +248,66 @@ def test_slow_filesystem_leaves_session_responsive(browser, monkeypatch, operati
             reader.join()
         else:
             assert ui.until("end")["status"] == "stopped"
+
+
+def test_hosted_demo_public_host_and_supplied_token(tmp_path):
+    """Hosted demo mode: one fixed public host, a token chosen by the launcher, and no Colab registration."""
+    static = tmp_path / "www"
+    static.mkdir()
+    (static / "index.html").write_text("Local Coder export")
+    (tmp_path / "project").mkdir()
+    model = Script([])
+    model.model = "script"
+    session = WebSession(model, tmp_path / "project", tmp_path / "state")
+    with pytest.raises(ValueError, match="requires --public-host"):
+        create_server(session, 0, static, host="0.0.0.0")
+    with pytest.raises(ValueError, match="DNS name"):
+        create_server(session, 0, static, public_host="bad host")
+    with pytest.raises(ValueError, match="at least 32"):
+        create_server(session, 0, static, public_host="demo.modal.invalid", token="short")
+    forwarded = create_server(session, 0, static, host="127.0.0.1", public_host="localhost")
+    assert forwarded.public_host == "localhost"
+    forwarded.server_close()
+    token = "t" * 43
+    server = create_server(session, 0, static, public_host="Demo.Modal.Invalid", token=token)
+    thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
+    thread.start()
+    try:
+        assert server.token == token
+        key = {"X-Local-Coder-Token": token}
+        with httpx.Client(base_url=f"http://127.0.0.1:{server.server_port}", trust_env=False, timeout=8) as client:
+            assert client.get("/api/session", headers={**key, "Host": "demo.modal.invalid"}).status_code == 200
+            assert client.get("/api/session", headers={**key, "Host": "demo.modal.invalid:443"}).status_code == 200
+            assert client.get("/api/session", headers={"Host": "demo.modal.invalid"}).status_code == 401
+            for other in ("other.modal.invalid", "gpu-t4.us-west1-b.c.project.internal:8007"):
+                assert client.get("/api/session", headers={**key, "Host": other}).status_code == 403
+            register = client.post("/api/colab-host", headers=key, json={"origin": "https://other.modal.invalid"})
+            assert register.status_code == 403
+            login = client.get("/", params={"token": token}, headers={"Host": "demo.modal.invalid"}, follow_redirects=False)
+            assert login.status_code == 303 and "Secure" in login.headers["set-cookie"]
+            assert client.get("/", params={"token": "x" * 43}, headers={"Host": "demo.modal.invalid"}).status_code == 401
+    finally:
+        session.agent.stop.set()
+        server.shutdown()
+        server.server_close()
+        thread.join()
+
+
+def test_download_zip_and_tree_skip_build_outputs(browser):
+    import io
+    import zipfile
+    with browser(initial={"main.py": "print(1)\n", ".env": "SECRET=1\n"}) as (ui, root, _):
+        (root / "target" / "debug").mkdir(parents=True)
+        (root / "target" / "debug" / "big.bin").write_text("x")
+        (root / "node_modules").mkdir()
+        (root / "node_modules" / "lib.js").write_text("x")
+        (root / "src").mkdir()
+        (root / "src" / "util.py").write_text("y = 2\n")
+        tree = ui.get("tree")
+        assert tree["files"] == ["main.py", "src/util.py"] and tree["truncated"] is False
+        response = ui.client.get("/api/download")
+        assert response.status_code == 200 and response.headers["content-type"] == "application/zip"
+        names = sorted(zipfile.ZipFile(io.BytesIO(response.content)).namelist())
+        assert names == [f"{root.name}/main.py", f"{root.name}/src/util.py"]
+        ui.client.cookies.clear()
+        assert ui.client.get("/api/download").status_code == 401

@@ -1,0 +1,94 @@
+[
+  {
+    "slug": "invoicer",
+    "title": "Invoicer: coupon totals",
+    "language": "python",
+    "kind": "bug",
+    "origin": "authored",
+    "task": "Invoices with a coupon come out too high. Two Trail Jackets ($89.99 each) shipped to California with SAVE10 should total $173.72, but we bill $175.03. A German order with the WELCOME10 coupon is off too. And if I refund every line of a discounted order, the refunds add up to less than the customer paid. Orders without a coupon look right. Please fix it so `python -m pytest -q` passes.",
+    "setup_command": "pip install -r requirements.txt",
+    "test_command": "python -m pytest -q",
+    "files": 10,
+    "lines": 816,
+    "failing_tests": 3,
+    "summary": "A multi-module invoicing pipeline in which coupon discounts are not carried into the per-line taxable amounts, so that tax is computed on undiscounted prices across categories with different rates."
+  },
+  {
+    "slug": "throttle",
+    "title": "Throttle: rate limiter",
+    "language": "go",
+    "kind": "bug",
+    "origin": "authored",
+    "task": "Clients that go over the rate limit get locked out instead of slowed down. With a limit of `100/m burst=10` and a client polling every 500 ms, the first 10 requests succeed and then every request gets a 429, for as long as it keeps polling. Retry-After doesn't help either: a client that waits the number of seconds we send back still gets a 429. Please fix this without breaking the rest of the limiter; `go test ./...` should pass.",
+    "setup_command": null,
+    "test_command": "go test ./...",
+    "files": 9,
+    "lines": 754,
+    "failing_tests": 3,
+    "summary": "A token-bucket rate limiter in which each refill discards partial progress toward the next token, starving clients that exceed the limit; a correct repair must also preserve the store's idle-bucket eviction."
+  },
+  {
+    "slug": "cronkit",
+    "title": "Cronkit: step values",
+    "language": "javascript",
+    "kind": "feature",
+    "origin": "authored",
+    "task": "Please add support for step values in cron expressions, like `*/15 * * * *`, `0 9-17/2 * * *` and `5/20 * * * *`. Right now cronkit rejects them as invalid. They should work everywhere: parsing, next-run times and `describe()` (for example \"At every 15th minute.\"). A bad step such as `*/0` should give a clear error that mentions the step. I've already written the tests; `node --test` should pass.",
+    "setup_command": null,
+    "test_command": "node --test",
+    "files": 9,
+    "lines": 587,
+    "failing_tests": 4,
+    "summary": "A feature request to add step syntax to a cron-expression library, which requires coordinated changes to field parsing, error reporting and natural-language description."
+  },
+  {
+    "slug": "formcodec",
+    "title": "formcodec: form decoding",
+    "language": "rust",
+    "kind": "bug",
+    "origin": "authored",
+    "task": "Form values with special characters come back wrong. `q=rock%26roll` parses as `q=rock` plus a stray `roll` field, `lang=C%2B%2B` comes back as two spaces instead of `C++`, and if I serialise a Form and parse the result, I don't get the same form back when values contain `&`, `=` or `+`. Please fix parsing; `cargo test` should pass.",
+    "setup_command": null,
+    "test_command": "cargo test",
+    "files": 7,
+    "lines": 601,
+    "failing_tests": 3,
+    "summary": "A URL-encoded form codec in which percent-decoding precedes pair splitting and plus-to-space substitution, so escaped delimiters are misparsed; a correct repair must keep error offsets relative to the full input."
+  },
+  {
+    "slug": "sqlparse",
+    "title": "sqlparse: trigger splitting",
+    "language": "python",
+    "kind": "bug",
+    "origin": {
+      "repo": "https://github.com/andialbrecht/sqlparse",
+      "fix_commit": "791e25de46f443597d99314cfd1a68217bcaf970",
+      "license": "BSD-3-Clause"
+    },
+    "task": "`sqlparse.split()` cuts my trigger in two. A `CREATE TRIGGER ... BEGIN ... END;` whose body has two `UPDATE ... SET col = (CASE WHEN ... THEN ... END);` statements comes back as two statements, and the final `END;` ends up on its own, which breaks my script runner. The whole trigger should be one statement. The test suite is `python -m pytest -q tests`.",
+    "setup_command": "pip install \"pytest>=8,<9\"",
+    "test_command": "python -m pytest -q tests",
+    "files": 32,
+    "lines": 7127,
+    "failing_tests": 1,
+    "summary": "A historical sqlparse defect (upstream issue #784) in which the statement splitter treats the END of a CASE expression as the end of the enclosing BEGIN block."
+  },
+  {
+    "slug": "click",
+    "title": "Click: boolean flags",
+    "language": "python",
+    "kind": "bug",
+    "origin": {
+      "repo": "https://github.com/pallets/click",
+      "fix_commit": "4fd2fea0db423d242aedcae0a5f664efe0a93484",
+      "license": "BSD-3-Clause"
+    },
+    "task": "Boolean flags are always False. After upgrading to this version, `@click.option(\"--version\", type=click.BOOL, default=False, is_flag=True)` stays False even when I pass `--version`. It worked in Click 8.1.8. Run the tests with `PYTHONPATH=src python -m pytest -q -W ignore::pytest.PytestDeprecationWarning tests`.",
+    "setup_command": "pip install \"pytest>=8,<9\"",
+    "test_command": "PYTHONPATH=src python -m pytest -q -W ignore::pytest.PytestDeprecationWarning tests",
+    "files": 47,
+    "lines": 17935,
+    "failing_tests": 5,
+    "summary": "A historical Click 8.2.0 regression (upstream issue #2897) in which boolean flags declared with an explicit type no longer receive their flag value."
+  }
+]

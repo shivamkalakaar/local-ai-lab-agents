@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 let frameToken = '';
 function readFrameToken() {
-  const token = new URLSearchParams(location.hash.slice(1)).get('access');
+  const params = new URLSearchParams(location.hash.slice(1)), token = params.get('access');
+  // The hosted demonstration may pass a suggested request (a gallery challenge's issue text); the composer shows it.
+  if (params.get('task')) try { sessionStorage.setItem('local-coder-task', params.get('task').slice(0, 4000)); } catch {}
   if (token) {
     frameToken = token;
     history.replaceState(null, '', location.pathname + location.search);
@@ -10,6 +12,15 @@ function readFrameToken() {
   } else {
     try { frameToken = sessionStorage.getItem('local-coder-access') || ''; } catch {}
   }
+}
+
+export async function downloadProject() {
+  // A plain link would miss the header token that framed sessions use, so fetch the zip and save it as a blob.
+  const response = await fetch('/api/download', { cache: 'no-store', headers: frameToken ? { 'X-Local-Coder-Token': frameToken } : {} });
+  if (!response.ok) throw new Error((await response.json().catch(() => ({}))).error || 'Download failed');
+  const name = (response.headers.get('Content-Disposition') || '').match(/filename="([^"]+)"/)?.[1] || 'project.zip';
+  const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(await response.blob()), download: name });
+  document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(link.href), 10000);
 }
 
 export async function api(action, query = {}, body, signal) {

@@ -31,6 +31,9 @@ def main(argv=None):
     commands.add_parser("chat", parents=[options], help="keep a conversation open for follow-up requests")
     web = commands.add_parser("serve", parents=[options], help="open the browser workspace on loopback")
     web.add_argument("--port", type=int, default=8000, help="use 0 to assign a free port")
+    web.add_argument("--host", default="127.0.0.1",
+                     help="bind address; anything beyond loopback also needs --public-host (hosted demo)")
+    web.add_argument("--public-host", help="the HTTPS tunnel's host name; the only non-loopback Host accepted")
     web.add_argument("--scripted", action="store_true", help="use the offline starter-project demo")
     web.add_argument("--model", default="thinkingmachines/inkling-2-mini")
     web.add_argument("--gpu")

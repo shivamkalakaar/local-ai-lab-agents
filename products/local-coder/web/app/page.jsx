@@ -1,10 +1,10 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Activity, BookOpen, Check, ChevronDown, ChevronRight, Code2, Cpu, Files, FolderGit2, GitCompareArrows, ListTree, PanelLeft, Shield, ShieldCheck, Terminal, Workflow, X, Zap } from 'lucide-react';
+import { Activity, BookOpen, Check, ChevronDown, ChevronRight, Code2, Cpu, Download, Files, FolderGit2, GitCompareArrows, ListTree, PanelLeft, Shield, ShieldCheck, Terminal, Workflow, X, Zap } from 'lucide-react';
 import Agent from '../components/Agent';
 import Editor from '../components/Editor';
 import Explorer, { FileIcon } from '../components/Explorer';
-import { api, useSession } from '../lib/session';
+import { api, downloadProject, useSession } from '../lib/session';
 
 const EMPTY = {files:[],changes:{}};
 const base = path => path.split('/').pop();
@@ -56,7 +56,7 @@ export default function Page() {
     </header>
     <nav className="mobileNav">{['files','editor','agent'].map(n=><button aria-pressed={mobile===n} key={n} onClick={()=>setMobile(n)}>{n}</button>)}</nav>
     <div className="body"><aside className="side pane"><div className="paneHead"><span><ListTree size={15}/>Explorer</span><small>{tree.files.length} files</small></div>
-      <div className="repo"><FolderGit2 size={17}/><strong>{session?.workspace||'Workspace'}</strong></div>
+      <div className="repo"><FolderGit2 size={17}/><strong>{session?.workspace||'Workspace'}</strong><button className="quiet download" disabled={!id} title="Download the project as a zip file" aria-label="Download the project as a zip file" onClick={()=>downloadProject().catch(e=>alert(e.message))}><Download size={13}/></button></div>
       <Explorer files={tree.files} changes={tree.changes} selected={path} open={open}/>
       <div className="changes"><div className="label"><GitCompareArrows size={14}/>Changes <small>{changes.length}</small></div>{!changes.length?<p className="subtle">No pending changes</p>:changes.map(p=><button key={p} title={p} onClick={()=>open(p,true)}><FileIcon path={p}/><span>{base(p)}</span><b className={'badge '+tree.changes[p]}>{tree.changes[p]}</b></button>)}</div>
       <button className="trust" disabled={busy||!id} title="Allow Local Coder to read repository instructions" aria-pressed={!!session?.trusted} onClick={()=>post('trust',{trusted:!session.trusted})}>{session?.trusted?<ShieldCheck size={14}/>:<Shield size={14}/>} {session?.trusted?'Repository trusted':'Trust repository'}</button></aside>
