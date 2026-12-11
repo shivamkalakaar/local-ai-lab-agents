@@ -856,7 +856,7 @@ def more(ident, title, body, lead="") -> str:
 # ------------------------------------------------------------------ page
 
 CSS = """
-.paper-title{font:italic 400 clamp(1rem,1.5vw,1.15rem)/1.45 var(--serif);color:var(--muted);margin-top:14px;max-width:62ch}
+.paper-title{font:italic 400 17px/1.45 var(--serif);color:var(--muted);margin-top:14px;max-width:62ch}
 .mast .lede{color:var(--ink)}
 .banner{margin-top:18px;padding:12px 16px;background:var(--tint);border-left:3px solid var(--wine);max-width:82ch}
 .results-intro{color:var(--muted);max-width:82ch;margin-top:10px}

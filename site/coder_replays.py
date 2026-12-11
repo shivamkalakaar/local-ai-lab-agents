@@ -724,10 +724,10 @@ CSS = """
 @media (prefers-color-scheme:dark){:root{--h1:#7cc5e0;--h2:#e2b650;--ok:#8fd18f;--bad:#f2a199;--warn:#e8c06a;--fmt:#c9a6ef;
 --add-bg:#1a2c1b;--add-fg:#a9dca9;--del-bg:#3a1d1b;--del-fg:#f2b3ad;--hunk:#bcb6b1}}
 html{background:var(--paper)}
-.rp h2{font-size:clamp(1.6rem,3vw,2.3rem);margin:0 0 14px}
+.rp h2{font-size:var(--fs-section);margin:0 0 14px}
 .rp h3{font-size:1.25rem;margin:22px 0 8px}
 .rp p{max-width:78ch;margin:0 0 14px}.rp p:last-child{margin-bottom:0}
-.rp section>.w{border-top:1px solid var(--line);padding-block:clamp(28px,4vw,48px)}
+.rp section>.w{border-top:1px solid var(--line);padding-block:48px}
 .mast .links-row{margin-top:20px}
 code,pre{font-family:var(--mono)}code{font-size:.9em;overflow-wrap:anywhere}
 .caption{font-size:.9rem;color:var(--muted);margin:18px 0 8px;max-width:82ch}.caption b{color:var(--ink)}
@@ -790,7 +790,7 @@ button.more:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
 .compare article>p{color:var(--muted);margin:0}
 @media(max-width:960px){.lanes{grid-template-columns:1fr}.steps{max-height:520px}}
 .pat th{white-space:normal}
-@media(max-width:720px){.rp h2{font-size:1.55rem}
+@media(max-width:720px){.rp h2{font-size:var(--fs-section)}
 .pat th,.pat td{padding:7px 7px}.pat{font-size:.85rem}
 .ex{min-width:0}.ex thead{display:none}.ex tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line)}
 .ex tbody tr>*{border-bottom:0;padding:6px 10px}.ex th[scope=row]{grid-column:1/-1;padding-top:10px}.ex .grp{grid-column:1/-1;padding-top:0}

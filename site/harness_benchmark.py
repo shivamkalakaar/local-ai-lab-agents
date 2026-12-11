@@ -744,7 +744,7 @@ code{font:.9em var(--mono);overflow-wrap:anywhere}
 .hb-run{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink);box-shadow:0 0 0 1px var(--surface)}
 .hb-val{font-size:.9rem;text-align:right;font-variant-numeric:tabular-nums}
 .hb-chart .first{margin-top:16px}
-#accuracy h2,#compared h2,#replays h2{font-size:clamp(1.8rem,3.2vw,2.7rem)}
+#accuracy h2,#compared h2,#replays h2{font-size:var(--fs-section)}
 #accuracy .points{max-width:82ch}
 .compare article.same{border-top-color:var(--line)}
 .compare h3 small{font:400 .9rem var(--sans);color:var(--muted)}

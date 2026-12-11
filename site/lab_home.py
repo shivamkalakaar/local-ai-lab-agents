@@ -119,12 +119,37 @@ def studies() -> list[dict]:
     ]
 
 
+def model_short() -> str:
+    """One line for the S5 row, from the same results file as model_comparison()."""
+    bake = ROOT / "products" / "agent-studio" / "studio" / "bakeoff_results.json"
+    rows = sorted(json.loads(bake.read_text()), key=lambda r: (-r["correct"], r["cost_usd"])) if bake.exists() else []
+    if not rows:
+        return "Results are reported on the Agent Studio page."
+    best = rows[0]
+    return f"{best['label']} answered the most questions: {best['correct']:.1f} of {best['total']} per run."
+
+
+# One line per study for the collapsed row; the full text stays inside the row.
+SHORT = {
+    "S1": "A review of the source code of more than 15 open-source harnesses.",
+    "S2": "The effect depends on the model: +24.2 pp with Gemma 4 31B, −51.6 pp and −15.1 pp with the other two.",
+    "S3": "mini-swe-agent obtained higher precision and recall than Agent Studio with all three models.",
+    "S4": "Local Coder solved 197 of 219 exercises, mini-swe-agent 182 and Pi 158. Preliminary.",
+    "S6": "Runs in progress.",
+    "S7": "Failure analysis in progress.",
+    "S8": "Session generation in progress.",
+    "S9": "Implementation in progress.",
+}
+
+
 def render_study(s: dict) -> str:
     status_cls, status = s["status"]
     tags = f'<span class="pill {status_cls}">{esc(status)}</span>' + "".join(f'<span class="pill rq">{r}</span>' for r in s["rqs"])
     label = "Finding" if status_cls else "Status"
     links = " · ".join(f'<a href="{esc(u)}">{esc(t)}</a>' for t, u in s["links"])
     rows = [("Motivation", esc(s["motivation"])), ("Design", esc(s["design"])), (label, s["finding"] if s["id"] == "S5" else esc(s["finding"]))]
+    if s["rqs"]:
+        rows.append(("Questions", ", ".join(s["rqs"])))
     product = {"S2": ("Agent Studio", "agent-studio.html"),
                "S3": ("Agent Studio", "agent-studio.html"),
                "S4": ("Local Coder", "../products/local-coder.html"),
@@ -134,8 +159,21 @@ def render_study(s: dict) -> str:
     if links:
         rows.append(("Links", links))
     dl = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows)
-    return (f'<article class="card study" id="{s["id"].lower()}"><header><span class="sid">{s["id"]}</span><h3>{esc(s["title"])}</h3>'
-            f'<span class="tags">{tags}</span></header><dl>{dl}</dl></article>')
+    short = model_short() if s["id"] == "S5" else SHORT[s["id"]]
+    return (f'<details class="study" id="{s["id"].lower()}"><summary><span class="sid">{s["id"]}</span><h3>{esc(s["title"])}</h3>'
+            f'<span class="tags">{tags}</span><span class="short">{esc(short)}</span></summary><dl>{dl}</dl></details>')
+
+
+OPEN_FROM_HASH = """<script>
+(() => {
+  const openFromHash = () => {
+    const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (target && target.tagName === "DETAILS") { target.open = true; target.scrollIntoView(); }
+  };
+  openFromHash();
+  window.addEventListener("hashchange", openFromHash);
+})();
+</script>"""
 
 
 def research_page():
@@ -149,7 +187,7 @@ def research_page():
     )
 
     return mast("Effect of the agent harness on task performance",
-                "A harness connects a language model to its tools. We asked whether a task-specific harness improves performance over a general-purpose harness when the model and tasks are held fixed. The result depended on both the model and the task.",
+                "A harness connects a language model to its tools. We measure how much it changes accuracy when the model and tasks are held fixed.",
                 '<a class="text-link" href="#findings">Principal findings ↓</a> <a class="text-link" href="#studies">Studies ↓</a>') + f"""
 <section id="findings"><div class="w">
   <h2>Principal findings</h2>
@@ -170,19 +208,9 @@ def research_page():
   <div class="res" style="margin-top:16px"><b>Working hypothesis.</b> Two differences may explain this pattern. First, Local Coder uses the model's native tool-call format, whereas Agent Studio asks the model to write a text format of its own. Second, tools that suit one task can hinder another: on legal retrieval, shell search located exact passages more reliably than Agent Studio's tools. Neither explanation is established, because the two systems also differ in task and tools. Study S6 tests the first with five more models, and S7 tests harness revisions on held-out tasks.</div>
 </div></section>
 
-<section class="feature"><h2>Research motivation</h2><div>
-  <p>Organizations that process confidential records may need to run their models on infrastructure they control. Local inference also changes the cost of repeated tasks such as code editing and document retrieval.</p>
-  <p>Published agent evaluations often change the model and the harness together. To isolate the contribution of the harness, we compare systems with the same model, tasks and inference settings.</p>
-</div></section>
-<section id="questions"><div class="w">
-  <h2>Research questions</h2>
-  <p class="sub">Each study addresses one or more of four questions about the harness.</p>
-  <ol class="rqs">{rqs}</ol>
-</div></section>
-
 <section id="studies"><div class="w">
   <h2>Studies</h2>
-  <p class="sub">The studies form one sequence. The survey (S1) informed the design of our harnesses. S2, S3 and S4 measure the harness effect on three task types. S5 varies the model with the harness fixed. S6 and S7 follow from the results of S2 and S3. S8 and S9 test two further responses to the S3 result: training the model on its own successful sessions, and a retrieval system built around exact citations.</p>
+  <p class="sub">The survey (S1) informed the design of our harnesses. S2, S3 and S4 measure the harness effect on three task types, and S5 to S9 follow from those results. Select a study for its motivation, design and finding.</p>
   <div class="studies">{study_html}</div>
 </div></section>
 
@@ -195,17 +223,27 @@ def research_page():
 </div></section>
 
 <section id="methods"><div class="w">
-  <h2>Experimental standards</h2>
-  <p class="sub">All studies follow the same four rules.</p>
-  <div class="methods">{methods}</div>
+  <h2>Methods</h2>
+  <p class="sub">The motivation for the studies, the four research questions and the rules that every study follows.</p>
+  <details class="more" id="motivation"><summary>Research motivation</summary><div class="body">
+    <p>Organizations that process confidential records may need to run their models on infrastructure they control. Local inference also changes the cost of repeated tasks such as code editing and document retrieval.</p>
+    <p>Published agent evaluations often change the model and the harness together. To isolate the contribution of the harness, we compare systems with the same model, tasks and inference settings.</p>
+  </div></details>
+  <details class="more" id="questions"><summary>Research questions</summary><div class="body">
+    <p>Each study addresses one or more of four questions about the harness.</p>
+    <ol class="rqs">{rqs}</ol>
+  </div></details>
+  <details class="more" id="standards"><summary>Experimental standards</summary><div class="body">
+    <p>All studies follow the same four rules.</p>
+    <div class="methods">{methods}</div>
+  </div></details>
 </div></section>
 
 <section id="reports"><div class="w">
   <h2>Reports</h2>
   <ol class="refs">{refs}</ol>
 </div></section>
-
-"""
+""" + OPEN_FROM_HASH
 
 
 COLAB = "https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/products/local-coder/notebooks/local_coder.ipynb"
@@ -227,13 +265,14 @@ def feature(title, content, anchor=""):
 
 
 PRODUCTS = [
-    dict(name="Local Coder", slug="local-coder", art="local-coder-art.svg", label="Code editing",
+    dict(name="Local Coder", slug="local-coder", art="local-coder-art.svg",
+         label="Code editing", home_summary="A coding agent that edits a repository and runs its tests.",
          summary="Local Coder reads and edits repository files, runs tests, and presents each change for a developer’s review. "
                  "The language model runs on a local server.",
-         home=[("Try the demonstration", "demo/"), ("Read more", "products/local-coder.html")],
-         full=[("Product page", "products/local-coder.html"), ("Try the demonstration", "demo/"), ("Launch notebook", COLAB),
-               ("Source code", CODER_CODE), ("Evaluation (S4)", "research/#s4")]),
-    dict(name="Legal RAG", slug="legal-rag", art="legal-rag-art.svg", label="Legal document retrieval · In development",
+         home=[("Try it", "demo/")],
+         full=[("Product page", "products/local-coder.html"), ("Try the demonstration", "demo/"), ("Evaluation (S4)", "research/#s4")]),
+    dict(name="Legal RAG", slug="legal-rag", art="legal-rag-art.svg",
+         label="Legal search · In development", home_summary="Search and answers over contracts, each claim cited to a sentence.",
          summary="Legal RAG retrieves passages from a collection of legal documents and answers questions about them. "
                  "Each statement in an answer cites a sentence of a source document, which opens highlighted in context.",
          home=[("Read the design", "products/legal-rag.html")],
@@ -245,51 +284,42 @@ def product_cards(prefix, full):
     cards = []
     for p in PRODUCTS:
         links = p["full"] if full else p["home"]
+        summary = p["summary"] if full else p["home_summary"]
         actions = "".join(link(label, url if url.startswith("http") else prefix + url) for label, url in links)
         cards.append(f'<article class="product"><div class="visual"><img src="{prefix}products/img/{p["art"]}" alt="" '
                      f'width="1200" height="1200" loading="lazy"></div><div class="detail"><p class="kicker">{esc(p["label"])}</p>'
-                     f'<h2><a href="{prefix}products/{p["slug"]}.html">{esc(p["name"])}</a></h2><p>{esc(p["summary"])}</p>'
+                     f'<h2><a href="{prefix}products/{p["slug"]}.html">{esc(p["name"])}</a></h2><p>{esc(summary)}</p>'
                      f'<div class="links-row">{actions}</div></div></article>')
     return f'<div class="catalog{" wide" if full else ""}">' + "".join(cards) + "</div>"
 
 
-FEED = [
-    ("S4", "December 2026", "Harness effect on code editing",
-     "Local Coder solved 197 of 219 Aider Polyglot exercises (90.0%). With the same model, mini-swe-agent solved 182 (83.1%) "
-     "and Pi 158 (72.1%). Preliminary."),
-    ("S3", "December 2026", "Harness effect on legal evidence retrieval",
-     "On the 776 questions of LegalBench-RAG-mini, mini-swe-agent obtained higher precision and recall than Agent Studio "
-     "with every model; the recall difference ranged from −5.8 pp to −31.6 pp."),
-    ("S2", "December 2026", "Harness effect on document question answering",
-     "The effect depended on the model. Agent Studio was more accurate than mini-swe-agent with Gemma 4 31B (+24.2 pp) "
-     "and less accurate with Mistral Small 4 (−51.6 pp) and gpt-oss-120b (−15.1 pp)."),
-    ("S9", "In progress", "Sentence-cited retrieval over the full LegalBench-RAG",
-     "An evaluation of Legal RAG on the complete benchmark, with a development and test split by document and the "
-     "configuration fixed before the test run."),
+# Home page research rows: study, topic, key result. Numbers match studies() below.
+RESEARCH_ROWS = [
+    ("S4", "Code editing", "197 of 219 exercises solved"),
+    ("S3", "Legal evidence retrieval", "General harness ahead with 3 of 3 models"),
+    ("S2", "Document question answering", "Effect depends on the model"),
 ]
 
 
-def research_feed(prefix):
-    items = "".join(f'<article><p class="meta"><b>Study {sid}</b><span>{esc(when)}</span></p><div>'
-                    f'<h3><a href="{prefix}research/#{sid.lower()}">{esc(title)}</a></h3><p>{esc(text)}</p></div></article>'
-                    for sid, when, title, text in FEED)
-    return f'<div class="feed">{items}</div>'
+def research_rows(prefix):
+    items = "".join(f'<li><a href="{prefix}research/#{sid.lower()}"><span class="sid">{sid}</span>'
+                    f'<span class="topic">{esc(topic)}</span><span class="result">{esc(result)}</span></a></li>'
+                    for sid, topic, result in RESEARCH_ROWS)
+    return f'<ol class="rows">{items}</ol>'
 
 
 def home_page():
-    intro = ('<header class="mast hero"><h1>Open-source agents for self-hosted language models</h1>'
-             '<p>We build agents for code editing and legal document retrieval, and we evaluate each one against '
-             'established harnesses with the model, tasks and inference settings held fixed.</p>'
-             '<div class="links-row">' + link("View products", "products/", True) + link("Read the research", "research/") + '</div></header>')
-    products = ('<section class="block" aria-labelledby="products-h"><div class="section-head"><h2 id="products-h">Products</h2>'
-                + link("All products", "products/") + '</div>' + product_cards("", False) + '</section>')
-    research = ('<section class="block" aria-labelledby="research-h"><div class="section-head"><h2 id="research-h">Latest research</h2>'
-                + link("All studies", "research/") + '</div>' + research_feed("") + '</section>')
-    band = ('<section class="band" aria-labelledby="band-h"><div class="inner"><h2 id="band-h">Self-hosted models and the role of the harness</h2><div>'
-            '<p>Organizations that handle confidential data may need to run language models on hardware they control. '
-            'The harness, the software that connects a model to its tools, affects accuracy substantially: with the model '
-            'held fixed, changing the harness changed accuracy by up to 51.6 percentage points in our studies.</p>'
-            '<div class="links-row">' + link("About the lab", "about/") + '</div></div></div></section>')
+    intro = ('<header class="mast hero"><h1>Open-source agents for <span class="nowrap">self-hosted</span> language models</h1>'
+             '<p>We build AI agents that run on hardware you control, and we test them in controlled studies.</p>'
+             '<div class="links-row">' + link("Try Local Coder", "demo/", True) + link("Read the research", "research/") + '</div></header>')
+    products = ('<section class="block" aria-labelledby="products-h"><div class="section-head"><h2 id="products-h">Products</h2></div>'
+                + product_cards("", False) + '</section>')
+    research = ('<section class="block" aria-labelledby="research-h"><div class="section-head"><h2 id="research-h">Research</h2>'
+                + link("All studies", "research/#studies") + '</div>' + research_rows("") + '</section>')
+    band = ('<section class="band" aria-label="About the lab"><div class="inner">'
+            '<p>Confidential work often needs models on hardware you control. With the model fixed, the harness changed '
+            'accuracy by up to 51.6 percentage points in our studies.</p>'
+            '<div class="links-row">' + link("About the lab", "about/") + '</div></div></section>')
     # Bookmarks to sections of earlier homepages arrive at the equivalent page.
     redirects = {"systems": "products/", "products": "products/", "research": "research/",
                  "teaching": "school/", "school": "school/", "people": "about/#people",
@@ -309,27 +339,31 @@ def home_page():
     return intro + products + research + band + legacy
 
 
-def hero_split(title, description, actions, art, alt=""):
-    return (f'<header class="mast"><div class="hero-split"><div><h1>{esc(title)}</h1><p>{esc(description)}</p>'
-            f'<div class="links-row">{actions}</div></div><figure class="art"><img src="img/{art}" alt="{esc(alt)}" '
+def hero_split(title, description, actions, art, kicker="", sand=False):
+    label = f'<p class="kicker">{esc(kicker)}</p>' if kicker else ""
+    return (f'<header class="mast"><div class="hero-split"><div>{label}<h1>{esc(title)}</h1><p>{esc(description)}</p>'
+            f'<div class="links-row">{actions}</div></div><figure class="art{" sand" if sand else ""}"><img src="img/{art}" alt="" '
             f'width="1200" height="1200"></figure></div></header>')
 
 
 def coder_page():
-    return (hero_split("Local Coder", "Local Coder uses a locally served language model to read and edit a repository. Developers inspect the proposed changes and test output before accepting an edit.",
-                       link("Try the hosted demonstration", "../demo/", True) + link("Open launch notebook", COLAB) + link("Source code", CODER_CODE),
-                       "local-coder-art.svg")
-            + feature("Workspace and review",
+    numbers = ('<div class="results-grid">'
+               '<article><p class="num">197<span>Local Coder</span></p></article>'
+               '<article><p class="num">182<span>mini-swe-agent</span></p></article>'
+               '<article><p class="num">158<span>Pi</span></p></article></div>')
+    return (hero_split("Local Coder", "Local Coder uses a locally served language model to read and edit a repository, and shows each proposed change and its test output for review.",
+                       link("Try it", "../demo/", True) + link("Notebook", COLAB) + link("Code", CODER_CODE),
+                       "local-coder-art.svg", kicker="Code editing")
+            + feature("Workspace",
                       '<figure class="plate"><img src="img/local-coder.png" width="1420" height="890" alt="Local Coder showing a proposed edit, test output and review controls"><figcaption>Figure 1. A proposed change in the bundled Pacekit workspace.</figcaption></figure>'
                       '<p>The interface records file changes and command output in the same session (Figure 1). Git snapshots allow a developer to restore an earlier workspace state.</p>')
-            + feature("Run the demonstration",
-                      '<p>Open the notebook in Colab, select a GPU runtime, and run all cells. Leave the repository field empty to use Pacekit, the included Python project for calculating running pace. The launch cell opens the editor in the notebook.</p>'
-                      + link("Launch in Colab", COLAB))
-            + feature("Code-editing evaluation",
-                      '<p>With Inkling 2 Mini, Local Coder solved 197 of 219 scored Aider Polyglot exercises. Under the same settings, mini-swe-agent solved 182 and Pi solved 158. These results are preliminary and describe one model on one benchmark.</p>'
-                      '<p>The session replays indicate that much of the difference arose from how each harness responded to model replies that reached the 8,192-token output limit before a complete tool call.</p>'
-                      '<div class="links-row">' + link("View the session replays", "local-coder-replays.html")
-                      + link("Read the study and protocol", "../research/#s4") + '</div>'))
+            + feature("Try it",
+                      '<p>Start a hosted session with an invite code, or open the notebook in Colab on a GPU runtime. In the notebook, leave the repository field empty to use Pacekit, the included sample project.</p>'
+                      '<div class="links-row">' + link("Hosted demonstration", "../demo/") + link("Launch in Colab", COLAB) + '</div>')
+            + feature("Evaluation",
+                      numbers +
+                      '<p>Aider Polyglot exercises solved, of 219 scored, with the same model (Inkling 2 Mini) and settings. These results are preliminary and describe one model on one benchmark.</p>'
+                      '<div class="links-row">' + link("Study S4", "../research/#s4") + link("Session replays", "local-coder-replays.html") + '</div>'))
 
 
 # The hosted demonstration's broker (products/local-coder/hosted/modal_app.py), filled in after `modal deploy`.
@@ -523,9 +557,9 @@ def demo_page():
                '<div class="links-row"><a id="demo-open" class="action" target="_blank" rel="noopener noreferrer" hidden>Open Local Coder <span aria-hidden="true">→</span></a>'
                '<button id="demo-end" class="text-link demo-end" type="button" hidden>End the session</button></div>')
     return (mast("Try Local Coder",
-                 "Each session runs Local Coder with Inkling 2 Mini on a dedicated NVIDIA L4 GPU. The model runs on that GPU, "
-                 "so requests are not sent to an external model provider. A session ends after 20 minutes, or after 5 minutes "
-                 "without activity, and its files are deleted when it ends. Access requires an invite code.")
+                 "Each session runs Local Coder with Inkling 2 Mini on a dedicated NVIDIA L4 GPU, so no request goes to an external "
+                 "model provider. A session lasts at most 20 minutes (5 without activity), its files are deleted when it ends, "
+                 "and access requires an invite code.")
             + feature("Start a session", console)
             + gallery_section(challenges, results)
             + feature("Environment",
@@ -544,25 +578,23 @@ def demo_page():
 
 def legal_rag_page():
     design = ("<ul>"
-              "<li><b>Sentences with offsets.</b> Every document is split into sentences, and each sentence keeps its identifier and exact character offsets.</li>"
-              "<li><b>Document routing.</b> Search is restricted to the documents that a question names, matched on party and document type.</li>"
-              "<li><b>Hybrid search.</b> Keyword (BM25) and dense-embedding rankings are fused by reciprocal rank fusion, with exact-phrase search over the raw text.</li>"
-              "<li><b>Citations by identifier.</b> Retrieved sentences are tagged with identifiers. The answer cites identifiers, the server resolves them to character offsets, and citations outside the retrieved context are rejected, so the model never writes the quoted text.</li>"
-              "<li><b>Support check.</b> A separate classifier tests each statement against its cited sentence and marks statements that the sentence does not support.</li>"
+              "<li>Every sentence keeps its identifier and exact character offsets.</li>"
+              "<li>Search is restricted to the documents that a question names.</li>"
+              "<li>Keyword (BM25) and dense rankings are fused, with exact-phrase search over the raw text.</li>"
+              "<li>The answer cites sentence identifiers, which the server resolves, so the model never writes the quoted text.</li>"
+              "<li>A separate classifier checks each statement against its cited sentence.</li>"
               "</ul><p>The generator is Gemma 4 31B, served with llama.cpp on a dedicated GPU.</p>")
-    evaluation = ("<p>Study S9 evaluates Legal RAG on all questions and documents of LegalBench-RAG (Pipitone and Houir Alami, 2024). "
-                  "The questions are split by document into a development set, used for all tuning, and a held-out test set; "
-                  "the configuration is fixed before the test run. We report character-level precision and recall with the benchmark "
-                  "authors’ scorer, document-routing accuracy, citation validity and the rate of unsupported statements, with 95% "
-                  "confidence intervals, and compare on identical questions with BM25 and the two harnesses of Study S3.</p>"
-                  "<p>No results are reported yet.</p>" + link("Study S9", "../research/#s9"))
+    evaluation = ("<ul>"
+                  "<li>All questions and documents of LegalBench-RAG (Pipitone and Houir Alami, 2024), split by document into a development set and a held-out test set.</li>"
+                  "<li>The configuration is fixed on the development set before the test run.</li>"
+                  "<li>Measures: character-level precision and recall, document-routing accuracy, citation validity and unsupported statements, compared with BM25 and the harnesses of Study S3.</li>"
+                  "</ul><p>No results are reported yet.</p>" + link("Study S9", "../research/#s9"))
     corpus = ("<p>The hosted demonstration will index the full CUAD and ContractNLI collections, both released under the "
-              "Creative Commons Attribution 4.0 licence. The evaluation reports scores only.</p>"
-              + link("Agent Studio, the earlier research system", "../research/agent-studio.html"))
-    return (hero_split("Legal RAG", "Legal RAG retrieves passages from a collection of legal documents and answers questions about them. "
-                       "Each statement in an answer cites a sentence of a source document, which opens highlighted in context. "
-                       "The system is in development.", link("Evaluation plan", "../research/#s9", True), "legal-rag-art.svg")
-            + feature("Planned design", design) + feature("Evaluation", evaluation) + feature("Demonstration corpus", corpus))
+              "Creative Commons Attribution 4.0 licence.</p>")
+    return (hero_split("Legal RAG", "Legal RAG retrieves passages from legal documents and answers questions about them, citing a source sentence for each statement.",
+                       link("Evaluation plan", "../research/#s9", True), "legal-rag-art.svg",
+                       kicker="Legal search · In development", sand=True)
+            + feature("How it works", design) + feature("Evaluation plan", evaluation) + feature("Demonstration documents", corpus))
 
 
 def about_page():
@@ -588,7 +620,7 @@ def build():
     pages = [
         ("index.html", "Local AI Lab", "", "Open-source products for code editing and document analysis.", home_page()),
         ("products/index.html", "Products", "products", "Local Coder and Legal RAG, with documentation, source code and evaluations.",
-         mast("Products", "We develop Local Coder for code editing and Legal RAG for legal document retrieval. Both systems expose the steps that produced a result, from the tests run on a proposed edit to the sentence cited for a statement.") + product_cards("../", True)),
+         mast("Products", "Two open-source systems that show the evidence behind each result: the tests run on an edit, or the sentence cited for a statement.") + product_cards("../", True)),
         ("products/legal-rag.html", "Legal RAG", "products", "A retrieval system for legal documents with sentence-level citations, in development.", legal_rag_page()),
         ("products/local-coder.html", "Local Coder", "products", "A coding agent for locally served language models.", coder_page()),
         ("demo/index.html", "Try Local Coder", "products", "A hosted Local Coder session on a dedicated GPU, by invite code.", demo_page()),
