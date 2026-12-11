@@ -16,6 +16,8 @@ import html
 import json
 from pathlib import Path
 
+from lab_navigation import navigation, stylesheet
+
 ROOT = Path(__file__).resolve().parent.parent
 CODE_URL = "https://github.com/shivamkalakaar/local-ai-lab-agents/tree/main/products/agent-studio/benchmark"
 DATA = ROOT / "products" / "agent-studio" / "benchmark" / "harness_benchmark.json"
@@ -718,7 +720,7 @@ def build(data_path: Path, out: Path, pending=()) -> None:
 
     body = f"""
 <div class="wrap">
-  <div class="top"><a href="../index.html">← The Local AI Lab</a><a href="agent-studio.html">Agent Studio</a></div>
+  <div class="top"><a href="../research/">← Research</a><a href="agent-studio.html">Agent Studio</a></div>
   <p class="eyebrow">Local AI Lab · Evaluation report</p>
   <h1>A Controlled Comparison of Agent Harnesses on Retrieval-Augmented Question Answering with Self-Hosted Open-Weight Models</h1>
   <p class="byline">Agent Studio (ours) compared with mini-swe-agent v2.4.6 on {n_q} questions and {spell(len(models))} models</p>
@@ -830,7 +832,7 @@ python3 site/harness_benchmark.py</pre>
             f"every model call, analysis and side-by-side replays.\">\n"
             "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n"
             "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap\">\n"
-            f"<style>{CSS}</style>\n</head>\n<body>{body}\n"
+            f"<style>{CSS}</style>{stylesheet('../')}\n</head>\n<body>{navigation('../', 'research')}{body}\n"
             f"<script type=\"application/json\" id=\"bench-data\">{payload}</script>\n<script>{JS}</script>\n</body>\n</html>\n")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page)

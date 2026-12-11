@@ -8,6 +8,8 @@ import html
 import re
 from pathlib import Path
 
+from lab_navigation import navigation, stylesheet
+
 import markdown
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -48,7 +50,7 @@ def build() -> None:
         page = ("<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
                 f"<title>{html.escape(title)} · The Local AI Lab</title>\n<meta name=\"description\" content=\"{html.escape(lede)}\">\n"
                 "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Alegreya:wght@700&family=Inter:wght@400;600&display=swap\">\n"
-                f"<style>{CSS}</style>\n</head>\n<body><div class=\"w\">"
+                f"<style>{CSS}</style>{stylesheet('../')}\n</head>\n<body>{navigation('../', 'research')}<div class=\"w\">"
                 "<div class=\"top\"><a href=\"../index.html\">← The Local AI Lab</a><a href=\"../school/\">Agent Engineering School →</a></div>"
                 f"<p class=\"eyebrow\">Report</p><h1>{html.escape(title)}</h1><p class=\"lede\">{html.escape(lede)}</p>"
                 f"<article>{body}</article></div></body>\n</html>\n")

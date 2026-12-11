@@ -20,6 +20,8 @@ import json
 import re
 from pathlib import Path
 
+from lab_navigation import navigation, stylesheet
+
 ROOT = Path(__file__).resolve().parent.parent
 CODE_URL = "https://github.com/shivamkalakaar/local-ai-lab-agents/tree/main/products/agent-studio/benchmark"
 DATA = ROOT / "products" / "agent-studio" / "benchmark" / "legal_benchmark.json"
@@ -1053,7 +1055,7 @@ def build(data_path: Path, out: Path) -> None:
 
     body = f"""
 <div class="wrap">
-  <div class="top"><a href="../index.html">← The Local AI Lab</a><span><a href="agent-studio.html">Agent Studio</a><a href="harness-benchmark.html">Course-question benchmark</a></span></div>
+  <div class="top"><a href="../research/">← Research</a><span><a href="agent-studio.html">Agent Studio</a><a href="harness-benchmark.html">Course-question benchmark</a></span></div>
   <p class="eyebrow">Local AI Lab · Evaluation report</p>
   <h1>Effect of the Agent Harness on Legal Evidence Retrieval with Open-Weight Models</h1>
   <p class="lede">A controlled comparison of Agent Studio and mini-swe-agent on LegalBench-RAG-mini</p>
@@ -1171,7 +1173,7 @@ python3 site/legal_benchmark.py</pre>
             "per-question results and trajectory replays.\">\n"
             "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n"
             "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap\">\n"
-            f"<style>{CSS}</style>\n</head>\n<body>{body}\n"
+            f"<style>{CSS}</style>{stylesheet('../')}\n</head>\n<body>{navigation('../', 'research')}{body}\n"
             f"<script type=\"application/json\" id=\"bench-data\">{payload}</script>\n<script>{JS}</script>\n</body>\n</html>\n")
     names = {n for n in (Path.home().name, getpass.getuser()) if len(n) >= 4}
     leaks = USER_PATH.findall(page) + [n for n in names

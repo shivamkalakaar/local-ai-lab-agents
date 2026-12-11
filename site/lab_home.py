@@ -1,21 +1,14 @@
-"""Build the Local AI Lab home page (docs/index.html).
-
-    python3 site/lab_home.py
-
-The page is organized like a research-group site: research statement, principal findings, research questions,
-systems, studies, methodology, reports, teaching, people and acknowledgments. Every number on the page is taken from a
-published report, from products/agent-studio/studio/bakeoff_results.json, or (for the preliminary Polyglot study) from
-the reviewed full run. site/multipage.py calls build() at the end of its run.
-Same palette and fonts as local-ai.stanford.edu.
-"""
+"""Build the public company pages and research index."""
 from __future__ import annotations
 
 import html
 import json
 from pathlib import Path
 
+from lab_navigation import navigation, stylesheet
+
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "docs" / "index.html"
+DOCS = ROOT / "docs"
 REPO = "https://github.com/shivamkalakaar/local-ai-lab-agents"
 
 TEAM = [
@@ -24,10 +17,10 @@ TEAM = [
     ("Swetha Srinivasan", "MBA Student, Graduate School of Business", "img/team/swetha_headshot.jpeg", "https://www.linkedin.com/in/swetha-srinivasan-b92353154/"),
 ]
 
-RAG = "products/harness-benchmark.html"
-LEGAL = "products/legal-benchmark.html"
-SURVEY = "research/harness.html"
-PLAYBOOK = "research/playbook.html"
+RAG = "../products/harness-benchmark.html"
+LEGAL = "../products/legal-benchmark.html"
+SURVEY = "harness.html"
+PLAYBOOK = "playbook.html"
 POLYGLOT = f"{REPO}/blob/main/products/local-coder/bench/README.md"
 CODER_CODE = f"{REPO}/tree/main/products/local-coder"
 STUDIO_CODE = f"{REPO}/tree/main/products/agent-studio"
@@ -53,79 +46,6 @@ REPORTS = [
     ("Aider Polyglot evaluation of three coding-agent harnesses: protocol", POLYGLOT, "S4"),
     ("12 rules for building agents", PLAYBOOK, ""),
 ]
-
-CSS = """
-:root{--cardinal:#8c1515;--cardinal-dark:#6f0f0f;--ink:#16161a;--ink-2:#3a3a42;--muted:#6b6b76;--line:#e6e4df;--paper:#fff;--paper-2:#faf9f6;--sand:#f0ede4;--amber:#8a5a00;
---serif:"Alegreya",Georgia,serif;--sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,monospace;
---shadow:0 1px 2px rgba(22,22,26,.04),0 8px 30px rgba(22,22,26,.06);--ease:cubic-bezier(.22,.61,.36,1);--nav-bg:rgba(250,249,246,.85)}
-@media (prefers-color-scheme:dark){:root{--cardinal:#e8837b;--cardinal-dark:#f3a59f;--ink:#ecebe6;--ink-2:#c3c1ba;--muted:#94928c;--line:#2c2b30;--paper:#1c1c20;--paper-2:#141417;--sand:#28272c;--amber:#e3b341;--nav-bg:rgba(20,20,23,.85)}}
-*{box-sizing:border-box}html{scroll-behavior:smooth;background:var(--paper-2)}body{margin:0;background:var(--paper-2);color:var(--ink);font:16px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
-a{color:var(--cardinal)}img{max-width:100%;display:block}
-.w{max-width:1140px;margin:0 auto;padding:0 16px}
-nav.top{position:sticky;top:0;z-index:10;background:var(--nav-bg);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
-nav.top .w{display:flex;align-items:center;gap:18px;height:58px}
-.brand{font:700 20px var(--serif);color:var(--ink);text-decoration:none;margin-right:auto}
-.links{display:flex;gap:16px;font-size:14px;overflow-x:auto;scrollbar-width:none}.links a{color:var(--ink-2);text-decoration:none;white-space:nowrap}.links a:hover{color:var(--cardinal)}
-.hero{padding:68px 0 52px;background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px}
-.eyebrow{font:600 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--cardinal);margin:0}
-h1{font:700 clamp(40px,7vw,72px)/1.02 var(--serif);letter-spacing:-.01em;margin:12px 0 22px}
-.lede{font-size:18px;color:var(--ink-2);max-width:72ch;margin:0 0 14px}
-.lede b{color:var(--ink);font-weight:600}
-.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
-.btn{display:inline-block;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;font-weight:500;font-size:15px;transition:box-shadow .2s var(--ease)}
-.btn:hover{box-shadow:var(--shadow)}.btn.p{background:var(--cardinal);border-color:var(--cardinal);color:#fff}
-@media (prefers-color-scheme:dark){.btn.p{color:#16161a}}
-section{padding:60px 0;border-top:1px solid var(--line)}
-h2{font:700 clamp(28px,4vw,38px)/1.1 var(--serif);margin:6px 0 10px}
-.sub{color:var(--ink-2);max-width:78ch;margin:0 0 26px}
-.grid{display:grid;gap:16px}.g2x2{grid-template-columns:repeat(2,minmax(0,1fr))}@media (max-width:700px){.g2x2{grid-template-columns:1fr}}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow)}
-a.card{display:block;color:inherit;text-decoration:none;transition:box-shadow .25s var(--ease)}a.card:hover{box-shadow:0 4px 12px rgba(22,22,26,.06),0 24px 60px rgba(22,22,26,.1)}
-.card h3{font:700 21px/1.25 var(--serif);margin:0 0 6px}.card p{margin:0;color:var(--ink-2);font-size:15px}
-.pill{display:inline-block;font:600 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--sand);color:var(--ink-2)}
-.pill.done{background:color-mix(in srgb,var(--cardinal) 14%,transparent);color:var(--cardinal)}
-.pill.pre{background:color-mix(in srgb,var(--amber) 16%,transparent);color:var(--amber)}
-.pill.rq{background:transparent;border:1px solid var(--line);color:var(--muted)}
-.find{display:flex;flex-direction:column;gap:8px}
-.find .k{font:600 12px var(--mono);color:var(--cardinal);letter-spacing:.04em}
-.find .big{font:700 30px/1.1 var(--serif);color:var(--ink)}
-.find a{font-size:14px}
-.ev{margin:4px 0 0;padding-left:18px;color:var(--ink-2);font-size:15px}.ev li{margin:0 0 10px}.ev b{color:var(--ink);font-weight:600}
-.rqs{list-style:none;padding:0;margin:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
-.rqs li{border-left:3px solid var(--cardinal);padding:4px 0 4px 14px}
-.rqs b{display:block;font:700 18px var(--serif)}.rqs .id{font:600 12px var(--mono);color:var(--cardinal)}.rqs p{margin:4px 0 0;color:var(--ink-2);font-size:15px}
-.sys{display:grid;grid-template-columns:1fr 1.05fr;padding:0;overflow:hidden;margin-bottom:18px}
-.sys .txt{padding:26px}.sys .shot{background:var(--sand);display:flex;flex-direction:column;justify-content:center;gap:10px;padding:22px}.sys .shot img{width:100%;border-radius:8px;border:1px solid var(--line);box-shadow:var(--shadow)}
-.sys h3{font-size:28px;margin:8px 0 8px}
-.sys ul{margin:10px 0 14px;padding-left:18px;color:var(--ink-2);font-size:15px}.sys li{margin:3px 0}
-.sys .cap{font-size:12.5px;color:var(--muted);margin:0}
-.res{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:12px 0 16px;font-size:14.5px;color:var(--ink-2);background:var(--paper-2)}
-.res b{color:var(--ink)}
-.studies{display:grid;gap:16px}
-.study{padding:22px 24px}
-.study header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px;margin-bottom:10px}
-.study .sid{font:700 14px var(--mono);color:var(--cardinal)}
-.study h3{margin:0;flex:1 1 320px}
-.study .tags{display:flex;gap:6px;flex-wrap:wrap}
-.study dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px 16px;margin:0}
-.study dt{font:600 12px var(--sans);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding-top:3px}
-.study dd{margin:0;color:var(--ink-2);font-size:15px;max-width:86ch}
-.methods{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
-.methods h3{font:700 19px var(--serif);margin:0 0 4px}.methods p{margin:0;color:var(--ink-2);font-size:15px}
-.refs{margin:0;padding-left:22px;max-width:92ch}.refs li{margin:0 0 12px;color:var(--ink-2)}.refs i{color:var(--ink)}
-.stats{display:flex;gap:22px;flex-wrap:wrap;margin:16px 0 18px}.stats div b{display:block;font:700 26px var(--serif);color:var(--cardinal)}.stats div span{font-size:13px;color:var(--muted)}
-.person{text-align:center}.person img{width:132px;height:132px;border-radius:50%;object-fit:cover;margin:0 auto 14px;border:3px solid var(--paper);box-shadow:var(--shadow)}
-.person h3{font-size:21px}.person p{font-size:14px}.person .ln{font-size:13px;color:var(--cardinal);margin-top:8px}
-.school{display:grid;grid-template-columns:1fr 1.1fr;gap:28px;align-items:center}
-.collage{display:grid;grid-template-columns:1fr 1fr;gap:10px}.collage img{border-radius:10px;border:1px solid var(--line);aspect-ratio:16/9;object-fit:contain;background:#e9e9e9}
-.collage img:first-child{grid-column:span 2}
-.sup{display:flex;gap:16px;flex-wrap:wrap;align-items:stretch}.sup .card{display:flex;align-items:center;gap:14px;min-width:min(100%,280px);flex:1}
-.sup img{height:46px;width:auto}.gsb{font:700 18px var(--serif);line-height:1.2}.gsb span{display:block;font:500 13px var(--sans);color:var(--muted)}
-footer{background:#16161a;color:#c3c1ba;padding:40px 0;font-size:14px}footer a{color:#ecebe6}footer .w{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
-@media (max-width:820px){.sys,.school{grid-template-columns:1fr}.links{display:none}.study dl{grid-template-columns:1fr;gap:2px}.study dd{margin-bottom:8px}}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-"""
-
 
 def esc(x) -> str:
     return html.escape(str(x))
@@ -175,7 +95,7 @@ def studies() -> list[dict]:
              motivation="S2 to S4 vary the harness. The complementary question for a user of Agent Studio is which model to run in it: with the harness fixed, how do accuracy and cost vary across models?",
              design="Five open-weight models in Agent Studio on the 62 questions of S2, with the same tools, instructions and 16,000-token context budget, three runs each, accessed through OpenRouter, with the cost of each run.",
              finding=model_comparison(),
-             links=[("Results", "products/agent-studio.html#bake-off")]),
+             links=[("Results", "../products/agent-studio.html#bake-off")]),
         dict(id="S6", title="Five recent open-weight models", status=("", "In progress"), rqs=["RQ2"],
              motivation="In S2 and S3 the sign of the harness effect changed between models. With three models we cannot tell whether this depends on model size, on architecture (dense or mixture-of-experts, in which only part of the weights is used for each token) or on the tool-call format a model was trained on.",
              design="Nemotron 3.5 Lightning 30B-A3B, Qwen4 35B-A3B, Qwen3.8 27B, Gemma 4 26B A4B and Nemotron 3.5 Super VL under the S2 and S3 protocols, with reasoning (\"thinking\") disabled and temperature 0, self-hosted with llama.cpp on Stanford FarmShare GPUs.",
@@ -195,6 +115,12 @@ def render_study(s: dict) -> str:
     label = "Finding" if status_cls else "Status"
     links = " · ".join(f'<a href="{esc(u)}">{esc(t)}</a>' for t, u in s["links"])
     rows = [("Motivation", esc(s["motivation"])), ("Design", esc(s["design"])), (label, s["finding"] if s["id"] == "S5" else esc(s["finding"]))]
+    product = {"S2": ("Agent Studio", "../products/agent-studio.html"),
+               "S3": ("Agent Studio", "../products/agent-studio.html"),
+               "S4": ("Local Coder", "../products/local-coder.html"),
+               "S5": ("Agent Studio", "../products/agent-studio.html")}.get(s["id"])
+    if product:
+        links += f' · <a href="{product[1]}">{product[0]}</a>'
     if links:
         rows.append(("Links", links))
     dl = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows)
@@ -202,12 +128,7 @@ def render_study(s: dict) -> str:
             f'<span class="tags">{tags}</span></header><dl>{dl}</dl></article>')
 
 
-def build() -> None:
-    team = "".join(
-        f'<a class="card person" href="{esc(link)}" target="_blank" rel="noopener"><img src="{esc(img)}" alt="{esc(name)}" loading="lazy">'
-        f'<h3>{esc(name)}</h3><p>{esc(role)}</p><div class="ln">LinkedIn ↗</div></a>'
-        for name, role, img, link in TEAM
-    )
+def research_page():
     rqs = "".join(f'<li><span class="id">{i}</span><b>{esc(t)}</b><p>{esc(d)}</p></li>' for i, t, d in RESEARCH_QUESTIONS)
     study_html = "".join(render_study(s) for s in studies())
     methods = "".join(f"<div><h3>{esc(t)}</h3><p>{esc(d)}</p></div>" for t, d in METHODS)
@@ -217,23 +138,11 @@ def build() -> None:
         for t, u, sid in REPORTS
     )
 
-    body = f"""
-<nav class="top"><div class="w">
-  <a class="brand" href="#top">The Local AI Lab</a>
-  <div class="links"><a href="#findings">Findings</a><a href="#questions">Research questions</a><a href="#systems">Systems</a><a href="#studies">Studies</a><a href="#methods">Methodology</a><a href="#reports">Reports</a><a href="#teaching">Teaching</a><a href="#people">People</a></div>
-  <a class="btn" href="{REPO}" style="padding:6px 12px;font-size:14px">GitHub ↗</a>
-</div></nav>
-
-<header class="hero" id="top"><div class="w">
-  <p class="eyebrow">Stanford University</p>
-  <h1>The Local AI Lab</h1>
-  <p class="lede">Many organizations cannot send their data to hosted AI models because the data are confidential or regulated. Many also repeat the same AI-assisted work, such as writing code, reviewing documents and answering questions from internal records, often enough that per-token fees become a large recurring cost. Both reasons favor running open-weight models on hardware the organization controls. The obstacle is quality: models small enough for such hardware are less capable than frontier models, particularly at the multi-step tool use that agents require.</p>
-  <p class="lede">We study whether engineering can close part of this gap. An agent consists of a model and a <b>harness</b>, the program that builds the model's prompt, executes its tool calls and returns their results. Published agent results usually change the model and the harness together, so the contribution of each is unknown. We build harnesses for locally served open-weight models and evaluate them in controlled comparisons that hold the model and the tasks fixed, on three task types: code editing, question answering over documents and evidence retrieval from legal contracts. We publish the code, the task lists and the per-question results of every study.</p>
-  <div class="btns"><a class="btn p" href="#studies">Studies</a><a class="btn" href="#systems">Systems</a><a class="btn" href="#reports">Reports</a></div>
-</div></header>
-
+    return mast("Effect of the agent harness on task performance",
+                "A harness connects a language model to its tools. We asked whether a task-specific harness improves performance over a general-purpose harness when the model and tasks are held fixed. The result depended on both the model and the task.",
+                '<a class="text-link" href="#findings">Principal findings ↓</a> <a class="text-link" href="#studies">Studies ↓</a>') + f"""
 <section id="findings"><div class="w">
-  <p class="eyebrow">Principal findings</p><h2>Is a task-specific harness better than a general one?</h2>
+  <h2>Principal findings</h2>
   <p class="sub">A task-specific harness is one designed for a particular task, with its own tools and call format (Agent Studio, Local Coder). A general harness gives the model a shell or a few generic file tools (mini-swe-agent, Pi). Across Studies S2 to S4, the answer depends on the model and the task. Differences are given in percentage points (pp) with 95% confidence intervals (CI).</p>
   <div class="grid g2x2">
     <div class="card find"><span class="k">Where it was better</span>
@@ -251,102 +160,154 @@ def build() -> None:
   <div class="res" style="margin-top:16px"><b>Working hypothesis.</b> Two differences may explain this pattern. First, Local Coder uses the model's native tool-call format, whereas Agent Studio asks the model to write a text format of its own. Second, tools that suit one task can hinder another: on legal retrieval, shell search located exact passages more reliably than Agent Studio's tools. Neither explanation is established, because the two systems also differ in task and tools. Study S6 tests the first with five more models, and S7 tests harness revisions on held-out tasks.</div>
 </div></section>
 
+<section class="feature"><h2>Research motivation</h2><div>
+  <p>Organizations that process confidential records may need to run their models on infrastructure they control. Local inference also changes the cost of repeated tasks such as code editing and document retrieval.</p>
+  <p>Published agent evaluations often change the model and the harness together. To isolate the contribution of the harness, we compare systems with the same model, tasks and inference settings.</p>
+</div></section>
 <section id="questions"><div class="w">
-  <p class="eyebrow">Research program</p><h2>Research questions</h2>
+  <h2>Research questions</h2>
   <p class="sub">Each study addresses one or more of four questions about the harness.</p>
   <ol class="rqs">{rqs}</ol>
 </div></section>
 
-<section id="systems"><div class="w">
-  <p class="eyebrow">Systems</p><h2>Agents built for locally served models</h2>
-  <p class="sub">We build the harnesses that the studies evaluate. Both systems are open source.</p>
-  <div class="card sys">
-    <div class="txt">
-      <span class="pill pre">Evaluated in S4</span>
-      <h3>Local Coder</h3>
-      <p>Local Coder is a coding agent that runs with a locally served open-weight model, Inkling 2 Mini under llama.cpp. It reads and edits the files of a workspace, runs commands and tests, and presents each file change for review before the change is kept. Small models often emit malformed tool calls and imprecise edits, so the harness is designed around these errors:</p>
-      <ul>
-        <li>A tool call written into plain text is recovered and executed instead of being lost.</li>
-        <li>An edit whose copy of the code differs slightly from the file is matched approximately (fuzzy matching), after a conservative correction of escape characters.</li>
-        <li>Commands run in an operating-system sandbox where one is available and are checked against deny rules.</li>
-        <li>Every change is recorded in a separate Git snapshot, so any step can be restored.</li>
-      </ul>
-      <div class="res"><b>Preliminary result (S4).</b> 197 of 219 Aider Polyglot exercises solved (90.0%), against 182 for mini-swe-agent and 158 for Pi with the same model.</div>
-      <div class="btns" style="margin-top:0"><a class="btn p" href="#s4">Study S4</a><a class="btn" href="{CODER_CODE}">Code</a></div>
-    </div>
-    <div class="shot"><img src="products/img/local-coder.png" alt="Local Coder: workspace files on the left, a proposed change with Accept and Reject buttons in the centre, test output below, and the agent conversation on the right" loading="lazy"><div class="cap">Figure 1. The Local Coder interface on its bundled demonstration workspace: a proposed change awaiting review, with test output in the terminal.</div></div>
-  </div>
-  <div class="card sys">
-    <div class="txt">
-      <span class="pill done">Evaluated in S2, S3, S5</span>
-      <h3>Agent Studio</h3>
-      <p>Agent Studio answers questions about a company policy and searches an archive of about 26,000 emails. Its interface displays each tool call and the passage the agent used for each answer. The tools run on the user's computer, and the model is served through OpenRouter or a self-hosted server.</p>
-      <div class="res"><b>Results.</b> More accurate than a minimal harness with Gemma 4 31B (S2), less accurate with two other models (S2) and on legal retrieval (S3); no planted command executed in 63 attempts (S2).</div>
-      <div class="btns" style="margin-top:0"><a class="btn p" href="products/agent-studio.html">System page</a><a class="btn" href="{STUDIO_CODE}">Code</a></div>
-    </div>
-    <div class="shot"><img src="products/img/agent-studio.png" alt="Agent Studio: the conversation on the left and each step the agent takes on the right" loading="lazy"><div class="cap">Figure 2. The Agent Studio interface: the conversation and the sequence of tool calls behind each answer.</div></div>
-  </div>
-</div></section>
-
 <section id="studies"><div class="w">
-  <p class="eyebrow">Studies</p><h2>Studies</h2>
+  <h2>Studies</h2>
   <p class="sub">The studies form one sequence. The survey (S1) informed the design of our harnesses. S2, S3 and S4 measure the harness effect on three task types. S5 varies the model with the harness fixed. S6 and S7 follow from the results of S2 and S3.</p>
   <div class="studies">{study_html}</div>
 </div></section>
 
 <section id="methods"><div class="w">
-  <p class="eyebrow">Methodology</p><h2>Experimental standards</h2>
+  <h2>Experimental standards</h2>
   <p class="sub">All studies follow the same four rules.</p>
   <div class="methods">{methods}</div>
 </div></section>
 
 <section id="reports"><div class="w">
-  <p class="eyebrow">Reports</p><h2>Reports</h2>
+  <h2>Reports</h2>
   <ol class="refs">{refs}</ol>
 </div></section>
 
-<section id="teaching"><div class="w school">
-  <div>
-    <p class="eyebrow">Teaching</p><h2>Agent Engineering School</h2>
-    <p class="sub">A course on building agents with locally served models, consisting of slide lessons and Python notebooks based on Stanford CS329Z (Part 1) and CS329A (Part 2). The notebooks run in Colab or on a local machine.</p>
-    <div class="stats"><div><b>16</b><span>modules, from a first model call to a contract-review agent</span></div><div><b>2</b><span>implementation projects</span></div><div><b>11</b><span>lessons on self-improving agents</span></div><div><b>5</b><span>small-scale rebuilds of past student projects</span></div></div>
-    <div class="btns" style="margin-top:0"><a class="btn p" href="school/">Course overview</a><a class="btn" href="m/m1.html">Lesson 1: What an agent is</a></div>
-  </div>
-  <div class="collage">
-    <img src="img/lectures/agent-key-components.jpg" alt="Lecture slide: the key components of an agent" loading="lazy">
-    <img src="img/lectures/rag.jpg" alt="Lecture slide: retrieval-augmented generation" loading="lazy">
-    <img src="img/lectures/multi-head-attention.jpg" alt="Lecture slide: multi-head attention" loading="lazy">
-  </div>
-</div></section>
+"""
 
-<section id="people"><div class="w">
-  <p class="eyebrow">People</p><h2>Team</h2>
-  <div class="grid g3">{team}</div>
-</div></section>
 
-<section id="supporters"><div class="w">
-  <p class="eyebrow">Acknowledgments</p><h2>Support</h2>
-  <p class="sub">The lab is supported by the Knight-Hennessy Scholars program and the Startup Garage course at the Stanford Graduate School of Business. Self-hosted experiments run on Stanford FarmShare.</p>
-  <div class="sup">
-    <a class="card" href="https://knight-hennessy.stanford.edu/" target="_blank" rel="noopener"><img src="img/partners/knight-hennessy.png" alt="Knight-Hennessy Scholars, Stanford University"></a>
-    <a class="card" href="https://www.gsb.stanford.edu/experience/learning/entrepreneurship/courses/startup-garage" target="_blank" rel="noopener"><div class="gsb">Startup Garage<span>Stanford Graduate School of Business</span></div></a>
-  </div>
-</div></section>
+COLAB = "https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/products/local-coder/notebooks/local_coder.ipynb"
 
-<footer><div class="w">
-  <div><b style="font:700 18px var(--serif);color:#ecebe6">The Local AI Lab</b><br>Agent harnesses for open-weight models on local hardware.</div>
-  <div><a href="#studies">Studies</a> · <a href="#reports">Reports</a> · <a href="school/">Teaching</a> · <a href="{REPO}">GitHub</a></div>
-  <div>© 2026 The Local AI Lab · Stanford University</div>
-</div></footer>"""
 
-    page = ("<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
-            "<title>The Local AI Lab · Stanford University</title>\n"
-            "<meta name=\"description\" content=\"The Local AI Lab at Stanford builds agent harnesses for open-weight models on local hardware and measures their effect in controlled comparisons. Studies, reports, software and course materials.\">\n"
-            "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n"
-            "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Inter:wght@400;500;600&display=swap\">\n"
-            f"<style>{CSS}</style>\n</head>\n<body>{body}\n</body>\n</html>\n")
-    OUT.write_text(page)
-    print(f"wrote {OUT.relative_to(ROOT)}")
+def mast(title, description, actions=""):
+    links = f'<div class="links-row">{actions}</div>' if actions else ""
+    return f'<header class="mast"><h1>{esc(title)}</h1><p>{esc(description)}</p>{links}</header>'
+
+
+def link(label, url, primary=False):
+    css = "action" if primary else "text-link"
+    return f'<a class="{css}" href="{esc(url)}">{esc(label)} <span aria-hidden="true">→</span></a>'
+
+
+def feature(title, content, anchor=""):
+    attr = f' id="{anchor}"' if anchor else ""
+    return f'<section class="feature"{attr}><h2>{esc(title)}</h2><div>{content}</div></section>'
+
+
+def product_cards(prefix, full):
+    cards = []
+    for name, slug, image, alt, summary, source, study in [
+        ("Local Coder", "local-coder", "local-coder.png", "Proposed code change with test output and review controls",
+         "Local Coder reads and edits repository files, runs tests, and presents each change for a developer’s review. The language model runs on a local server.", CODER_CODE, "s4"),
+        ("Agent Studio", "agent-studio", "agent-studio-sources.png", "Policy answer with the supporting source passage highlighted",
+         "Agent Studio searches policies and email. Readers can inspect the passage cited in an answer and the sequence of tool calls that retrieved it.", STUDIO_CODE, "s2"),
+    ]:
+        url = f'{prefix}products/{slug}.html'
+        actions = link(f"Explore {name}", url)
+        if full:
+            setup = link("Launch notebook", COLAB) if slug == "local-coder" else link("Installation guide", url + "#quick-start")
+            actions += setup + link("Source code", source) + link("Evaluation", f"{prefix}research/#{study}")
+        cards.append(f'''<article class="product"><h2 class="product-name">{name}</h2><div class="visual"><img src="{prefix}products/img/{image}" alt="{alt}"
+            width="1420" height="890"></div><div class="detail"><p>{summary}</p>
+            <div class="links-row">{actions}</div></div></article>''')
+    return '<div class="catalog">' + "".join(cards) + "</div>"
+
+
+def home_page():
+    intro = mast("Software for code editing and document analysis",
+                 "Local AI Lab develops two open-source products. Local Coder edits code and tests proposed changes. Agent Studio answers questions about policies and email and cites the passages that support each answer.",
+                 link("View products", "products/", True))
+    research = feature("Research", "<p>We compare task-specific and general-purpose agent harnesses using the same model and tasks. Our studies cover code editing, document question answering, and legal evidence retrieval.</p>"
+                       + link("Read the studies", "research/"))
+    # Bookmarks to sections of earlier homepages arrive at the equivalent page.
+    redirects = {"systems": "products/", "products": "products/", "research": "research/",
+                 "teaching": "school/", "school": "school/", "people": "about/#people",
+                 "team": "about/#people", "supporters": "about/#supporters", "partners": "about/#supporters"}
+    for section in ["findings", "questions", "studies", "methods", "reports", *(f"s{i}" for i in range(1, 8))]:
+        redirects[section] = f"research/#{section}"
+    legacy = '''<script>
+    function followSectionBookmark() {
+      const pages = %s;
+      const section = location.hash.slice(1);
+      if (Object.hasOwn(pages, section)) location.replace(pages[section]);
+    }
+    followSectionBookmark();
+    window.addEventListener("hashchange", followSectionBookmark);
+    </script>''' % json.dumps(redirects)
+    return intro + product_cards("", False) + research + legacy
+
+
+def coder_page():
+    return (mast("Local Coder", "Local Coder uses a locally served language model to read and edit a repository. Developers inspect the proposed changes and test output before accepting an edit.",
+                 link("Open launch notebook", COLAB, True) + link("Source code", CODER_CODE))
+            + feature("Workspace and review",
+                      '<figure class="plate"><img src="img/local-coder.png" width="1420" height="890" alt="Local Coder showing a proposed edit, test output and review controls"><figcaption>Figure 1. A proposed change in the bundled Pacekit workspace.</figcaption></figure>'
+                      '<p>The interface records file changes and command output in the same session (Figure 1). Git snapshots allow a developer to restore an earlier workspace state.</p>')
+            + feature("Run the demonstration",
+                      '<p>Open the notebook in Colab, select a GPU runtime, and run all cells. Leave the repository field empty to use Pacekit, the included Python project for calculating running pace. The launch cell opens the editor in the notebook.</p>'
+                      + link("Launch in Colab", COLAB))
+            + feature("Code-editing evaluation",
+                      '<p>With Inkling 2 Mini, Local Coder solved 197 of 219 scored Aider Polyglot exercises. Under the same settings, mini-swe-agent solved 182 and Pi solved 158. These results are preliminary and describe one model on one benchmark.</p>'
+                      + link("Read the study and protocol", "../research/#s4")))
+
+
+def about_page():
+    profiles = "".join(f'<article class="person"><img src="../{esc(photo)}" alt="{esc(name)}" loading="lazy">'
+                       f'<h3>{esc(name)}</h3><p>{esc(role)}</p>{link("LinkedIn profile", url)}</article>'
+                       for name, role, photo, url in TEAM)
+    return (mast("About Local AI Lab", "We develop open-source software for code editing and document analysis. We evaluate how the choice of tools and agent harness affects each system’s performance.")
+            + f'<section id="people"><div class="w"><h2>Team</h2><div class="people">{profiles}</div></div></section>'
+            + feature("Acknowledgments", '<p>The Knight-Hennessy Scholars program and the Startup Garage course at Stanford Graduate School of Business support this work. We use Stanford FarmShare for computation in our self-hosted experiments.</p><div class="links-row">'
+                      + link("Knight-Hennessy Scholars", "https://knight-hennessy.stanford.edu/")
+                      + link("Startup Garage", "https://www.gsb.stanford.edu/experience/learning/entrepreneurship/courses/startup-garage") + "</div>", "supporters"))
+
+
+def join_page():
+    return (mast("Join us", "We welcome research collaborations and contributions to Local Coder and Agent Studio.")
+            + feature("Research collaboration", '<p>We study the effects of agent design on code editing and document analysis. To propose a collaboration, contact a team member through a public profile. Include the research question, the tasks or dataset, and the contribution under consideration.</p>'
+                      + link("Contact a team member", "../about/#people"))
+            + feature("Software contributions", '<p>Contributions may address tool use, evaluation, documentation or the product interfaces. Identify the relevant product and describe the change in a pull request to the project repository.</p><div class="links-row">'
+                      + link("Local Coder source", CODER_CODE) + link("Agent Studio source", STUDIO_CODE) + '</div>'))
+
+
+def build():
+    pages = [
+        ("index.html", "Local AI Lab", "", "Open-source products for code editing and document analysis.", home_page()),
+        ("products/index.html", "Products", "products", "Local Coder and Agent Studio, with documentation, source code and evaluations.",
+         mast("Products", "We develop Local Coder for code editing and Agent Studio for document analysis. Both systems expose the steps that produced a result, from the tests run on a proposed edit to the passages retrieved for an answer.") + product_cards("../", True)),
+        ("products/local-coder.html", "Local Coder", "products", "A coding agent for locally served language models.", coder_page()),
+        ("research/index.html", "Research", "research", "Controlled comparisons of agent harnesses for code editing and document analysis.", research_page()),
+        ("about/index.html", "About", "about", "The team behind Local Coder and Agent Studio.", about_page()),
+        ("join/index.html", "Join us", "join", "Research collaboration and open-source contributions at Local AI Lab.", join_page()),
+    ]
+    for path, title, active, description, body in pages:
+        prefix = "../" if "/" in path else ""
+        document_title = title if not active else f"{title} · Local AI Lab"
+        page = f'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{esc(document_title)}</title><meta name="description" content="{esc(description)}">
+<link rel="stylesheet" href="{prefix}lab.css">{stylesheet(prefix)}</head>
+<body id="top"><a class="skip" href="#content">Skip to content</a>{navigation(prefix, active)}
+<main id="content">{body}</main>
+<footer class="foot"><a href="{prefix}index.html">Local AI Lab</a><a href="{REPO}">Source on GitHub</a></footer></body></html>
+'''
+        target = DOCS / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(page, encoding="utf-8")
 
 
 if __name__ == "__main__":

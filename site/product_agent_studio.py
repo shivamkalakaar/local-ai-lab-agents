@@ -10,6 +10,8 @@ import html
 import json
 from pathlib import Path
 
+from lab_navigation import navigation, stylesheet
+
 ROOT = Path(__file__).resolve().parent.parent
 PRODUCT = ROOT / "products" / "agent-studio"
 OUT = ROOT / "docs" / "products" / "agent-studio.html"
@@ -230,11 +232,10 @@ def build() -> None:
 
     body = f"""
 <div class="wrap">
-  <div class="top"><a href="../index.html">← The Local AI Lab</a><a href="{SRC}">Source on GitHub ↗</a></div>
-  <p class="eyebrow">Local AI Lab · Product 1</p>
+  <div class="top"><a href="../products/">← Products</a><a href="{SRC}">Source on GitHub ↗</a></div>
   <h1>Agent Studio</h1>
-  <p class="lede">Agent Studio answers questions about company policies and email threads and displays each step it takes to find the answer. The application and its tools run locally, and an open-weight language model is called through OpenRouter.</p>
-  <div class="btns"><a class="btn primary" href="#quick-start">Run locally →</a><a class="btn" href="{SRC}">Source code</a><a class="btn" href="#bake-off">Evaluation</a></div>
+  <p class="lede">Agent Studio answers questions about company policies and email threads and displays each step it takes to find the answer. The application and its tools run locally, and an open-weight language model runs through OpenRouter or a self-hosted server.</p>
+  <div class="btns"><a class="btn primary" href="#quick-start">Run locally →</a><a class="btn" href="{SRC}">Source code</a><a class="btn" href="../research/#s2">Document studies</a><a class="btn" href="#bake-off">Model evaluation</a></div>
   <div class="facts">
     <div class="fact"><b>{score(best["correct"]) if best else "–"}/{best["total"] if best else "–"}</b><span>average score for {esc(best["label"]) if best else "the top model"}{f" across {runs_of(best)} runs" if best and runs_of(best) > 1 else ""}</span></div>
     <div class="fact"><b>{len(rows)}</b><span>open-weight models evaluated in the same harness</span></div>
@@ -321,7 +322,7 @@ export OPENROUTER_API_KEY=sk-or-...
             "<meta name=\"description\" content=\"Agent Studio, an agent harness for open-weight models that searches documents, checks answers and runs tools, with an evaluation of open-weight models on the same questions, including scores and cost per run.\">\n"
             "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n"
             "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap\">\n"
-            f"<style>{CSS}</style>\n</head>\n<body>{body}\n</body>\n</html>\n")
+            f"<style>{CSS}</style>{stylesheet('../')}\n</head>\n<body>{navigation('../', 'products')}{body}\n</body>\n</html>\n")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(page)
     print(f"wrote {OUT.relative_to(ROOT)} ({len(rows)} models)")
