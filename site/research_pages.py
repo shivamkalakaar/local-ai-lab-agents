@@ -27,14 +27,15 @@ CSS = """
 a{color:var(--cardinal)}.w{max-width:820px;margin:0 auto;padding:28px 16px 80px}
 .top{display:flex;justify-content:space-between;font-size:14px;margin-bottom:28px}.top a{text-decoration:none}
 .eyebrow{font:600 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--cardinal);margin:0}
-h1{font:400 clamp(34px,6vw,52px)/1.08 var(--serif);letter-spacing:-.02em;margin:10px 0 8px}.lede{color:var(--ink-2);font-size:19px;margin:0 0 30px}
+h1{font:400 40px/1.12 var(--serif);letter-spacing:-.015em;margin:10px 0 8px}.lede{color:var(--ink-2);font-size:19px;margin:0 0 30px}
 article h1{font-size:30px;margin-top:44px}article h2{font:500 26px/1.2 var(--serif);margin:40px 0 8px;padding-top:16px;border-top:1px solid var(--line)}
 article h3{font:500 20px/1.3 var(--serif);margin:26px 0 6px}article h4{font:600 16px var(--sans);margin:18px 0 4px}
 article p,article li{max-width:72ch}article li{margin:4px 0}
-article code{font:14px var(--mono);background:var(--sand);padding:1px 5px;border-radius:5px}
+article code{font:14px var(--mono);background:var(--sand);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
 article pre{background:#1b1c1a;color:#ecebe5;border-radius:8px;padding:14px 16px;overflow-x:auto}article pre code{background:none;padding:0;color:inherit}
 .tbl{overflow-x:auto;margin:14px 0}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font:600 12px var(--sans);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+@media(max-width:720px){h1{font-size:30px}article h1{font-size:26px}article h2{font-size:23px}}
 """
 
 

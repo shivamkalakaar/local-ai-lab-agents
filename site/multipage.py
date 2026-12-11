@@ -81,7 +81,7 @@ PAGE_CSS = """
 .pager .next{text-align:right;grid-column:2}
 .cards-group{margin:30px 0 8px}
 .cards-group h3{font:500 12px var(--f-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0 0 10px}
-.part-title{font:400 clamp(24px,3vw,30px)/1.15 var(--f-display);letter-spacing:-.015em;margin:46px 0 4px}
+.part-title{font:400 26px/1.2 var(--f-display);letter-spacing:-.015em;margin:46px 0 4px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .card{display:flex;flex-direction:column;gap:6px;padding:16px 18px;background:var(--paper);border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--ink);min-width:0;transition:border-color .15s}
 .card:hover{border-color:var(--accent)}
@@ -99,6 +99,7 @@ PAGE_CSS = """
 .nb-md pre{border:1px solid var(--code-edge);border-radius:8px}
 details.solutions{border-width:1px;border-radius:8px}
 .code .cap .cell{color:var(--code-cap)}
+@media (max-width:720px){.deeper>h2.deeper-title,.part-title{font-size:23px}}
 """
 
 SCRIPT = """
