@@ -13,6 +13,8 @@ import re
 import sys
 from pathlib import Path
 
+from lab_navigation import navigation, stylesheet
+
 import markdown
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,7 +38,7 @@ GROUPS = [
 ORDER = [i for _, gs in GROUPS for _, ids in gs for i in ids]
 
 PAGE_CSS = """
-.lecture-fig{margin:14px 0 4px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.lecture-fig{margin:14px 0 4px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper)}
 .lecture-fig img{display:block;width:100%;height:auto}
 .lecture-fig figcaption{font:12.5px var(--f-mono);color:var(--muted);padding:7px 12px;border-top:1px solid var(--line);background:var(--paper)}
 .wrap.single{grid-template-columns:250px minmax(0,1fr)}
@@ -250,8 +252,8 @@ def build():
         return ("<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
                 "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n"
                 f"<title>{html.escape(title)}</title>\n<meta name=\"description\" content=\"{html.escape(desc)}\">\n"
-                + "\n".join(links) + "\n" + css.replace("</style>", PAGE_CSS + "</style>") + "\n</head>\n"
-                f"<body data-total=\"{total}\">\n" + body + SCRIPT + mer + "</body>\n</html>\n")
+                + "\n".join(links) + "\n" + css.replace("</style>", PAGE_CSS + "</style>") + stylesheet("../") + "\n</head>\n"
+                f"<body data-total=\"{total}\">\n" + navigation("../", "school") + body + SCRIPT + mer + "</body>\n</html>\n")
 
     # ---------- home page
     cards = []
