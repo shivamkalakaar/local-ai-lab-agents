@@ -634,32 +634,37 @@ def observations(exs, max_tokens) -> str:
     else:
         both = (f"mini-swe-agent left the solution files unchanged from the original stub in {of(unchanged['mini-swe-agent'])} "
                 f"sessions and Pi in {of(unchanged['pi'])}")
-    p1 = (f"<p>In the {n} exercises that only Local Coder passed, {both}. These sessions listed and read the exercise files, "
-          f"and some ran small experiments, but they ended before the model changed a solution file. In all three harnesses, the "
-          f"model often produced a reply that reached the {max_tokens:,}-token output limit before it contained a complete tool "
-          f"call, in most cases while the model was still reasoning. We call such a reply <i>cut off</i>. At least one cut-off reply occurred in "
-          f"{hit['local-coder']} of the {n} Local Coder sessions, {hit['mini-swe-agent']} mini-swe-agent sessions and "
-          f"{hit['pi']} Pi sessions. Across all sessions on this page, a cut-off reply took between {lo:.0f} and {hi:.0f} s "
-          f"(median {med:.0f} s) of the 900-second session.</p>")
-    p2 = (f"<p>The harnesses differed in what followed a cut-off reply. Pi ended the session at the first cut-off reply in "
-          f"{of(pi_end)} sessions. mini-swe-agent answered each cut-off reply with a format-error message that asks for a "
-          f"shorter reply with one tool call. {nword(mini_fmt).capitalize()} of its sessions stopped after three consecutive "
-          f"format errors and {nword(mini_to)} reached the time limit. Cut-off replies took {100 * mini_cut_s / mini_wall:.0f}% "
-          f"of its session time in these {n} exercises. Local Coder discarded the first cut-off reply, sent the message "
-          f"<q>Stop thinking; take the next action.</q> and continued. This happened in {len(nudged)} of its {n} sessions, "
-          f"and {'all' if nudged_pass == len(nudged) else nudged_pass} of these sessions passed.</p>")
+    nudge_res = "all passed" if nudged_pass == len(nudged) else f"{nudged_pass} passed"
+    key = ('<ul class="points">'
+           f"<li><b>Stub left unchanged.</b> In the {n} exercises that only Local Coder passed, {both}.</li>"
+           f"<li><b>Cut-off replies.</b> A reply that reaches the {max_tokens:,}-token output limit before it contains a complete tool call "
+           f"is <i>cut off</i>, in most cases during reasoning. At least one occurred in {hit['local-coder']} of the {n} Local Coder sessions, "
+           f"{hit['mini-swe-agent']} mini-swe-agent sessions and {hit['pi']} Pi sessions.</li>"
+           f"<li><b>Time cost.</b> A cut-off reply took {lo:.0f} to {hi:.0f} s (median {med:.0f} s) of the 900-second session, "
+           f"across all sessions on this page.</li></ul>")
+    cards = ('<h3 class="sub-h">Response to a cut-off reply</h3><div class="compare">'
+             f'<article class="h0"><h3><a href="local-coder.html">Local Coder</a></h3><p>Discards the first cut-off reply, sends '
+             f'<q>Stop thinking; take the next action.</q> and continues.</p><ul class="points"><li>Applied in {len(nudged)} of {n} sessions; '
+             f'{nudge_res}.</li></ul></article>'
+             f'<article class="h1"><h3><a href="{REFS["mini"][3]}">mini-swe-agent</a></h3><p>Replies with a format-error message that requests '
+             f'a shorter reply with one tool call; stops after three consecutive format errors.</p><ul class="points">'
+             f'<li>{nword(mini_fmt).capitalize()} sessions stopped on format errors; {nword(mini_to)} reached the time limit.</li>'
+             f'<li>Cut-off replies took {100 * mini_cut_s / mini_wall:.0f}% of session time.</li></ul></article>'
+             f'<article class="h2"><h3><a href="{REFS["pi"][3]}">Pi</a></h3><p>Ends the session when a reply contains no tool call.</p>'
+             f'<ul class="points"><li>Ended at the first cut-off reply in {of(pi_end)} sessions.</li></ul></article></div>')
     p3 = ""
     if lcf:
-        p3 = (f"<p>The {nword(len(lcf))} exercises that Local Coder failed while another harness passed ({others}) show the "
-              f"opposite case. In {nword(len(lc_len))} of them, Local Coder ended the session at a cut-off reply that its rule does "
-              f"not retry: a second cut-off reply, or a cut-off reply that already contained text or the start of a tool call. "
-              f"The solution files were unchanged in {'all ' + nword(lc_len_unch) if lc_len_unch == len(lc_len) else nword(lc_len_unch)} of these sessions."
+        p3 = (f"<p class=\"obs-note\"><b>Opposite case.</b> Local Coder failed {nword(len(lcf))} exercises that another harness passed ({others}). "
+              f"In {nword(len(lc_len))} of them, it ended the session at a cut-off reply that its rule does not retry (a second cut-off reply, "
+              f"or one that already contained text or the start of a tool call); the solution files were unchanged in "
+              f"{'all ' + nword(lc_len_unch) if lc_len_unch == len(lc_len) else nword(lc_len_unch)} of these sessions."
               + (f" In <code>{esc(lc_to[0])}</code>, Local Coder modified the solution but reached the time limit; its final "
                  f"code passed {lane(lc_to_ex[0], 'local-coder')['tp']} of the {lane(lc_to_ex[0], 'local-coder')['tt']} tests."
                  if len(lc_to) == 1 and lane(lc_to_ex[0], 'local-coder')['tp'] is not None else "")
-              + " On these exercises, the outcome appears to depend less on the code that the model wrote than on whether "
-                "the model wrote any code before the session ended, which depended on how the harness handled cut-off replies.</p>")
-    return p1 + p2 + p3
+              + "</p>")
+    concl = ("<p class=\"obs-note\"><b>Interpretation.</b> On these exercises, the outcome appears to depend less on the code the model wrote "
+             "than on whether it wrote any code before the session ended, which depended on how the harness handled cut-off replies.</p>")
+    return key + cards + p3 + concl
 
 
 def citep(*keys) -> str:
@@ -772,14 +777,17 @@ tbody tr:last-child>*{border-bottom:0}td.num,th.num{text-align:right;font-varian
 .step.end{border-color:var(--hc);font-weight:500}
 .step.iscut{border-left-color:var(--bad)}
 .diff span{display:block}.diff .da{background:var(--add-bg);color:var(--add-fg)}.diff .dd{background:var(--del-bg);color:var(--del-fg)}.diff .dh{color:var(--hunk);font-weight:600}
-.more{margin-top:4px;font:inherit;font-size:.78rem;color:var(--wine);background:none;border:0;padding:2px 0;cursor:pointer;text-decoration:underline;text-underline-offset:.2em}
-.more:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+button.more{margin-top:4px;font:inherit;font-size:.78rem;color:var(--wine);background:none;border:0;padding:2px 0;cursor:pointer;text-decoration:underline;text-underline-offset:.2em}
+button.more:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
 .tp{padding:10px 12px;font-size:.86rem}
 .tp h4{margin:0 0 6px;font:650 .72rem/1.5 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .tp .oc{font-size:1rem}
 .tp dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:8px 0}.tp dt{color:var(--muted)}.tp dd{margin:0;font-variant-numeric:tabular-nums}
 .tp pre{margin:6px 0 0;white-space:pre-wrap;word-break:break-word;font-size:.74rem;line-height:1.45;background:var(--tint);padding:8px 10px;max-height:220px;overflow:auto}
 .note{color:var(--muted);font-size:.85rem}
+.rp .points{max-width:82ch}.obs-note{margin-top:14px!important}.sub-h{margin-top:26px!important}
+.compare article.h1{border-top-color:var(--h1)}.compare article.h2{border-top-color:var(--h2)}
+.compare article>p{color:var(--muted);margin:0}
 @media(max-width:960px){.lanes{grid-template-columns:1fr}.steps{max-height:520px}}
 .pat th{white-space:normal}
 @media(max-width:720px){.rp h2{font-size:1.55rem}
@@ -789,6 +797,11 @@ tbody tr:last-child>*{border-bottom:0}td.num,th.num{text-align:right;font-varian
 .ex .oc-cell::before{content:attr(data-label);display:block;font:650 .66rem/1.4 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 .ex .oc-cell .oc{white-space:normal}}
 """
+
+# Opens a closed <details> section when a link targets it or an element inside it (citations, "Setup" link).
+OPEN_DETAILS = ("function openTarget(){var id=decodeURIComponent(location.hash.slice(1));var el=id&&document.getElementById(id);"
+                "if(!el)return;var d=el.closest('details');if(d&&!d.open){d.open=true;el.scrollIntoView();}}"
+                "addEventListener('hashchange',openTarget);openTarget();")
 
 JS = r"""
 const D = JSON.parse(document.getElementById('replay-data').textContent);
@@ -847,7 +860,7 @@ function init(){
   $('#rv-next').onclick = () => render(IDS[Math.min(IDS.length - 1, IDS.indexOf(cur) + 1)], false);
   document.querySelectorAll('.ex tbody tr').forEach(r => r.addEventListener('click', ev => { render(r.dataset.ex, true); }));
   $('#lanes').addEventListener('click', ev => {
-    const b = ev.target.closest('.more'); if (!b) return;
+    const b = ev.target.closest('button.more'); if (!b) return;
     const li = b.closest('.step'), ol = b.closest('.steps');
     const s = EX[cur].lanes[ol.dataset.h].steps[+li.dataset.i];
     const open = b.getAttribute('aria-expanded') !== 'true';
@@ -892,12 +905,16 @@ def build(summaries: Path, raw: Path, dataset: Path, out: Path) -> None:
         return f"{p['difference_pp']:+.2f} pp (95% CI {lo:+.2f} to {hi:+.2f})"
 
     allp = [e["id"] for e in exercises if e["group"] == "all"]
-    abstract = (f"We compare how three coding-agent harnesses, Local Coder (ours), mini-swe-agent and Pi, behaved on the same "
-                f"Aider Polyglot exercises with the same model. All three used Inkling 2 Mini (UD-Q4_K_XL) served by llama.cpp, "
-                f"with identical sampling settings, limits, command executor and scorer. In the full run, Local Coder passed "
-                f"{passed['local-coder']} of {n_ex} scored exercises, mini-swe-agent {passed['mini-swe-agent']} and Pi "
-                f"{passed['pi']}. These results are preliminary. This page replays {len(exercises)} of the {n_ex} exercises "
-                f"side by side, selected by the rule in Section 2.")
+    lede = (f"Complete sessions of three coding-agent harnesses on the same Aider Polyglot exercises with the same model, "
+            f"Inkling 2 Mini. Each replay ends with the result of an independent test run. Results are preliminary.")
+    pct = {h: 100 * passed[h] / n_ex for h in HK}
+
+    def pp_parts(h):
+        q = paired.get(h) or {}
+        if "difference_pp" not in q:
+            return None
+        lo, hi = q["ci95_pp"]
+        return f"{q['difference_pp']:+.2f} pp", f"{lo:+.2f} to {hi:+.2f}", q.get("paired", n_ex)
 
     intro = f"""
   <p>A coding agent consists of a language model and a harness. We use <i>harness</i> to mean the software around the model: the system prompt, the tools, the loop that executes tool calls, and the rules that end a session. Study S4 holds the model and the evaluation conditions fixed and varies only the harness. This page shows, for selected exercises, the complete sessions of the three harnesses next to each other, together with the result of the independent test run.</p>
@@ -907,38 +924,56 @@ def build(summaries: Path, raw: Path, dataset: Path, out: Path) -> None:
   <p>Over the {n_ex} exercises, Local Coder passed {passed['local-coder']} ({100 * passed['local-coder'] / n_ex:.1f}%), mini-swe-agent {passed['mini-swe-agent']} ({100 * passed['mini-swe-agent'] / n_ex:.1f}%) and Pi {passed['pi']} ({100 * passed['pi'] / n_ex:.1f}%). The paired differences, with 95% bootstrap confidence intervals (CI) over matched exercises, were {pp('mini-swe-agent')} against mini-swe-agent and {pp('pi')} against Pi, in percentage points (pp). The <a href="{PROTOCOL}">protocol</a> describes the evaluation in full.</p>"""
 
     selection = f"""
-  <p>Table 1 gives the pass patterns of the three harnesses over the {n_ex} exercises. We include (a) all {groups['only']} exercises that only Local Coder passed; (b) all {nword(groups['lcfail'])} exercises that Local Coder failed and at least one other harness passed, which show the opposite case; and (c) {nword(groups['all'])} exercises that all three harnesses passed, at most one per language, chosen as those with the shortest combined session time of the three harnesses ({', '.join(f'<code>{esc(x)}</code>' for x in allp)}). Exercises that no harness passed, and exercises that Local Coder passed together with exactly one other harness, are not included. The selection is therefore not a random sample. Groups (a) and (b) were chosen because the harnesses disagree on them, and group (a) is larger because Local Coder passed more exercises.</p>
-  <p class="caption" id="table-1"><b>Table 1.</b> Pass patterns over the {n_ex} scored exercises and the number of exercises of each pattern on this page.</p>
+  <p>Table 2 gives the pass patterns of the three harnesses over the {n_ex} exercises. We include (a) all {groups['only']} exercises that only Local Coder passed; (b) all {nword(groups['lcfail'])} exercises that Local Coder failed and at least one other harness passed, which show the opposite case; and (c) {nword(groups['all'])} exercises that all three harnesses passed, at most one per language, chosen as those with the shortest combined session time of the three harnesses ({', '.join(f'<code>{esc(x)}</code>' for x in allp)}). Exercises that no harness passed, and exercises that Local Coder passed together with exactly one other harness, are not included. The selection is therefore not a random sample. Groups (a) and (b) were chosen because the harnesses disagree on them, and group (a) is larger because Local Coder passed more exercises.</p>
+  <p class="caption" id="table-2"><b>Table 2.</b> Pass patterns over the {n_ex} scored exercises and the number of exercises of each pattern on this page.</p>
   {pattern_table(rows, selected)}"""
+
+    tiles = [f'<article><p class="num">{passed["local-coder"]} of {n_ex}<span>exercises passed, Local Coder ({pct["local-coder"]:.1f}%)</span></p>'
+             f'<p><a class="name" href="{REFS["mini"][3]}">mini-swe-agent</a>: {passed["mini-swe-agent"]} ({pct["mini-swe-agent"]:.1f}%). '
+             f'<a class="name" href="{REFS["pi"][3]}">Pi</a>: {passed["pi"]} ({pct["pi"]:.1f}%). One run per exercise and harness.</p></article>']
+    for h, name in (("mini-swe-agent", "mini-swe-agent"), ("pi", "Pi")):
+        parts = pp_parts(h)
+        if parts:
+            tiles.append(f'<article><p class="num">{parts[0]}<span>Local Coder vs. {name} (95% CI {parts[1]})</span></p>'
+                         f'<p>Paired difference in pass rate over {parts[2]} matched exercises; bootstrap confidence interval.</p></article>')
+    results = ('<section class="results" aria-labelledby="results-title"><h2 id="results-title">Full-run results</h2>'
+               f'<div class="results-grid">{"".join(tiles)}</div>'
+               '<p class="results-note">Same model, quantization, sampling settings, limits, command executor and scorer for all three harnesses. '
+               '<a class="text-link" href="#details-setup">Setup <span aria-hidden="true">→</span></a></p></section>')
 
     body = f"""
 <header class="mast">
-  <p class="eyebrow">Study S4 · Session replays</p>
-  <h1>Three coding-agent harnesses on Aider Polyglot, side by side</h1>
-  <p>{abstract}</p>
-  <div class="links-row"><a class="text-link" href="#viewer">Open the replays <span aria-hidden="true">→</span></a><a class="text-link" href="local-coder.html">Local Coder <span aria-hidden="true">→</span></a><a class="text-link" href="{PROTOCOL}">Evaluation protocol <span aria-hidden="true">→</span></a></div>
+  <p class="kicker">Study S4 · Session replays</p>
+  <h1>Coding-agent session replays</h1>
+  <p>{lede}</p>
+  <div class="links-row"><a class="action" href="#viewer">Open the replays <span aria-hidden="true">→</span></a><a class="text-link" href="local-coder.html">Local Coder <span aria-hidden="true">→</span></a><a class="text-link" href="{PROTOCOL}">Evaluation protocol <span aria-hidden="true">→</span></a></div>
 </header>
+{results}
 <div class="rp">
-<section id="setup"><div class="w"><h2>1 Setup</h2>{intro}</div></section>
-<section id="selection"><div class="w"><h2>2 Selection of exercises</h2>{selection}</div></section>
-<section id="exercises"><div class="w"><h2>3 Selected exercises</h2>
-  <p>Table 2 lists the {len(exercises)} exercises with the outcome of each harness. Times are wall-clock seconds for the session and the scoring run, from the summary record of each session. Selecting a row opens its replay in Section 5.</p>
-  <p class="caption" id="table-2"><b>Table 2.</b> Outcome, model calls and time per harness. <i>Time limit</i>: the session reached {protocol['task_seconds']} s. <i>Format errors</i>: mini-swe-agent stopped after three consecutive replies without a tool call.</p>
+<section id="exercises"><div class="w"><h2>Selected exercises</h2>
+  <p>{len(exercises)} of the {n_ex} scored exercises, in three groups:</p>
+  <ul class="points"><li><b>{groups['only']}</b> exercises that only Local Coder passed.</li><li><b>{groups['lcfail']}</b> exercises that Local Coder failed and another harness passed.</li><li><b>{groups['all']}</b> exercises that all three harnesses passed, at most one per language (controls).</li></ul>
+  <p class="obs-note">The selection targets disagreement between harnesses and is not a random sample. Select a row to open its replay.</p>
+  <p class="caption" id="table-1"><b>Table 1.</b> Outcome, model calls and wall-clock time per harness. <i>Time limit</i>: the session reached {protocol['task_seconds']} s. <i>Format errors</i>: mini-swe-agent stopped after three consecutive replies without a tool call.</p>
   {exercise_table(exercises)}
 </div></section>
-<section id="observations"><div class="w"><h2>4 Observations from the transcripts</h2>{observations(exercises, max_tokens)}</div></section>
-<section id="viewer"><div class="w"><h2>5 Replay viewer</h2>
-  <p>Each column lists the steps of one session in order: the model's reasoning and messages, tool calls and their results, file diffs, messages that the harness added, and the end of the session. Local Coder reports a diff for each file it writes, and the viewer shows it in place of the identical tool result. The label of each model step gives the output tokens and the duration of the reply, taken from the proxy log. Texts longer than about {PREVIEW} characters are shortened, and <i>Show more</i> displays up to {CAP:,} characters, the beginning and the end of the text. The panel at the bottom of each column reports the independent test run, including whether the solution files differed from the original stub at the end of the session.</p>
+<section id="viewer"><div class="w"><h2>Replay viewer</h2>
+  <ul class="points"><li>Each column is one session: reasoning and messages, tool calls and results, file diffs, harness messages and the end of the session.</li><li>For Local Coder, the diff of each written file replaces the identical tool result.</li><li>Model-step labels give output tokens and reply duration from the proxy log.</li><li>Texts longer than about {PREVIEW} characters are shortened; <i>Show more</i> displays up to {CAP:,} characters (beginning and end).</li><li>The bottom panel reports the independent test run and whether the solution files differed from the original stub.</li></ul>
   <div class="rv-bar"><label for="rv-ex">Exercise</label><select id="rv-ex"></select><button type="button" id="rv-prev">Previous</button><button type="button" id="rv-next">Next</button></div>
   <div class="rv-head" id="rv-head"></div>
   <div class="lanes" id="lanes"><p class="note">The replay viewer requires JavaScript.</p></div>
 </div></section>
-<section id="limitations"><div class="w"><h2>6 Limitations</h2>
-  <p>Each exercise was run once per harness at temperature {prx['temperature']}, so every replay is a single sample, and a repeated run of the same configuration may end differently. All sessions used one model in one quantization, and the effect of the harness may differ for other models, in particular for models that reason in shorter replies. The output limit of {max_tokens:,} tokens was the same for the three harnesses, but they handle a reply that reaches it differently (Section 4), so a different limit could change the comparison. We develop Local Coder ourselves, while mini-swe-agent and Pi ran in their stock configurations. Aider Polyglot is public, and its exercises and their solutions may appear in the model's training data. The exercises on this page were selected for disagreement between the harnesses (Section 2) and do not represent the benchmark as a whole. All results are preliminary.</p>
-  <p class="note">Exercise content is copyright Exercism and is shown under the open-source licenses of the Exercism language tracks. mini-swe-agent and Pi are released under the MIT license. Data generated {time.strftime('%Y-%m-%d')}.</p>
-</div></section>
-<section id="references"><div class="w"><h2>References</h2>{references_html()}</div></section>
-</div>"""
+<section id="observations"><div class="w"><h2>Observations from the transcripts</h2>{observations(exercises, max_tokens)}</div></section>
+</div>
+<section class="details" aria-labelledby="details-title"><h2 id="details-title">Further details</h2>
+  <p>Setup, selection rule, limitations and references.</p>
+  <details class="more" id="details-setup"><summary>Setup</summary><div class="body rp">{intro}</div></details>
+  <details class="more"><summary>Selection of exercises</summary><div class="body rp">{selection}</div></details>
+  <details class="more"><summary>Limitations</summary><div class="body rp">
+  <p>Each exercise was run once per harness at temperature {prx['temperature']}, so every replay is a single sample, and a repeated run of the same configuration may end differently. All sessions used one model in one quantization, and the effect of the harness may differ for other models, in particular for models that reason in shorter replies. The output limit of {max_tokens:,} tokens was the same for the three harnesses, but they handle a reply that reaches it differently (see Observations), so a different limit could change the comparison. We develop Local Coder ourselves, while mini-swe-agent and Pi ran in their stock configurations. Aider Polyglot is public, and its exercises and their solutions may appear in the model's training data. The exercises on this page were selected for disagreement between the harnesses (see Selection of exercises) and do not represent the benchmark as a whole. All results are preliminary.</p>
+  <p class="note">Exercise content is copyright Exercism and is shown under the open-source licenses of the Exercism language tracks. mini-swe-agent and Pi are released under the MIT license. Data generated {time.strftime('%Y-%m-%d')}.</p></div></details>
+  <details class="more" id="references"><summary>References</summary><div class="body">{references_html()}</div></details>
+</section>"""
 
     data = {"harnesses": [{"key": k, "name": n} for k, n in HARNESSES], "groups": GROUPS, "langs": LANGS,
             "max_tokens": max_tokens, "exercises": exercises}
@@ -954,7 +989,7 @@ def build(summaries: Path, raw: Path, dataset: Path, out: Path) -> None:
             f'<body id="top"><a class="skip" href="#content">Skip to content</a>{navigation("../", "products")}\n'
             f'<main id="content">{body}</main>\n'
             f'<footer class="foot"><a href="../index.html">Local AI Lab</a><a href="{REPO}">Source on GitHub</a></footer>\n'
-            f'<script type="application/json" id="replay-data">{payload}</script>\n<script>{JS}</script>\n</body></html>\n')
+            f'<script type="application/json" id="replay-data">{payload}</script>\n<script>{OPEN_DETAILS}</script>\n<script>{JS}</script>\n</body></html>\n')
     left = leftovers(page, pat)
     if left:
         raise SystemExit(f"refusing to write: user names, user paths or tokens left ({len(left)}), e.g. {sorted(set(left))[:5]}")
