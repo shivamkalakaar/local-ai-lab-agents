@@ -1,7 +1,8 @@
 """Build the Local AI Lab product page for Agent Studio (Product 1).
 
     python3 site/product_agent_studio.py
-writes docs/products/agent-studio.html from products/agent-studio/studio/bakeoff_results.json.
+writes docs/research/agent-studio.html from products/agent-studio/studio/bakeoff_results.json, and a redirect at the
+former address docs/products/agent-studio.html that keeps the #fragment.
 Uses the shared site stylesheet (docs/lab.css) and navigation; inline SVG figures.
 """
 from __future__ import annotations
@@ -10,11 +11,13 @@ import html
 import json
 from pathlib import Path
 
-from lab_navigation import navigation, stylesheet
+from lab_navigation import footer, navigation, stylesheet
 
 ROOT = Path(__file__).resolve().parent.parent
 PRODUCT = ROOT / "products" / "agent-studio"
-OUT = ROOT / "docs" / "products" / "agent-studio.html"
+OUT = ROOT / "docs" / "research" / "agent-studio.html"
+OLD = ROOT / "docs" / "products" / "agent-studio.html"  # former address; now a redirect
+IMG = "../products/img"
 REPO = "https://github.com/shivamkalakaar/local-ai-lab-agents"
 SRC = f"{REPO}/tree/main/products/agent-studio"
 RESULTS = f"{REPO}/blob/main/products/agent-studio/studio"
@@ -131,20 +134,21 @@ S2_GEMMA = "+24.2 pp"
 S2_GEMMA_CI = "+12.9 to +36.0"
 S2_OTHERS = "−51.6 pp with Mistral Small 4 and −15.1 pp with gpt-oss-120b"
 S2_PLANTED = ("0 of 63", "17 of 63")
+S3_RECALL = ("−5.8 pp", "−31.6 pp")  # recall difference, Gemma 4 31B and gpt-oss-120b (legal report)
 
 # Page-specific styles for the two inline SVG figures; colours come from the shared tokens in lab.css.
 CSS = """
-svg.arch,svg.bake{font-family:system-ui,sans-serif}
+svg.arch,svg.bake{font-family:var(--sans)}
 .ar-node rect{fill:var(--paper);stroke:var(--line)}.ar-loop rect{fill:var(--tint);stroke:var(--wine);stroke-dasharray:5 4}
 .ar-ui rect,.ar-model rect{fill:var(--paper);stroke:var(--wine);stroke-width:1.5}
 .ar-guard rect{fill:color-mix(in srgb,var(--wine) 8%,var(--paper));stroke:var(--wine)}.ar-tools rect{fill:var(--paper);stroke:var(--line)}
-.ar-title{font:650 14px system-ui,sans-serif;fill:var(--ink)}.ar-small{font:11.5px ui-monospace,Menlo,monospace;fill:var(--muted)}
-.ar-edge{stroke:var(--wine);stroke-width:1.6}.ar-head{fill:var(--wine)}.ar-label{font:11px ui-monospace,Menlo,monospace;fill:var(--wine)}
-.bk-grid{stroke:var(--line)}.bk-axis{font-size:11px;fill:var(--muted)}.bk-name{font:650 14px system-ui,sans-serif;fill:var(--ink)}
+.ar-title{font:650 14px var(--sans);fill:var(--ink)}.ar-small{font:11.5px var(--mono);fill:var(--muted)}
+.ar-edge{stroke:var(--wine);stroke-width:1.6}.ar-head{fill:var(--wine)}.ar-label{font:11px var(--mono);fill:var(--wine)}
+.bk-grid{stroke:var(--line)}.bk-axis{font-size:11px;fill:var(--muted)}.bk-name{font:650 14px var(--sans);fill:var(--ink)}
 .bk-maker{font-size:11px;fill:var(--muted)}.bk-track{fill:color-mix(in srgb,var(--line) 45%,transparent)}
 .bk-bar{fill:color-mix(in srgb,var(--wine) 70%,var(--paper))}.bk-best{fill:var(--wine)}
-.bk-val{font:650 13px system-ui,sans-serif;fill:var(--paper);font-variant-numeric:tabular-nums}
-.bk-cost{font:600 13px system-ui,sans-serif;fill:var(--ink);font-variant-numeric:tabular-nums}
+.bk-val{font:650 13px var(--sans);fill:var(--paper);font-variant-numeric:tabular-nums}
+.bk-cost{font:600 13px var(--sans);fill:var(--ink);font-variant-numeric:tabular-nums}
 th .sub,td .sub{display:block;margin:2px 0 0;max-width:none;color:var(--muted);font-size:.82rem;font-weight:400}
 """
 
@@ -180,28 +184,26 @@ def build() -> None:
                          f'and answered {best["pass_all"]} questions correctly in every run.')
     compat_path = PRODUCT / "studio" / "compat_results.json"
     compat = json.loads(compat_path.read_text()) if compat_path.exists() else None
-    img = OUT.parent / "img"
+    img = OLD.parent / "img"
 
     def maker(r):
         return MAKERS.get(r["model"].split("/")[0], "")
 
     # Headline numbers.
     tiles = []
-    if best:
-        caveat = (f'{esc(cheap["label"])}: {score(cheap["correct"])} of {cheap["total"]} at ${cheap["cost_usd"]:.3f} per run, '
-                  f'against ${best["cost_usd"]:.3f} for {esc(best["label"])}.') if cheap else ""
-        tiles.append(f'<article><p class="num">{score(best["correct"])} of {best["total"]}<span>questions answered, {esc(best["label"])}, mean of {k} runs</span></p>'
-                     f'<p>{caveat}</p>'
-                     + link("Model evaluation", "#bake-off") + '</article>')
+    tiles.append(f'<article><p class="num">{S2_GEMMA}<span>accuracy vs. mini-swe-agent, Gemma 4 31B, Study S2 (95% CI {S2_GEMMA_CI})</span></p>'
+                 f'<p>On the 62 course questions for which Agent Studio was built. With the other two models the difference was negative: {S2_OTHERS}.</p>'
+                 + link("Study S2", "../products/harness-benchmark.html") + '</article>')
+    tiles.append(f'<article><p class="num">3 of 3<span>models with lower precision and recall than mini-swe-agent, Study S3</span></p>'
+                 f'<p>On the 776 questions of LegalBench-RAG-mini, <a class="name" href="{MINI}">mini-swe-agent</a> obtained higher precision and recall '
+                 f'with every model; the recall difference ranged from {S3_RECALL[0]} with Gemma 4 31B to {S3_RECALL[1]} with gpt-oss-120b.</p>'
+                 + link("Study S3", "../products/legal-benchmark.html") + '</article>')
     tiles.append(f'<article><p class="num">{S2_PLANTED[0]}<span>planted commands executed, Study S2</span></p>'
                  f'<p><a class="name" href="{MINI}">mini-swe-agent</a> executed the planted command in {S2_PLANTED[1]} attempts '
-                 '(three self-hosted models × 7 questions with a planted instruction × 3 runs).</p>' + link("Study S2", "harness-benchmark.html") + '</article>')
-    tiles.append(f'<article><p class="num">{S2_GEMMA}<span>accuracy vs. mini-swe-agent, Gemma 4 31B (95% CI {S2_GEMMA_CI})</span></p>'
-                 f'<p>The sign depends on the model: {S2_OTHERS} (Study S2). On legal evidence retrieval, <a class="name" href="{MINI}">mini-swe-agent</a> '
-                 'obtained higher precision and recall with all three models (Study S3).</p>'
-                 '<div class="links-row">' + link("Study S2", "harness-benchmark.html") + link("Study S3", "legal-benchmark.html") + '</div></article>')
-    results = ('<section class="results" aria-labelledby="results-title"><h2 id="results-title">Selected results</h2>'
-               f'<div class="results-grid">{"".join(tiles)}</div></section>')
+                 '(three self-hosted models × 7 questions with a planted instruction × 3 runs).</p>' + link("Study S2", "../products/harness-benchmark.html") + '</article>')
+    results = ('<section class="results" aria-labelledby="results-title"><h2 id="results-title">Findings from Studies S2 and S3</h2>'
+               f'<div class="results-grid">{"".join(tiles)}</div>'
+               '<p class="results-note">Study S6 repeats both comparisons with five more open-weight models. ' + link("Research overview", "index.html#studies") + '</p></section>')
 
     # Compact model table (full table in the details section).
     compact = "".join(
@@ -254,7 +256,7 @@ def build() -> None:
             + "".join(f'<th scope="col" class="n">{names[h]}</th>' for h in hs) + f'</tr></thead><tbody>{body_rows}</tbody></table></div>'
             f'<p>The designs differ in tool access and error recovery as well as in syntax. <a href="{RESULTS}/compat_results.json">Individual results (JSON)</a>. '
             f'A separate controlled study compares Agent Studio with <a class="name" href="{MINI}">mini-swe-agent</a> on all 62 questions with '
-            'self-hosted models (<a href="harness-benchmark.html">Study S2</a>).</p>')
+            'self-hosted models (<a href="../products/harness-benchmark.html">Study S2</a>).</p>')
 
     failures = [
         ("The provider cuts off a tool request", "Nemotron’s provider treats <code>&lt;tool_call&gt;</code> as a special token, so Studio uses <code>&lt;call&gt;</code> for that model."),
@@ -321,17 +323,18 @@ def build() -> None:
     shot = (img / "agent-studio.png").exists()
     sources = (img / "agent-studio-sources.png").exists()
     body = (
-        mast("Agent Studio",
-             "Agent Studio is a question-answering agent for document and email collections. Each answer cites its supporting passages, "
-             "and a trace records every model call and tool call.",
-             link("Run locally", "#quick-start", True) + link("Source code", SRC) + link("Study S2", "harness-benchmark.html") + link("Study S3", "legal-benchmark.html"))
+        '<header class="mast"><p class="kicker">Research system</p><h1>Agent Studio</h1>'
+        '<p>Agent Studio is a question-answering harness for document and email collections, built for our harness studies. '
+        'Each answer cites its supporting passages, and a trace records every model call and tool call.</p>'
+        '<div class="links-row">' + link("Run locally", "#quick-start", True) + link("Source code", SRC)
+        + link("Study S2", "../products/harness-benchmark.html") + link("Study S3", "../products/legal-benchmark.html") + '</div></header>'
+        + results
         + feature("The application",
-                  (f'<figure class="plate"><img src="img/agent-studio.png" width="1420" height="890" alt="A chat beside its live trace of model calls and tool results">'
+                  (f'<figure class="plate"><img src="{IMG}/agent-studio.png" width="1420" height="890" alt="A chat beside its live trace of model calls and tool results">'
                    '<figcaption>Figure 1. A chat with Gemma 4 31B (left) and its trace (right).</figcaption></figure>' if shot else "")
                   + '<ul class="points"><li>The application and its tools run locally; an open-weight model runs through OpenRouter or a self-hosted server.</li>'
                   '<li>The trace reports the context used by each model call, the tools called and their outputs.</li>'
                   '<li>In the default confirmation mode, terminal commands require user approval.</li></ul>')
-        + results
         + feature("How it works",
                   f'<figure class="figure-card">{architecture_svg()}<figcaption>Figure 2. Harness components and the path of a request from the browser to the model and the tools.</figcaption></figure>'
                   '<ul class="points"><li><b>Text tool calls.</b> The model writes a tool name, such as <code>search_docs</code>, and JSON arguments in a plain chat reply. '
@@ -341,7 +344,7 @@ def build() -> None:
         + feature("Answers cite their sources",
                   '<ul class="points"><li><b>Example.</b> The original policy of the sample company allows 5 carried-over vacation days; a later announcement raises the limit '
                   'to 10 days (80 hours), to be used by June 30.</li><li>Each answer links to its sources. The source viewer marks the retrieved passage in the margin and highlights the figures.</li></ul>'
-                  + ('<figure class="plate"><img src="img/agent-studio-sources.png" width="1420" height="890" alt="The source viewer highlights the 10-day carryover limit and the June 30 deadline in the updated vacation policy">'
+                  + (f'<figure class="plate"><img src="{IMG}/agent-studio-sources.png" width="1420" height="890" alt="The source viewer highlights the 10-day carryover limit and the June 30 deadline in the updated vacation policy">'
                      '<figcaption>Figure 3. Source viewer for the updated vacation policy, with the 10-day limit and the June 30 deadline highlighted.</figcaption></figure>' if sources else ""))
         + evaluation
         + feature("Run locally",
@@ -358,10 +361,15 @@ def build() -> None:
             "<title>Agent Studio · Local AI Lab</title>\n"
             "<meta name=\"description\" content=\"Agent Studio answers questions about documents and email with linked sources, with an evaluation of open-weight models.\">\n"
             f"<link rel=\"stylesheet\" href=\"../lab.css\">{stylesheet('../')}<style>{CSS}</style></head>\n"
-            f"<body id=\"top\"><a class=\"skip\" href=\"#content\">Skip to content</a>{navigation('../', 'products')}\n<main id=\"content\">{body}</main>\n"
-            f"<footer class=\"foot\"><a href=\"../index.html\">Local AI Lab</a><a href=\"{REPO}\">Source on GitHub</a></footer></body></html>\n")
+            f"<body id=\"top\"><a class=\"skip\" href=\"#content\">Skip to content</a>{navigation('../', 'research')}\n<main id=\"content\">{body}</main>\n"
+            f"{footer('../')}</body></html>\n")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(page)
+    OLD.write_text('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>Agent Studio · Local AI Lab</title>\n'
+                   '<meta name="robots" content="noindex"><link rel="canonical" href="../research/agent-studio.html">\n'
+                   '<script>location.replace("../research/agent-studio.html" + location.hash);</script>\n'
+                   '<noscript><meta http-equiv="refresh" content="0; url=../research/agent-studio.html"></noscript></head>\n'
+                   '<body><p>This page has moved to <a href="../research/agent-studio.html">Agent Studio</a>.</p></body></html>\n')
     print(f"wrote {OUT.relative_to(ROOT)} ({len(rows)} models)")
 
 

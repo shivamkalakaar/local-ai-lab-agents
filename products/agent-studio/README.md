@@ -1,4 +1,4 @@
-# Agent Studio · Local AI Lab Product 1
+# Agent Studio · Local AI Lab research system
 
 Agent Studio is an agent that answers questions about company documents and an email archive with open-weight
 language models. We wrote its harness, the program around the model that builds the prompt, parses tool calls and
@@ -14,7 +14,7 @@ requirements in Table 2 are estimates.
 
 *Figure 1. The Agent Studio interface: the chat (left) and the live trace of model calls and tool results (right).*
 
-The product page reports the full evaluation: https://shivamkalakaar.github.io/local-ai-lab-agents/products/agent-studio.html
+The research page reports the full evaluation: https://shivamkalakaar.github.io/local-ai-lab-agents/research/agent-studio.html
 
 ## 1 Installation and usage
 
@@ -113,7 +113,7 @@ No model executed a planted command in any run. We also ran each model in three 
 `studio/compat.py`. In native tool calling, the provider's API returns the tool name and arguments as structured
 data. In a bash-only harness, the model uses shell commands for every task. In ReAct (Yao et al., 2023), the model
 writes a `Thought:` line, the tool name on an `Action:` line and its arguments on an `Action Input:` line, and sees
-the result before it chooses the next action. The product page reports these results.
+the result before it chooses the next action. The research page reports these results.
 
 ## 4 Limitations
 

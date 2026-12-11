@@ -29,7 +29,7 @@ import tarfile
 import time
 from pathlib import Path
 
-from lab_navigation import navigation, stylesheet
+from lab_navigation import footer, navigation, stylesheet
 
 ROOT = Path(__file__).resolve().parent.parent
 SUMMARIES = ROOT.parent / "handoff" / "tasks" / "c1-results" / "views" / "full-all" / "pairs" / "r1"
@@ -720,7 +720,7 @@ def pattern_table(rows, selected) -> str:
 
 CSS = """
 :root{--h0:var(--wine);--h1:#1d6a85;--h2:#8a6100;--ok:#2d6a30;--bad:#a3322b;--warn:#8a5a00;--fmt:#6a3d8f;
---add-bg:#e3f0df;--add-fg:#1f5a22;--del-bg:#f7e2df;--del-fg:#8f2a23;--hunk:#575350;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+--add-bg:#e3f0df;--add-fg:#1f5a22;--del-bg:#f7e2df;--del-fg:#8f2a23;--hunk:#575350;--mono:var(--lab-mono)}
 @media (prefers-color-scheme:dark){:root{--h1:#7cc5e0;--h2:#e2b650;--ok:#8fd18f;--bad:#f2a199;--warn:#e8c06a;--fmt:#c9a6ef;
 --add-bg:#1a2c1b;--add-fg:#a9dca9;--del-bg:#3a1d1b;--del-fg:#f2b3ad;--hunk:#bcb6b1}}
 html{background:var(--paper)}
@@ -734,7 +734,7 @@ code,pre{font-family:var(--mono)}code{font-size:.9em;overflow-wrap:anywhere}
 .tbl{overflow-x:auto;border:1px solid var(--line);background:var(--surface);margin:8px 0 6px;-webkit-overflow-scrolling:touch}
 table{border-collapse:collapse;width:100%;font-size:.92rem}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-thead th{font:650 .72rem/1.4 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+thead th{font:650 .72rem/1.4 var(--sans);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
 tbody tr:last-child>*{border-bottom:0}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .pat{max-width:640px}.pat tr.tot td{font-weight:650;border-top:1px solid var(--line)}
 .ex{min-width:700px}.ex tbody tr{cursor:pointer}.ex tbody tr:hover,.ex tbody tr[aria-current="true"]{background:var(--tint)}
@@ -751,11 +751,11 @@ tbody tr:last-child>*{border-bottom:0}td.num,th.num{text-align:right;font-varian
 /* viewer */
 .rv-bar{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin:6px 0 14px}
 .rv-bar label{font-weight:650;font-size:.9rem}
-.rv-bar select{font:inherit;font-size:.95rem;padding:7px 10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:3px;max-width:100%}
-.rv-bar button{font:inherit;font-size:.9rem;padding:7px 12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:3px;cursor:pointer}
+.rv-bar select{font:inherit;font-size:.95rem;padding:7px 10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:var(--radius);max-width:100%}
+.rv-bar button{font:inherit;font-size:.9rem;padding:7px 12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:var(--radius);cursor:pointer}
 .rv-bar button:hover{border-color:var(--wine)}.rv-bar button:focus-visible,.rv-bar select:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
 .rv-head{background:var(--surface);border:1px solid var(--line);padding:12px 16px;margin-bottom:12px}
-.rv-head .kind{font:650 .72rem/1.5 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--wine)}
+.rv-head .kind{font:650 .72rem/1.5 var(--sans);text-transform:uppercase;letter-spacing:.1em;color:var(--wine)}
 .rv-head h3{font:600 1.15rem var(--mono);margin:2px 0 6px}
 .rv-head details{margin-top:6px;font-size:.9rem}.rv-head summary{cursor:pointer;color:var(--wine)}
 .rv-head pre{white-space:pre-wrap;max-height:340px;overflow:auto;font-size:.8rem;line-height:1.5;background:var(--tint);padding:10px 12px;margin:8px 0 0}
@@ -766,7 +766,7 @@ tbody tr:last-child>*{border-bottom:0}td.num,th.num{text-align:right;font-varian
 .lane>header b{font:400 1.2rem var(--serif)}.lane>header .stat{font-size:.78rem;color:var(--muted);text-align:right}
 .steps{list-style:none;margin:0;padding:8px;display:flex;flex-direction:column;gap:6px;max-height:660px;overflow:auto;border-bottom:1px solid var(--line)}
 .step{border:1px solid var(--line);padding:6px 9px;font-size:.84rem;line-height:1.5;overflow-wrap:anywhere;background:var(--paper)}
-.step .lbl{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;font:650 .68rem/1.5 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:2px}
+.step .lbl{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;font:650 .68rem/1.5 var(--sans);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:2px}
 .step .meta{font-weight:400;text-transform:none;letter-spacing:0;font-variant-numeric:tabular-nums}
 .step .cut{font-weight:650;text-transform:none;letter-spacing:0;color:var(--bad)}
 .step .txt{white-space:pre-wrap}
@@ -780,7 +780,7 @@ tbody tr:last-child>*{border-bottom:0}td.num,th.num{text-align:right;font-varian
 button.more{margin-top:4px;font:inherit;font-size:.78rem;color:var(--wine);background:none;border:0;padding:2px 0;cursor:pointer;text-decoration:underline;text-underline-offset:.2em}
 button.more:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
 .tp{padding:10px 12px;font-size:.86rem}
-.tp h4{margin:0 0 6px;font:650 .72rem/1.5 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.tp h4{margin:0 0 6px;font:650 .72rem/1.5 var(--sans);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .tp .oc{font-size:1rem}
 .tp dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:8px 0}.tp dt{color:var(--muted)}.tp dd{margin:0;font-variant-numeric:tabular-nums}
 .tp pre{margin:6px 0 0;white-space:pre-wrap;word-break:break-word;font-size:.74rem;line-height:1.45;background:var(--tint);padding:8px 10px;max-height:220px;overflow:auto}
@@ -794,7 +794,7 @@ button.more:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
 .pat th,.pat td{padding:7px 7px}.pat{font-size:.85rem}
 .ex{min-width:0}.ex thead{display:none}.ex tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line)}
 .ex tbody tr>*{border-bottom:0;padding:6px 10px}.ex th[scope=row]{grid-column:1/-1;padding-top:10px}.ex .grp{grid-column:1/-1;padding-top:0}
-.ex .oc-cell::before{content:attr(data-label);display:block;font:650 .66rem/1.4 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.ex .oc-cell::before{content:attr(data-label);display:block;font:650 .66rem/1.4 var(--sans);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 .ex .oc-cell .oc{white-space:normal}}
 """
 
@@ -988,7 +988,7 @@ def build(summaries: Path, raw: Path, dataset: Path, out: Path) -> None:
             f'<link rel="stylesheet" href="../lab.css">{stylesheet("../")}\n<style>{CSS}</style></head>\n'
             f'<body id="top"><a class="skip" href="#content">Skip to content</a>{navigation("../", "products")}\n'
             f'<main id="content">{body}</main>\n'
-            f'<footer class="foot"><a href="../index.html">Local AI Lab</a><a href="{REPO}">Source on GitHub</a></footer>\n'
+            f'{footer("../")}\n'
             f'<script type="application/json" id="replay-data">{payload}</script>\n<script>{OPEN_DETAILS}</script>\n<script>{JS}</script>\n</body></html>\n')
     left = leftovers(page, pat)
     if left:

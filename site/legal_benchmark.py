@@ -22,7 +22,7 @@ import json
 import re
 from pathlib import Path
 
-from lab_navigation import navigation, stylesheet
+from lab_navigation import footer, navigation, stylesheet
 
 ROOT = Path(__file__).resolve().parent.parent
 CODE_URL = "https://github.com/shivamkalakaar/local-ai-lab-agents/tree/main/products/agent-studio/benchmark"
@@ -34,7 +34,7 @@ UPSTREAM = "https://github.com/zeroentropy-ai/legalbenchrag"
 STUDY = "S3"
 TITLE = "Effect of the Agent Harness on Legal Evidence Retrieval with Open-Weight Models"
 # Every mention of a harness links to its page or repository.
-LINKS = {"ours": "agent-studio.html", "mini": "https://github.com/SWE-agent/mini-swe-agent"}
+LINKS = {"ours": "../research/agent-studio.html", "mini": "https://github.com/SWE-agent/mini-swe-agent"}
 # The Gemma run of 2026-12-08: the first job for shard 8 ran out of memory (that folder is not used).
 SHARD_NOTE = ("For Gemma 4 31B, the first attempt at shard 8 stopped when the job ran out of memory; we repeated that "
               "shard with the same settings and more memory and used only the repeated attempt.")
@@ -901,16 +901,16 @@ table.data td.hn{white-space:nowrap}
 table.data.wide{min-width:900px}
 .note{color:var(--muted);font-size:.9rem}
 .wrapany{overflow-wrap:anywhere}
-code{font:.88em ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+code{font:.88em var(--mono);overflow-wrap:anywhere}
 pre.code{white-space:pre}
 .bib{list-style:none;padding:0;margin:8px 0}
 .bib li{padding-left:1.6em;text-indent:-1.6em;margin:0 0 8px;overflow-wrap:anywhere}
 sub{font-size:.75em}
 /* controls shared by the replays and the per-question table */
 .rv-controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:18px 0 12px}
-.rv-controls select{font:inherit;font-size:.9rem;padding:7px 10px;border:1px solid var(--line);border-radius:3px;background:var(--surface);color:var(--ink);max-width:100%}
+.rv-controls select{font:inherit;font-size:.9rem;padding:7px 10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--ink);max-width:100%}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{font:inherit;font-size:.85rem;padding:5px 11px;border:1px solid var(--line);border-radius:3px;background:var(--surface);color:var(--ink);cursor:pointer}
+.chip{font:inherit;font-size:.85rem;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer}
 .chip:hover{border-color:var(--wine);color:var(--wine)}
 .chip[aria-pressed="true"]{background:var(--wine);border-color:var(--wine);color:var(--button-text)}
 .chip:focus-visible,.rv-list button:focus-visible,.ex tr.q:focus-visible,.ex-more:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
@@ -921,12 +921,12 @@ table.ex th.grp{text-align:center}
 table.ex tbody tr.q{cursor:pointer}
 table.ex tbody tr.q:hover,table.ex tbody tr.q[aria-expanded="true"]{background:var(--tint)}
 table.ex .doc{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-table.ex .qid{font:500 .78rem ui-monospace,Menlo,monospace;white-space:nowrap}
+table.ex .qid{font:500 .78rem var(--mono);white-space:nowrap}
 table.ex tr.detail td{background:var(--paper);padding:12px 14px}
 .detail-inner{position:sticky;left:14px}
 .detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:8px}
-.detail-grid h4,.rrefs h4{margin:10px 0 4px;font:650 .72rem/1.5 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
-.ex-more{font:inherit;font-size:.9rem;padding:7px 14px;border:1px solid var(--line);border-radius:3px;background:var(--surface);color:var(--wine);cursor:pointer;margin:4px 0}
+.detail-grid h4,.rrefs h4{margin:10px 0 4px;font:650 .72rem/1.5 var(--sans);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.ex-more{font:inherit;font-size:.9rem;padding:7px 14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--wine);cursor:pointer;margin:4px 0}
 .ex-more:hover{border-color:var(--wine)}
 /* replay viewer */
 .rv{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;align-items:start}
@@ -935,8 +935,8 @@ table.ex tr.detail td{background:var(--paper);padding:12px 14px}
 .rv-list button:hover{background:var(--tint)}
 .rv-list button[aria-current="true"]{background:var(--tint);box-shadow:inset 3px 0 0 var(--wine)}
 .rv-list .qtext{min-width:0}
-.rv-list .qid{display:block;font:500 .72rem/1.5 ui-monospace,Menlo,monospace;color:var(--muted)}
-.marks{margin-left:auto;display:flex;flex-direction:column;gap:3px;font:600 .72rem ui-monospace,Menlo,monospace;white-space:nowrap}
+.rv-list .qid{display:block;font:500 .72rem/1.5 var(--mono);color:var(--muted)}
+.marks{margin-left:auto;display:flex;flex-direction:column;gap:3px;font:600 .72rem var(--mono);white-space:nowrap}
 .mk{display:inline-block;min-width:46px;text-align:right;padding:0 4px;border-left:4px solid var(--line)}
 .mk.h0{border-color:var(--wine)}.mk.h1{border-color:var(--muted)}
 .mk.h2{border-color:color-mix(in srgb,var(--muted) 45%,var(--paper))}.mk.h3{border-color:color-mix(in srgb,var(--wine) 45%,var(--paper))}
@@ -949,11 +949,11 @@ table.ex tr.detail td{background:var(--paper);padding:12px 14px}
 .lane.h1{border-top-color:var(--muted)}
 .lane.h2{border-top-color:color-mix(in srgb,var(--muted) 45%,var(--paper))}
 .lane>header{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 10px;padding:10px 14px;border-bottom:1px solid var(--line);font:400 1.15rem/1.3 var(--serif)}
-.lane .stat{font:.78rem ui-monospace,Menlo,monospace;color:var(--muted)}
+.lane .stat{font:.78rem var(--mono);color:var(--muted)}
 .rsteps{list-style:none;margin:0;padding:8px 10px;display:flex;flex-direction:column;gap:6px;max-height:560px;overflow:auto;border-bottom:1px solid var(--line)}
 .rstep{padding:7px 10px;font-size:.82rem;line-height:1.45;border:1px solid var(--line);overflow-wrap:anywhere}
-.rstep .lbl{display:block;font:650 .7rem/1.5 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:2px}
-.rstep pre{margin:0;padding:0;background:none;color:inherit;font:.78rem/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-word}
+.rstep .lbl{display:block;font:650 .7rem/1.5 var(--sans);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:2px}
+.rstep pre{margin:0;padding:0;background:none;color:inherit;font:.78rem/1.5 var(--mono);white-space:pre-wrap;word-break:break-word}
 .rstep.call{background:var(--tint);border-color:transparent}
 .rstep.harness{border-style:dashed}.rstep.user{border-left:3px solid var(--wine)}.rstep.think{white-space:pre-wrap}
 .final{margin:10px;padding:10px 12px;border:1px solid var(--line);font-size:.86rem}
@@ -963,7 +963,7 @@ table.ex tr.detail td{background:var(--paper);padding:12px 14px}
 .spanlist{list-style:none;margin:0;padding:0;font-size:.82rem}
 .spanlist li{margin:0 0 6px}
 blockquote{margin:4px 0 0;padding:6px 10px;border-left:3px solid var(--line);background:var(--tint);font-size:.82rem;line-height:1.5;overflow-wrap:anywhere}
-.wh{font:italic .75rem system-ui,sans-serif;color:var(--muted);border:1px dashed var(--line);padding:0 4px;white-space:nowrap}
+.wh{font:italic .75rem var(--sans);color:var(--muted);border:1px dashed var(--line);padding:0 4px;white-space:nowrap}
 @media (max-width:900px){.detail-inner{max-width:calc(100vw - 64px)}}
 @media (max-width:820px){.rv{grid-template-columns:1fr}.rv-list{max-height:280px}}
 @media (max-width:720px){.panels{grid-template-columns:1fr}table.ex{min-width:600px}table.ex .src{display:none}table.ex .doc{max-width:120px}}
@@ -1364,7 +1364,7 @@ def build(data_path: Path, out: Path) -> None:
   {more("references", "References", references_html())}
 </section>
 </main>
-<footer class="foot"><a href="../index.html">Local AI Lab</a><a href="{SITE_REPO}">Source on GitHub</a></footer>"""
+{footer('../')}"""
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     links = json.dumps(LINKS).replace("</", "<\\/")
     page = ("<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"

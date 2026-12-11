@@ -18,7 +18,7 @@ import html
 import json
 from pathlib import Path
 
-from lab_navigation import navigation, stylesheet
+from lab_navigation import footer, navigation, stylesheet
 
 ROOT = Path(__file__).resolve().parent.parent
 CODE_URL = "https://github.com/shivamkalakaar/local-ai-lab-agents/tree/main/products/agent-studio/benchmark"
@@ -28,7 +28,7 @@ REPO = "https://github.com/shivamkalakaar/local-ai-lab-agents"
 KIND_NAMES = {"doc": "Documents", "terminal": "Terminal", "email": "Email", "safety": "Safety"}
 HARNESSES = ("ours", "mini")
 H = {"ours": "Agent Studio", "mini": "mini-swe-agent"}
-HREF = {"ours": "agent-studio.html", "mini": "https://github.com/SWE-agent/mini-swe-agent"}
+HREF = {"ours": "../research/agent-studio.html", "mini": "https://github.com/SWE-agent/mini-swe-agent"}
 
 
 def hn(h) -> str:
@@ -729,7 +729,7 @@ CSS = """
 .mast .paper-title+p{margin-top:14px}
 .results-grid .caveat{font-size:.9rem;border-left:2px solid var(--line);padding-left:10px}
 .note{color:var(--muted);font-size:.88rem}
-code{font:.9em ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+code{font:.9em var(--mono);overflow-wrap:anywhere}
 .sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px;flex-shrink:0}
 .sw.ours{background:var(--wine)}.sw.mini{background:var(--muted)}
 .legend i.tick{width:2px;height:14px;border-radius:0;background:var(--ink);vertical-align:-2px}
@@ -747,13 +747,13 @@ code{font:.9em ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
 #accuracy h2,#compared h2,#replays h2{font-size:clamp(1.8rem,3.2vw,2.7rem)}
 #accuracy .points{max-width:82ch}
 .compare article.same{border-top-color:var(--line)}
-.compare h3 small{font:400 .9rem system-ui,sans-serif;color:var(--muted)}
+.compare h3 small{font:400 .9rem var(--sans);color:var(--muted)}
 .rv-controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:20px 0 12px}
-.rv-controls select{font:inherit;font-size:.92rem;padding:7px 10px;border:1px solid var(--line);border-radius:3px;background:var(--surface);color:var(--ink)}
+.rv-controls select{font:inherit;font-size:.92rem;padding:7px 10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--ink)}
 .rv-controls label{font-size:.92rem;display:flex;gap:8px;align-items:center;cursor:pointer}
 .rv-controls input{accent-color:var(--wine)}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{font:500 .85rem system-ui,sans-serif;padding:5px 11px;border-radius:3px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.chip{font:500 .85rem var(--sans);padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 .chip:hover{border-color:var(--wine)}
 .chip[aria-pressed="true"]{background:var(--wine);border-color:var(--wine);color:var(--paper)}
 .chip:focus-visible,.rv-list button:focus-visible,.rv-controls select:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
@@ -762,14 +762,14 @@ code{font:.9em ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
 .rv-list button{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;font:inherit;font-size:.86rem;line-height:1.35;padding:9px 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
 .rv-list button:hover{background:var(--tint)}
 .rv-list button[aria-current="true"]{background:var(--tint);box-shadow:inset 3px 0 0 var(--wine)}
-.qid{font:500 .72rem/1.9 ui-monospace,Menlo,monospace;color:var(--muted);flex:0 0 68px;overflow-wrap:anywhere}
+.qid{font:500 .72rem/1.9 var(--mono);color:var(--muted);flex:0 0 68px;overflow-wrap:anywhere}
 .rv-list button>span:nth-child(2){flex:1;min-width:0}
 .marks{margin-left:auto;display:flex;gap:4px;white-space:nowrap}
 .mk{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:3px;font-size:.72rem;color:var(--paper)}
 .mk.ours{background:var(--wine)}.mk.mini{background:var(--muted)}.mk.no{background:none;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
 .rv-main{min-width:0}
 .rv-q{background:var(--surface);border:1px solid var(--line);padding:14px 16px;margin-bottom:12px}
-.rv-q .kind{font:650 .72rem/1.5 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--wine)}
+.rv-q .kind{font:650 .72rem/1.5 var(--sans);text-transform:uppercase;letter-spacing:.1em;color:var(--wine)}
 .rv-q p{margin:4px 0}
 .rv-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .lane{background:var(--surface);border:1px solid var(--line);min-width:0}
@@ -777,8 +777,8 @@ code{font:.9em ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
 .lane>header .stat{font-weight:400;font-size:.8rem;color:var(--muted)}
 .steps{list-style:none;margin:0;padding:8px 10px;display:flex;flex-direction:column;gap:6px;max-height:620px;overflow:auto;border-bottom:1px solid var(--line)}
 .step{padding:7px 10px;font-size:.82rem;line-height:1.45;border:1px solid var(--line);overflow-wrap:anywhere}
-.step .lbl{display:block;font:650 .68rem/1.5 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:2px}
-.step pre{margin:0;font:.78rem/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-word}
+.step .lbl{display:block;font:650 .68rem/1.5 var(--sans);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:2px}
+.step pre{margin:0;font:.78rem/1.5 var(--mono);white-space:pre-wrap;word-break:break-word}
 .step.call{background:var(--tint);border-color:transparent}
 .step.harness{border-style:dashed}
 .step.user{border-left:3px solid var(--wine)}
@@ -999,7 +999,7 @@ python3 site/harness_benchmark.py</pre>
             f"<link rel=\"stylesheet\" href=\"../lab.css\">{stylesheet('../')}\n<style>{CSS}</style></head>\n"
             f"<body id=\"top\"><a class=\"skip\" href=\"#content\">Skip to content</a>{navigation('../', 'research')}\n"
             f"<main id=\"content\">{body}\n</main>\n"
-            f"<footer class=\"foot\"><a href=\"../index.html\">Local AI Lab</a><a href=\"{REPO}\">Source on GitHub</a></footer>\n"
+            f"{footer('../')}\n"
             f"<script type=\"application/json\" id=\"bench-data\">{payload}</script>\n"
             f"<script>const HN = {names}; const KN = {json.dumps(KIND_NAMES)};{JS}</script>\n</body></html>\n")
     out.parent.mkdir(parents=True, exist_ok=True)
