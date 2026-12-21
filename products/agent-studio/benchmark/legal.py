@@ -100,6 +100,17 @@ def task_text(question, harness):
     return TASK.format(query=question) + DELIVERY[harness]
 
 
+def use_task_file(legal_dir):
+    """Use legal_dir/task.txt as the task template if the folder has one (the S8 post-training corpora,
+    which hold a different number of documents). The LegalBench-RAG-mini folder has none, so its task
+    text is unchanged. Returns the template in use."""
+    global TASK
+    f = Path(legal_dir) / "task.txt"
+    if f.is_file():
+        TASK = f.read_text(encoding="utf-8")
+    return TASK
+
+
 def corpus_files(corpus):
     corpus = Path(corpus)
     return sorted((p.relative_to(corpus).as_posix(), p) for p in corpus.rglob("*.txt"))

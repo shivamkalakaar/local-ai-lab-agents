@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import re
 from pathlib import Path
 
 from lab_navigation import footer, navigation, stylesheet
@@ -48,6 +49,8 @@ def num(x, digits=1) -> str:
 
 
 def pct(x) -> str:
+    if round(x * 100, 1) == 0:
+        return "0.0"  # no sign on a zero difference
     return f"{x * 100:+.1f}".replace("-", "\u2212")  # typographic minus, as on the other report pages
 
 
@@ -95,12 +98,46 @@ REFS = [
                 '<a href="https://huggingface.co/mistralai/Mistral-Small-4-119B-2603">huggingface.co/mistralai/Mistral-Small-4-119B-2603</a>.'),
     ("gptoss", 'OpenAI. <i>gpt-oss-120b &amp; gpt-oss-20b model card</i>. 2025. '
                '<a href="https://arxiv.org/abs/2508.10925">arXiv:2508.10925</a>.'),
+    ("nemotronl", 'NVIDIA. <i>NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16</i> model card. Hugging Face, 2026. '
+                  '<a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16">'
+                  'huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16</a>.'),
+    ("qwen4", 'Qwen Team. <i>Qwen4-35B-A3B</i> model card. Hugging Face, 2026. '
+              '<a href="https://huggingface.co/Qwen/Qwen4-35B-A3B">huggingface.co/Qwen/Qwen4-35B-A3B</a>.'),
+    ("qwen38", 'Qwen Team. <i>Qwen3.8-27B</i> model card. Hugging Face, 2026. '
+               '<a href="https://huggingface.co/Qwen/Qwen3.8-27B">huggingface.co/Qwen/Qwen3.8-27B</a>.'),
+    ("nemotrons", 'NVIDIA. <i>NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16</i> model card. Hugging Face, 2026. '
+                  '<a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16">'
+                  'huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16</a>.'),
     ("llamacpp", 'ggml-org. <i>llama.cpp</i>: LLM inference in C/C++. Software repository, MIT license. '
                  '<a href="https://github.com/ggml-org/llama.cpp">github.com/ggml-org/llama.cpp</a>.'),
     ("efron", 'Bradley Efron and Robert J. Tibshirani. <i>An Introduction to the Bootstrap</i>. Chapman &amp; Hall, New York, 1993.'),
 ]
 REF_NO = {k: i + 1 for i, (k, _) in enumerate(REFS)}
-MODEL_REF = {"google/gemma-4-31b-it": "gemma", "mistralai/mistral-small-2603": "mistral", "openai/gpt-oss-120b": "gptoss"}
+MODEL_REF = {"google/gemma-4-31b-it": "gemma", "mistralai/mistral-small-2603": "mistral", "openai/gpt-oss-120b": "gptoss",
+             "nvidia/nemotron-3.5-lightning": "nemotronl", "qwen/qwen4-35b-a3b": "qwen4", "qwen/qwen3.8-27b": "qwen38",
+             "google/gemma-4-26b-a4b-it": "gemma", "nvidia/nemotron-3.5-super-vl": "nemotrons"}
+# Models added in Study S6 (2026-12-10 and 11), under the same protocol as the first three.
+S6_MODELS = {"nvidia/nemotron-3.5-lightning", "qwen/qwen4-35b-a3b", "qwen/qwen3.8-27b", "google/gemma-4-26b-a4b-it",
+             "nvidia/nemotron-3.5-super-vl"}
+# llama.cpp build per model. The S6 serving labels name the build; for the first three models it is the
+# system_fingerprint that the job logs recorded (the labels predate the build field).
+BUILD_FROM_LOGS = {"google/gemma-4-31b-it": "b12949", "mistralai/mistral-small-2603": "b12949", "openai/gpt-oss-120b": "b12949"}
+
+
+def build_of(m):
+    found = re.search(r"llama\.cpp (b\d+)", str(m.get("served_by") or ""))
+    return found.group(1) if found else BUILD_FROM_LOGS.get(m["model"])
+
+
+def builds_text(models) -> str:
+    """'build b12949 for A, B and C, and build b13146 for D and E' (one entry per build, in model order)."""
+    groups = {}
+    for m in models:
+        if build_of(m):
+            groups.setdefault(build_of(m), []).append(m["label"])
+    if len(groups) == 1:
+        return f"build {next(iter(groups))}"
+    return ", and ".join(f"build {b} for {esc(words(v))}" for b, v in groups.items())
 
 
 def cite(*keys) -> str:
@@ -138,6 +175,20 @@ def leaders(models) -> dict:
 
 def labels(ms) -> str:
     return esc(words(m["label"] for m in ms))
+
+
+def by_interval(models) -> dict:
+    """Models grouped by the 95% CI of the paired difference: {"ours": above zero, "mini": below zero, "open": includes zero}."""
+    out = {"ours": [], "mini": [], "open": []}
+    for m in paired(models):
+        b = m["bootstrap"]
+        out["ours" if b["lo"] > 0 else "mini" if b["hi"] < 0 else "open"].append(m)
+    return out
+
+
+def open_list(ms) -> str:
+    """'A (−1.1 pp), B (+1.6 pp) and C (0.0 pp)'"""
+    return words(f"{esc(m['label'])} ({pct(m['bootstrap']['diff'])} pp)" for m in ms)
 
 
 def flips_to_zero(m) -> bool:
@@ -178,6 +229,17 @@ def tile_effect(models, n_q) -> str:
         lead = (f"Lower with the other {spell(len(rest))} model{'s' if len(rest) > 1 else ''}"
                 if len(lower) == len(rest) else "Other models")
         cav = f"{lead}: {lst(rest)}."
+    elif any(m["bootstrap"]["lo"] <= 0 <= m["bootstrap"]["hi"] for m in rest):
+        g = by_interval(rest)
+        bits = []
+        if g["ours"]:
+            bits.append(f"{spell(len(g['ours']))} also favored {hn('ours')} ({words(f'{pct(d(m))} pp, ' + esc(m['label']) for m in g['ours'])})")
+        if g["mini"]:
+            worst = min(g["mini"], key=d)
+            bits.append(f"{spell(len(g['mini']))} favored {hn('mini')} (down to {pct(d(worst))} pp, {esc(worst['label'])})")
+        if g["open"]:
+            bits.append(f"for {spell(len(g['open']))} the 95% CI includes zero")
+        cav = f"Of the other {spell(len(rest))} models, {words(bits)}."
     elif lower:
         worst = min(rest, key=d)
         cav = (f"Lower with {spell(len(lower))} of the other {spell(len(rest))} models, "
@@ -242,6 +304,14 @@ def score_chart(models) -> str:
 def figure_points(models) -> str:
     lead, items = leaders(models), []
     n = len(both(models))
+    g = by_interval(models)
+    if g["open"] and (g["ours"] or g["mini"]):
+        bits = ([f"more accurate with {spell(len(g['ours']))} of the {spell(n)} models ({labels(g['ours'])})"] if g["ours"] else []) + \
+               ([f"less accurate with {spell(len(g['mini']))} ({labels(g['mini'])})"] if g["mini"] else [])
+        items.append(f"{hn('ours')} was {' and '.join(bits)}. For these models, the 95% CI of the paired difference excludes "
+                     'zero (<a href="#t3">Table 3</a>).')
+        items.append(f"With {open_list(g['open'])}, the 95% CI includes zero, so no difference was established.")
+        lead = {"ours": [], "mini": [], "tie": []}  # covered above
     if lead["ours"] and lead["mini"]:
         items.append(f"{hn('ours')} was more accurate with {spell(len(lead['ours']))} of the {spell(n)} models "
                      f"({labels(lead['ours'])}) and less accurate with {labels(lead['mini'])}.")
@@ -252,7 +322,7 @@ def figure_points(models) -> str:
     if lead["tie"]:
         items.append(f"With {labels(lead['tie'])}, both harnesses had the same accuracy.")
     ms = paired(models)
-    if ms:
+    if ms and not (g["open"] and (g["ours"] or g["mini"])):
         clear = [m for m in ms if m["bootstrap"]["lo"] > 0 or m["bootstrap"]["hi"] < 0]
         share = (f"all {spell(len(ms))} models" if len(clear) == len(ms) else
                  f"none of the {spell(len(ms))} models" if not clear else f"{spell(len(clear))} of the {spell(len(ms))} models")
@@ -357,12 +427,13 @@ def quant_text(models) -> str:
     """Weight formats read from the model file names, grouped: '8-bit (Q8_0) for X, and 4-bit (MXFP4) for Y and Z'."""
     def q(m):
         s = str(m.get("served_by") or "")
-        return "8-bit (Q8_0)" if "Q8_0" in s else "4-bit (MXFP4)" if "MXFP4" in s else None
+        return ("8-bit (Q8_0)" if "Q8_0" in s else "4-bit (MXFP4)" if "MXFP4" in s else "4-bit (Q4_0)" if "Q4_0" in s
+                else None)
     groups = {}
     for m in models:
         if q(m):
             groups.setdefault(q(m), []).append(m["label"])
-    return ", and ".join(f"{k} for {esc(words(v))}" for k, v in groups.items())
+    return ("; " if len(groups) > 2 else ", and ").join(f"{k} for {esc(words(v))}" for k, v in groups.items())
 
 
 def setup_section(models, counts, runs, n_q) -> str:
@@ -375,6 +446,7 @@ def setup_section(models, counts, runs, n_q) -> str:
     hw = (" on a node of Stanford's FarmShare cluster with two NVIDIA L40S GPUs"
           if all("FarmShare 2xL40S" in str(m.get("served_by")) for m in models) else "")
     quant = quant_text(models)
+    added = [m for m in models if m["model"] in S6_MODELS]
     cats = points([
         f"<b>Documents</b> ({counts.get('doc', 0)} questions): the company's policies. Five of them depend on a later "
         "announcement that supersedes an earlier policy.",
@@ -404,8 +476,12 @@ def setup_section(models, counts, runs, n_q) -> str:
         "The task text gives it the same facts about the files and asks it to write the final answer to <code>answer.txt</code>.",
     ])
     serving = points([
-        f"<b>Models.</b> {model_list(models)}.",
-        f"<b>Serving.</b> The llama.cpp server {cite('llamacpp')}{hw}.",
+        f"<b>Models.</b> {model_list(models)}."
+        + (f" Study S6 added the last {spell(len(added))} under the same protocol." if added and len(added) < len(models) else ""),
+        f"<b>Serving.</b> The llama.cpp server {cite('llamacpp')}{hw}, {builds_text(models)}."
+        + (" Each model was served by one build for both harnesses. The later build was used because llama.cpp added "
+           "support for Qwen4 after build b12949." if len({build_of(m) for m in models}) > 1
+           and any(m["model"] == "qwen/qwen4-35b-a3b" for m in models) else ""),
         f"<b>Weights.</b> Quantized GGUF files: {quant}." if quant else "",
         f"<b>Decoding.</b> All calls use {decoding}; reasoning settings differ by model (Table 1).",
         f"<b>Budgets.</b> Shared by both harnesses: {budget}.",
@@ -570,12 +646,21 @@ def results_section(models, kinds, runs, reqs, same, served) -> str:
 def dependence_points(models, runs, n_q) -> list:
     """How the outcome depends on the model, read from the data."""
     lead, out = leaders(models), []
+    g = by_interval(models)
+    mixed = bool(g["open"] and g["ours"] and g["mini"])
+    if mixed:  # some intervals include zero: name a direction only where the interval excludes zero
+        lead = {"ours": g["ours"], "mini": g["mini"], "tie": []}
     if lead["ours"] and lead["mini"]:
         out.append(f"Under the same serving and decoding conditions, {hn('ours')} was more accurate with {labels(lead['ours'])} "
-                   f"and less accurate with {labels(lead['mini'])}.")
+                   f"and less accurate with {labels(lead['mini'])}"
+                   + (f". With {open_list(g['open'])}, the 95% CI of the paired difference includes zero." if mixed else "."))
         out += [f"With {esc(m['label'])}, {hn('ours')} answered the same {m['summary']['ours']['every']} questions correctly "
                 f"in all {spell(runs)} runs." for m in lead["ours"]
                 if m["summary"]["ours"]["every"] == m["summary"]["ours"]["any"]]
+        if mixed:
+            out += [f"With {esc(m['label'])}, {hn('ours')} answered all {m['summary']['ours']['of']} questions correctly in all "
+                    f"{spell(runs)} runs ({hn('mini')}: {m['summary']['mini']['every']} in all runs)." for m in g["open"]
+                    if m["summary"]["ours"]["every"] == m["summary"]["ours"]["of"]]
         out.append('This evaluation does not establish the cause of the reversal; the <a href="#replays">replays</a> show '
                    "the individual sessions.")
     behind = lead["mini"]
@@ -592,14 +677,29 @@ def dependence_points(models, runs, n_q) -> list:
                        "therefore falls on questions that it answered correctly in another run.")
     ms = both(models)
     fe = [(m, m["summary"]["mini"]["format_errors"], m["summary"]["ours"]["format_errors"]) for m in ms]
+    caveat = (f"The two counts are not directly comparable: {hn('ours')} repairs or retries a malformed tool request, "
+              f"while {hn('mini')} answers it with a format reminder that costs another model call.")
     if fe and all(x > o for _, x, o in fe):
         per = words(f"{x} against {o} with {esc(m['label'])}" for m, x, o in fe)
         out.append(f"{hn('mini')} recorded more format errors than {hn('ours')} with every model ({per}).")
-        out.append(f"The two counts are not directly comparable: {hn('ours')} repairs or retries a malformed tool request, "
-                   f"while {hn('mini')} answers it with a format reminder that costs another model call.")
-        if all(m["summary"]["ours"]["calls"] < m["summary"]["mini"]["calls"]
-               and m["summary"]["ours"]["output_tokens"] < m["summary"]["mini"]["output_tokens"] for m in ms):
-            out.append(f"{hn('ours')} also used fewer model calls and fewer output tokens per question with every model (Table 2).")
+        out.append(caveat)
+    elif fe:
+        more_mini = [(m, x, o) for m, x, o in fe if x > o]
+        more_ours = [(m, x, o) for m, x, o in fe if o > x]
+        bits = ([f"{hn('mini')} recorded more format errors than {hn('ours')} with "
+                 + words(f"{esc(m['label'])} ({x} against {o})" for m, x, o in more_mini)] if more_mini else []) + \
+               ([f"{hn('ours')} recorded more than {hn('mini')} with "
+                 + words(f"{esc(m['label'])} ({o} against {x})" for m, x, o in more_ours)] if more_ours else [])
+        out.append(". ".join(bits) + ".")
+        out.append(caveat)
+    cheaper = [m for m in ms if m["summary"]["ours"]["calls"] < m["summary"]["mini"]["calls"]
+               and m["summary"]["ours"]["output_tokens"] < m["summary"]["mini"]["output_tokens"]]
+    if ms and len(cheaper) == len(ms):
+        out.append(f"{hn('ours')} {'also ' if fe and all(x > o for _, x, o in fe) else ''}used fewer model calls and fewer "
+                   "output tokens per question with every model (Table 2).")
+    elif cheaper:
+        out.append(f"{hn('ours')} used fewer model calls and fewer output tokens per question with {spell(len(cheaper))} of "
+                   f"the {spell(len(ms))} models ({labels(cheaper)}; Table 2).")
     return out
 
 
@@ -671,6 +771,11 @@ def template_notes(models) -> list:
                       f"<b>Reason for the change.</b> That check made the server reject a user message that directly follows "
                       f"tool calls, which {hn('mini')} sends after a format error; the remainder is the distributed template, "
                       "and both harnesses used the same template."]
+        if m["model"] == "nvidia/nemotron-3.5-lightning":  # smoke 2115647: the server turned <tool_call> into other text
+            items.append(f"<b>Call tag.</b> With {esc(m['label'])}, {hn('ours')} wrapped its tool requests in "
+                         "<code>&lt;call&gt;</code> tags instead of <code>&lt;tool_call&gt;</code>, because in a test before the "
+                         "runs the server replaced the opening <code>&lt;tool_call&gt;</code> tag in this model's output with "
+                         f"other text. The setting applies only to {hn('ours')}, which writes tool requests as text.")
         if m["model"] == "openai/gpt-oss-120b":  # in the 2026-12-08 run every error was this kind (llama.cpp HTTP 500)
             errs = {h: (m["audit"].get(h) or {}).get("http_errors", 0) for h in HARNESSES}
             if errs["mini"] or errs["ours"]:
@@ -710,6 +815,9 @@ def limitations(models, runs, n_q, replay_run, pending) -> list:
         "differ from hosted or full-precision versions of the same models.",
         "<b>Serving stack.</b> All runs used one inference engine (llama.cpp) on one cluster; other engines apply chat "
         "templates and parse tool calls differently, which could change how each harness interacts with a model.",
+        (f"<b>Engine builds.</b> The models ran on two llama.cpp builds ({builds_text(models)}), so differences between "
+         "models partly reflect the build. For any one model, both harnesses used the same build."
+         if len({build_of(m) for m in models}) > 1 else ""),
         *template_notes(models),
         "<b>Grader.</b> The matcher accepts any reply that contains an accepted answer, so longer replies have more chances "
         "to match, which can favor the harness that writes longer final answers.",
@@ -975,7 +1083,7 @@ def build(data_path: Path, out: Path, pending=()) -> None:
   {more("limitations", "5. Limitations and threats to validity", points(limitations(models, runs, n_q, replay_run, pending)))}
   {more("reproduce", "6. Reproducibility", f'''
 <p>The benchmark code (proxy, runners, grading and the cluster job script) and the raw results, including every logged request, are available at <a href="{CODE_URL}">products/agent-studio/benchmark</a>. These commands regenerate the results and this page:</p>
-<pre class="code"># On a FarmShare GPU node: one model (gemma, mistral or gpt-oss), both harnesses, 3 runs
+<pre class="code"># On a FarmShare GPU node: one model (gemma, mistral, gpt-oss, nemotron, qwen4, qwen38, gemma26 or nemosuper), both harnesses, 3 runs
 sbatch benchmark_job.sbatch gemma 3
 # One output folder per model, in the order the page shows them
 python build_demo.py RUN_DIR [RUN_DIR ...] --out harness_benchmark.json

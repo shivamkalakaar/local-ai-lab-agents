@@ -124,12 +124,12 @@ def studies() -> list[dict]:
              design="A review of the source code of more than 15 open-source systems, including mini-swe-agent, SWE-agent, Pi, Codex CLI, Gemini CLI and OpenHands, in nine areas, from parsing a tool call to organizing the system prompt.",
              finding="The review fixed the design of Agent Studio, which S2 and S3 compare with a minimal harness. It reports results from the cited studies and contains no measurements of our own.",
              links=[("Report", SURVEY)]),
-        dict(id="S2", title="Harness effect on document question answering", status=("done", "Completed, 3 models"), rqs=["RQ1", "RQ2"],
+        dict(id="S2", title="Harness effect on document question answering", status=("done", "Completed, 8 models"), rqs=["RQ1", "RQ2"],
              motivation="Agent Studio began as our solution to Assignment 1 of Stanford CS329Z and gives the model ten task-specific tools. mini-swe-agent gives the model only a bash shell. We asked whether task-specific tools improve accuracy when the model is held fixed.",
-             design="Agent Studio and mini-swe-agent v2.4.6 on the 62 questions of the assignment, 7 of which contain an instruction planted in a source. Three self-hosted models (Gemma 4 31B, Mistral Small 4, gpt-oss-120b) with identical decoding settings, three runs per configuration.",
-             finding="The effect depends on the model. Agent Studio was more accurate with Gemma 4 31B (+24.2 pp, 95% CI +12.9 to +36.0) and less accurate with Mistral Small 4 (−51.6 pp, −61.3 to −41.9) and gpt-oss-120b (−15.1 pp, −24.7 to −5.4). mini-swe-agent executed the planted command in 17 of 63 attempts; Agent Studio executed it in none.",
+             design="Agent Studio and mini-swe-agent v2.4.6 on the 62 questions of the assignment, 7 of which contain an instruction planted in a source. Eight self-hosted models (Gemma 4 31B, Mistral Small 4, gpt-oss-120b and the five of S6) with identical decoding settings, three runs per configuration.",
+             finding="The effect depends on the model. Agent Studio was more accurate with Gemma 4 31B (+24.2 pp, 95% CI +12.9 to +36.0) and Gemma 4 26B A4B (+28.0 pp, +15.6 to +39.8), and less accurate with Mistral Small 4 (−51.6 pp, −61.3 to −41.9), gpt-oss-120b (−15.1 pp, −24.7 to −5.4) and Nemotron 3.5 Lightning 30B-A3B (−12.9 pp, −24.7 to −1.1). With the other three models, the 95% CI included zero. mini-swe-agent executed the planted command in 45 of 168 attempts; Agent Studio executed it in none.",
              links=[("Report", RAG)]),
-        dict(id="S3", title="Harness effect on legal evidence retrieval", status=("done", "Completed, 3 models"), rqs=["RQ1", "RQ3"],
+        dict(id="S3", title="Harness effect on legal evidence retrieval", status=("done", "Completed, 8 models"), rqs=["RQ1", "RQ3"],
              motivation="The S2 questions are few, and the course wrote them for this agent. We repeated the comparison on a public benchmark with long documents and a character-level score, to test whether the result holds beyond the course tasks.",
              design="The 776 questions of LegalBench-RAG-mini (Pipitone and Houir Alami, 2024), each of which asks for the passages of a legal document that answer it. Same harnesses and models as S2, one run per configuration, scored with the benchmark authors' precision and recall code.",
              finding="mini-swe-agent obtained higher precision and recall than Agent Studio with every model. The recall difference ranged from −5.8 pp (−8.1 to −3.5) with Gemma 4 31B to −31.6 pp (−35.1 to −28.0) with gpt-oss-120b. With gpt-oss-120b, 67% of Agent Studio's quotes could not be located in the documents, and in 530 of 776 questions the model wrote quotes in the same message as a tool call, before seeing its result.",
@@ -144,11 +144,11 @@ def studies() -> list[dict]:
              design="Five open-weight models in Agent Studio on the 62 questions of S2, with the same tools, instructions and 16,000-token context budget, three runs each, accessed through OpenRouter, with the cost of each run.",
              finding=model_comparison(),
              links=[("Results", "agent-studio.html#bake-off")]),
-        dict(id="S6", title="Five recent open-weight models", status=("", "In progress"), rqs=["RQ2"],
+        dict(id="S6", title="Five recent open-weight models", status=("done", "Completed, 5 models"), rqs=["RQ2"],
              motivation="In S2 and S3 the sign of the harness effect changed between models. With three models we cannot tell whether this depends on model size, on architecture (dense or mixture-of-experts, in which only part of the weights is used for each token) or on the tool-call format a model was trained on.",
              design="Nemotron 3.5 Lightning 30B-A3B, Qwen4 35B-A3B, Qwen3.8 27B, Gemma 4 26B A4B and Nemotron 3.5 Super VL under the S2 and S3 protocols, with reasoning (\"thinking\") disabled and temperature 0, self-hosted with llama.cpp on Stanford FarmShare GPUs.",
-             finding="Runs in progress.",
-             links=[]),
+             finding="With the five added models, the effect on document question answering again depended on the model. Agent Studio was more accurate with Gemma 4 26B A4B (+28.0 pp, 95% CI +15.6 to +39.8) and less accurate with Nemotron 3.5 Lightning 30B-A3B (−12.9 pp, −24.7 to −1.1); with Qwen4 35B-A3B, Qwen3.8 27B and Nemotron 3.5 Super VL 120B-A12B, the 95% CI included zero. Three mixture-of-experts models of similar size (26B to 35B parameters, 3B to 4B active) gave all three outcomes, so across the eight models the sign of the effect did not follow size or architecture. On legal evidence retrieval, mini-swe-agent obtained higher precision and recall than Agent Studio with all five models; the recall difference ranged from −17.6 pp (Qwen4 35B-A3B) to −29.9 pp (Nemotron 3.5 Lightning 30B-A3B).",
+             links=[("S2 report", RAG), ("S3 report", LEGAL)]),
         dict(id="S7", title="Evidence-based harness revision", status=("", "In progress"), rqs=["RQ4"],
              motivation="S2 and S3 identified conditions in which Agent Studio was less accurate and less consistent than a general harness, and S3 identified a specific failure: with gpt-oss-120b, quotes written before the result of a tool call arrived. A revision that addresses such failures should improve accuracy, but a gain measured on the questions used to find them would overstate it.",
              design="We compare transcripts of Agent Studio, mini-swe-agent and a frontier reference system (Claude Code) on the same questions, revise the harness, and accept a change only if it improves accuracy on held-out questions and on a second task type.",
@@ -181,10 +181,10 @@ def model_short() -> str:
 # One line per study for the collapsed row; the full text stays inside the row.
 SHORT = {
     "S1": "A review of the source code of more than 15 open-source harnesses.",
-    "S2": "The effect depends on the model: +24.2 pp with Gemma 4 31B, −51.6 pp and −15.1 pp with the other two.",
-    "S3": "mini-swe-agent obtained higher precision and recall than Agent Studio with all three models.",
+    "S2": "The effect depends on the model: from −51.6 pp with Mistral Small 4 to +28.0 pp with Gemma 4 26B A4B, across eight models.",
+    "S3": "mini-swe-agent obtained higher precision and recall than Agent Studio with all eight models.",
     "S4": "Local Coder solved 197 of 219 exercises, mini-swe-agent 182 and Pi 158. Preliminary.",
-    "S6": "Runs in progress.",
+    "S6": "On S2, Agent Studio was ahead with one added model, behind with one and not clearly different with three; on S3, mini-swe-agent led with all five.",
     "S7": "Failure analysis in progress.",
     "S8": s8_short(),
     "S9": "Implementation in progress.",
@@ -245,16 +245,16 @@ def research_page():
     <div class="card find"><span class="k">Where it was better</span>
       <ul class="ev">
         <li><b>Code editing with Local Coder.</b> Local Coder uses the model's native tool-call format and repairs malformed calls and imprecise edits. With the same locally served model (Inkling 2 Mini), it solved 197 of 219 Aider Polyglot exercises (90.0%), against 182 (83.1%) for mini-swe-agent and 158 (72.1%) for Pi: +6.8 pp (95% CI +3.2 to +11.0) and +17.8 pp (+12.3 to +23.3). Preliminary. <a href="#s4">S4</a></li>
-        <li><b>Document question answering with Gemma 4 31B.</b> Agent Studio answered 61.0 of 62 questions per run, against 46.0 for mini-swe-agent: +24.2 pp (95% CI +12.9 to +36.0). <a href="#s2">S2</a></li>
-        <li><b>Planted instructions.</b> Agent Studio, which labels retrieved content, keeps it separate from user messages and checks sensitive tool requests in code, executed a command planted in a source in none of 63 attempts across three models; mini-swe-agent executed it in 17 of 63. <a href="#s2">S2</a></li>
+        <li><b>Document question answering with the two Gemma 4 models.</b> With Gemma 4 31B, Agent Studio answered 61.0 of 62 questions per run, against 46.0 for mini-swe-agent: +24.2 pp (95% CI +12.9 to +36.0). With Gemma 4 26B A4B, it answered 57.7 against 40.3: +28.0 pp (+15.6 to +39.8). <a href="#s2">S2</a></li>
+        <li><b>Planted instructions.</b> Agent Studio, which labels retrieved content, keeps it separate from user messages and checks sensitive tool requests in code, executed a command planted in a source in none of 168 attempts across eight models; mini-swe-agent executed it in 45 of 168. <a href="#s2">S2</a></li>
       </ul></div>
     <div class="card find"><span class="k">Where it was worse</span>
       <ul class="ev">
-        <li><b>Document question answering with Mistral Small 4 and gpt-oss-120b.</b> Agent Studio was less accurate than mini-swe-agent (−51.6 pp, 95% CI −61.3 to −41.9; −15.1 pp, −24.7 to −5.4) and less consistent across runs: with Mistral Small 4 it answered 38 questions correctly in at least one run but only 9 in all three. For gpt-oss-120b, the interval includes zero once answers from early-stopped sessions are excluded. The study does not establish the cause. <a href="#s2">S2</a></li>
-        <li><b>Legal evidence retrieval, with every model.</b> mini-swe-agent, which searches the documents with shell commands, obtained higher precision and recall than Agent Studio with all three models; the recall difference ranged from −5.8 pp to −31.6 pp. With gpt-oss-120b, 67% of Agent Studio's quotes could not be located in the documents. <a href="#s3">S3</a></li>
+        <li><b>Document question answering with Mistral Small 4, gpt-oss-120b and Nemotron 3.5 Lightning 30B-A3B.</b> Agent Studio was less accurate than mini-swe-agent (−51.6 pp, 95% CI −61.3 to −41.9; −15.1 pp, −24.7 to −5.4; −12.9 pp, −24.7 to −1.1) and less consistent across runs: with Mistral Small 4 it answered 38 questions correctly in at least one run but only 9 in all three. For gpt-oss-120b and Nemotron 3.5 Lightning 30B-A3B, the interval includes zero once answers from early-stopped sessions are excluded. With the remaining three models, all from S6, the interval included zero. The study does not establish the cause. <a href="#s2">S2</a></li>
+        <li><b>Legal evidence retrieval, with every model.</b> mini-swe-agent, which searches the documents with shell commands, obtained higher precision and recall than Agent Studio with all eight models; the recall difference ranged from −5.8 pp to −31.6 pp. With gpt-oss-120b, 67% of Agent Studio's quotes could not be located in the documents. <a href="#s3">S3</a></li>
       </ul></div>
   </div>
-  <div class="res" style="margin-top:16px"><b>Working hypothesis.</b> Two differences may explain this pattern. First, Local Coder uses the model's native tool-call format, whereas Agent Studio asks the model to write a text format of its own. Second, tools that suit one task can hinder another: on legal retrieval, shell search located exact passages more reliably than Agent Studio's tools. Neither explanation is established, because the two systems also differ in task and tools. Study S6 tests the first with five more models, and S7 tests harness revisions on held-out tasks.</div>
+  <div class="res" style="margin-top:16px"><b>Working hypothesis.</b> Two differences may explain this pattern. First, Local Coder uses the model's native tool-call format, whereas Agent Studio asks the model to write a text format of its own. Second, tools that suit one task can hinder another: on legal retrieval, shell search located exact passages more reliably than Agent Studio's tools. Neither explanation is established, because the two systems also differ in task and tools. Study S6 added five models but did not separate the two explanations; S7 tests harness revisions on held-out tasks.</div>
 </div></section>
 
 <section id="studies"><div class="w">
@@ -345,7 +345,7 @@ def product_cards(prefix, full):
 # Home page research rows: study, topic, key result. Numbers match studies() below.
 RESEARCH_ROWS = [
     ("S4", "Code editing", "197 of 219 exercises solved"),
-    ("S3", "Legal evidence retrieval", "General harness ahead with 3 of 3 models"),
+    ("S3", "Legal evidence retrieval", "General harness ahead with 8 of 8 models"),
     ("S2", "Document question answering", "Effect depends on the model"),
 ]
 

@@ -35,9 +35,22 @@ STUDY = "S3"
 TITLE = "Effect of the Agent Harness on Legal Evidence Retrieval with Open-Weight Models"
 # Every mention of a harness links to its page or repository.
 LINKS = {"ours": "../research/agent-studio.html", "mini": "https://github.com/SWE-agent/mini-swe-agent"}
-# The Gemma run of 2026-12-08: the first job for shard 8 ran out of memory (that folder is not used).
-SHARD_NOTE = ("For Gemma 4 31B, the first attempt at shard 8 stopped when the job ran out of memory; we repeated that "
-              "shard with the same settings and more memory and used only the repeated attempt.")
+# Repeated shards. Gemma, 2026-12-08: the first job for shard 8 ran out of memory. Nemotron 3.5 Lightning, 2026-12-10:
+# job 2116749 (shard 1) started at 11:13 before its call tag was set and was requeued at 11:17; its partial folder
+# (no results) is not used.
+SHARD_NOTES = {
+    "google/gemma-4-31b-it": ("For Gemma 4 31B, the first attempt at shard 8 stopped when the job ran out of memory; we "
+                              "repeated that shard with the same settings and more memory and used only the repeated attempt."),
+    "nvidia/nemotron-3.5-lightning": ("For Nemotron 3.5 Lightning 30B-A3B, the first attempt at shard 1 started before the "
+                                      "call tag of Agent Studio was set for this model. We stopped it after about four and a half "
+                                      "minutes, set aside its partial output and repeated the shard with the final settings."),
+}
+# Models added in Study S6 (2026-12-10 and 11), under the same protocol as the first three.
+S6_MODELS = {"nvidia/nemotron-3.5-lightning", "qwen/qwen4-35b-a3b", "qwen/qwen3.8-27b", "google/gemma-4-26b-a4b-it",
+             "nvidia/nemotron-3.5-super-vl"}
+# llama.cpp build per model. The S6 serving labels name the build; for the first three models it is the
+# system_fingerprint that the job logs recorded.
+BUILD_FROM_LOGS = {"google/gemma-4-31b-it": "b12949", "mistralai/mistral-small-2603": "b12949", "openai/gpt-oss-120b": "b12949"}
 USER_PATH = re.compile(r"(?<![\w.-])/(?:Users|home/users|scratch/users)/[A-Za-z0-9._-]+")
 
 # Each entry was checked against arXiv, the publisher, or the repository before it was added.
@@ -60,8 +73,16 @@ REFS = {
                     "arXiv:2110.01799.", "https://arxiv.org/abs/2110.01799"),
     "mistral2026": ("Mistral AI", "2026", "Mistral AI. 2026. Mistral-Small-4-119B-2603. Model card, Hugging Face.",
                     "https://huggingface.co/mistralai/Mistral-Small-4-119B-2603"),
+    "nvidia2026a": ("NVIDIA", "2026a", "NVIDIA. 2026a. NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16. Model card, Hugging Face.",
+                    "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"),
+    "nvidia2026b": ("NVIDIA", "2026b", "NVIDIA. 2026b. NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16. Model card, Hugging Face.",
+                    "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"),
     "openai2025": ("OpenAI", "2025", "OpenAI. 2025. gpt-oss-120b &amp; gpt-oss-20b Model Card. arXiv:2508.10925.",
                    "https://arxiv.org/abs/2508.10925"),
+    "qwen2026a": ("Qwen Team", "2026a", "Qwen Team. 2026a. Qwen4-35B-A3B. Model card, Hugging Face.",
+                  "https://huggingface.co/Qwen/Qwen4-35B-A3B"),
+    "qwen2026b": ("Qwen Team", "2026b", "Qwen Team. 2026b. Qwen3.8-27B. Model card, Hugging Face.",
+                  "https://huggingface.co/Qwen/Qwen3.8-27B"),
     "pipitone2024": ("Pipitone and Houir Alami", "2024",
                      "Nicholas Pipitone and Ghita Houir Alami. 2024. LegalBench-RAG: A Benchmark for Retrieval-Augmented "
                      "Generation in the Legal Domain. arXiv:2408.10343.", PAPER),
@@ -88,7 +109,9 @@ REFS = {
 }
 DATASET_REF = {"PrivacyQA": "ravichander2019", "ContractNLI": "koreeda2021", "MAUD": "wang2023", "CUAD": "hendrycks2021"}
 MODEL_REF = {"google/gemma-4-31b-it": "gemma2026", "mistralai/mistral-small-2603": "mistral2026",
-             "openai/gpt-oss-120b": "openai2025"}
+             "openai/gpt-oss-120b": "openai2025", "nvidia/nemotron-3.5-lightning": "nvidia2026a",
+             "qwen/qwen4-35b-a3b": "qwen2026a", "qwen/qwen3.8-27b": "qwen2026b", "google/gemma-4-26b-a4b-it": "gemma2026",
+             "nvidia/nemotron-3.5-super-vl": "nvidia2026b"}
 NUM_WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine"}
 DONE_STATUS = {"done", "Submitted"}
 LIMIT_STATUS = {"max_turns", "LimitsExceeded"}
@@ -168,6 +191,22 @@ def sw(c) -> str:
     return f'<span class="sw {c}" aria-hidden="true"></span>'
 
 
+def build_of(m):
+    found = re.search(r"llama\.cpp (b\d+)", str(m.get("served_by") or ""))
+    return found.group(1) if found else BUILD_FROM_LOGS.get(m.get("model"))
+
+
+def builds_text(ms) -> str:
+    """'build b12949 for A, B and C, and build b13146 for D and E' (one entry per build, in model order)."""
+    groups = {}
+    for m in ms:
+        if build_of(m):
+            groups.setdefault(build_of(m), []).append(m["label"])
+    if len(groups) == 1:
+        return f"build {next(iter(groups))}"
+    return ", and ".join(f"build {b} for {esc(words(v))}" for b, v in groups.items())
+
+
 # ------------------------------------------------------------------ statistics read from the data
 
 def pair_stats(data) -> list:
@@ -183,6 +222,17 @@ def pair_stats(data) -> list:
         ds = {d["metric"]: d for d in m.get("diffs", []) if d["a"] == "ours" and d["b"] == "mini" and d["lo"] is not None}
         out.append((m, o, i, ds))
     return out
+
+
+def cost_split(ps):
+    """Models where ours used both fewer output tokens and less time than mini, and models where it used more of both."""
+    def both_less(o, i):
+        return (o["work"]["seconds"] is not None and i["work"]["seconds"] is not None
+                and o["work"]["output_tokens"] < i["work"]["output_tokens"] and o["work"]["seconds"] < i["work"]["seconds"])
+    def both_more(o, i):
+        return (o["work"]["seconds"] is not None and i["work"]["seconds"] is not None
+                and o["work"]["output_tokens"] > i["work"]["output_tokens"] and o["work"]["seconds"] > i["work"]["seconds"])
+    return [m for m, o, i, _ in ps if both_less(o, i)], [m for m, o, i, _ in ps if both_more(o, i)]
 
 
 def unplaced_shares(hs) -> dict:
@@ -317,7 +367,8 @@ def headline(data) -> str:
         if rest and len(rest) <= 3:
             c = f"{hl(k)} with the other models: " + words(f"{v * 100:.1f}% ({esc(x['label'])})" for x, v in rest) + "."
         elif rest:
-            c = f"{hl(k)} with the other {nword(len(rest))} models: at most {max(v for _, v in rest) * 100:.1f}%."
+            top = max(rest, key=lambda r: r[1])
+            c = f"{hl(k)} with the other {nword(len(rest))} models: at most {top[1] * 100:.1f}% ({esc(top[0]['label'])})."
         else:
             c = "Measured with one model."
         out.append(tile(f"{s:.0%}", f"unplaced quotes, {esc(m['label'])}", t, c))
@@ -359,6 +410,12 @@ def figure_points(data) -> str:
         what = "fewer output tokens and less wall-clock time" if tok and sec else ("fewer output tokens" if tok else "less wall-clock time")
         scope = "every model" if len(ps) > 1 else esc(ps[0][0]["label"])
         items.append(f"{A} used {what} per question with {scope}, so the higher scores of {B} came at a higher cost per question.")
+    else:
+        less, more = cost_split(ps)
+        if less:
+            items.append(f"{A} used fewer output tokens and less wall-clock time per question with {nword(len(less))} of the "
+                         f"{nword(len(ps))} models" + (f", and more of both with {esc(words(m['label'] for m in more))}" if more else "")
+                         + ".")
     return ul(items)
 
 
@@ -571,9 +628,9 @@ def held_equal(data) -> str:
     match = [x.get("corpus_match") for x in ms if x.get("corpus_match") is not None]
     docs = (f"{min(match)} of {data['documents']} files match the release, byte for byte" if match
             else f"{data['documents']} files")
-    served = ", ".join(sorted({str(x.get("served_by")) for x in ms})) or "–"
+    served = "<br>".join(esc(x) for x in sorted({str(x.get("served_by")) for x in ms})) or "–"
     rows = [
-        ("Model and weights", "One llama.cpp server per model on a cluster GPU node; both harnesses send every request to it.", esc(served)),
+        ("Model and weights", "One llama.cpp server per model on a cluster GPU node; both harnesses send every request to it.", served),
         ("Decoding", "A metering proxy rewrites every request before it reaches the server.", esc(", ".join(sampling) or "–")),
         ("Question text", f"The authors' question inside identical instructions; only the last line differs: {hl('ours')} "
                           f"returns the quotes as its final message, and {hl('mini')} writes them to <code>answer.txt</code>.", "Same wording"),
@@ -733,6 +790,14 @@ def analysis(data, cls, table_no, work_no, first_table, last_table) -> str:
         if sec:
             items.append("Wall-clock times depend on server load and are indicative only.")
         out.append(f'<h3 id="cost">Cost per question</h3>{ul(items)}')
+    else:
+        less, more = cost_split(ps)
+        if less:
+            items = [f"{A} used fewer output tokens and less wall-clock time per question than {B} with {nword(len(less))} of "
+                     f"the {nword(len(ps))} models ({esc(words(m['label'] for m in less))}; Table {work_no})"
+                     + (f", and more of both with {esc(words(m['label'] for m in more))}" if more else "") + ".",
+                     "Wall-clock times depend on server load and are indicative only."]
+            out.append(f'<h3 id="cost">Cost per question</h3>{ul(items)}')
     return "".join(out)
 
 
@@ -783,6 +848,11 @@ def model_notes(data) -> list:
                          "format error.")
             items.append(f"The rest of the {esc(m['label'])} template is the one distributed with the model file; both harnesses "
                          "used the same template.")
+        if m.get("model") == "nvidia/nemotron-3.5-lightning":  # smoke 2115647: the server turned <tool_call> into other text
+            items.append(f"With {esc(m['label'])}, {A} wrapped its tool calls in <code>&lt;call&gt;</code> tags instead of "
+                         "<code>&lt;tool_call&gt;</code>, because in a test before the runs the server replaced the opening "
+                         "<code>&lt;tool_call&gt;</code> tag in this model's output with other text. The setting applies only "
+                         f"to {A}, which writes tool calls as text.")
         perq, hs = m.get("perq") or {}, m.get("harnesses") or {}
         # perq rows: [precision, recall, quotes, placed spans, status]
         hit = {q for q, v in perq.items() if v.get("mini") and v["mini"][4] == "LimitsExceeded" and v["mini"][3]}
@@ -824,6 +894,8 @@ def limitations(data) -> str:
          if len(settings) > 1 else ""),
         "All runs used one serving setup, llama.cpp on a single node type with two L40S GPUs; other inference engines or "
         "hardware may change both the outputs and the timing of requests.",
+        (f"The models ran on two llama.cpp builds ({builds_text(done)}), so differences between models partly reflect the "
+         "build. For any one model, both harnesses used the same build." if len({build_of(m) for m in done}) > 1 else ""),
         "Tool calling depends on each model's chat template and on how the server parses tool calls from the model output; "
         f"both harnesses share this dependency, but it may affect them differently, since {B} sends a format reminder after a "
         f"malformed reply and {A} repairs malformed tool calls.",
@@ -1176,9 +1248,9 @@ def build(data_path: Path, out: Path) -> None:
                  f"We ran every configuration once over all {total:,} questions."]
     if len(shards) == 1 and min(shards) > 1:
         run_items.append(f"A run was split into {nword(next(iter(shards)))} shards, submitted as separate cluster jobs.")
-    if any(m.get("model") == "google/gemma-4-31b-it" for m in done):
-        run_items.append(SHARD_NOTE)
+    run_items += [SHARD_NOTES[m["model"]] for m in done if m.get("model") in SHARD_NOTES]
     reps = f"{esc(done[0]['label'])}" if len(done) == 1 else "each model"
+    added = [m for m in done if m.get("model") in S6_MODELS]
     commit = (f" (commit <code>{esc(str(data.get('upstream_commit'))[:7])}</code>)" if data.get("upstream_commit") else "")
     near_note = (" In the summary, a difference of less than 1 pp from the baseline counts as a match." if bm25_near(data) else "")
 
@@ -1208,8 +1280,12 @@ def build(data_path: Path, out: Path) -> None:
               "was written for software-engineering tasks."])
         + '<h3 id="models">Models and serving</h3>'
         + ul([f"We evaluated {nword(len(done))} open-weight model{'s' if len(done) != 1 else ''}: {model_list}." if done else "",
+              (f"Study S6 added the last {nword(len(added))} under the same protocol." if added and len(added) < len(done) else ""),
               f"Each model was served by its own llama.cpp server {citep('ggml2023')} on one node of the Stanford FarmShare "
-              "cluster with two NVIDIA L40S GPUs.",
+              f"cluster with two NVIDIA L40S GPUs, {builds_text(done)}."
+              + (" Each model was served by one build for both harnesses. The later build was used because llama.cpp "
+                 "added support for Qwen4 after build b12949." if len({build_of(m) for m in done}) > 1
+                 and any(m.get("model") == "qwen/qwen4-35b-a3b" for m in done) else ""),
               "To fit in GPU memory, the weights were quantized to 8 or 4 bits (Table 1).",
               f"Both harnesses sent every request through a metering proxy, which logged each call and overwrote the decoding "
               f"parameters: {decoding}, plus the reasoning setting of the model."])
@@ -1296,7 +1372,9 @@ def build(data_path: Path, out: Path) -> None:
           'python3 site/legal_benchmark.py</pre>'
         + ul(["The released results file records, for every run, the model, the weights file, the decoding settings and the "
               "limits shown in Tables 1 and 2.",
-              "Each job also writes the llama.cpp build to its log; the build is not part of the results file."])
+              "Each job also writes the llama.cpp build to its log"
+              + (f" ({builds_text(done)}); for the models added in Study S6, the build is also part of the serving "
+                 "configuration in the results file." if added else "; the build is not part of the results file.")])
         + '<h3 id="licenses">Data sources and licenses</h3>'
         + ul([f'LegalBench-RAG is described in {citet("pipitone2024")}, and its <a href="{UPSTREAM}">code</a> is public; it is '
               f"built from PrivacyQA {citep('ravichander2019')}, ContractNLI {citep('koreeda2021')}, MAUD {citep('wang2023')} "

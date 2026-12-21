@@ -12,6 +12,7 @@ URL layout: /m/<model_slug>/r/<run_id>/v1/chat/completions
 from __future__ import annotations
 
 import json
+import os
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -35,6 +36,9 @@ class Meter:
     def __init__(self, profiles, log_path, dollar_cap):
         self.profiles, self.cap = profiles, dollar_cap
         self.log = Path(log_path).open("a")
+        # S8 post-training: with PROXY_LOG_BODIES=1 the exact messages sent and the reply are also written to
+        # bodies.jsonl beside the log (training data). Off by default; the audit log above is unchanged.
+        self.bodies = Path(log_path).with_name("bodies.jsonl").open("a") if os.environ.get("PROXY_LOG_BODIES") == "1" else None
         self.lock = threading.Lock()
         self.calls, self.spent = {}, 0.0
 
@@ -47,11 +51,16 @@ class Meter:
             self.calls[run] = self.calls.get(run, 0) + 1
         return None
 
-    def record(self, row):
+    def record(self, row, body=None, reply=None):
         with self.lock:
             self.spent += (row.get("usage") or {}).get("cost") or 0.0
             self.log.write(json.dumps(row) + "\n")
             self.log.flush()
+            if self.bodies is not None and body is not None:
+                self.bodies.write(json.dumps({"run": row["run"], "model_slug": row["model_slug"], "t": row["t"],
+                                              "status": row.get("status"), "finish_reason": row.get("finish_reason"),
+                                              "messages": body.get("messages", []), "reply": reply}) + "\n")
+                self.bodies.flush()
 
 
 def prepare(body, forced, drop=()):
@@ -117,13 +126,14 @@ def make_handler(meter):
                 "requested": requested,
                 "sent": {k: body[k] for k in profile["forced"]},
             }
+            reply = {"content": "", "reasoning": "", "tool_calls": []}
             headers = {"Content-Type": "application/json"}
             if profile.get("key"):
                 headers["Authorization"] = f"Bearer {profile['key']}"
             start = time.monotonic()
             try:
                 if body.get("stream"):
-                    self._stream(client, profile["upstream"], body, headers, row)
+                    self._stream(client, profile["upstream"], body, headers, row, reply)
                 else:
                     resp = client.post(profile["upstream"], json=body, headers=headers)
                     row["status"] = resp.status_code
@@ -136,6 +146,9 @@ def make_handler(meter):
                         choice = (payload.get("choices") or [{}])[0]
                         row["finish_reason"] = choice.get("finish_reason")
                         row["tool_calls"] = len((choice.get("message") or {}).get("tool_calls") or [])
+                        msg = choice.get("message") or {}
+                        reply.update(content=msg.get("content") or "", reasoning=msg.get("reasoning_content") or msg.get("reasoning") or "",
+                                     tool_calls=msg.get("tool_calls") or [])
                     else:
                         row["error"] = resp.text[:300]
                     self.send_response(resp.status_code)
@@ -152,9 +165,9 @@ def make_handler(meter):
                     pass
             finally:
                 row["ms"] = round((time.monotonic() - start) * 1000)
-                meter.record(row)
+                meter.record(row, body, reply)
 
-        def _stream(self, client, url, body, headers, row):
+        def _stream(self, client, url, body, headers, row, reply):
             with client.stream("POST", url, json=body, headers=headers) as resp:
                 row["status"] = resp.status_code
                 if resp.status_code != 200:
@@ -189,8 +202,12 @@ def make_handler(meter):
                     for choice in chunk.get("choices") or []:
                         if choice.get("finish_reason"):
                             row["finish_reason"] = choice["finish_reason"]
-                        for tc in (choice.get("delta") or {}).get("tool_calls") or []:
+                        delta = choice.get("delta") or {}
+                        reply["content"] += delta.get("content") or ""
+                        reply["reasoning"] += delta.get("reasoning_content") or delta.get("reasoning") or ""
+                        for tc in delta.get("tool_calls") or []:
                             tool_calls.add(tc.get("index", 0))
+                            reply["tool_calls"].append(tc)  # streamed fragments, in order
                 row["tool_calls"] = len(tool_calls)
 
     return Handler

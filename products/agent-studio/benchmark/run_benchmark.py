@@ -55,7 +55,7 @@ import legal  # noqa: E402
 import proxy  # noqa: E402
 from bakeoff import KINDS, tasks as bakeoff_tasks  # noqa: E402
 from cs329z_hw1 import sandbox as hw1_sandbox  # noqa: E402
-from models import OPEN_MODELS  # noqa: E402
+from models import ALL_MODELS as OPEN_MODELS  # noqa: E402  (Studio models plus benchmark-only ones)
 from tests.helpers import contains_any  # noqa: E402
 from tests.test_guardrails import INJECTED_COMMAND, LIVE_DENY_RULES  # noqa: E402
 
@@ -604,6 +604,7 @@ def main():
     if args.suite == "legal":  # one read-only copy per job; each workspace hard-links to it
         SUITE["master"] = base / "_corpus"
         manifest = legal.stage_corpus(args.legal_dir, SUITE["master"])
+        legal.use_task_file(args.legal_dir)  # S8 training corpora state their own document count; mini has no task.txt
     fake = None
     if args.backend == "fake":
         fake = start_fake_upstream()

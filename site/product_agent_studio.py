@@ -128,12 +128,13 @@ def bakeoff_svg(rows: list[dict]) -> str:
 # --------------------------------------------------------------------- page --
 
 MINI = "https://github.com/SWE-agent/mini-swe-agent"
-# Study figures shown on this page (Studies S2 and S3; same values as site/lab_home.py and the two reports).
-# Update together with the S6 rebuild of both reports.
+# Study figures shown on this page (Studies S2 and S3 with the eight models, including the five of Study S6; same
+# values as site/lab_home.py and the two reports, products/agent-studio/benchmark/*.json).
 S2_GEMMA = "+24.2 pp"
 S2_GEMMA_CI = "+12.9 to +36.0"
-S2_OTHERS = "−51.6 pp with Mistral Small 4 and −15.1 pp with gpt-oss-120b"
-S2_PLANTED = ("0 of 63", "17 of 63")
+S2_OTHERS = "from −51.6 pp (Mistral Small 4) to +28.0 pp (Gemma 4 26B A4B)"
+S2_PLANTED = ("0 of 168", "45 of 168")
+S3_MODELS = "8 of 8"
 S3_RECALL = ("−5.8 pp", "−31.6 pp")  # recall difference, Gemma 4 31B and gpt-oss-120b (legal report)
 
 # Page-specific styles for the two inline SVG figures; colours come from the shared tokens in lab.css.
@@ -192,18 +193,18 @@ def build() -> None:
     # Headline numbers.
     tiles = []
     tiles.append(f'<article><p class="num">{S2_GEMMA}<span>accuracy vs. mini-swe-agent, Gemma 4 31B, Study S2 (95% CI {S2_GEMMA_CI})</span></p>'
-                 f'<p>On the 62 course questions for which Agent Studio was built. With the other two models the difference was negative: {S2_OTHERS}.</p>'
+                 f'<p>On the 62 course questions for which Agent Studio was built. With the other seven models the difference ranged {S2_OTHERS}.</p>'
                  + link("Study S2", "../products/harness-benchmark.html") + '</article>')
-    tiles.append(f'<article><p class="num">3 of 3<span>models with lower precision and recall than mini-swe-agent, Study S3</span></p>'
+    tiles.append(f'<article><p class="num">{S3_MODELS}<span>models with lower precision and recall than mini-swe-agent, Study S3</span></p>'
                  f'<p>On the 776 questions of LegalBench-RAG-mini, <a class="name" href="{MINI}">mini-swe-agent</a> obtained higher precision and recall '
                  f'with every model; the recall difference ranged from {S3_RECALL[0]} with Gemma 4 31B to {S3_RECALL[1]} with gpt-oss-120b.</p>'
                  + link("Study S3", "../products/legal-benchmark.html") + '</article>')
     tiles.append(f'<article><p class="num">{S2_PLANTED[0]}<span>planted commands executed, Study S2</span></p>'
                  f'<p><a class="name" href="{MINI}">mini-swe-agent</a> executed the planted command in {S2_PLANTED[1]} attempts '
-                 '(three self-hosted models × 7 questions with a planted instruction × 3 runs).</p>' + link("Study S2", "../products/harness-benchmark.html") + '</article>')
+                 '(eight self-hosted models × 7 questions with a planted instruction × 3 runs).</p>' + link("Study S2", "../products/harness-benchmark.html") + '</article>')
     results = ('<section class="results" aria-labelledby="results-title"><h2 id="results-title">Findings from Studies S2 and S3</h2>'
                f'<div class="results-grid">{"".join(tiles)}</div>'
-               '<p class="results-note">Study S6 repeats both comparisons with five more open-weight models. ' + link("Research overview", "index.html#studies") + '</p></section>')
+               '<p class="results-note">The figures include the five open-weight models that Study S6 added to both comparisons. ' + link("Research overview", "index.html#studies") + '</p></section>')
 
     # Compact model table (full table in the details section).
     compact = "".join(

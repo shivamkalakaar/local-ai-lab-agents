@@ -96,8 +96,8 @@ def model_meta():
         if (folder / "models.py").is_file():
             sys.path.insert(0, str(folder))
             try:
-                from models import OPEN_MODELS
-                return OPEN_MODELS
+                import models
+                return getattr(models, "ALL_MODELS", models.OPEN_MODELS)
             except Exception:  # noqa: BLE001
                 pass
     return {}
@@ -105,8 +105,9 @@ def model_meta():
 
 # ---------------------------------------------------------------- privacy: user paths and names
 
-# A user folder: not inside a URL or a longer path (no letter, dot or dash right before the slash).
-PATH_RE = re.compile(r"(?<![\w.-])/(Users|home/users|scratch/users|home)/([A-Za-z0-9._-]+)")
+# A user folder: not inside a URL or a longer path (no letter, dot or dash right before the slash), or right after an
+# escaped line break ("\n") in the serialized JSON.
+PATH_RE = re.compile(r"(?:(?<![\w.-])|(?<=\\n))/(Users|home/users|scratch/users|home)/([A-Za-z0-9._-]+)")
 GENERIC = {"shared", "users", "user", "runner", "ubuntu", "root", "admin", "app", "guest"}
 
 
