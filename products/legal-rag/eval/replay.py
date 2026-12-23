@@ -113,7 +113,9 @@ def replay(row, complete):
             continue
         claims = [dict(c, score=None) for c in answer["claims"]]  # the verifier runs later, on FarmShare
         out.update(claims=claims, citations=answer["citations"])
-        out["spans"] = evidence_spans([(sid, answer["citations"][sid]) for c in claims for sid in c["sids"]])
+        # The S8 replay arm is compared with runs that skipped over-long sentences, so it keeps that rule.
+        out["spans"] = evidence_spans([(sid, answer["citations"][sid]) for c in claims for sid in c["sids"]],
+                                      truncate=False)
         break
     out["retries"] = retries
     out["seconds"] = time.monotonic() - started

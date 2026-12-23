@@ -25,11 +25,13 @@ def grid(start=0.0, stop=0.95, step=0.05):
     return [round(start + i * step, 4) for i in range(round((stop - start) / step) + 1)]
 
 
-def rethreshold(row, threshold):
+def rethreshold(row, threshold, truncate=False):
+    """Re-apply a support threshold to a saved run. truncate=False reproduces the evidence rule of the runs scored
+    before 2026-12-23 (S8, S9, S10); pass truncate=True for runs whose config.json records evidence="truncate"."""
     claims = [dict(c, supported=c["score"] >= threshold) for c in row.get("claims", [])]
     citations = row.get("citations", {})
     selected = [(sid, citations[sid]) for c in claims if c["supported"] for sid in c["sids"] if sid in citations]
-    return dict(row, claims=claims, spans=evidence_spans(selected))
+    return dict(row, claims=claims, spans=evidence_spans(selected, truncate))
 
 
 def sweep(cases, predictions, thresholds):

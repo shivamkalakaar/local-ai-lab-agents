@@ -82,7 +82,7 @@ uv run python -m eval.route_sweep --corpus work/corpora/eval-714.json --splits w
 
 `eval/run.py` accepts the modes `bm25`, `search`, `pipeline` and `agent`. Each answer is written in the authors'
 `FILE:`/`QUOTE:` format, where every quote is one cited sentence or a run of consecutive cited sentences, within a
-budget of 2,048 characters. `eval/score.py` computes character precision and recall with the LegalBench-RAG code
+budget of 2,048 characters (the last sentence is cut to fit). `eval/score.py` computes character precision and recall with the LegalBench-RAG code
 (`eval/upstream`, MIT), weights the four sources equally and reports 95% intervals from a bootstrap that resamples
 contracts. It adds P@k and R@k for search, routing accuracy, sentence recall, citation validity, the rate of
 unsupported claims and latency. `eval/route_sweep.py` reports routing accuracy on dev only, over a grid of the two
@@ -108,9 +108,10 @@ S3 reference scores on the 776-question mini set: precision 65.2% and recall 53.
 
 - On the 776 questions shared with Study S3, F1 was 3.6 points below Agent Studio and 7.8 points below
   mini-swe-agent with the same model, mainly from lower precision: the system cites sentences outside the answer.
-- Evidence is whole sentences within a 2,048-character budget. A cited sentence longer than the budget is dropped;
-  in 192 of the 5,579 test questions (171 from MAUD) every cited sentence was longer, so the answer returned no
-  evidence.
+- Evidence is whole sentences within a 2,048-character budget; a sentence that does not fit is cut to fit, as the
+  S3 quotes were. The S9 runs skipped such sentences instead: in 192 of the 5,579 test questions (171 from MAUD)
+  every cited sentence was too long, so those answers returned no evidence. `eval.threshold_sweep.rethreshold`
+  keeps the old rule by default so that S8, S9 and S10 reproduce.
 - The comparison of `pipeline` and `agent` mode was added after the freeze and runs on dev only.
 - A route to the wrong document restricts search to that document; routing accuracy is therefore reported
   separately.

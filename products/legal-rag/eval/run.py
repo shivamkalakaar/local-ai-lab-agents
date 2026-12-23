@@ -32,8 +32,11 @@ class Baseline:
         return [self.spans[i] for i, _ in self.index.search(query, 4)]
 
 
-def evidence_spans(citations):
-    """Select whole sentences within budget; coalesce adjacent selections in answer order."""
+def evidence_spans(citations, truncate=True):
+    """Select whole sentences within budget; coalesce adjacent selections in answer order. A sentence that does not
+    fit in the remaining budget is cut to fit, as the S3 harness quotes were (eval/s3_quotes.apply_budget), and the
+    selection ends there. truncate=False skips such a sentence instead and goes on: the rule of every run scored
+    before 2026-12-23 (S8, S9, S10), kept so that those results reproduce."""
     kept, seen, used = [], set(), 0
     for sid, c in citations:
         if sid in seen:
@@ -44,7 +47,14 @@ def evidence_spans(citations):
                  and int(last_sid.rsplit(".", 1)[1]) + 1 == int(sid.rsplit(".", 1)[1]) and doc == kept[-1][0])
         cost = b - (kept[-1][2] if merge else a)
         if cost + used > BUDGET:
-            continue
+            if not truncate:
+                continue
+            room = BUDGET - used
+            if merge:
+                kept[-1][2] += room
+            elif room > 0:
+                kept.append([doc, a, a + room])
+            break
         if merge:
             kept[-1][2] = b
         else:
@@ -162,6 +172,8 @@ def main():
                   index=digest((args.corpus or args.index / "manifest.json").read_bytes()), gpus=args.gpus)
     if args.trace or hints:  # older run directories keep their configuration unchanged
         config.update(trace=args.trace, hinted=bool(hints))
+    if args.mode not in {"bm25", "search"}:  # runs before 2026-12-23 skipped over-long sentences (no field)
+        config.update(evidence="truncate")
     if args.mode != "bm25":  # the BM25 baseline does not route
         config.update(route_min_score=args.route_min_score, route_min_margin=args.route_min_margin)
     if args.thinking or args.max_tokens != 1600 or args.variant:  # recorded only when set, as for trace

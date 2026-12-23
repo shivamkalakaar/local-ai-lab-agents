@@ -94,9 +94,13 @@ def test_split_and_whole_sentence_budget(engine):
     assert partition([case("a"),case("b")], {"a"}) == ([case("a")],[case("b")])
     with pytest.raises(ValueError, match="crosses"):
         partition([case("a","b")], {"a"})
-    spans = evidence_spans([("Sx.1",dict(doc_id="x",start=0,end=1200)), ("Sx.2",dict(doc_id="x",start=1201,end=1800)),
-                            ("Sx.3",dict(doc_id="x",start=1801,end=2500))])
-    assert spans == [["x",0,1800]]
+    three = [("Sx.1",dict(doc_id="x",start=0,end=1200)), ("Sx.2",dict(doc_id="x",start=1201,end=1800)),
+             ("Sx.3",dict(doc_id="x",start=1801,end=2500))]
+    assert evidence_spans(three, truncate=False) == [["x",0,1800]]  # the rule of runs before 2026-12-23
+    assert evidence_spans(three) == [["x",0,2048]]  # the third sentence is cut to fit
+    long = [("Sy.4",dict(doc_id="y",start=100,end=3100)), ("Sx.1",dict(doc_id="x",start=0,end=50))]
+    assert evidence_spans(long, truncate=False) == [["x",0,50]]
+    assert evidence_spans(long) == [["y",100,2148]]  # one sentence over budget now yields evidence
     row = prediction("Consider O'Brien Orchard; payment?", "search", 5, engine)
     case = dict(id="cuad/0", query="payment?", snippets=[dict(file_path=APPLE, span=(34,46))])
     values, good, count = assess(case, row, engine.index)
