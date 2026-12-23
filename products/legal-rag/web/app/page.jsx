@@ -5,6 +5,9 @@ import { ArrowRight, BookOpen, ChevronRight, CircleAlert, FileText, LibraryBig, 
 import Reader from '../components/Reader';
 import { formatSource, post, readEvents, request } from '../lib/api';
 
+// Claims stay in the answer at any score (support threshold 0.0, Study S9); below this score they are flagged.
+const WARN_BELOW = 0.5;
+
 function useHealth() {
   const [state, setState] = useState({});
   useEffect(() => {
@@ -94,7 +97,7 @@ function Answer({ answer, steps, selection, open }) {
     {steps.length > 0 && <details className="trace"><summary>Retrieval steps <span>{steps.length}</span></summary>
       <ol>{steps.map((s, i) => <li key={i}><b>{s.tool}</b> <code>{JSON.stringify(s.arguments)}</code><p>{s.summary}</p></li>)}</ol></details>}
     {answer?.claims.map((claim, i) => <article className="claim" key={i}>
-      {!claim.supported && <div className="warning"><CircleAlert size={15}/> Unsupported claim</div>}
+      {(!claim.supported || claim.score < WARN_BELOW) && <div className="warning"><CircleAlert size={15}/> Unsupported claim</div>}
       <p>{claim.text}</p><div className="chips">{claim.sids.map(sid => {
         const c = answer.citations[sid];
         if (!c) return null;

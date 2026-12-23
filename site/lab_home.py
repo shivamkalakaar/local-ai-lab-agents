@@ -22,6 +22,8 @@ LEGAL = "../products/legal-benchmark.html"
 SURVEY = "harness.html"
 S8_REPORT = "s8-fine-tuning.html"
 S8_DATA = DOCS / "research" / "data" / "s8-results.json"  # written by site/s8_report.py (aggregates only)
+S9_REPORT = "s9-legal-rag.html"
+S9_DATA = DOCS / "research" / "data" / "s9-results.json"  # written by site/s9_report.py (aggregates only)
 PLAYBOOK = "playbook.html"
 POLYGLOT = f"{REPO}/blob/main/products/local-coder/bench/README.md"
 CODER_CODE = f"{REPO}/tree/main/products/local-coder"
@@ -45,6 +47,7 @@ REPORTS = [
     ("A Controlled Comparison of Agent Harnesses on Retrieval-Augmented Question Answering with Self-Hosted Open-Weight Models", RAG, "S2"),
     ("Effect of the Agent Harness on Legal Evidence Retrieval with Open-Weight Models", LEGAL, "S3"),
     ("A Fine-Tuned Self-Hosted Open-Weight Model Compared with a Frontier Model on Legal Evidence Selection", S8_REPORT, "S8"),
+    ("Sentence-Cited Evidence Retrieval on the Full LegalBench-RAG: A Held-Out Evaluation of Legal RAG", S9_REPORT, "S9"),
     ("Design choices in open-source agent harnesses", SURVEY, "S1"),
     ("Aider Polyglot evaluation of three coding-agent harnesses: protocol", POLYGLOT, "S4"),
     ("12 rules for building agents", PLAYBOOK, ""),
@@ -117,6 +120,67 @@ def s8_short() -> str:
             f"{a['sonnet']['f1']:.3f} for Claude Sonnet 5.5.")
 
 
+def s9_data():
+    return json.loads(S9_DATA.read_text(encoding="utf-8")) if S9_DATA.exists() else None
+
+
+def direction(v, higher, lower, same) -> str:
+    """One of three words for a paired difference, by its 95% interval."""
+    lo, hi = v["interval_95"]
+    return higher if lo > 0 else lower if hi < 0 else same
+
+
+def s9_finding() -> str:
+    """The S9 finding, computed from the public data file of the S9 report."""
+    d = s9_data()
+    if not d:
+        return "Results are reported in the S9 report."
+    t, s, m = d["test"], d["splits"], d["mini776"]
+    tp, u = t["pipeline"], t["unsupported_at_threshold"]
+    pa, pm = m["paired"]["pipeline-agent-studio"], m["paired"]["pipeline-mini-swe-agent"]
+    pt1 = lambda x: f"{100 * x:+.1f}".replace("-", "−")
+    ci = lambda v: f"{pt1(v['interval_95'][0])} to {pt1(v['interval_95'][1])}"
+    f1 = lambda v: f"{pt1(v['delta'])} points"
+    both_below = pa["f1"]["interval_95"][1] < 0 and pm["f1"]["interval_95"][1] < 0
+    text = (f"With the configuration frozen on the development split, Legal RAG obtained F1 {tp['f1']:.3f} (95% CI "
+            f"{tp['interval_95']['f1'][0]:.3f} to {tp['interval_95']['f1'][1]:.3f}) on the {s['test']['questions']:,} "
+            f"held-out test questions, against {t['bm25']['f1']:.3f} for BM25. "
+            + (f"All {tp['checked_citations']:,} citations were valid, "
+               if tp["valid_citations"] == tp["checked_citations"] else
+               f"{tp['valid_citations']:,} of {tp['checked_citations']:,} citations were valid, ")
+            + f"and MiniCheck judged {100 * u['unsupported_claim_rate']:.1f}% of statements unsupported (score below "
+            f"{d['settings']['unsupported_threshold']}). On the "
+            f"{s['mini776']['questions']} questions of LegalBench-RAG-mini, with the same model (Gemma 4 31B) and scorer, "
+            f"its F1 was {'below both S3 harnesses' if both_below else 'compared with both S3 harnesses'}: "
+            f"{f1(pa['f1'])} (95% CI {ci(pa['f1'])}) against Agent Studio and {f1(pm['f1'])} ({ci(pm['f1'])}) against "
+            f"mini-swe-agent. Recall was {direction(pa['recall'], 'higher than', 'lower than', 'not clearly different from')} "
+            f"Agent Studio's and {direction(pm['recall'], 'higher than', 'lower than', 'not clearly different from')} "
+            "mini-swe-agent's; precision was "
+            + ("lower than both" if all(p["precision"]["interval_95"][1] < 0 for p in (pa, pm)) else
+               "not lower than both")
+            + f". The S3 harnesses searched only the {m['documents_searched']['agent-studio']} mini documents, against "
+            f"{m['documents_searched']['pipeline']} for Legal RAG. Each system ran once.")
+    dev = d["dev"]
+    if dev.get("status") == "complete" and "agent" in dev:
+        v = dev["agent_minus_pipeline"]["f1"]
+        text += (f" On the development split only, in a comparison added after the freeze, agent mode differed from the "
+                 f"pipeline by {f1(v)} of F1 ({ci(v)}).")
+    else:
+        text += " A comparison with agent mode on the development split, added after the freeze, is pending."
+    return text
+
+
+def s9_short() -> str:
+    d = s9_data()
+    if not d:
+        return "Results are reported in the S9 report."
+    t, s, p = d["test"], d["splits"], d["mini776"]["paired"]
+    below = all(p[k]["f1"]["interval_95"][1] < 0 for k in ("pipeline-agent-studio", "pipeline-mini-swe-agent"))
+    return (f"Legal RAG: test F1 {t['pipeline']['f1']:.3f} on {s['test']['questions']:,} questions; "
+            + (f"below both S3 harnesses on the {s['mini776']['questions']} shared questions." if below else
+               f"compared with the S3 harnesses on the {s['mini776']['questions']} shared questions."))
+
+
 def studies() -> list[dict]:
     return [
         dict(id="S1", title="Design choices in open-source agent harnesses", status=("done", "Completed, Nov 2026"), rqs=[],
@@ -160,11 +224,11 @@ def studies() -> list[dict]:
              design="Base Gemma 4 31B, the same model with a low-rank adapter (LoRA) trained on 4,362 of its own answers to training questions, selected with the human reference labels, and Claude Sonnet 5.5, on the 776 questions of LegalBench-RAG-mini with identical retrieval and instruction. Four hypotheses were fixed on 2026-12-11, before training. Character-level F1 from the benchmark authors' scorer, with paired bootstrap 95% CIs clustered by document.",
              finding=s8_finding(),
              links=[("Report", S8_REPORT), ("Legal RAG", "../products/legal-rag.html")]),
-        dict(id="S9", title="Sentence-cited retrieval over the full LegalBench-RAG", status=("", "In progress"), rqs=[],
-             motivation="S3 traced Agent Studio's losses on legal retrieval to weak search and to quotes that were not checked against the documents. Legal RAG addresses both: it restricts search to the documents a question names, combines keyword, dense and exact-phrase search, and cites sentences by identifier, so the model never writes the quoted text.",
+        dict(id="S9", title="Sentence-cited retrieval over the full LegalBench-RAG", status=("done", "Completed, Dec 2026"), rqs=[],
+             motivation="S3 traced Agent Studio's losses on legal retrieval to weak search and to quotes that were not checked against the documents. Legal RAG was designed to address both: it routes each question to the document it names and searches only that document when the routing score passes a threshold, combines keyword and dense search, and cites sentences by identifier, so the model never writes the quoted text.",
              design="All questions and documents of LegalBench-RAG (Pipitone and Houir Alami, 2024), split by document into a development set used for all tuning and a held-out test set. The configuration is fixed before the test run. Measures: character-level precision and recall with the benchmark authors' scorer, document-routing accuracy, citation validity and the rate of unsupported statements, compared on identical questions with BM25 and the S3 harnesses.",
-             finding="Implementation in progress.",
-             links=[("Legal RAG", "../products/legal-rag.html")]),
+             finding=s9_finding(),
+             links=[("Report", S9_REPORT), ("Legal RAG", "../products/legal-rag.html")]),
     ]
 
 
@@ -187,7 +251,7 @@ SHORT = {
     "S6": "On S2, Agent Studio was ahead with one added model, behind with one and not clearly different with three; on S3, mini-swe-agent led with all five.",
     "S7": "Failure analysis in progress.",
     "S8": s8_short(),
-    "S9": "Implementation in progress.",
+    "S9": s9_short(),
 }
 
 
@@ -325,7 +389,7 @@ PRODUCTS = [
          summary="Legal RAG retrieves passages from a collection of legal documents and answers questions about them. "
                  "Each statement in an answer cites a sentence of a source document, which opens highlighted in context.",
          home=[("Try it", "demo/legal-rag.html")],
-         full=[("Product page", "products/legal-rag.html"), ("Try the demonstration", "demo/legal-rag.html"), ("Evaluation plan (S9)", "research/#s9")]),
+         full=[("Product page", "products/legal-rag.html"), ("Try the demonstration", "demo/legal-rag.html"), ("Evaluation (S9)", "research/" + S9_REPORT)]),
 ]
 
 
@@ -709,31 +773,50 @@ def legal_demo_page():
                       "statements, each citing one or more sentences by identifier. The server replaces each identifier with "
                       "the exact sentence from the contract, so the model never writes the quoted text. A separate classifier "
                       "(MiniCheck) checks each statement against its cited sentences and marks the statements it does not support.</p>"
-                      "<p>The answers are research output and are not legal advice. The evaluation on LegalBench-RAG is in "
-                      "progress, and no results are reported yet.</p>"
-                      '<div class="links-row">' + link("Legal RAG", "../products/legal-rag.html") + link("Study S9", "../research/#s9") + "</div>")
+                      "<p>The answers are research output and are not legal advice. Study S9 reports the evaluation on "
+                      "LegalBench-RAG.</p>"
+                      '<div class="links-row">' + link("Legal RAG", "../products/legal-rag.html") + link("Study S9 report", "../research/" + S9_REPORT) + "</div>")
             + LEGAL_SCRIPT % json.dumps(LEGAL_BROKER))
+
+
+def legal_results() -> str:
+    """Two sentences of S9 results for the product page, from the public data file of the S9 report."""
+    d = s9_data()
+    if not d:
+        return "<p>Results are reported in the S9 report.</p>"
+    t, s, p = d["test"], d["splits"], d["mini776"]["paired"]
+    tp = t["pipeline"]
+    below = all(p[k]["f1"]["interval_95"][1] < 0 for k in ("pipeline-agent-studio", "pipeline-mini-swe-agent"))
+    valid = ("every citation resolved to a real sentence" if tp["valid_citations"] == tp["checked_citations"] else
+             f"{tp['valid_citations']:,} of {tp['checked_citations']:,} citations resolved to a real sentence")
+    return (f"<p>On {s['test']['questions']:,} held-out test questions, Legal RAG reached a character-level F1 of "
+            f"{tp['f1']:.3f} (95% CI {tp['interval_95']['f1'][0]:.3f} to {tp['interval_95']['f1'][1]:.3f}), against "
+            f"{t['bm25']['f1']:.3f} for BM25, and {valid}. "
+            + (f"On the {s['mini776']['questions']} questions shared with Study S3, its F1 was below both agent "
+               "harnesses of that study, which cited more precisely.</p>" if below else
+               f"Study S9 also compares it with the agent harnesses of Study S3 on {s['mini776']['questions']} "
+               "shared questions.</p>"))
 
 
 def legal_rag_page():
     design = ("<ul>"
               "<li>Every sentence keeps its identifier and exact character offsets.</li>"
-              "<li>Search is restricted to the documents that a question names.</li>"
-              "<li>Keyword (BM25) and dense rankings are fused, with exact-phrase search over the raw text.</li>"
+              "<li>A router matches the document named in the question; when the match is confident, search is limited to that document.</li>"
+              "<li>Keyword (BM25) and dense rankings are fused, and a second model reranks the passages.</li>"
               "<li>The answer cites sentence identifiers, which the server resolves, so the model never writes the quoted text.</li>"
-              "<li>A separate classifier checks each statement against its cited sentence.</li>"
+              "<li>A separate classifier (MiniCheck) checks each statement against its cited sentences and marks the ones it does not support.</li>"
               "</ul><p>The generator is Gemma 4 31B, served with llama.cpp on a dedicated GPU.</p>")
     evaluation = ("<ul>"
                   "<li>All questions and documents of LegalBench-RAG (Pipitone and Houir Alami, 2024), split by document into a development set and a held-out test set.</li>"
                   "<li>The configuration is fixed on the development set before the test run.</li>"
                   "<li>Measures: character-level precision and recall, document-routing accuracy, citation validity and unsupported statements, compared with BM25 and the harnesses of Study S3.</li>"
-                  "</ul><p>No results are reported yet.</p>" + link("Study S9", "../research/#s9"))
+                  "</ul>" + legal_results() + link("Study S9 report", "../research/" + S9_REPORT))
     corpus = ("<p>The hosted demonstration indexes 1,115 contracts from CUAD and ContractNLI, both released under the "
               "Creative Commons Attribution 4.0 licence. Access requires an invite code.</p>" + link("Try Legal RAG", "../demo/legal-rag.html"))
     return (hero_split("Legal RAG", "Legal RAG retrieves passages from legal documents and answers questions about them, citing a source sentence for each statement.",
-                       link("Try it", "../demo/legal-rag.html", True) + link("Evaluation plan", "../research/#s9"), "legal-rag-art.svg",
+                       link("Try it", "../demo/legal-rag.html", True) + link("Evaluation (S9)", "../research/" + S9_REPORT), "legal-rag-art.svg",
                        kicker="Legal search · In development", sand=True)
-            + feature("How it works", design) + feature("Evaluation plan", evaluation) + feature("Demonstration documents", corpus))
+            + feature("How it works", design) + feature("Evaluation", evaluation) + feature("Demonstration documents", corpus))
 
 
 def about_page():

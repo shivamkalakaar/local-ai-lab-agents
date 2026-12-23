@@ -47,6 +47,7 @@ def main(argv=None):
     serve.add_argument("--model-url")
     serve.add_argument("--rerank", action="store_true")
     serve.add_argument("--threshold", type=float, default=.5)
+    serve.add_argument("--k", type=int, default=10, help="passages retrieved for each answer")
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--public-host")
     serve.add_argument("--port", type=int, default=8080)
@@ -83,7 +84,7 @@ def main(argv=None):
         if args.host not in LOOPBACK and not args.public_host:
             parser.error("Binding beyond loopback requires --public-host")
         token = os.environ.get("LEGAL_RAG_TOKEN") or secrets.token_urlsafe(32)
-        search, rag = services(args.index, args.model_url, args.rerank, args.threshold,
+        search, rag = services(args.index, args.model_url, args.rerank, args.threshold, k=args.k,
                                route_min_score=args.route_min_score, route_min_margin=args.route_min_margin)
         app = create_app(search, rag, token, args.public_host)
         if "LEGAL_RAG_TOKEN" not in os.environ and args.host in LOOPBACK:

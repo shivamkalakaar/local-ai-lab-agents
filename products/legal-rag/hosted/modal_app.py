@@ -50,10 +50,10 @@ LLAMA_ARCHIVES = {
 GPU, CPU, MEMORY = "L40S", 4.0, (16384, 32768)  # ledger.DOLLARS_PER_SECOND assumes 4 cores and 16 GiB
 IDLE_SECONDS = 5 * 60
 MAX_LIVE = 2
-# The configuration frozen on the dev split goes here: support threshold, routing thresholds, reranker (LR_RERANK=1).
-# Routing thresholds: selected on the dev split with eval/route_sweep.py --index (2026-12-11). The support threshold
-# and the reranker are still the defaults until the dev answer runs are scored.
-CONFIG = {"LR_THRESHOLD": "0.5", "LR_ROUTE_MIN_SCORE": "0.58", "LR_ROUTE_MIN_MARGIN": "0"}
+# The configuration frozen on the dev split (2026-12-14) and evaluated in Study S9: pipeline mode, routing thresholds
+# 0.58 / 0.00 (eval/route_sweep.py), the reranker, k = 20 and support threshold 0.0 (eval/threshold_sweep.py).
+CONFIG = {"LR_THRESHOLD": "0", "LR_ROUTE_MIN_SCORE": "0.58", "LR_ROUTE_MIN_MARGIN": "0", "LR_RERANK": "1",
+          "LR_K": "20"}  # frozen 2026-12-14 (Study S9); the interface still flags claims scoring below 0.5
 # Pages origin(s) are read when deploying, e.g. LR_PAGES_ORIGINS=https://<site host> modal deploy hosted/modal_app.py
 PAGES_ORIGINS = [o for o in os.environ.get("LR_PAGES_ORIGINS", "").split(",") if o] + [
     "http://127.0.0.1:8765", "http://localhost:8765"]

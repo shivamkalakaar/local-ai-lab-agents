@@ -6,9 +6,13 @@ the raw text. The generator cites short identifiers that are valid only within o
 maps them back to stable identifiers and source text; the generator never writes quoted text. A support model
 (MiniCheck) scores each claim against its cited sentences, and claims below a threshold are marked as unsupported.
 The evaluation covers all 6,889 questions of LegalBench-RAG over 714 documents, split by document into 1,310
-development (dev) and 5,579 test questions. No model-backed result exists yet. The offline scorer reproduces the
-earlier S3 reference scores exactly (Section 4). The routing thresholds and the support threshold are not yet
-selected on dev (Section 5).
+development (dev) and 5,579 test questions. The configuration was selected on dev and frozen on 2026-12-14:
+`pipeline` mode, routing thresholds 0.58 and 0.00, the reranker, k = 20 passages and support threshold 0.0, so the
+support score marks claims but never removes them. With this configuration, Study S9 measured a character-level F1
+of 0.503 (95% CI 0.476 to 0.527) on the 5,579 test questions, against 0.046 for BM25, with every citation valid. On
+the 776 questions shared with Study S3, its F1 was below both agent harnesses of that study
+(`docs/research/s9-legal-rag.html`). The offline scorer reproduces the earlier S3 reference scores exactly
+(Section 4).
 
 ## 1. System
 
@@ -55,9 +59,11 @@ LEGAL_RAG_TOKEN=... uv run legal-rag serve --index work/index/eval-714 --model-u
 `URL` is an OpenAI-compatible llama.cpp endpoint ending in `/v1`. Summaries and the index need models and run on
 FarmShare (Section 4). `summaries` caches one summary per document in `<out>.summaries.sqlite`; `index` without
 `--model-url` reads only this cache and stops at the first document without a cached summary. `serve` listens on 127.0.0.1 by default; another address requires `--public-host`, the one
-public host name that the server accepts. Without `LEGAL_RAG_TOKEN`, it creates a token and prints a login link. Further options: `--rerank`, `--threshold` (support threshold, default 0.5),
-`--route-min-score` and `--route-min-margin` (routing thresholds, defaults 0.44 and 0.07). `API.md` defines the
-HTTP interface.
+public host name that the server accepts. Without `LEGAL_RAG_TOKEN`, it creates a token and prints a login link. Further options: `--rerank`, `--k` (passages, default 10), `--threshold` (support
+threshold, default 0.5), `--route-min-score` and `--route-min-margin` (routing thresholds, defaults 0.44 and 0.07).
+The defaults predate the dev selection; the frozen S9 configuration is
+`--rerank --k 20 --threshold 0 --route-min-score 0.58 --route-min-margin 0`, which the hosted demonstration uses.
+`API.md` defines the HTTP interface.
 
 The `demo-cc` corpus contains 1,115 unique texts from CUAD (510 records) and ContractNLI (607 records), both
 CC BY 4.0, with 33,573,676 characters; 555 of its texts also occur in `eval-714`. The `eval-714` corpus contains
@@ -100,11 +106,12 @@ S3 reference scores on the 776-question mini set: precision 65.2% and recall 53.
 
 ## 5. Limitations
 
-- The routing thresholds (0.44 and 0.07) were set without a recorded selection. On dev, with document titles
-  only (summaries are produced on FarmShare), these defaults routed 31.5% of questions, and 98.5% of the routes
-  named a gold document. The deployed router also uses summaries, so the thresholds should be selected on dev
-  with summaries before the test run.
-- The support threshold (0.5) and the choice between `pipeline` and `agent` are not yet selected on dev.
+- On the 776 questions shared with Study S3, F1 was 3.6 points below Agent Studio and 7.8 points below
+  mini-swe-agent with the same model, mainly from lower precision: the system cites sentences outside the answer.
+- Evidence is whole sentences within a 2,048-character budget. A cited sentence longer than the budget is dropped;
+  in 192 of the 5,579 test questions (171 from MAUD) every cited sentence was longer, so the answer returned no
+  evidence.
+- The comparison of `pipeline` and `agent` mode was added after the freeze and runs on dev only.
 - A route to the wrong document restricts search to that document; routing accuracy is therefore reported
   separately.
 - The queries of LegalBench-RAG name their documents, which favours routing; results on queries that do not name a

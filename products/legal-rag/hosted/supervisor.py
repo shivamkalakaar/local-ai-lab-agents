@@ -130,7 +130,8 @@ def main():
         command = [sys.executable, "-m", "legal_rag.cli", "serve", "--index", str(INDEX),
                    "--model-url", "http://127.0.0.1:8080/v1", "--host", "0.0.0.0", "--port", "8000",
                    "--public-host", host, "--threshold", os.environ.get("LR_THRESHOLD", "0.5")]
-        for flag, name in (("--route-min-score", "LR_ROUTE_MIN_SCORE"), ("--route-min-margin", "LR_ROUTE_MIN_MARGIN")):
+        for flag, name in (("--route-min-score", "LR_ROUTE_MIN_SCORE"), ("--route-min-margin", "LR_ROUTE_MIN_MARGIN"),
+                           ("--k", "LR_K")):
             if os.environ.get(name):
                 command += [flag, os.environ[name]]
         if os.environ.get("LR_RERANK") == "1":
