@@ -3,6 +3,7 @@ Claude Sonnet 5.5 on legal evidence selection (776 LegalBench-RAG-mini questions
 
     python3 site/s8_report.py                # refresh the public data file when the private inputs exist, then build
     python3 site/s8_report.py --no-refresh   # build from docs/research/data/s8-results.json only
+    python3 site/s8_report.py --check        # check the built page against the public data file; write nothing
 
 Private inputs (on the scoring machine only; never copied into docs/):
   products/legal-rag/work/runs/s8-results.json   aggregates written by products/legal-rag/posttrain/s8_report.py
@@ -22,7 +23,9 @@ the evaluation index) come from RECORDED below, each copied from handoff/tasks/S
 handoff log, and were checked against the runs on 2026-12-19 where the runs allow it.
 
 Outputs: docs/research/data/s8-results.json (aggregates and two short CC BY 4.0 examples only) and
-docs/research/s8-fine-tuning.html, in the shared site style (docs/lab.css, docs/lab-nav.css, site/lab_navigation.py).
+docs/research/fine-tuning-evidence-selection.html, in the shared site style (docs/lab.css, docs/lab-nav.css,
+site/lab_navigation.py), with a redirect stub at the former address docs/research/s8-fine-tuning.html. The page names
+studies in words; the study ID below is kept only in the data file.
 """
 from __future__ import annotations
 
@@ -39,7 +42,7 @@ from collections import defaultdict
 from datetime import date
 from pathlib import Path
 
-from lab_navigation import footer, navigation, stylesheet
+from lab_navigation import footer, moved_page, navigation, stylesheet
 
 ROOT = Path(__file__).resolve().parent.parent
 PRIVATE = ROOT / "products" / "legal-rag" / "work"
@@ -51,9 +54,11 @@ RUNS = {"base": PRIVATE / "runs" / "test-base", "ft": PRIVATE / "runs" / "test-f
 GOLD = PRIVATE / "splits" / "gold" / "mini776.jsonl"
 CORPUS = Path.home() / "Library" / "Caches" / "Tinkering" / "legalbench-rag" / "official.zip"
 PUBLIC = ROOT / "docs" / "research" / "data" / "s8-results.json"
-OUT = ROOT / "docs" / "research" / "s8-fine-tuning.html"
+OUT = ROOT / "docs" / "research" / "fine-tuning-evidence-selection.html"
+OLD = ROOT / "docs" / "research" / "s8-fine-tuning.html"  # former address; now a redirect stub
+DQA = "../products/harness-benchmark.html"  # report of the document question answering study (the H4 no-harm check)
 
-STUDY = "S8"
+STUDY = "S8"  # internal study ID, written to the data file only
 TITLE = "A Fine-Tuned Self-Hosted Open-Weight Model Compared with a Frontier Model on Legal Evidence Selection"
 ARMS = ("base", "ft", "sonnet")
 LABEL = {"base": "Gemma 4 31B, base", "ft": "Gemma 4 31B, fine-tuned", "sonnet": "Claude Sonnet 5.5"}
@@ -793,7 +798,8 @@ def method(d):
               "beats Claude Sonnet 5.5 if the lower bound is above 0.",
               "<b>H3.</b> Its cost per question is at most one tenth of Claude Sonnet 5.5's.",
               "<b>H4.</b> Fine-tuning does no harm on (a) citation validity, (b) unsupported statements or (c) the 62 "
-              "questions of our Study S2. Each CI must include 0 or favour the fine-tuned model."]))
+              f'questions of our <a href="{DQA}">document question answering study</a>. Each CI must include 0 or favour '
+              "the fine-tuned model."]))
 
 
 def results(d):
@@ -821,12 +827,12 @@ def results(d):
             "often it occurs.</p>")
     if s:
         same = s["ft_correct"] == s["base_correct"]
-        s2_text = (f" (c) On the {s['n']} questions of Study S2, "
+        s2_text = (f" (c) On the {s['n']} questions of the document question answering study, "
                    + (f"both models answered {s['ft_correct']} correctly" if same else
                       f"the fine-tuned model answered {s['ft_correct']} correctly and the base model {s['base_correct']}")
                    + f" (McNemar test, p = {s['mcnemar_p']:.3f}).")
     else:
-        s2_text = " (c) The Study S2 check is pending."
+        s2_text = " (c) The check on the questions of the document question answering study is pending."
     cit = lambda k: f"{a[k]['citations']['valid']:,} of {a[k]['citations']['checked']:,}"
     return (
         f"<p>{tref('scores')} gives the scores, {tref('hypotheses')} the outcome of each hypothesis and Figure 1 the "
@@ -1018,7 +1024,7 @@ table.data th,table.data td{padding-right:8px}
 """
 
 
-def build(d, out):
+def render(d):
     check_prose(d)
     number_tables(d)
     sections = [("introduction", "1 Introduction", introduction(d)), ("method", "2 Method", method(d)),
@@ -1028,10 +1034,10 @@ def build(d, out):
     body = f"""
 <main id="content"><article class="paper">
 <header>
-  <p class="kicker">Study {STUDY} · Research report</p>
+  <p class="kicker">Research report</p>
   <h1>Fine-Tuning an Open-Weight Model for Legal Evidence Selection</h1>
   <p class="byline">Local AI Lab · Hypotheses fixed {RECORDED['preregistered']} · Data generated {esc(d['generated'])}</p>
-  <div class="links-row"><a class="text-link" href="data/s8-results.json">Data <span aria-hidden="true">→</span></a><a class="text-link" href="../products/legal-rag.html">Legal RAG <span aria-hidden="true">→</span></a><a class="text-link" href="index.html#s8">All studies <span aria-hidden="true">→</span></a></div>
+  <div class="links-row"><a class="text-link" href="data/s8-results.json">Data <span aria-hidden="true">→</span></a><a class="text-link" href="../products/legal-rag.html">Legal RAG <span aria-hidden="true">→</span></a><a class="text-link" href="index.html#fine-tuning-evidence-selection">All studies <span aria-hidden="true">→</span></a></div>
 </header>
 <section class="abstract" aria-labelledby="abstract-h"><h2 id="abstract-h">Abstract</h2><p>{abstract(d)}</p></section>
 """ + "".join(f'<section id="{i}" aria-labelledby="{i}-h"><h2 id="{i}-h">{t}</h2>{b}</section>\n'
@@ -1039,7 +1045,7 @@ def build(d, out):
 {footer('../')}"""
     page = ("<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
-            f"<title>Fine-Tuning for Legal Evidence Selection (Study {STUDY}) · Local AI Lab</title>\n"
+            "<title>Fine-Tuning for Legal Evidence Selection · Local AI Lab</title>\n"
             "<meta name=\"description\" content=\"A pre-registered comparison of Gemma 4 31B, the same model with a LoRA "
             "adapter trained on its own answers, and Claude Sonnet 5.5 on legal evidence selection (776 LegalBench-RAG-mini "
             "questions, identical retrieval and instruction): character-level F1, paired bootstrap intervals and cost per "
@@ -1047,18 +1053,33 @@ def build(d, out):
             f"<link rel=\"stylesheet\" href=\"../lab.css\">{stylesheet('../')}\n<style>{CSS}</style>\n</head>\n"
             f"<body id=\"top\"><a class=\"skip\" href=\"#content\">Skip to content</a>{navigation('../', 'research')}{body}\n"
             "</body>\n</html>\n")
+    return page
+
+
+def verify(page):
     names = {n for n in (Path.home().name, getpass.getuser()) if len(n) >= 4}
     leaks = USER_PATH.findall(page) + [n for n in names if re.search(re.escape(n), page, re.I)]
     if leaks:
         raise SystemExit(f"refusing to write: user paths or names in the page: {sorted(set(leaks))[:5]}")
+    if re.search(r"\bStudy S\d", page):
+        raise SystemExit("the page names a study by its internal number")
+
+
+def build(d, out):
+    page = render(d)
+    verify(page)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page, encoding="utf-8")
+    if out == OUT:
+        OLD.write_text(moved_page(OUT.name, "Fine-Tuning for Legal Evidence Selection"), encoding="utf-8")
     print(f"wrote {out} ({out.stat().st_size / 1e3:.0f} kB; S2 check {d['s2_check']['status']})")
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--no-refresh", action="store_true", help="build from the public data file only")
+    ap.add_argument("--check", action="store_true",
+                    help="check that the built page is what the public data file gives (prose checks, leaks)")
     ap.add_argument("--results", type=Path, default=RESULTS)
     ap.add_argument("--s2", type=Path, default=S2_RESULTS)
     ap.add_argument("--corpus", type=Path, default=CORPUS, help="LegalBench-RAG archive (official.zip)")
@@ -1066,5 +1087,13 @@ if __name__ == "__main__":
     ap.add_argument("--public", type=Path, default=PUBLIC, help="public data file to write and read")
     ap.add_argument("--out", type=Path, default=OUT)
     args = ap.parse_args()
-    data = json.loads(args.public.read_text(encoding="utf-8")) if args.no_refresh else refresh(args)
-    build(data, args.out)
+    if args.check:
+        data = json.loads(args.public.read_text(encoding="utf-8"))
+        page = render(data)
+        verify(page)
+        if page != args.out.read_text(encoding="utf-8"):
+            raise SystemExit(f"{args.out.name} differs from the page built from {args.public.name}")
+        print(f"{args.out.name}: prose checks pass; page matches the public data file; no leaks")
+    else:
+        data = json.loads(args.public.read_text(encoding="utf-8")) if args.no_refresh else refresh(args)
+        build(data, args.out)

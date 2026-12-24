@@ -19,7 +19,7 @@ Table 1. Models, licenses and base checkpoints.
 ## Notes
 
 1. **Generator.** The FarmShare jobs check the GGUF file against the SHA-256 digest above before starting
-   llama.cpp (`farmshare/common.sh`). The earlier S2 and S3 evaluations used a file of the same name from the same
+   llama.cpp (`farmshare/common.sh`). The earlier studies of document question answering and legal evidence retrieval used a file of the same name from the same
    repository; their run records name the file but not its digest. On 2026-12-11 the file at the listed revision
    had this digest. The revision of `google/gemma-4-31B-it` from which Unsloth converted
    the file is not recorded in the GGUF repository metadata that we checked. The card of the GGUF repository lists

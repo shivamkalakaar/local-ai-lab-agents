@@ -38,6 +38,7 @@ DATASET = Path.home() / "Library" / "Caches" / "Tinkering" / "local-coder-replay
 OUT = ROOT / "docs" / "products" / "local-coder-replays.html"
 REPO = "https://github.com/shivamkalakaar/local-ai-lab-agents"
 PROTOCOL = f"{REPO}/blob/main/products/local-coder/bench/README.md"
+GENERATED = ""  # date shown as "Data generated"; set with --generated when rebuilding from unchanged data (else today)
 
 HARNESSES = [("local-coder", "Local Coder"), ("mini-swe-agent", "mini-swe-agent"), ("pi", "Pi")]
 HK = [k for k, _ in HARNESSES]
@@ -917,7 +918,7 @@ def build(summaries: Path, raw: Path, dataset: Path, out: Path) -> None:
         return f"{q['difference_pp']:+.2f} pp", f"{lo:+.2f} to {hi:+.2f}", q.get("paired", n_ex)
 
     intro = f"""
-  <p>A coding agent consists of a language model and a harness. We use <i>harness</i> to mean the software around the model: the system prompt, the tools, the loop that executes tool calls, and the rules that end a session. Study S4 holds the model and the evaluation conditions fixed and varies only the harness. This page shows, for selected exercises, the complete sessions of the three harnesses next to each other, together with the result of the independent test run.</p>
+  <p>A coding agent consists of a language model and a harness. We use <i>harness</i> to mean the software around the model: the system prompt, the tools, the loop that executes tool calls, and the rules that end a session. Our <a href="../research/#code-editing">code-editing study</a> holds the model and the evaluation conditions fixed and varies only the harness. This page shows, for selected exercises, the complete sessions of the three harnesses next to each other, together with the result of the independent test run.</p>
   <p>The benchmark is Aider Polyglot {citep('aider2024', 'aiderbench')}, {planned} programming exercises from the Exercism tracks for C++, Go, Java, JavaScript, Python and Rust. A model-free self-check excluded {nword(excluded)} exercises {exclusion}, which left {n_ex} scored exercises per harness. Each harness received the same task prompt (the exercise instructions, the names of the solution and test files, the test command, and a request not to change the tests) and one session per exercise. A session could make at most {protocol['calls']} model calls, each shell command could run for {protocol['command_seconds']} s, and the driver stopped the session after {protocol['task_seconds']} s. After the session, the scorer copied the solution files into a clean tree, restored the original tests with every test enabled, and ran them. An exercise counts as passed when the test suite exits without error and runs at least as many tests as the reference solution.</p>
   <p>The model was Inkling 2 Mini in the UD-Q4_K_XL quantization, served by llama.cpp {citep('llamacpp')} (build {esc(protocol['llama_cpp'])}) with {nword(srv.get('parallel', 4))} parallel request slots of {protocol['per_slot_context']:,} tokens each on the Stanford FarmShare cluster. A metering proxy between each harness and the server set the decoding parameters of every request: temperature {prx['temperature']}, top-p {prx['top_p']}, top-k {prx['top_k']}, min-p {prx['min_p']}, at most {max_tokens:,} output tokens per reply, and {esc(prx['reasoning_effort'])} reasoning effort.</p>
   <p>The harnesses differ in their tools and in their rules for ending a session. <b>Local Coder</b> is the harness we develop. Its tools include file tools for reading, listing, searching, editing and writing, a shell tool and a test tool. It rejects an edit or overwrite of a file that the model has not read, and it asks for a test run when the model finishes with untested changes. The first time in a session that a reply reaches the output limit before it contains any text or tool call, Local Coder discards the reply and sends the message <q>Stop thinking; take the next action.</q> Any later reply that reaches the limit, and any such reply that already contains text or a tool call, ends the session. <b>mini-swe-agent</b> {citep('mini')} (version {esc(protocol['mini'])}, stock configuration) places the task prompt in its own instance template and gives the model one bash tool. After a reply without a tool call it sends a format-error message, and it ends the session after three consecutive format errors. <b>Pi</b> {citep('pi')} (version {esc(protocol['pi'].rsplit('@', 1)[-1])}) ran in its headless JSON mode with its read, bash, edit and write tools. Its session ends when a reply contains no tool call.</p>
@@ -943,7 +944,7 @@ def build(summaries: Path, raw: Path, dataset: Path, out: Path) -> None:
 
     body = f"""
 <header class="mast">
-  <p class="kicker">Study S4 · Session replays</p>
+  <p class="kicker">Session replays</p>
   <h1>Coding-agent session replays</h1>
   <p>{lede}</p>
   <div class="links-row"><a class="action" href="#viewer">Open the replays <span aria-hidden="true">→</span></a><a class="text-link" href="local-coder.html">Local Coder <span aria-hidden="true">→</span></a><a class="text-link" href="{PROTOCOL}">Evaluation protocol <span aria-hidden="true">→</span></a></div>
@@ -971,7 +972,7 @@ def build(summaries: Path, raw: Path, dataset: Path, out: Path) -> None:
   <details class="more"><summary>Selection of exercises</summary><div class="body rp">{selection}</div></details>
   <details class="more"><summary>Limitations</summary><div class="body rp">
   <p>Each exercise was run once per harness at temperature {prx['temperature']}, so every replay is a single sample, and a repeated run of the same configuration may end differently. All sessions used one model in one quantization, and the effect of the harness may differ for other models, in particular for models that reason in shorter replies. The output limit of {max_tokens:,} tokens was the same for the three harnesses, but they handle a reply that reaches it differently (see Observations), so a different limit could change the comparison. We develop Local Coder ourselves, while mini-swe-agent and Pi ran in their stock configurations. Aider Polyglot is public, and its exercises and their solutions may appear in the model's training data. The exercises on this page were selected for disagreement between the harnesses (see Selection of exercises) and do not represent the benchmark as a whole. All results are preliminary.</p>
-  <p class="note">Exercise content is copyright Exercism and is shown under the open-source licenses of the Exercism language tracks. mini-swe-agent and Pi are released under the MIT license. Data generated {time.strftime('%Y-%m-%d')}.</p></div></details>
+  <p class="note">Exercise content is copyright Exercism and is shown under the open-source licenses of the Exercism language tracks. mini-swe-agent and Pi are released under the MIT license. Data generated {GENERATED or time.strftime('%Y-%m-%d')}.</p></div></details>
   <details class="more" id="references"><summary>References</summary><div class="body">{references_html()}</div></details>
 </section>"""
 
@@ -1005,5 +1006,7 @@ if __name__ == "__main__":
     ap.add_argument("--raw", type=Path, default=RAW)
     ap.add_argument("--dataset", type=Path, default=DATASET)
     ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--generated", default="", help="date to show as 'Data generated' (YYYY-MM-DD); default today")
     a = ap.parse_args()
+    GENERATED = a.generated
     build(a.summaries, a.raw, a.dataset, a.out)

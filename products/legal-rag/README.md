@@ -8,10 +8,12 @@ maps them back to stable identifiers and source text; the generator never writes
 The evaluation covers all 6,889 questions of LegalBench-RAG over 714 documents, split by document into 1,310
 development (dev) and 5,579 test questions. The configuration was selected on dev and frozen on 2026-12-14:
 `pipeline` mode, routing thresholds 0.58 and 0.00, the reranker, k = 20 passages and support threshold 0.0, so the
-support score marks claims but never removes them. With this configuration, Study S9 measured a character-level F1
+support score marks claims but never removes them. With this configuration, the full-scale LegalBench-RAG study
+measured a character-level F1
 of 0.503 (95% CI 0.476 to 0.527) on the 5,579 test questions, against 0.046 for BM25, with every citation valid. On
-the 776 questions shared with Study S3, its F1 was below both agent harnesses of that study
-(`docs/research/s9-legal-rag.html`). The offline scorer reproduces the earlier S3 reference scores exactly
+the 776 questions shared with the earlier study of harness effects on legal evidence retrieval, its F1 was below both
+agent harnesses of that study (`docs/research/legal-retrieval-full-scale.html`). The offline scorer reproduces that
+study's reference scores exactly
 (Section 4).
 
 ## 1. System
@@ -61,7 +63,7 @@ FarmShare (Section 4). `summaries` caches one summary per document in `<out>.sum
 `--model-url` reads only this cache and stops at the first document without a cached summary. `serve` listens on 127.0.0.1 by default; another address requires `--public-host`, the one
 public host name that the server accepts. Without `LEGAL_RAG_TOKEN`, it creates a token and prints a login link. Further options: `--rerank`, `--k` (passages, default 10), `--threshold` (support
 threshold, default 0.5), `--route-min-score` and `--route-min-margin` (routing thresholds, defaults 0.44 and 0.07).
-The defaults predate the dev selection; the frozen S9 configuration is
+The defaults predate the dev selection; the frozen configuration of the full-scale study is
 `--rerank --k 20 --threshold 0 --route-min-score 0.58 --route-min-margin 0`, which the hosted demonstration uses.
 `API.md` defines the HTTP interface.
 
@@ -100,18 +102,18 @@ environment variables `MODE`, `SPLIT`, `RERANK`, `THRESHOLD`, `K`, `ROUTE_MIN_SC
 the configuration.
 
 `uv run pytest` runs offline with a scripted model, a fake embedder and a two-document index. When the release
-archive and the saved S3 outputs are present, `tests/test_parity.py` also checks that the scorer reproduces the
-S3 reference scores on the 776-question mini set: precision 65.2% and recall 53.5% for Agent Studio, 68.9% and
+archive and the saved outputs of the legal evidence retrieval study are present, `tests/test_parity.py` also checks
+that the scorer reproduces that study's reference scores on the 776-question mini set: precision 65.2% and recall 53.5% for Agent Studio, 68.9% and
 59.3% for mini-swe-agent, and 4.10% and 14.26% for the BM25 baseline.
 
 ## 5. Limitations
 
-- On the 776 questions shared with Study S3, F1 was 3.6 points below Agent Studio and 7.8 points below
-  mini-swe-agent with the same model, mainly from lower precision: the system cites sentences outside the answer.
+- On the 776 questions shared with the legal evidence retrieval study, F1 was 3.6 points below Agent Studio and 7.8
+  points below mini-swe-agent with the same model, mainly from lower precision: the system cites sentences outside the answer.
 - Evidence is whole sentences within a 2,048-character budget; a sentence that does not fit is cut to fit, as the
-  S3 quotes were. The S9 runs skipped such sentences instead: in 192 of the 5,579 test questions (171 from MAUD)
+  agent harnesses' quotes were in the legal evidence retrieval study. The full-scale runs skipped such sentences instead: in 192 of the 5,579 test questions (171 from MAUD)
   every cited sentence was too long, so those answers returned no evidence. `eval.threshold_sweep.rethreshold`
-  keeps the old rule by default so that S8, S9 and S10 reproduce.
+  keeps the old rule by default so that earlier published runs reproduce.
 - The comparison of `pipeline` and `agent` mode was added after the freeze and runs on dev only.
 - A route to the wrong document restricts search to that document; routing accuracy is therefore reported
   separately.

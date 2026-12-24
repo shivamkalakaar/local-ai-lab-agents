@@ -31,7 +31,6 @@ DATA = ROOT / "products" / "agent-studio" / "benchmark" / "legal_benchmark.json"
 OUT = ROOT / "docs" / "products" / "legal-benchmark.html"
 PAPER = "https://arxiv.org/abs/2408.10343"
 UPSTREAM = "https://github.com/zeroentropy-ai/legalbenchrag"
-STUDY = "S3"
 TITLE = "Effect of the Agent Harness on Legal Evidence Retrieval with Open-Weight Models"
 # Every mention of a harness links to its page or repository.
 LINKS = {"ours": "../research/agent-studio.html", "mini": "https://github.com/SWE-agent/mini-swe-agent"}
@@ -1280,7 +1279,8 @@ def build(data_path: Path, out: Path) -> None:
               "was written for software-engineering tasks."])
         + '<h3 id="models">Models and serving</h3>'
         + ul([f"We evaluated {nword(len(done))} open-weight model{'s' if len(done) != 1 else ''}: {model_list}." if done else "",
-              (f"Study S6 added the last {nword(len(added))} under the same protocol." if added and len(added) < len(done) else ""),
+              (f'The last {nword(len(added))} were added in a <a href="../research/#recent-open-weight-models">later '
+               'study</a> under the same protocol.' if added and len(added) < len(done) else ""),
               f"Each model was served by its own llama.cpp server {citep('ggml2023')} on one node of the Stanford FarmShare "
               f"cluster with two NVIDIA L40S GPUs, {builds_text(done)}."
               + (" Each model was served by one build for both harnesses. The later build was used because llama.cpp "
@@ -1373,7 +1373,7 @@ def build(data_path: Path, out: Path) -> None:
         + ul(["The released results file records, for every run, the model, the weights file, the decoding settings and the "
               "limits shown in Tables 1 and 2.",
               "Each job also writes the llama.cpp build to its log"
-              + (f" ({builds_text(done)}); for the models added in Study S6, the build is also part of the serving "
+              + (f" ({builds_text(done)}); for the models added in the later study, the build is also part of the serving "
                  "configuration in the results file." if added else "; the build is not part of the results file.")])
         + '<h3 id="licenses">Data sources and licenses</h3>'
         + ul([f'LegalBench-RAG is described in {citet("pipitone2024")}, and its <a href="{UPSTREAM}">code</a> is public; it is '
@@ -1389,12 +1389,12 @@ def build(data_path: Path, out: Path) -> None:
     body = f"""
 <main id="content">
 <header class="mast">
-  <p class="kicker">Study {STUDY} · Evaluation report</p>
+  <p class="kicker">Evaluation report</p>
   <h1>Harness effect on legal evidence retrieval</h1>
   <p class="paper-title">{TITLE}</p>
   <p class="lede">{lede(data)}</p>
   {banner}
-  <div class="links-row"><a class="action" href="#replays">View the replays <span aria-hidden="true">→</span></a><a class="text-link" href="#report">Method and full report <span aria-hidden="true">→</span></a><a class="text-link" href="{CODE_URL}">Benchmark code <span aria-hidden="true">→</span></a><a class="text-link" href="../research/#s3">All studies <span aria-hidden="true">→</span></a></div>
+  <div class="links-row"><a class="action" href="#replays">View the replays <span aria-hidden="true">→</span></a><a class="text-link" href="#report">Method and full report <span aria-hidden="true">→</span></a><a class="text-link" href="{CODE_URL}">Benchmark code <span aria-hidden="true">→</span></a><a class="text-link" href="../research/#legal-evidence-retrieval">All studies <span aria-hidden="true">→</span></a></div>
 </header>
 
 <section class="results" aria-labelledby="results-h">
@@ -1447,7 +1447,7 @@ def build(data_path: Path, out: Path) -> None:
     links = json.dumps(LINKS).replace("</", "<\\/")
     page = ("<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
-            f"<title>Legal Evidence Retrieval (Study {STUDY}) · Local AI Lab</title>\n"
+            "<title>Legal Evidence Retrieval · Local AI Lab</title>\n"
             f"<meta name=\"description\" content=\"An evaluation of two agent harnesses, Agent Studio and mini-swe-agent, on LegalBench-RAG-mini ({total} questions) "
             "with the same open-weight models: character-level precision and recall from the authors' scorer, paired bootstrap intervals, "
             "per-question results and trajectory replays.\">\n"

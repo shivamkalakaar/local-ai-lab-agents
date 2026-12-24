@@ -1,5 +1,5 @@
 """Build the report page for Study S9: Legal RAG, with its configuration frozen on the development split, evaluated on
-the held-out test split of LegalBench-RAG and compared with BM25 and with the two harnesses of Study S3.
+the held-out test split of LegalBench-RAG and compared with BM25 and with the two harnesses of our earlier harness comparison (internal ID S3).
 
     python3 site/s9_report.py                # refresh the public data file when the private inputs exist, then build
     python3 site/s9_report.py --no-refresh   # build from docs/research/data/s9-results.json only
@@ -22,8 +22,10 @@ public data file or of a value derived from it (derived()), and that the sentenc
 direction (below, higher, most) still match the data (check_prose()). The agent-mode section (development split only)
 shows a pending note until products/legal-rag/eval/s9_report.py has written dev.agent.
 
-Outputs: docs/research/data/s9-results.json (aggregates only) and docs/research/s9-legal-rag.html, in the shared site
-style (docs/lab.css, docs/lab-nav.css, site/lab_navigation.py; the paper layout and CSS of site/s8_report.py).
+Outputs: docs/research/data/s9-results.json (aggregates only) and docs/research/legal-retrieval-full-scale.html, in the
+shared site style (docs/lab.css, docs/lab-nav.css, site/lab_navigation.py; the paper layout and CSS of site/s8_report.py),
+with a redirect stub at the former address docs/research/s9-legal-rag.html. The page names studies in words; the study
+ID below is kept only in the data file.
 """
 from __future__ import annotations
 
@@ -39,7 +41,7 @@ from statistics import mean
 
 import legal_benchmark
 import s8_report as s8
-from lab_navigation import footer, navigation, stylesheet
+from lab_navigation import footer, moved_page, navigation, stylesheet
 
 ROOT = Path(__file__).resolve().parent.parent
 LEGAL = ROOT / "products" / "legal-rag"
@@ -50,9 +52,11 @@ CORPUS = PRIVATE / "corpora" / "eval-714.json"
 RUN_CONFIGS = {"pipeline": PRIVATE / "runs" / "s9-test-pipeline" / "config.json",
                "bm25": PRIVATE / "runs" / "s9-test-bm25" / "config.json"}
 PUBLIC = ROOT / "docs" / "research" / "data" / "s9-results.json"
-OUT = ROOT / "docs" / "research" / "s9-legal-rag.html"
+OUT = ROOT / "docs" / "research" / "legal-retrieval-full-scale.html"
+OLD = ROOT / "docs" / "research" / "s9-legal-rag.html"  # former address; now a redirect stub
+HARNESS_STUDY = "../products/legal-benchmark.html"  # report of the earlier harness comparison on legal retrieval
 
-STUDY = "S9"
+STUDY = "S9"  # internal study ID, written to the data file only
 TITLE = "Sentence-Cited Evidence Retrieval on the Full LegalBench-RAG: A Held-Out Evaluation of Legal RAG"
 SOURCES = (("privacy_qa", "PrivacyQA"), ("contractnli", "ContractNLI"), ("maud", "MAUD"), ("cuad", "CUAD"))
 NAME = dict(SOURCES)
@@ -411,7 +415,7 @@ def abstract(d):
         f"character-level F1 of {f3(tp['f1'])} (95% CI {ci3(tp['interval_95']['f1'])}), against {f3(t['bm25']['f1'])} "
         f"for a BM25 baseline, and all {n0(tp['checked_citations'])} citations resolved to real sentences. On the "
         f"{n0(s['mini776']['questions'])} questions of LegalBench-RAG-mini, with the same model and scorer, Legal RAG "
-        "scored below both agent harnesses of our Study S3. Its F1 was "
+        "scored below both agent harnesses of our earlier comparison. Its F1 was "
         f"{mag(pa['delta'])} points lower than Agent Studio's (95% CI {ci(pa['interval_95'])}) and "
         f"{mag(pm['delta'])} points lower than mini-swe-agent's ({ci(pm['interval_95'])}). It found about as much of "
         "each answer as mini-swe-agent but cited more text outside it. An exploratory analysis shows that citing whole "
@@ -425,8 +429,9 @@ def introduction(d):
     pb = t["pipeline_minus_bm25"]["f1"]
     pa, pm = p["pipeline-agent-studio"], p["pipeline-mini-swe-agent"]
     return (
-        "<p>An agent harness is the software that connects a language model to its tools. Study S3 compared two "
-        "harnesses on legal evidence retrieval, with the model held fixed. "
+        "<p>An agent harness is the software that connects a language model to its tools. Our earlier "
+        f'<a href="{HARNESS_STUDY}">harness comparison</a> tested two harnesses on legal evidence retrieval, with the '
+        "model held fixed. "
         "mini-swe-agent, which searches the documents with shell commands, obtained higher precision and recall than our "
         "Agent Studio with every model. With some models, many of Agent Studio's quotes could not be found in the "
         "documents at all.</p>"
@@ -442,8 +447,8 @@ def introduction(d):
               f"Every one of the {n0(tp['checked_citations'])} citations was valid. A support model judged "
               f"{pct(u['unsupported_claim_rate'])} of the statements unsupported ({n0(u['unsupported_claims'])} of "
               f"{n0(u['claims'])}).",
-              f"On the {n0(s['mini776']['questions'])} questions shared with S3, Legal RAG scored below both S3 "
-              f"harnesses on F1. Its precision was {mag(pa['precision']['delta'])} points lower than Agent Studio's and "
+              f"On the {n0(s['mini776']['questions'])} questions shared with the harness comparison, Legal RAG scored "
+              f"below both harnesses on F1. Its precision was {mag(pa['precision']['delta'])} points lower than Agent Studio's and "
               f"{mag(pm['precision']['delta'])} points lower than mini-swe-agent's. It took "
               f"{sec(a['pipeline']['mean_seconds'])} seconds per question, against "
               f"{sec(a['agent-studio']['mean_seconds'])} for Agent Studio, measured in a different setup.",
@@ -515,12 +520,13 @@ def method(d):
         f"by document into a development split of {n0(sp['dev']['questions'])} questions, used for all tuning, and a "
         f"test split of {n0(sp['test']['questions'])} questions ({tref('splits')}). The development split has no "
         f"PrivacyQA questions, because all {sp['test']['by_source']['privacy_qa']['documents']} PrivacyQA documents "
-        f"fell in the test split. The {n0(mini['questions'])} questions of LegalBench-RAG-mini, used in S3, cover "
+        f"fell in the test split. The {n0(mini['questions'])} questions of LegalBench-RAG-mini, used in the harness "
+        f"comparison, cover "
         f"{mini['documents']} documents and all belong to the test split.</p>"
         + splits_table(d)
         + '<h3 id="procedure">2.3 Procedure</h3>'
         f"<p>We published the design of the study on {RECORDED['design_published']}. It named the test split, the "
-        "metrics and the comparisons with BM25 and the S3 harnesses. We then chose every setting in "
+        "metrics and the comparisons with BM25 and the two agent harnesses. We then chose every setting in "
         f"{tref('config')} on the development split. The support threshold followed a rule fixed before any run was "
         "scored: the highest development F1, with near ties going to the larger threshold. Every threshold above "
         f"{fz['threshold']:.1f} lowered development F1, so the rule chose {fz['threshold']:.1f}. We froze the "
@@ -528,15 +534,17 @@ def method(d):
         f"run we also fixed that we would report the share of statements that MiniCheck scores below "
         f"{st['unsupported_threshold']:.1f}.</p>"
         + '<h3 id="comparisons">2.4 Comparisons</h3>'
-        "<p><b>BM25 baseline.</b> The baseline published with LegalBench-RAG, which S3 also reports, ranks "
+        "<p><b>BM25 baseline.</b> The baseline published with LegalBench-RAG, which the harness comparison also "
+        "reports, ranks "
         f"{st['bm25_window_characters']}-character windows of the documents, with file names included, by BM25 and "
         f"returns the {st['bm25_windows']} best windows, the same {n0(st['evidence_budget'])}-character budget as Legal "
         f"RAG. We ran it over "
         f"all {n0(d['corpus']['documents'])} documents on the test split.</p>"
-        "<p><b>Study S3 harnesses.</b> S3 ran Gemma 4 31B under two harnesses on the questions of LegalBench-RAG-mini: "
+        "<p><b>Agent harnesses.</b> The harness comparison ran Gemma 4 31B under two harnesses on the questions of "
+        "LegalBench-RAG-mini: "
         f'<a href="agent-studio.html">Agent Studio</a>, our task-specific harness, and mini-swe-agent '
         f"{citep('minisweagent2026')}, which searches with shell commands. We rescored their saved answers with our "
-        "scorer, which reproduces the S3 scores. Both harnesses searched only the "
+        "scorer, which reproduces the published scores of that comparison. Both harnesses searched only the "
         f"{mini['documents']} documents of the mini set.</p>"
         '<h3 id="metrics">2.5 Metrics</h3>'
         "<p>Precision is the share of the cited characters that fall inside the reference spans. Recall is the share "
@@ -730,8 +738,9 @@ def results(d):
         f"the hardest source on test (F1 {f3(by['privacy_qa']['f1'])}). Over the sources of the development split, "
         f"the test F1 was {f3(dd['test F1 on the sources of the development split'])} ({tref('devtest')}).</p>"
         + devtest_table(d)
-        + '<h3 id="s3">3.4 Comparison with the S3 harnesses</h3>'
-        f"<p>{tref('mini')} compares Legal RAG with the saved S3 answers of Gemma 4 31B under Agent Studio and "
+        + '<h3 id="harnesses">3.4 Comparison with the agent harnesses</h3>'
+        f"<p>{tref('mini')} compares Legal RAG with the saved answers of the harness comparison, from Gemma 4 31B "
+        "under Agent Studio and "
         f"mini-swe-agent on the {n0(d['splits']['mini776']['questions'])} questions of LegalBench-RAG-mini. The same "
         "scorer was used for all, and Figure 1 gives the differences paired by question.</p>"
         f"<p>On F1, Legal RAG was below both harnesses: {compare(pa['f1'], 'Agent Studio')} and "
@@ -745,14 +754,15 @@ def results(d):
           "of LegalBench-RAG-mini. Dots are estimates and whiskers are 95% CIs. F1 is in the accent colour."
           "</figcaption></figure>"
         + "<p>The setups differ in ways that limit this comparison:</p>"
-        + ul([f"The S3 harnesses searched only the {n0(m['documents_searched']['agent-studio'])} documents of the "
+        + ul([f"The agent harnesses searched only the {n0(m['documents_searched']['agent-studio'])} documents of the "
               f"mini set, while Legal RAG routed among all {n0(m['documents_searched']['pipeline'])}. Its routing "
               f"accuracy on these questions was {f3(a['pipeline']['routing_accuracy'])}.",
               f"Legal RAG took {sec(a['pipeline']['mean_seconds'])} seconds per question and Agent Studio "
               f"{sec(a['agent-studio']['mean_seconds'])}, but the two were measured in different runs on different "
-              "serving setups. The saved S3 results do not record the time of mini-swe-agent, so we do not report it.",
-              "S3 ran each harness once, and we ran Legal RAG once.",
-              "The S3 harnesses could call tools many times per question. The pipeline makes one generator call, plus "
+              "serving setups. The saved results of the harness comparison do not record the time of mini-swe-agent, "
+              "so we do not report it.",
+              "Each harness ran once in the harness comparison, and we ran Legal RAG once.",
+              "The agent harnesses could call tools many times per question. The pipeline makes one generator call, plus "
               "a retry for an invalid answer."])
         + '<h3 id="ceiling">3.5 Sentence ceiling (exploratory)</h3>'
         "<p>We planned this analysis after the test results. Legal RAG cites whole sentences, but a reference span can start or "
@@ -766,7 +776,7 @@ def results(d):
         f"{n0(tp['questions'])} test questions the reference sentences together exceed it, so no answer within the "
         "budget can reach the ceiling on those questions.</p>"
         f"<p>The ceiling precision of {f3(c['precision'])} lies far above the observed {f3(tp['precision'])}. On the "
-        f"mini set the ceiling precision was {f3(cm['precision'])}, also above the precision of both S3 harnesses "
+        f"mini set the ceiling precision was {f3(cm['precision'])}, also above the precision of both agent harnesses "
         f"({f3(a['agent-studio']['precision'])} and {f3(a['mini-swe-agent']['precision'])}), which quote free text. "
         "Citing whole sentences therefore explains the smaller part of the gap to perfect precision. Most of the gap "
         "comes from which sentences Legal RAG cites.</p>"
@@ -785,17 +795,17 @@ def limitations(d):
         ul(["Each system ran once. The CIs do not cover run-to-run variation.",
             "The questions of LegalBench-RAG name their document, which helps routing. Questions that do not name a "
             "document may route less well.",
-            "The comparison with S3 is not fully controlled. Besides the differences listed in Section 3.4, S3 served "
-            "the model with an earlier llama.cpp build.",
+            "The comparison with the agent harnesses is not fully controlled. Besides the differences listed in "
+            "Section 3.4, the harness comparison served the model with an earlier llama.cpp build.",
             "The metric counts every extra character against precision. A metric that weights recall more would "
-            "favour Legal RAG in the comparison with S3.",
+            "favour Legal RAG in the comparison with the agent harnesses.",
             "Unsupported statements were judged by MiniCheck, a model, and not by people."])
         + '<h3 id="deviations">4.1 Deviations from the plan</h3>'
         + ul([f"Agent mode on the development split was added on {RECORDED['agent_mode_dev_decided']}, after the "
               "freeze, and is reported for that split only (Section 3.6).",
               "The sentence ceiling and the count of answers lost to the evidence budget (Section 3.5) were added "
               "after the test results.",
-              "The comparison with S3 uses the saved S3 answers rather than new runs."]))
+              "The comparison with the agent harnesses uses their saved answers rather than new runs."]))
 
 
 def conclusion(d):
@@ -804,8 +814,8 @@ def conclusion(d):
     return (
         f"<p>With its configuration frozen on development questions, Legal RAG reached F1 {f3(t['pipeline']['f1'])} on "
         f"{n0(d['splits']['test']['questions'])} held-out test questions, against {f3(t['bm25']['f1'])} for BM25, and "
-        "every citation resolved to a real sentence. It did not improve on the agent harnesses of Study S3. On the "
-        f"questions shared with S3, its F1 was below both, by {mag(pa['delta'])} points against Agent Studio and "
+        "every citation resolved to a real sentence. It did not improve on the agent harnesses of our earlier "
+        f"comparison. On the shared questions, its F1 was below both, by {mag(pa['delta'])} points against Agent Studio and "
         f"{mag(pm['delta'])} points against mini-swe-agent. It found about as much of each answer but cited more text "
         "outside it. Citing whole sentences is not the main cause, since an exact sentence selector would reach "
         f"precision {f3(t['sentence_ceiling']['precision'])}. The parts to improve are the choice of sentences and the handling of sentences longer than the evidence "
@@ -850,10 +860,10 @@ def render(d):
     body = f"""
 <main id="content"><article class="paper">
 <header>
-  <p class="kicker">Study {STUDY} · Research report</p>
+  <p class="kicker">Research report</p>
   <h1>Sentence-Cited Retrieval on the Full LegalBench-RAG</h1>
   <p class="byline">Local AI Lab · Design published {RECORDED['design_published']} · Configuration frozen {RECORDED['configuration_frozen']} · Data generated {esc(d['generated'])}</p>
-  <div class="links-row"><a class="text-link" href="data/s9-results.json">Data <span aria-hidden="true">→</span></a><a class="text-link" href="../products/legal-rag.html">Legal RAG <span aria-hidden="true">→</span></a><a class="text-link" href="index.html#s9">All studies <span aria-hidden="true">→</span></a></div>
+  <div class="links-row"><a class="text-link" href="data/s9-results.json">Data <span aria-hidden="true">→</span></a><a class="text-link" href="../products/legal-rag.html">Legal RAG <span aria-hidden="true">→</span></a><a class="text-link" href="index.html#legal-retrieval-full-scale">All studies <span aria-hidden="true">→</span></a></div>
 </header>
 <section class="abstract" aria-labelledby="abstract-h"><h2 id="abstract-h">Abstract</h2><p>{abstract(d)}</p></section>
 """ + "".join(f'<section id="{i}" aria-labelledby="{i}-h"><h2 id="{i}-h">{t}</h2>{b}</section>\n'
@@ -861,11 +871,10 @@ def render(d):
 {footer('../')}"""
     return ("<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
-            f"<title>Sentence-Cited Retrieval on LegalBench-RAG (Study {STUDY}) · Local AI Lab</title>\n"
+            "<title>Sentence-Cited Retrieval on LegalBench-RAG · Local AI Lab</title>\n"
             "<meta name=\"description\" content=\"A held-out evaluation of Legal RAG, a retrieval system that cites whole "
             "sentences, on LegalBench-RAG: character-level F1 with document-clustered bootstrap intervals, citation "
-            "validity and unsupported statements, and paired comparisons with BM25 and the agent harnesses of Study "
-            "S3.\">\n"
+            "validity and unsupported statements, and paired comparisons with BM25 and two agent harnesses.\">\n"
             f"<link rel=\"stylesheet\" href=\"../lab.css\">{stylesheet('../')}\n<style>{CSS}</style>\n</head>\n"
             f"<body id=\"top\"><a class=\"skip\" href=\"#content\">Skip to content</a>{navigation('../', 'research')}{body}\n"
             "</body>\n</html>\n")
@@ -877,6 +886,8 @@ def verify(page, d):
         raise SystemExit(f"refusing to write: user paths or names in the page: {found[:5]}")
     if "—" in visible_text(page):
         raise SystemExit("the visible text contains an em dash")
+    if re.search(r"\bStudy S\d|\bS\d harness", page):
+        raise SystemExit("the page names a study by its internal number")
     checked, bad = check_numbers(page, d)
     if bad:
         raise SystemExit("numbers on the page that do not trace to the public data file:\n  " + "\n  ".join(bad))
@@ -888,6 +899,8 @@ def build(d, out):
     checked = verify(page, d)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page, encoding="utf-8")
+    if out == OUT:
+        OLD.write_text(moved_page(OUT.name, "Sentence-Cited Retrieval on LegalBench-RAG"), encoding="utf-8")
     print(f"wrote {out} ({out.stat().st_size / 1e3:.0f} kB; {checked} numbers traced to the data file; "
           f"agent mode on dev: {d['dev']['status']})")
 

@@ -192,19 +192,19 @@ def build() -> None:
 
     # Headline numbers.
     tiles = []
-    tiles.append(f'<article><p class="num">{S2_GEMMA}<span>accuracy vs. mini-swe-agent, Gemma 4 31B, Study S2 (95% CI {S2_GEMMA_CI})</span></p>'
+    tiles.append(f'<article><p class="num">{S2_GEMMA}<span>accuracy vs. mini-swe-agent, Gemma 4 31B, document question answering (95% CI {S2_GEMMA_CI})</span></p>'
                  f'<p>On the 62 course questions for which Agent Studio was built. With the other seven models the difference ranged {S2_OTHERS}.</p>'
-                 + link("Study S2", "../products/harness-benchmark.html") + '</article>')
-    tiles.append(f'<article><p class="num">{S3_MODELS}<span>models with lower precision and recall than mini-swe-agent, Study S3</span></p>'
+                 + link("Document question answering", "../products/harness-benchmark.html") + '</article>')
+    tiles.append(f'<article><p class="num">{S3_MODELS}<span>models with lower precision and recall than mini-swe-agent, legal evidence retrieval</span></p>'
                  f'<p>On the 776 questions of LegalBench-RAG-mini, <a class="name" href="{MINI}">mini-swe-agent</a> obtained higher precision and recall '
                  f'with every model; the recall difference ranged from {S3_RECALL[0]} with Gemma 4 31B to {S3_RECALL[1]} with gpt-oss-120b.</p>'
-                 + link("Study S3", "../products/legal-benchmark.html") + '</article>')
-    tiles.append(f'<article><p class="num">{S2_PLANTED[0]}<span>planted commands executed, Study S2</span></p>'
+                 + link("Legal evidence retrieval", "../products/legal-benchmark.html") + '</article>')
+    tiles.append(f'<article><p class="num">{S2_PLANTED[0]}<span>planted commands executed, document question answering</span></p>'
                  f'<p><a class="name" href="{MINI}">mini-swe-agent</a> executed the planted command in {S2_PLANTED[1]} attempts '
-                 '(eight self-hosted models × 7 questions with a planted instruction × 3 runs).</p>' + link("Study S2", "../products/harness-benchmark.html") + '</article>')
-    results = ('<section class="results" aria-labelledby="results-title"><h2 id="results-title">Findings from Studies S2 and S3</h2>'
+                 '(eight self-hosted models × 7 questions with a planted instruction × 3 runs).</p>' + link("Document question answering", "../products/harness-benchmark.html") + '</article>')
+    results = ('<section class="results" aria-labelledby="results-title"><h2 id="results-title">Findings from two harness comparisons</h2>'
                f'<div class="results-grid">{"".join(tiles)}</div>'
-               '<p class="results-note">The figures include the five open-weight models that Study S6 added to both comparisons. ' + link("Research overview", "index.html#studies") + '</p></section>')
+               '<p class="results-note">The figures include the five open-weight models that a later study added to both comparisons. ' + link("Research overview", "index.html#general-research") + '</p></section>')
 
     # Compact model table (full table in the details section).
     compact = "".join(
@@ -257,7 +257,7 @@ def build() -> None:
             + "".join(f'<th scope="col" class="n">{names[h]}</th>' for h in hs) + f'</tr></thead><tbody>{body_rows}</tbody></table></div>'
             f'<p>The designs differ in tool access and error recovery as well as in syntax. <a href="{RESULTS}/compat_results.json">Individual results (JSON)</a>. '
             f'A separate controlled study compares Agent Studio with <a class="name" href="{MINI}">mini-swe-agent</a> on all 62 questions with '
-            'self-hosted models (<a href="../products/harness-benchmark.html">Study S2</a>).</p>')
+            'self-hosted models (<a href="../products/harness-benchmark.html">document question answering study</a>).</p>')
 
     failures = [
         ("The provider cuts off a tool request", "Nemotron’s provider treats <code>&lt;tool_call&gt;</code> as a special token, so Studio uses <code>&lt;call&gt;</code> for that model."),
@@ -328,7 +328,8 @@ def build() -> None:
         '<p>Agent Studio is a question-answering harness for document and email collections, built for our harness studies. '
         'Each answer cites its supporting passages, and a trace records every model call and tool call.</p>'
         '<div class="links-row">' + link("Run locally", "#quick-start", True) + link("Source code", SRC)
-        + link("Study S2", "../products/harness-benchmark.html") + link("Study S3", "../products/legal-benchmark.html") + '</div></header>'
+        + link("Document question answering", "../products/harness-benchmark.html")
+        + link("Legal evidence retrieval", "../products/legal-benchmark.html") + '</div></header>'
         + results
         + feature("The application",
                   (f'<figure class="plate"><img src="{IMG}/agent-studio.png" width="1420" height="890" alt="A chat beside its live trace of model calls and tool results">'

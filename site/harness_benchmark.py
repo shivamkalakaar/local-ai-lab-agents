@@ -477,7 +477,8 @@ def setup_section(models, counts, runs, n_q) -> str:
     ])
     serving = points([
         f"<b>Models.</b> {model_list(models)}."
-        + (f" Study S6 added the last {spell(len(added))} under the same protocol." if added and len(added) < len(models) else ""),
+        + (f' The last {spell(len(added))} were added in a <a href="../research/#recent-open-weight-models">later study</a> '
+           "under the same protocol." if added and len(added) < len(models) else ""),
         f"<b>Serving.</b> The llama.cpp server {cite('llamacpp')}{hw}, {builds_text(models)}."
         + (" Each model was served by one build for both harnesses. The later build was used because llama.cpp added "
            "support for Qwen4 after build b12949." if len({build_of(m) for m in models}) > 1
@@ -1008,7 +1009,7 @@ def build(data_path: Path, out: Path, pending=()) -> None:
 
     body = f"""
 <header class="mast">
-  <p class="kicker">Study S2 · Evaluation report</p>
+  <p class="kicker">Evaluation report</p>
   <h1>How much the harness matters with the model held fixed</h1>
   <p class="paper-title">A Controlled Comparison of Agent Harnesses on Retrieval-Augmented Question Answering with Self-Hosted Open-Weight Models</p>
   <p>We compared two agent harnesses, the programs that build a language model's prompt and execute its tool calls: {hn('ours')} and {hn('mini')} v2.4.6. Both answered the same {n_q} retrieval questions with the same {n_m} self-hosted open-weight models, identical decoding settings and {spell(runs)} runs per configuration.</p>
@@ -1101,7 +1102,7 @@ python3 site/harness_benchmark.py</pre>
     page = ("<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
             "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n"
             "<title>Agent Harness Comparison · Local AI Lab</title>"
-            f"<meta name=\"description\" content=\"Study S2: Agent Studio and mini-swe-agent on the same {n_q} questions with "
+            f"<meta name=\"description\" content=\"Agent Studio and mini-swe-agent on the same {n_q} questions with "
             f"the same {n_m} self-hosted open-weight models. Accuracy with paired bootstrap intervals, an audit of every "
             "model call and side-by-side replays.\">\n"
             f"<link rel=\"stylesheet\" href=\"../lab.css\">{stylesheet('../')}\n<style>{CSS}</style></head>\n"
