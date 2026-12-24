@@ -16,20 +16,32 @@ def execute(spec, cmd, log, timeout, stopped=None):
 
 
 def ours(spec, out):
-    from coder.llm import Client, wire_size
+    from coder.harness_config import HarnessConfig
+    from coder.llm import Client
     from coder.loop import Session
     from coder.guard import check_deny_rules
-    client = Client(spec["proxy"] + "/v1", model=CONFIG["proxy"]["model"])
-    atomic_json(out / "harness.json", dict(snapshot=CONFIG["coder_snapshot"], auto=True,
-                adaptive_effort=False, counting=spec["counting"], test_command=spec["test_cmd"],
-                max_calls=spec["calls"], max_tokens=CONFIG["proxy"]["max_tokens"], timeout=CONFIG["command_seconds"]))
+    from coder.model_profile import get_profile, with_portable_counting
+    profile = get_profile(spec.get("profile"))
     if spec["counting"] == "portable":
-        client._context = CONFIG["per_slot_context"]
-        client.count = lambda messages, tools, effort: wire_size([messages, tools]) + 16 * len(messages)
+        # Fixed per-slot context and UTF-8 byte counts instead of llama-server's /props and /tokenize.
+        profile = with_portable_counting(profile, CONFIG["per_slot_context"])
+    client = Client(spec["proxy"] + "/v1", model=CONFIG["proxy"]["model"], profile=profile)
+    harness = None
+    record = dict(snapshot=CONFIG["coder_snapshot"], auto=True,
+                  adaptive_effort=False, counting=spec["counting"], test_command=spec["test_cmd"],
+                  max_calls=spec["calls"], max_tokens=CONFIG["proxy"]["max_tokens"], timeout=CONFIG["command_seconds"])
+    if variant := spec.get("harness_config"):
+        harness = HarnessConfig.from_dict(variant["config"])
+        if harness.digest() != variant["sha256"]:
+            raise ValueError("The harness config does not match its recorded sha256.")
+        record["harness_config"] = dict(name=variant["name"], sha256=variant["sha256"])
+    if "profile" in spec:
+        record["profile"] = profile.name
+    atomic_json(out / "harness.json", record)
     with (out / "events.jsonl").open("w") as log:
         session = Session(client, spec["work"], out / "state", auto=True, test_cmd=spec["test_cmd"],
                           timeout=CONFIG["command_seconds"], max_calls=spec["calls"],
-                          max_tokens=CONFIG["proxy"]["max_tokens"],
+                          max_tokens=CONFIG["proxy"]["max_tokens"], harness=harness,
                           emit=lambda e: print(json.dumps(e, default=str), file=log, flush=True))
         session.shell.check = lambda cmd, *_: check_deny_rules(cmd)
         session.shell.execute = lambda root, cmd, log, timeout, stopped: execute(spec, cmd, log, timeout, stopped)

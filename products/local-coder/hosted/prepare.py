@@ -1,6 +1,6 @@
 """Prepare one visitor's workspace inside the Sandbox, while the model loads (called by entrypoint.sh).
 
-Reads LC_SOURCE (JSON: {"kind": "starter" | "gallery" | "github" | "zip", ...}) and LC_TEST_COMMAND from the
+Reads LC_SOURCE (JSON: {"kind": "starter" | "blank" | "gallery" | "github" | "zip", ...}) and LC_TEST_COMMAND from the
 environment. Writes the workspace path to $RUN/workspace and the test command (possibly empty) to $RUN/test-command.
 On failure it writes a short reason to $RUN/prepare-error, which the visitor sees, and exits 1.
 """
@@ -159,6 +159,9 @@ def main() -> None:
             raise Refused("No archive was received.")
         root = unpack(upload, WORK / "project")
         upload.unlink(missing_ok=True)
+    elif kind == "blank":  # a typed task with no repository: an empty folder
+        root = WORK / "workspace"
+        root.mkdir()
     else:
         root = WORK / "pacekit-starter"
         shutil.copytree(package_dir("starter"), root)

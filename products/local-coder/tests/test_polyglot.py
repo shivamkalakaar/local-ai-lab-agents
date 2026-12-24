@@ -211,7 +211,7 @@ def test_crash_and_disconnect_never_replay_a_reply(tmp_path, toy, cache, monkeyp
 
     logs = []
     @contextmanager
-    def fixture_proxy(log, upstream, run_id):
+    def fixture_proxy(log, upstream, run_id, forced=None):
         logs.append(log)
         yield 1
 
@@ -425,7 +425,7 @@ def test_scorer_retry_keeps_workspace_and_attempt(tmp_path, toy, cache, monkeypa
         return next(codes), None
 
     codes = iter([exit_code, 0])
-    monkeypatch.setattr(run, "metering_proxy", lambda *args: nullcontext(1))
+    monkeypatch.setattr(run, "metering_proxy", lambda *args, **kwargs: nullcontext(1))
     monkeypatch.setattr(run, "session", session)
     monkeypatch.setattr(run, "command", scorer)
     args = (toy, "pi", 1, cache, "sandbox-exec", tmp_path/"results", "fixture", {"counting": "portable", "reference_tests": {toy.key: 1}})
@@ -709,7 +709,7 @@ def test_scorer_failure_is_final_after_three_tries(tmp_path, toy, cache, monkeyp
         tries.append(cmd)
         log.write(b"bash: pytest: command not found\n")
         return 127, None
-    monkeypatch.setattr(run, "metering_proxy", lambda *args: nullcontext(1))
+    monkeypatch.setattr(run, "metering_proxy", lambda *args, **kwargs: nullcontext(1))
     monkeypatch.setattr(run, "session", session)
     monkeypatch.setattr(run, "command", scorer)
     out = tmp_path / "results"
@@ -754,7 +754,7 @@ def test_interrupted_session_reruns_in_a_fresh_workspace(tmp_path, toy, cache, m
     def scorer(clean, cache, scratch, mode, cmd, log, timeout):
         (clean / ".bench-count.xml").write_text("<testsuite><testcase/></testsuite>")
         return (0 if "a+b" in (clean / "addition.py").read_text() else 1), None
-    monkeypatch.setattr(run, "metering_proxy", lambda *args: nullcontext(1))
+    monkeypatch.setattr(run, "metering_proxy", lambda *args, **kwargs: nullcontext(1))
     monkeypatch.setattr(run, "session", session)
     monkeypatch.setattr(run, "command", scorer)
     manifest = {"counting": "portable", "isolation": "sandbox-exec", "reference_tests": {toy.key: 1}}
@@ -783,7 +783,7 @@ def test_interruptions_stop_after_the_limit(tmp_path, toy, cache, monkeypatch):
         (evidence / "proxy.jsonl").write_text(json.dumps({"status": 200, "t": time.time(), "ms": 1}) + "\n")
         (evidence / "proxy.accepted").touch()
         raise Disconnected
-    monkeypatch.setattr(run, "metering_proxy", lambda *args: nullcontext(1))
+    monkeypatch.setattr(run, "metering_proxy", lambda *args, **kwargs: nullcontext(1))
     monkeypatch.setattr(run, "session", session)
     manifest = {"counting": "portable", "isolation": "sandbox-exec", "reference_tests": {toy.key: 1}}
     atomic_json(out / "config.json", manifest)

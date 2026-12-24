@@ -34,16 +34,52 @@ def detect_tests(root):
     return "pytest -q"
 
 
+# Named command executors: (root, cmd, output, timeout, stopped) -> (exit code, reason or None).
+# "local" is the platform jail in sandbox.py. A runner can register another one, such as a container exec,
+# with register_executor. Every executor runs only after the guard check in Shell.run.
+EXECUTORS = {"local": lambda *args: sandbox.execute(*args)}
+
+
+def register_executor(name, fn):
+    EXECUTORS[name] = fn
+    return fn
+
+
+def resolve_executor(executor):
+    if executor is None:
+        return sandbox.execute
+    if callable(executor):
+        return executor
+    if executor not in EXECUTORS:
+        raise ValueError(f"Unknown command executor {executor!r}. Registered: {', '.join(sorted(EXECUTORS))}.")
+    return EXECUTORS[executor]
+
+
 class Shell:
-    def __init__(self, root, stopped, approve, before_run, *, timeout=120, test_cmd=None):
+    def __init__(
+        self,
+        root,
+        stopped,
+        approve,
+        before_run,
+        *,
+        timeout=120,
+        test_cmd=None,
+        executor=None,
+        inline_bytes=12000,
+        head_bytes=3600,
+        tail_bytes=8400,
+    ):
         self.root, self.stopped = root, stopped
         self.approve, self.before_run = approve, before_run
         self.timeout, self.test_cmd = timeout, test_cmd
-        self.execute = sandbox.execute
+        self.execute = resolve_executor(executor)
         self.check = check_command
         self.prose, self.user_text = [], []
+        self.inline_bytes, self.head_bytes, self.tail_bytes = inline_bytes, head_bytes, tail_bytes
 
     def run(self, cmd, auto=False):
+        # The guard runs first, for every executor. No harness config reaches this check.
         operands = self.check(cmd, self.root, self.prose, self.user_text) or []
         if not (auto or preapproved(cmd) or self.approve(cmd)):
             raise PermissionError("Command approval declined.")
@@ -75,11 +111,11 @@ class Shell:
                 last = block[-1:]
             lines += bool(last and last != b"\n")
             stream.seek(0)
-            if size <= 12000:
+            if size <= self.inline_bytes:
                 shown = stream.read()
             else:
-                head = stream.read(3600)
-                stream.seek(-8400, os.SEEK_END)
+                head = stream.read(self.head_bytes)
+                stream.seek(-min(self.tail_bytes, size), os.SEEK_END)
                 shown = head + b"\n[... output cut ...]\n" + stream.read()
         text = (
             f"Exit code {code}, {lines} lines"

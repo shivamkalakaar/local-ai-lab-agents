@@ -21,16 +21,33 @@ def load_text(path):
 
 
 class Files:
-    def __init__(self, workspace, on_prose=lambda text: None, trusted=lambda: False):
+    def __init__(
+        self,
+        workspace,
+        on_prose=lambda text: None,
+        trusted=lambda: False,
+        *,
+        read_lines=120,
+        line_chars=4000,
+        list_entries=300,
+        glob_matches=300,
+        grep_matches=100,
+        grep_chars=500,
+    ):
         self.root = root_path(workspace)
         self.trusted = trusted
         self.reads = {}
         self.on_prose = on_prose
+        self.read_lines, self.line_chars = read_lines, line_chars
+        self.list_entries, self.glob_matches = list_entries, glob_matches
+        self.grep_matches, self.grep_chars = grep_matches, grep_chars
 
     def _trust_required(self, file):
         return file.name.upper() in {"AGENTS.MD", "LOCALCODER.MD"} and not self.trusted()
 
-    def read_file(self, path, start=1, limit=120):
+    def read_file(self, path, start=1, limit=None):
+        limit = self.read_lines if limit is None else limit
+        chars = self.line_chars
         file = checked_path(self.root, path, output_ok=True)
         if self._trust_required(file):
             raise PermissionError("The user has not trusted this repository's instructions.")
@@ -43,8 +60,8 @@ class Files:
             if any("\x00" in line for line in shown):
                 raise ValueError("Choose a text file.")
             if is_prose(file):
-                self.on_prose("".join(line[:4000] for line in shown))
-            result = [f"{i}|{s.rstrip()[:4000]}" for i, s in enumerate(shown, start)]
+                self.on_prose("".join(line[:chars] for line in shown))
+            result = [f"{i}|{s.rstrip()[:chars]}" for i, s in enumerate(shown, start)]
             if len(lines) > limit:
                 result.append(f"Continue at start={start + limit}.")
             return "\n".join(result)
@@ -54,7 +71,7 @@ class Files:
         shown = lines[start - 1 : start - 1 + limit]
         if is_prose(file):
             self.on_prose("\n".join(shown))
-        numbered = [f"{n}|{line[:4000]}" for n, line in enumerate(shown, start)]
+        numbered = [f"{n}|{line[:chars]}" for n, line in enumerate(shown, start)]
         end = min(len(lines), start + limit - 1)
         footer = f"{len(lines)} lines total."
         if end < len(lines):
@@ -68,7 +85,8 @@ class Files:
             for p in directory.iterdir()
             if not hidden((p.name,))
         )
-        return "\n".join(names[:300]) + ("\n[More entries omitted]" if len(names) > 300 else "")
+        n = self.list_entries
+        return "\n".join(names[:n]) + ("\n[More entries omitted]" if len(names) > n else "")
 
     def glob(self, pattern):
         matches = (
@@ -77,7 +95,7 @@ class Files:
             if p.relative_to(self.root).match(pattern)
             or (pattern.startswith("**/") and p.relative_to(self.root).match(pattern[3:]))
         )
-        return "\n".join(islice(matches, 300)) or "No matches."
+        return "\n".join(islice(matches, self.glob_matches)) or "No matches."
 
     def grep(self, query, pattern="*"):
         found = []
@@ -91,12 +109,12 @@ class Files:
                 continue
             for n, line in enumerate(text.splitlines(), 1):
                 if query in line:
-                    snippet = line[:500]
+                    snippet = line[: self.grep_chars]
                     found.append(f"{rel}:{n}: {snippet}")
                     if is_prose(p):
                         self.on_prose(snippet)
-                    if len(found) >= 100:
-                        return "\n".join(found + ["[First 100 matches]"])
+                    if len(found) >= self.grep_matches:
+                        return "\n".join(found + [f"[First {self.grep_matches} matches]"])
         return "\n".join(found) or "No matches."
 
 

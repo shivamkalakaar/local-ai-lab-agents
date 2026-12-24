@@ -1,0 +1,46 @@
+# S11 search settings. Copy this file, fill in the two targets after Phase 1, then run on FarmShare:
+#   cd /scratch/users/$USER/lc3/swe/code
+#   python -m search.drive init --config my-search.toml --archive /scratch/users/$USER/lc3/search/s11
+#   python -m search.drive next --archive /scratch/users/$USER/lc3/search/s11 --dry-run
+# $USER is expanded when the search runs; never write a real user name here.
+
+code = "/scratch/users/$USER/lc3/swe/code"            # holds coder/, bench/, search/ and farmshare/
+python = "/scratch/users/$USER/lc3/swe/.venv/bin/python"
+
+[proposer]
+# DeepSeek V4.1 Flash if probe 2194725 passes the speed gate, otherwise Muse Glimmer 1.5 (see below).
+model_file = "deepseek-v4.1-flash-1214/UD-Q4_K_XL/FIRST-SHARD-00001-of-0000N.gguf"   # under /scratch/users/$USER/models/
+profile = "search/profiles/deepseek-v4.1-flash.toml"
+alias = "deepseek-v4.1-flash"
+gpus = 4
+ctx = 131072
+server_args = "--load-mode mmap --lazy-mode on --override-tensor per_layer_token_embd.weight=CPU -t 48 --chat-template-kwargs '{\"reasoning_effort\":75}' --temp 1.0 --top-p 1.0 --top-k 0 --min-p 0.0"
+slurm_args = []
+# Fallback:
+# model_file = "muse-glimmer-1.5-30b/Muse-Glimmer-1.5-30B-Q8_0.gguf"
+# profile = "search/profiles/muse-glimmer-1.5.toml"
+# alias = "muse-glimmer-1.5"
+# gpus = 1
+# server_args = "-ngl 999 -t 12"
+# slurm_args = ["--cpus-per-task=16", "--mem=64G"]
+
+# The two search targets (S11-preregistration.md, "Search targets (after Phase 1)"). Sampling and effort come
+# from each model's frozen ModelProfile. baseline_run imports the Phase 1 results of the default harness on
+# search + gate; without it the driver runs them first.
+[[targets]]
+name = "strongest"                                    # a plain label used in folder and job names
+model_file = "TBD.gguf"                               # under /scratch/users/$USER/models/
+profile = "TBD"                                       # a built-in profile name or a .toml under the code folder
+alias = "TBD"
+slots = 4
+server_args = ""
+baseline_run = "/scratch/users/$USER/lc3/baselines/runs/TBD"
+
+[[targets]]
+name = "weakest"
+model_file = "TBD.gguf"
+profile = "TBD"
+alias = "TBD"
+slots = 4
+server_args = ""
+baseline_run = "/scratch/users/$USER/lc3/baselines/runs/TBD"

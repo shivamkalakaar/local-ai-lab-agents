@@ -384,15 +384,36 @@ def _format_match_locations(content: str, matches: list[Span], cap: int = 5) -> 
     return "\n".join(rows)
 
 
+def _chain(names: Optional[Iterable[str]]):
+    """The (precise, similarity, whole-line) tiers for an allowed strategy list, in the given order.
+
+    None is the built-in chain. A harness variant can drop or reorder strategies, but precise
+    strategies always run before similarity ones, and gutter recovery stays precise-only.
+    """
+    if names is None:
+        return _PRECISE_STRATEGIES, _SIMILARITY_TIER, _WHOLE_LINE_STRATEGIES
+    table = dict(STRATEGIES)
+    unknown = [n for n in names if n not in table]
+    if unknown:
+        raise ValueError(f"Unknown edit strategies: {', '.join(unknown)}")
+    chosen = [(n, table[n]) for n in names]
+    return ([e for e in chosen if e[0] not in SIMILARITY_STRATEGIES],
+            [e for e in chosen if e[0] in SIMILARITY_STRATEGIES],
+            [e for e in chosen if e[0] == "line_trimmed"])
+
+
 def fuzzy_find_and_replace(content: str, old_string: str, new_string: str,
                            replace_all: bool = False, *,
-                           correction_notes: Optional[list[str]] = None) -> tuple[str, int, Optional[str], Optional[str]]:
+                           correction_notes: Optional[list[str]] = None,
+                           strategies: Optional[Iterable[str]] = None) -> tuple[str, int, Optional[str], Optional[str]]:
     """Find and replace via the strategy chain.
 
     Returns ``(new_content, match_count, strategy_name, error)``; on failure
     ``(content, 0, None, error)``. Successful escape corrections append their
     explanation to ``correction_notes`` when supplied by a tool caller.
+    ``strategies`` names the allowed strategies in order (None: all of them).
     """
+    precise, similarity, whole_line = _chain(strategies)
     if not old_string:
         # Actionable recovery text: a terse "cannot be empty" leaves the model
         # re-sending the identical call until the loop detector kills the run
@@ -423,12 +444,12 @@ def fuzzy_find_and_replace(content: str, old_string: str, new_string: str,
     # gutter paste, a single numbered line included, is stripped BEFORE any similarity
     # strategy sees it: a `41|` prefix barely moves per-line similarity, so context_aware
     # would accept the raw paste and write the prefixes into the file.
-    result = _run_strategy_chain(content, old_string, new_string, replace_all, _PRECISE_STRATEGIES)
-    stripped = None if result else _gutter_stripped_old(content, old_string)
+    result = _run_strategy_chain(content, old_string, new_string, replace_all, precise)
+    stripped = None if result else _gutter_stripped_old(content, old_string, precise, whole_line)
     if result is None and stripped is not None:
         result = _gutter_recovery(content, *stripped, new_string, replace_all, correction_notes)
     elif result is None:
-        result = _run_strategy_chain(content, old_string, new_string, replace_all, _SIMILARITY_TIER)
+        result = _run_strategy_chain(content, old_string, new_string, replace_all, similarity)
     if result is None:
         return content, 0, None, "Could not find a match for old_string in the file" + (
             GUTTER_MISS_SUFFIX if stripped is not None else "")
@@ -516,7 +537,8 @@ def _strip_line_number_gutter(text: str, min_numbered: int = 2) -> Optional[str]
     return "\n".join(stripped) if numbered >= min_numbered else None
 
 
-def _gutter_stripped_old(content: str, old_string: str) -> Optional[tuple[str, list]]:
+def _gutter_stripped_old(content: str, old_string: str, precise: Optional[list] = None,
+                         whole_line: Optional[list] = None) -> Optional[tuple[str, list]]:
     """``(old_string minus a read_file gutter, strategies allowed to match it)``; None when
     it has none, strips to whitespace (an anchor matching every line break), or the file
     itself has gutter-shaped lines (the pipes may be real content there).
@@ -528,8 +550,8 @@ def _gutter_stripped_old(content: str, old_string: str) -> Optional[tuple[str, l
     if stripped_old is None or not stripped_old.strip() or _GUTTER_LINE.search(content):
         return None
     if _strip_line_number_gutter(old_string) is None:
-        return stripped_old, _WHOLE_LINE_STRATEGIES
-    return stripped_old, _PRECISE_STRATEGIES
+        return stripped_old, _WHOLE_LINE_STRATEGIES if whole_line is None else whole_line
+    return stripped_old, _PRECISE_STRATEGIES if precise is None else precise
 
 
 def _gutter_recovery(content: str, stripped_old: str, strategies: list, new_string: str,

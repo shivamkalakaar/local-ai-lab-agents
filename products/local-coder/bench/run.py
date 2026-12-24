@@ -16,10 +16,12 @@ import time
 import uuid
 
 from pilot import proxy
+from coder.harness_config import HarnessConfig
+from coder.model_profile import PROFILES, get_profile
 from coder.tools.shell import detect_tests
 from .counts import test_command, tests_run
 from .execution import command, isolation, seed
-from .protocol import CONFIG, HARNESSES, ROOT, VENDOR, atomic_json, catalog, select
+from .protocol import CONFIG, HARNESSES, ROOT, VENDOR, atomic_json, catalog, parse_exercises, select
 
 
 def read(path):
@@ -30,9 +32,60 @@ def fingerprint(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
 
 
-def _serve_proxy(pipe, log, upstream, run_id, call_cap):
+def variant_settings(harness_config=None, profile=None):
+    """Manifest entries for a harness variant and a model profile, so both enter the run fingerprint.
+
+    A flag that is not given adds nothing, so a default run keeps its earlier fingerprint and resumes.
+    The resolved config travels whole to the agent process; its sha256 is the variant ID.
+    """
+    extra = {}
+    if harness_config is not None:
+        config = HarnessConfig.load(harness_config)
+        extra["harness_config"] = dict(name=config.name, sha256=config.digest(), config=config.to_dict())
+    if profile is not None:
+        chosen = get_profile(profile)
+        proxy_forced(chosen)  # refuses stub profiles and profiles without a model before any run starts
+        extra["profile"] = chosen.name if chosen.name in PROFILES else chosen.to_dict()
+    return extra
+
+
+def proxy_forced(profile=None):
+    """Settings the metering proxy forces on every harness's requests.
+
+    Without a profile (or with inkling-2-mini) this is config.json's proxy table, unchanged. With another profile
+    it is that profile's served model, sampling, output cap, effort field and stop strings, so every harness runs
+    the chosen model with the same settings. Stub profiles and profiles without a model name are refused.
+    """
+    if profile is None:
+        return CONFIG["proxy"]
+    chosen = get_profile(profile)
+    if chosen == PROFILES["inkling-2-mini"]:
+        return CONFIG["proxy"]
+    if chosen.stub:
+        raise ValueError(f"Profile {chosen.name} is a stub: fill in its formats before benchmarking with it.")
+    if not chosen.model:
+        raise ValueError(f"Profile {chosen.name} names no served model; set its model field.")
+    forced = {"model": chosen.model, **chosen.sampling, "max_tokens": chosen.max_output_tokens}
+    if chosen.effort != "none":
+        forced.update(chosen.effort_fields(CONFIG["proxy"].get("reasoning_effort", "high")))
+    if chosen.stop:
+        forced["stop"] = list(chosen.stop)
+    return forced
+
+
+def chosen_harnesses(value):
+    if value is None:
+        return list(HARNESSES)
+    names = [n.strip() for n in value.split(",") if n.strip()]
+    unknown = set(names) - set(HARNESSES)
+    if not names or unknown:
+        raise ValueError(f"--harnesses takes names from: {', '.join(HARNESSES)}")
+    return [h for h in HARNESSES if h in names]
+
+
+def _serve_proxy(pipe, log, upstream, run_id, call_cap, forced):
     server, meter = proxy.start(os.environ.get("BENCH_API_KEY", ""), log, float("inf"),
-                                upstream=upstream.rstrip("/") + "/chat/completions", forced=CONFIG["proxy"],
+                                upstream=upstream.rstrip("/") + "/chat/completions", forced=forced,
                                 call_cap=call_cap, run_id=run_id)
     try:
         pipe.send(server.server_port)
@@ -44,12 +97,13 @@ def _serve_proxy(pipe, log, upstream, run_id, call_cap):
 
 
 @contextmanager
-def metering_proxy(log, upstream, run_id):
+def metering_proxy(log, upstream, run_id, forced=None):
     # A buffered upstream response can outlive the agent. Closing its process
     # releases all sockets and bounds teardown even when the server stops answering.
     ctx = multiprocessing.get_context("spawn")
     parent, child = ctx.Pipe()
-    worker = ctx.Process(target=_serve_proxy, args=(child, log, upstream, run_id, CONFIG["calls"]), daemon=True)
+    worker = ctx.Process(target=_serve_proxy, daemon=True,
+                         args=(child, log, upstream, run_id, CONFIG["calls"], forced or CONFIG["proxy"]))
     worker.start()
     child.close()
     try:
@@ -285,12 +339,16 @@ def trial(exercise, harness, run, cache, isolation_mode, out, upstream, manifest
                     fingerprint=signature, batch=batch or run_id, started_at=started_at, isolation=isolation_mode,
                     logs=str(evidence.relative_to(out)))
         atomic_json(evidence / "attempt.json", meta)
-        with metering_proxy(evidence / "proxy.jsonl", upstream, run_id) as port:
+        forced = proxy_forced(manifest.get("profile"))
+        with metering_proxy(evidence / "proxy.jsonl", upstream, run_id, forced=forced) as port:
             spec = dict(harness=harness, task=exercise.prompt(work), test_cmd=detect_tests(work),
                         calls=CONFIG["calls"], command_seconds=CONFIG["command_seconds"],
                         work=str(work), scratch=str(tmp / "tool-cache"), cache=str(cache),
                         isolation=isolation_mode, counting=manifest["counting"],
                         proxy=f"http://127.0.0.1:{port}/r/{run_id}")
+            for key in ("harness_config", "profile"):
+                if key in manifest:
+                    spec[key] = manifest[key]
             atomic_json(tmp / "spec.json", spec)
             rc, timed_out = session(argv or [sys.executable, "-P", "-m", "bench.harness"],
                                     tmp / "spec.json", cache, work, CONFIG["task_seconds"])
@@ -339,15 +397,31 @@ def main():
     parser.add_argument("--counting", choices=["llama.cpp", "portable"], default="llama.cpp")
     parser.add_argument("--server-record", type=Path)
     parser.add_argument("--run", type=int, default=1)
+    parser.add_argument("--exercises", help="only these exercises: a file of lang/slug lines or a comma list")
+    parser.add_argument("--harnesses", help="only these harnesses, comma-separated (default: all in config.json)")
+    parser.add_argument("--harness-config", type=Path, help="Local Coder harness variant (.toml or .json)")
+    parser.add_argument("--profile", help="Local Coder model profile: a built-in name or a .toml/.json file")
     args = parser.parse_args()
+    try:
+        only = parse_exercises(args.exercises)
+        harnesses = chosen_harnesses(args.harnesses)
+        variant = variant_settings(args.harness_config, args.profile)
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
     cache, out = args.cache.resolve(), args.out.resolve()
     mode = isolation(cache)
     dataset = catalog(args.vendor)
+    if only is not None:
+        try:
+            select(dataset, "full", "1/1", only=only)
+        except ValueError as error:
+            parser.error(str(error))
     stamp = read(cache / "toolchains.json")
     baseline = dict(protocol=CONFIG, isolation=mode, toolchains=stamp)
     checks = out / "selfcheck"
     if args.mode == "check":
-        rows = [selfcheck(e, cache, mode, checks, fingerprint(baseline)) for e in select(dataset, "full", args.shard)]
+        rows = [selfcheck(e, cache, mode, checks, fingerprint(baseline))
+                for e in select(dataset, "full", args.shard, only=only)]
         bad = [r for r in rows if not r["ok"]]
         current = [r for path in sorted((checks/"checks").glob("*/*.json"))
                    if (r := read(path))["fingerprint"] == fingerprint(baseline)]
@@ -372,7 +446,7 @@ def main():
         else:
             exceptions[e.key] = check["exception"]
     manifest = dict(**baseline, counting=args.counting, server=server,
-                    reference_tests=reference_tests, exceptions=exceptions)
+                    reference_tests=reference_tests, exceptions=exceptions, **variant)
     target = out / args.mode
     metadata = target / "config.json"
     if metadata.exists():
@@ -380,8 +454,8 @@ def main():
             parser.error("The saved configuration differs. Choose another output folder.")
     else:
         atomic_json(metadata, manifest)
-    selected = select(dataset, args.mode, args.shard, exceptions)
-    jobs = [(e, h) for e in selected if e.key not in exceptions for h in HARNESSES]
+    selected = select(dataset, args.mode, args.shard, exceptions, only=only)
+    jobs = [(e, h) for e in selected if e.key not in exceptions for h in harnesses]
     batch = uuid.uuid4().hex
     def one(job):
         e, h = job

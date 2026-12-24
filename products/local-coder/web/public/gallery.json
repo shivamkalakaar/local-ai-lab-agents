@@ -1,0 +1,83 @@
+{
+ "source": "Measured 2026-12-10: Inkling 2 Mini (UD-Q4_K_XL) served by llama.cpp b12931 on one NVIDIA L4 GPU, with a 65,536-token context, Auto mode, access to package registries and a limit of 15 minutes per run. 5 runs per challenge.",
+ "challenges": [
+  {
+   "slug": "invoicer",
+   "title": "Invoicer: coupon totals",
+   "language": "Python",
+   "kind": "Bug report",
+   "summary": "A multi-module invoicing pipeline in which coupon discounts are not carried into the per-line taxable amounts, so that tax is computed on undiscounted prices across categories with different rates.",
+   "task": "Invoices with a coupon come out too high. Two Trail Jackets ($89.99 each) shipped to California with SAVE10 should total $173.72, but we bill $175.03. A German order with the WELCOME10 coupon is off too. And if I refund every line of a discounted order, the refunds add up to less than the customer paid. Orders without a coupon look right. Please fix it so `python -m pytest -q` passes.",
+   "measured": {
+    "solved": 5,
+    "runs": 5,
+    "median_minutes": 7.3
+   }
+  },
+  {
+   "slug": "throttle",
+   "title": "Throttle: rate limiter",
+   "language": "Go",
+   "kind": "Bug report",
+   "summary": "A token-bucket rate limiter in which each refill discards partial progress toward the next token, starving clients that exceed the limit; a correct repair must also preserve the store's idle-bucket eviction.",
+   "task": "Clients that go over the rate limit get locked out instead of slowed down. With a limit of `100/m burst=10` and a client polling every 500 ms, the first 10 requests succeed and then every request gets a 429, for as long as it keeps polling. Retry-After doesn't help either: a client that waits the number of seconds we send back still gets a 429. Please fix this without breaking the rest of the limiter; `go test ./...` should pass.",
+   "measured": {
+    "solved": 5,
+    "runs": 5,
+    "median_minutes": 6.8
+   }
+  },
+  {
+   "slug": "cronkit",
+   "title": "Cronkit: step values",
+   "language": "JavaScript",
+   "kind": "Feature request",
+   "summary": "A feature request to add step syntax to a cron-expression library, which requires coordinated changes to field parsing, error reporting and natural-language description.",
+   "task": "Please add support for step values in cron expressions, like `*/15 * * * *`, `0 9-17/2 * * *` and `5/20 * * * *`. Right now cronkit rejects them as invalid. They should work everywhere: parsing, next-run times and `describe()` (for example \"At every 15th minute.\"). A bad step such as `*/0` should give a clear error that mentions the step. I've already written the tests; `node --test` should pass.",
+   "measured": {
+    "solved": 3,
+    "runs": 5,
+    "median_minutes": 9.6
+   }
+  },
+  {
+   "slug": "formcodec",
+   "title": "formcodec: form decoding",
+   "language": "Rust",
+   "kind": "Bug report",
+   "summary": "A URL-encoded form codec in which percent-decoding precedes pair splitting and plus-to-space substitution, so escaped delimiters are misparsed; a correct repair must keep error offsets relative to the full input.",
+   "task": "Form values with special characters come back wrong. `q=rock%26roll` parses as `q=rock` plus a stray `roll` field, `lang=C%2B%2B` comes back as two spaces instead of `C++`, and if I serialise a Form and parse the result, I don't get the same form back when values contain `&`, `=` or `+`. Please fix parsing; `cargo test` should pass.",
+   "measured": {
+    "solved": 5,
+    "runs": 5,
+    "median_minutes": 5.5
+   }
+  },
+  {
+   "slug": "sqlparse",
+   "title": "sqlparse: trigger splitting",
+   "language": "Python",
+   "kind": "Bug report",
+   "summary": "A historical sqlparse defect (upstream issue #784) in which the statement splitter treats the END of a CASE expression as the end of the enclosing BEGIN block.",
+   "task": "`sqlparse.split()` cuts my trigger in two. A `CREATE TRIGGER ... BEGIN ... END;` whose body has two `UPDATE ... SET col = (CASE WHEN ... THEN ... END);` statements comes back as two statements, and the final `END;` ends up on its own, which breaks my script runner. The whole trigger should be one statement. The test suite is `python -m pytest -q tests`.",
+   "measured": {
+    "solved": 3,
+    "runs": 5,
+    "median_minutes": 15.0
+   }
+  },
+  {
+   "slug": "click",
+   "title": "Click: boolean flags",
+   "language": "Python",
+   "kind": "Bug report",
+   "summary": "A historical Click 8.2.0 regression (upstream issue #2897) in which boolean flags declared with an explicit type no longer receive their flag value.",
+   "task": "Boolean flags are always False. After upgrading to this version, `@click.option(\"--version\", type=click.BOOL, default=False, is_flag=True)` stays False even when I pass `--version`. It worked in Click 8.1.8. Run the tests with `PYTHONPATH=src python -m pytest -q -W ignore::pytest.PytestDeprecationWarning tests`.",
+   "measured": {
+    "solved": 5,
+    "runs": 5,
+    "median_minutes": 7.7
+   }
+  }
+ ]
+}

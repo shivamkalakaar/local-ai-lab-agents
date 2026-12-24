@@ -42,11 +42,22 @@ def _syntax(source, dest, scratch):
 
 class Editor(Files):
     def __init__(
-        self, workspace, before_edit=lambda: None, on_prose=lambda text: None, trusted=lambda: False
+        self,
+        workspace,
+        before_edit=lambda: None,
+        on_prose=lambda text: None,
+        trusted=lambda: False,
+        *,
+        diff_chars=3500,
+        failure_hint_after=3,
+        strategies=None,
+        **limits,
     ):
-        super().__init__(workspace, on_prose, trusted)
+        super().__init__(workspace, on_prose, trusted, **limits)
         self.before_edit = before_edit
         self.failures = {}
+        self.diff_chars, self.failure_hint_after = diff_chars, failure_hint_after
+        self.strategies = strategies  # None: the full fuzzy-match chain
 
     def _baseline(self, file):
         if file.is_file() and file.stat().st_size > MAX_BYTES:
@@ -93,7 +104,7 @@ class Editor(Files):
             tofile=name,
             lineterm="",
         )
-        return "\n".join(diff)[:3500] or f"Updated {name}."
+        return "\n".join(diff)[: self.diff_chars] or f"Updated {name}."
 
     def edit(self, path, old, new, replace_all=False):
         file = checked_path(self.root, path)
@@ -107,7 +118,7 @@ class Editor(Files):
             if crlf:
                 content, old, new = (s.replace("\r\n", "\n") for s in (original, old, new))
             updated, n, strategy, error = fuzzy_find_and_replace(
-                content, old, new, replace_all, correction_notes=notes
+                content, old, new, replace_all, correction_notes=notes, strategies=self.strategies
             )
             if error:
                 if (
@@ -131,7 +142,7 @@ class Editor(Files):
             )
         except ValueError as exc:
             self.failures[file] = self.failures.get(file, 0) + 1
-            if self.failures[file] >= 3:
+            if self.failures[file] >= self.failure_hint_after:
                 raise ValueError(f"{exc}\nRe-read, or use write_file.") from exc
             raise
 

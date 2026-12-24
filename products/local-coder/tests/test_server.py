@@ -276,7 +276,8 @@ def test_hosted_demo_public_host_and_supplied_token(tmp_path):
         assert server.token == token
         key = {"X-Local-Coder-Token": token}
         with httpx.Client(base_url=f"http://127.0.0.1:{server.server_port}", trust_env=False, timeout=8) as client:
-            assert client.get("/api/session", headers={**key, "Host": "demo.modal.invalid"}).status_code == 200
+            hosted = client.get("/api/session", headers={**key, "Host": "demo.modal.invalid"})
+            assert hosted.status_code == 200 and hosted.json()["hosted"] is True
             assert client.get("/api/session", headers={**key, "Host": "demo.modal.invalid:443"}).status_code == 200
             assert client.get("/api/session", headers={"Host": "demo.modal.invalid"}).status_code == 401
             for other in ("other.modal.invalid", "gpu-t4.us-west1-b.c.project.internal:8007"):
@@ -311,3 +312,58 @@ def test_download_zip_and_tree_skip_build_outputs(browser):
         assert names == [f"{root.name}/main.py", f"{root.name}/src/util.py"]
         ui.client.cookies.clear()
         assert ui.client.get("/api/download").status_code == 401
+
+
+def test_shell_edits_reach_the_review_with_paths(browser):
+    """Files changed by a command have no diff event; files_changed names them and the review shows their diffs."""
+    with browser(batch(call("run", {"cmd": "printf 'x = 5\\n' > a.py && printf 'new\\n' > notes.txt"})), final("Changed."),
+                 initial={"a.py": "x = 1\n"}, auto=True) as (ui, root, _):
+        assert ui.get("session")["hosted"] is False
+        ui.post("send", message="Edit with the shell").raise_for_status()
+        ui.until("end")
+        assert (root / "a.py").read_text() == "x = 5\n"
+        call_id = next(e for e in ui.events if e["type"] == "tool_call")["id"]
+        changed = next(e for e in ui.events if e["type"] == "files_changed")
+        assert changed["call"] == call_id and changed["paths"] == ["a.py", "notes.txt"]
+        assert not any(e["type"] == "diff" for e in ui.events)
+        assert ui.get("tree")["changes"] == {"a.py": "M", "notes.txt": "A"}
+        diff = ui.get("diff", path="a.py")
+        assert (diff["original"], diff["modified"]) == ("x = 1\n", "x = 5\n")
+        assert ui.get("diff", path="notes.txt")["modified"] == "new\n"
+
+
+def test_new_conversation_keeps_files_and_pending_changes(browser):
+    with browser(batch(call("write_file", {"path": "b.py", "content": "y = 1\n"})), final("Wrote it."), final("Not tested."), final("Fresh."),
+                 initial={"a.py": "x = 1\n"}, auto=True) as (ui, root, script):
+        old = ui.sid
+        ui.post("mode", mode="plan", auto=False).raise_for_status()
+        ui.post("mode", mode="agent").raise_for_status()
+        ui.post("send", message="Write b.py").raise_for_status()
+        ui.until("end")
+        reply = ui.post("new").raise_for_status().json()
+        assert reply["session_id"] != old
+        assert ui.post("send", message="stale page").status_code == 404
+        assert ui.client.get("/api/events", params={"session_id": old, "since": 0}).status_code == 404
+        info = ui.client.get("/api/session").json()
+        assert info["session_id"] == reply["session_id"] and info["auto"] is False and info["mode"] == "agent"
+        ui.sid, ui.events = info["session_id"], []
+        assert (root / "b.py").read_text() == "y = 1\n"
+        assert ui.get("tree")["changes"] == {"b.py": "A"}
+        assert ui.get("diff", path="b.py")["modified"] == "y = 1\n"
+        ui.post("send", message="Start over").raise_for_status()
+        assert ui.until("end")["text"] == "Fresh."
+        assert [m["content"] for m in script.requests[-1][0] if m["role"] == "user"] == ["Start over"]
+        assert ui.until("user")["turn"] == 1  # the log starts again: "preparing" is event 0
+
+
+def test_new_conversation_ends_an_open_event_stream(browser):
+    with browser() as (ui, _, _):
+        params = {"session_id": ui.sid, "since": 0, "transport": "sse"}
+        with ui.client.stream("GET", "/api/events", params=params) as sse:
+            lines = sse.iter_lines()
+            assert next(lines) == ": connected"
+            cookies = dict(ui.client.cookies)
+            with httpx.Client(base_url=ui.client.base_url, cookies=cookies, trust_env=False, timeout=8) as other:
+                other.post("/api/new", json={"session_id": ui.sid}).raise_for_status()
+            assert [line for line in lines if line.startswith("id:")] == []  # the stream closes without events
+        assert ui.client.get("/api/session").json()["session_id"] != ui.sid

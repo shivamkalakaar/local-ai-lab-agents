@@ -1,4 +1,8 @@
-"""Streaming client for llama-server and a price-limited, pinned OpenRouter provider."""
+"""Streaming client for llama-server, other OpenAI-compatible servers and a pinned OpenRouter provider.
+
+Model specifics (sampling, effort, context size, token counting, tool-call format) come from a ModelProfile.
+The default profile, inkling-2-mini, sends exactly the requests this client sent before profiles existed.
+"""
 
 import asyncio
 import json
@@ -9,6 +13,8 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 
 import httpx
+
+from .model_profile import get_profile
 
 
 class BudgetExceeded(RuntimeError):
@@ -105,8 +111,9 @@ class Client:
     def __init__(
         self,
         base_url="http://127.0.0.1:8080/v1",
-        model="thinkingmachines/inkling-2-mini",
+        model=None,
         *,
+        profile=None,
         provider=None,
         api_key=None,
         dollar_cap=None,
@@ -115,6 +122,10 @@ class Client:
         transport=None,
         retry_delay=1,
     ):
+        self.profile = get_profile(profile)
+        model = model or self.profile.model
+        if not model:
+            raise ValueError(f"Profile {self.profile.name} needs a served model name (--model).")
         self.url, self.model = base_url.rstrip("/"), model
         self.hosted = httpx.URL(self.url).host == "openrouter.ai"
         if self.hosted and (
@@ -131,7 +142,7 @@ class Client:
         self.lock = threading.Lock()
         self.headers = {"Authorization": f"Bearer {api_key}"} if self.hosted else {}
         self.provider, self.transport, self.retry_delay = provider, transport, retry_delay
-        self._context = 65536 if self.hosted else None
+        self._context = 65536 if self.hosted else self.profile.fixed_context
         self.server = self.url.removesuffix("/v1")
 
     @property
@@ -146,11 +157,12 @@ class Client:
         return self._context
 
     def count(self, messages, tools, effort):
-        if self.hosted:
+        messages, tools = self.profile.wire(messages, tools)
+        if self.hosted or self.profile.tokens == "approx":
             # UTF-8 bytes are a conservative bound for new text before provider usage arrives.
             return wire_size([messages, tools]) + 16 * len(messages)
         with httpx.Client(transport=self.transport, trust_env=False, timeout=30) as client:
-            request = {"messages": messages, "tools": tools, "reasoning_effort": effort}
+            request = {"messages": messages, "tools": tools, **self.profile.effort_fields(effort)}
             prompt = (
                 client.post(self.server + "/apply-template", json=request).raise_for_status().json()["prompt"]
             )
@@ -162,24 +174,28 @@ class Client:
             return len(tokens)
 
     def complete(self, messages, tools, *, effort, max_tokens, emit, stop, on_attempt):
-        if not 0 < max_tokens <= 8192:
-            raise ValueError("max_tokens must be between 1 and 8192.")
+        profile = self.profile
+        if not 0 < max_tokens <= profile.max_output_tokens:
+            raise ValueError(f"max_tokens must be between 1 and {profile.max_output_tokens}.")
+        messages, tools = profile.wire(messages, tools)
         body = dict(
             model=self.model,
             messages=messages,
             stream=True,
             max_tokens=max_tokens,
-            temperature=1.0,
-            top_p=1.0,
-            top_k=0,
-            min_p=0.0,
+            **profile.sampling,
             stream_options={"include_usage": True},
         )
+        if profile.stop:
+            body["stop"] = list(profile.stop)
         if tools:
-            body.update(tools=tools, parallel_tool_calls=True)
+            body["tools"] = tools
+            if profile.parallel_tool_calls:
+                body["parallel_tool_calls"] = True
         if self.hosted:
+            if profile.effort != "none":
+                body["reasoning"] = {"effort": effort}
             body.update(
-                reasoning={"effort": effort},
                 provider={
                     "order": [self.provider],
                     "allow_fallbacks": False,
@@ -192,7 +208,9 @@ class Client:
                 },
             )
         else:
-            body.update(reasoning_effort=effort, cache_prompt=True)
+            body.update(profile.effort_fields(effort))
+            if profile.cache_prompt:
+                body["cache_prompt"] = True
         return asyncio.run(self._cancellable(body, emit, stop, on_attempt))
 
     async def _cancellable(self, body, emit, stop, on_attempt):

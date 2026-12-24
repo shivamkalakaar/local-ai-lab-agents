@@ -40,8 +40,22 @@ def boolean(data, key):
 
 class WebSession:
     def __init__(self, model, workspace, state_dir, *, gpu=None, quant=None, **options):
-        self.id = uuid4().hex
         self.cond = threading.Condition()
+        self.transport = None
+        self.hosted = False  # create_server sets it for a hosted demo (a public tunnel host)
+        self.hardware = {"model": model.model, "gpu": gpu, "quant": quant}
+        self.setup = (model, workspace, state_dir, options)
+        self.agent = self.review = None
+        self.reset()
+
+    def reset(self):
+        """Start a conversation: a fresh agent and event log on the same workspace files. Unreviewed changes stay
+        in the review panel. A new session id makes open pages reconnect and show the new conversation."""
+        model, workspace, state_dir, options = self.setup
+        old_agent, old_review = self.agent, self.review
+        if old_agent is not None:
+            options = {**options, "mode": old_agent.mode, "auto": old_agent.auto}
+        self.id = uuid4().hex
         self.events = []
         self.pieces = []
         self.piece_kind = None
@@ -50,12 +64,12 @@ class WebSession:
         self.busy = self.cancelled = False
         self.prompt = self.response = None
         self.notes = []
-        self.transport = None
         self.metrics = {"tokens": 0, "n_ctx": model.n_ctx, "tokens_per_second": None}
-        self.hardware = {"model": model.model, "gpu": gpu, "quant": quant}
         self.agent = Session(model, workspace, state_dir, emit=self.on_event, approve=self.wait_reply,
                              ask=self.wait_reply, **options)
         self.review = Review(self.agent.checkpoints)
+        if old_review is not None:
+            self.review.pending, self.review.current = old_review.pending.copy(), old_review.current
 
     def _append(self, kind, data):
         event = {**data, "type": kind, "seq": len(self.events), "ts": time.time()}
@@ -90,10 +104,12 @@ class WebSession:
     def info(self):
         return {"session_id": self.id, "workspace": self.agent.root.name, "busy": self.busy,
                 "mode": self.agent.mode, "auto": self.agent.auto, "trusted": self.agent.memory.trusted(self.agent.root),
-                **self.hardware, **self.metrics, "transport": self.transport}
+                "hosted": self.hosted, **self.hardware, **self.metrics, "transport": self.transport}
 
-    def batch(self, since, timeout):
+    def batch(self, since, timeout, session_id=None):
         with self.cond:
+            if session_id is not None and session_id != self.id:
+                raise KeyError("Session has changed. Reload the page.")
             if not 0 <= since <= len(self.events):
                 raise ValueError("Invalid event cursor.")
             deadline = time.monotonic() + timeout
@@ -106,6 +122,8 @@ class WebSession:
                     break
                 wake = min(deadline, self.flush_at) if self.pieces else deadline
                 self.cond.wait(wake - now)
+                if session_id is not None and session_id != self.id:
+                    raise KeyError("Session has changed. Reload the page.")
             return self.events[since:since + 512]
 
     def on_event(self, event):
@@ -122,8 +140,12 @@ class WebSession:
                 # Publish completion after the worker releases the workspace lock.
                 return
             if scan is not None:
+                # The files this call changed, so the chat can list edits made by shell commands (they have no diff
+                # event); the review panel shows their diffs.
+                before = self.review.current
+                paths = sorted(p for p in before.keys() | scan.keys() if before.get(p) != scan.get(p))
                 self.review.refresh(scan)
-                self.publish("files_changed")
+                self.publish("files_changed", call=data.get("id"), paths=paths)
             if kind == "tool_call" and data["name"] == "run_tests":
                 data["command"] = self.agent.shell.test_cmd or detect_tests(self.agent.root)
             if kind == "context":
@@ -219,9 +241,13 @@ class WebSession:
                 self.response = boolean(data, "approved") if action == "approve" else required_text(data, "text")
                 self.publish("resolved", request=self.prompt["seq"], value=self.response)
                 self.prompt = None
-            elif action in {"mode", "trust", "reject", "accept", "restore"}:
+            elif action in {"mode", "trust", "reject", "accept", "restore", "new"}:
                 if self.busy:
                     raise RuntimeError("Stop the running request first.")
+                if action == "new":
+                    self.reset()
+                    self.cond.notify_all()
+                    return {"ok": True, "session_id": self.id}
                 if action == "mode":
                     mode = data.get("mode", self.agent.mode)
                     if mode not in ("agent", "plan"):
@@ -377,8 +403,14 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(b": connected\n\n")
         self.wfile.flush()
+        session = self.server.session
+        sid = session.id
         while True:
-            events = self.server.session.batch(since, 15)
+            try:
+                events = session.batch(since, 15, session_id=sid)
+            except KeyError:  # a new conversation started; the page reconnects and reads the new session
+                self.close_connection = True
+                return
             for event in events:
                 self.wfile.write(f"id: {event['seq']}\ndata: {json.dumps(event)}\n\n".encode())
             if not events:
@@ -448,7 +480,7 @@ class Handler(BaseHTTPRequestHandler):
                         raise ValueError("Invalid event cursor.")
                     if query.get("transport") == "sse":
                         return self.stream(since)
-                    result = {"events": session.batch(since, 15)}
+                    result = {"events": session.batch(since, 15, session_id=query["session_id"])}
                 else:
                     result = session.get(action, query)
             self.send_bytes(json.dumps(result).encode(), "application/json")
@@ -502,6 +534,7 @@ def create_server(session, port=0, static=None, host="127.0.0.1", public_host=No
         raise ValueError("The web export is missing. Build web/ or install the packaged wheel.")
     server = LocalServer((host, port), Handler, token=token, public_host=public_host)
     server.session, server.static = session, static
+    session.hosted = public_host not in (None, "localhost")  # localhost: the user's own SSH port forward
     return server
 
 
@@ -510,10 +543,11 @@ def serve(args):
         from .web_demo import DemoModel
         model = DemoModel()
     else:
-        model = Client(args.base_url, model=args.model, provider=os.getenv("LOCAL_CODER_PROVIDER"),
-                       api_key=os.getenv("OPENROUTER_API_KEY"), dollar_cap=args.dollar_cap)
+        model = Client(args.base_url, model=args.model, profile=getattr(args, "profile", None),
+                       provider=os.getenv("LOCAL_CODER_PROVIDER"), api_key=os.getenv("OPENROUTER_API_KEY"),
+                       dollar_cap=args.dollar_cap)
     session = WebSession(model, args.workspace, args.state_dir, gpu=args.gpu, quant=args.quant,
-                         auto=args.auto, test_cmd=args.test_command)
+                         auto=args.auto, test_cmd=args.test_command, harness=getattr(args, "harness", None))
     supplied = os.getenv("LOCAL_CODER_TOKEN") or None
     with create_server(session, args.port, host=args.host, public_host=args.public_host, token=supplied) as server:
         if supplied:  # the launcher already holds the link; keep the token out of logs

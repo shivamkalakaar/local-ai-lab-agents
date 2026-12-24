@@ -156,15 +156,37 @@ def catalog(vendor=VENDOR):
     return exercises
 
 
-def select(exercises, mode, shard, exceptions=()):
+def parse_exercises(value):
+    """Exercise keys (lang/slug) from a file (one per line, # comments) or a comma-separated list."""
+    if value is None:
+        return None
+    path = Path(value)
+    lines = path.read_text().splitlines() if path.is_file() else str(value).split(",")
+    keys = [item.split("#", 1)[0].strip() for item in lines]
+    keys = [k for k in keys if k]
+    if not keys:
+        raise ValueError("--exercises names no exercises.")
+    return keys
+
+
+def select(exercises, mode, shard, exceptions=(), only=None):
+    """Exercises for a mode and shard. `only` (exercise keys) first narrows the catalog."""
     i, n = map(int, shard.split("/"))
     if not 1 <= i <= n:
         raise ValueError("Use a one-based shard I/N with 1 <= I <= N.")
+    if only is not None:
+        wanted = set(only)
+        unknown = wanted - {e.key for e in exercises}
+        if unknown:
+            raise ValueError(f"Unknown exercises: {', '.join(sorted(unknown))}")
+        exercises = [e for e in exercises if e.key in wanted]
     if mode == "smoke":
         # Keep six languages in the smoke when a first-choice exercise is excluded.
         sample = []
         for lang in COUNTS:
             candidates = [e for e in exercises if e.lang == lang]
+            if not candidates and only is not None:
+                continue  # the filter left no exercise in this language
             sample.append(next((e for e in candidates if e.key not in exceptions), candidates[0]))
         exercises = sample
     return exercises[i-1::n]

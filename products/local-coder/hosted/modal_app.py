@@ -5,10 +5,11 @@
     python hosted/codes.py add --label "YC partner" --limit 3
 
 Each visitor's Sandbox runs llama-server and the Local Coder workspace together (entrypoint.sh, prepare.py). The
-workspace is the sample project, a gallery challenge, a public GitHub repository or an uploaded zip archive. Outbound
-traffic is limited to package registries and GitHub (PACKAGE_SITES), and the Sandbox ends after SESSION_SECONDS or
-IDLE_SECONDS without traffic. The broker keeps codes, sessions and a monthly
-spending ledger in one Modal Dict and refuses new sessions once the ledger reaches DOLLAR_CAP (below Modal's $30
+workspace is the sample project, an empty folder, a gallery challenge, a public GitHub repository or an uploaded zip
+archive. The visitor's browser loads the chat page from the Sandbox itself (the wheel includes web/out), so the
+workspace API is never called across origins and the Sandbox needs no CORS; only the broker allows PAGES_ORIGINS.
+Outbound traffic is limited to package registries and GitHub (PACKAGE_SITES), and the Sandbox ends after
+SESSION_SECONDS or IDLE_SECONDS without traffic. The broker keeps codes, sessions and a monthly spending ledger in one Modal Dict and refuses new sessions once the ledger reaches DOLLAR_CAP (below Modal's $30
 monthly credit, leaving room for image builds, tests and the broker itself).
 """
 # No `from __future__ import annotations`: FastAPI must resolve the handler types defined inside broker().
@@ -32,6 +33,10 @@ WHEEL = HERE / "build" / "local_coder-0.1.0-py3-none-any.whl"  # uv build --whee
 
 GGUF = "Inkling-2-Mini-UD-Q4_K_XL.gguf"
 GGUF_REPO = "unsloth/Inkling-2-Mini-GGUF"
+# Models a visitor can choose (web/public/models.json has the display details). entrypoint.sh serves GGUF; offering
+# another model needs its weights in the Volume and a matching start in entrypoint.sh.
+MODELS = {"inkling-2-mini": {"name": "Inkling 2 Mini", "gguf": GGUF}}
+DEFAULT_MODEL = "inkling-2-mini"
 GGUF_SHA = "e64276656f072e9b2197a61723667cbdb71da66a716ffd966e572c21088f3cd3"  # same file as FarmShare check c2_l4_check
 LLAMA = "https://github.com/ggml-org/llama.cpp/releases/download/b12931/"
 LLAMA_ARCHIVES = {  # notebook cell 3
@@ -60,6 +65,7 @@ PACKAGE_SITES = [
 ZIP_BYTES, UNPACKED_BYTES, ZIP_FILES = 10 * 2**20, 50 * 2**20, 5000  # same limits as prepare.py
 GITHUB = re.compile(r"^https://github\.com/[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}?(\.git)?/?$")
 
+COLD_START_SAMPLES = 20  # recent measured cold starts behind the status estimate (eta_seconds)
 SESSION_SECONDS = 20 * 60
 IDLE_SECONDS = 5 * 60
 MAX_LIVE = 2
@@ -198,9 +204,9 @@ def zip_problem(data: bytes):
 
 
 def source_problem(source: dict, test_command: str):
-    """The reason a requested workspace source is refused, or None."""
+    """The reason a requested workspace source is refused, or None. "blank" is an empty workspace for a typed task."""
     kind = source.get("kind", "starter")
-    if kind not in {"starter", "gallery", "github", "zip"}:
+    if kind not in {"starter", "blank", "gallery", "github", "zip"}:
         return "Unknown workspace source."
     if kind == "gallery" and not re.fullmatch(r"[a-z0-9-]{1,40}", str(source.get("slug", ""))):
         return "Unknown challenge."
@@ -209,6 +215,45 @@ def source_problem(source: dict, test_command: str):
     if len(test_command) > 300 or any(c in test_command for c in "\r\n\0"):
         return "The test command must be a single line of at most 300 characters."
     return None
+
+
+def model_problem(model: str):
+    """The reason a requested model is refused, or None. Only models this deployment serves are accepted."""
+    return None if model in MODELS else "This model is not available."
+
+
+def stage_offsets(stages: str, created: float) -> dict:
+    """Seconds from session creation to the first time each stage was reached, read from entrypoint.sh's
+    $RUN/stages lines ("<epoch seconds> <stage>")."""
+    offsets = {}
+    for line in stages.splitlines():
+        stamp, _, stage = line.strip().partition(" ")
+        try:
+            at = float(stamp)
+        except ValueError:
+            continue
+        if stage and stage not in offsets:
+            offsets[stage] = round(max(0.0, at - created), 1)
+    return offsets
+
+
+def eta_seconds(history: list, kind: str, stage: str, offsets: dict, elapsed: float):
+    """Seconds until the workspace is ready, estimated from earlier measured cold starts: the median time those
+    sessions still needed after reaching the current stage, minus the time this session has spent in it. Sessions
+    with the same workspace source are used once there are 3 of them. None before any cold start was measured."""
+    measured = [h for h in history if "ready" in h]
+    same = [h for h in measured if h.get("kind") == kind]
+    samples = same if len(same) >= 3 else measured
+    start = 0.0 if stage == "scheduling" else offsets.get(stage)
+    remaining = [h["ready"] - h.get(stage, 0.0) for h in samples if stage == "scheduling" or stage in h]
+    if start is None or not remaining:
+        start, remaining = 0.0, [h["ready"] for h in samples]  # an unrecorded stage: use the whole cold start
+    if not remaining:
+        return None
+    remaining.sort()
+    middle = len(remaining) // 2
+    median = remaining[middle] if len(remaining) % 2 else (remaining[middle - 1] + remaining[middle]) / 2
+    return max(0, round(median - (elapsed - start)))
 
 
 def create_sandbox(name: str, token: str, source: dict, test_command: str) -> modal.Sandbox:
@@ -237,6 +282,7 @@ def broker():
         code: str = ""
         source: dict = {}
         test_command: str = ""
+        model: str = ""
 
     class EndBody(BaseModel):
         session: str = ""
@@ -269,7 +315,11 @@ def broker():
 
     @api.get("/api/health")
     def health():
-        return {"paused": paused(), "session_minutes": SESSION_SECONDS // 60}
+        return {"paused": paused(), "session_minutes": SESSION_SECONDS // 60,
+                "models": [{"id": key, "name": value["name"]} for key, value in MODELS.items()]}
+
+    def estimate(record: dict, stage: str, offsets: dict):
+        return eta_seconds(state.get("coldstart") or [], record["source"], stage, offsets, time.time() - record["created"])
 
     # Plain (non-async) handlers: FastAPI runs them in a thread pool, where Modal's blocking calls are allowed.
     @api.post("/api/start")
@@ -278,7 +328,8 @@ def broker():
         source = {k: str(v)[:300] for k, v in body.source.items() if k in {"kind", "slug", "url"}}
         source.setdefault("kind", "starter")
         test_command = body.test_command.strip()
-        if problem := source_problem(source, test_command):
+        model = body.model[:64] or DEFAULT_MODEL
+        if problem := source_problem(source, test_command) or model_problem(model):
             raise HTTPException(400, problem)
         ip = client_ip(request)
         if (state.get(f"fail:{ip}:{int(time.time() // 900)}") or 0) >= 5:
@@ -322,7 +373,7 @@ def broker():
                 raise HTTPException(503, "The session could not be started. Retry in one minute.")
             state.put(f"sess:{key}", {"sandbox_id": sandbox.object_id, "code": digest, "token": token,
                                       "created": time.time(), "month": month(), "host": None, "settled": False,
-                                      "source": source["kind"], "uploaded": False})
+                                      "source": source["kind"], "model": model, "uploaded": False})
             state.put(f"live:{digest}", key)
         return {"session": key}
 
@@ -342,18 +393,28 @@ def broker():
             try:
                 url = sandbox.tunnels(timeout=5)[8000].url
             except Exception:  # the tunnel is not ready yet
-                return {"state": "scheduling"}
+                return {"state": "scheduling", "eta_seconds": estimate(record, "scheduling", {})}
             host = urlsplit(url).hostname
             proc = sandbox.exec("sh", "-c", 'printf %s "$1" > /tmp/lc/public-host.tmp && mv /tmp/lc/public-host.tmp /tmp/lc/public-host',
                                 "sh", host, timeout=20)
             proc.wait()
             record["host"] = host
             state.put(f"sess:{session}", record)
-        proc = sandbox.exec("cat", "/tmp/lc/state", timeout=20)
-        stage = proc.stdout.read().strip() or "scheduling"
+        proc = sandbox.exec("sh", "-c", "cat /tmp/lc/state; echo; cat /tmp/lc/stages", timeout=20)
+        current, _, stages = proc.stdout.read().partition("\n")
+        stage = current.strip() or "scheduling"
         proc.wait()
+        offsets = stage_offsets(stages, record["created"])
         remaining = max(0, int(record["created"] + SESSION_SECONDS - time.time()))
         reply = {"state": stage, "remaining_seconds": remaining}
+        if stage != "ready" and not stage.startswith("failed"):
+            reply["eta_seconds"] = estimate(record, stage, offsets)
+        if stage == "ready" and not record.get("measured") and "ready" in offsets:
+            with lock:  # keep this cold start's stage timings for later estimates
+                history = (state.get("coldstart") or [])[-(COLD_START_SAMPLES - 1):]
+                state.put("coldstart", history + [{"kind": record["source"], **offsets}])
+            record["measured"] = True
+            state.put(f"sess:{session}", record)
         if stage == "ready":
             token = record["token"]
             reply["url"] = f"https://{record['host']}/?token={token}#access={token}"
