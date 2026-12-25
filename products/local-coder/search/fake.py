@@ -89,6 +89,44 @@ class FakeSlurm:
 
 CODE = Path(__file__).resolve().parent.parent
 
+FAKE_APPTAINER = '''#!{python}
+# A stand-in for apptainer in tests. It logs its arguments and the Apptainer variables it received. For `exec` it runs
+# the command on the host with NO isolation, except that it refuses network commands, so tests never use the network.
+import json, os, subprocess, sys
+args = sys.argv[1:]
+with open({log!r}, "a") as fh:
+    seen = sorted(k for k in os.environ if k.upper().startswith(("APPTAINER", "SINGULARITY")))
+    fh.write(json.dumps(dict(argv=args, env=seen)) + "\\n")
+if args == ["--version"]:
+    print("apptainer version 0.0-fake")
+    sys.exit(0)
+if "exec" in args:
+    command = args[args.index("env"):]
+    if any(s in command[-1] for s in ("1.1.1.1", "pypi.org")):
+        print("Network is unreachable")
+        sys.exit(1)
+    pwd = args[args.index("--pwd") + 1] if "--pwd" in args else None
+    path = os.path.dirname(sys.executable) + os.pathsep + os.environ.get("PATH", "")
+    sys.exit(subprocess.run(command, cwd=pwd, env={{"PATH": path}}).returncode)
+sys.exit(0)
+'''
+
+
+def fake_apptainer(folder):
+    """Write the stand-in apptainer to folder/bin/apptainer. Returns (path, calls); calls() reads its log."""
+    import sys
+
+    folder = Path(folder)
+    log, path = folder / "apptainer.log", folder / "bin" / "apptainer"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(FAKE_APPTAINER.format(python=sys.executable, log=str(log)))
+    path.chmod(0o755)
+
+    def calls():
+        return [json.loads(x) for x in log.read_text().splitlines()] if log.exists() else []
+
+    return path, calls
+
 
 def config(code=CODE, python="python3", targets=("A", "B"), baseline_runs=None):
     """A search config for a local fake run (targets use the generic-openai profile)."""

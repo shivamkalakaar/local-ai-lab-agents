@@ -10,8 +10,10 @@ The workspace (proposals/itNNN-aK/workspace) holds:
   reference/  read-only copy of the Local Coder source, HARNESS_CONFIG.md and check_harness.py
   scratch/    writable, discarded
 The agent loop is Local Coder itself (coder.loop.Session) in auto mode, with the guard and the sandbox unchanged.
-Afterwards every changed path is recorded, and the new harness/ becomes variants/vNNN. The proposer writes
-harness code only; nothing it writes is used as training data.
+Its shell commands run in a sandbox, or not at all: in the Apptainer container of search/container.py when the
+proposer image is available (FarmShare, which has no bwrap), else in Local Coder's own jail. The guard checks every
+command first either way. Afterwards every changed path is recorded, and the new harness/ becomes variants/vNNN.
+The proposer writes harness code only; nothing it writes is used as training data.
 """
 
 import argparse
@@ -26,6 +28,8 @@ import threading
 from pathlib import Path
 
 from .archive import Archive, STAGES, expand, now, read_json, variant_id, write_json
+from .container import ContainerExecutor, SandboxUnavailable, default_sif, find_apptainer
+from .container import probe as probe_container
 
 HERE = Path(__file__).resolve().parent
 PROPOSER_HARNESS = HERE / "proposer_harness.toml"
@@ -331,41 +335,69 @@ def finalize(archive, iteration, attempt, parent, run):
 
 
 class LocalCoderAgent:
-    """Runs Local Coder (coder.loop.Session) on the workspace in auto mode, guard and sandbox unchanged."""
+    """Runs Local Coder (coder.loop.Session) on the workspace in auto mode, guard and sandbox unchanged.
+
+    sif: the proposer's Apptainer image. None looks for the default image (search.container.default_sif) and uses
+    it when it exists and apptainer is on PATH; otherwise Local Coder's own jail is used."""
 
     def __init__(self, base_url=None, profile=None, model_name=None, *, harness=PROPOSER_HARNESS, model=None,
-                 wall_s=PROPOSER_WALL_S):
+                 wall_s=PROPOSER_WALL_S, sif=None, apptainer=None):
         self.base_url, self.profile, self.model_name = base_url, profile, model_name
         self.harness, self.model, self.wall_s = harness, model, wall_s
+        self.sif, self.apptainer = sif, apptainer
+
+    def command_sandbox(self, work):
+        """Where the proposer's shell commands run, as (executor, name). executor None means Local Coder's own jail
+        (coder/sandbox.py). Fails closed: without a working container or a working jail, Local Coder would run the
+        commands on the host with only the deny-rule guard, so this raises SandboxUnavailable instead."""
+        from coder.sandbox import jail
+
+        sif = Path(self.sif) if self.sif else default_sif()
+        apptainer = self.apptainer or find_apptainer()
+        if self.sif or (sif.is_file() and apptainer):
+            executor = ContainerExecutor(sif, work, apptainer=apptainer)
+            problems = probe_container(executor)
+            if problems:
+                executor.close()
+                raise SandboxUnavailable("The proposer container failed its isolation probe: " + "; ".join(problems))
+            return executor, "apptainer"
+        name = jail(Path(work).resolve())
+        if name != "none":
+            return None, name
+        raise SandboxUnavailable(
+            "No command sandbox is available on this node: bwrap is missing or fails, and the proposer container "
+            f"cannot run (image {sif}: {'present' if sif.is_file() else 'missing'}; apptainer: "
+            f"{'found' if apptainer else 'not on PATH'}). The proposer will not run without one.")
 
     def __call__(self, work, prompt, folder):
         from coder.harness_config import HarnessConfig
         from coder.loop import Session
-        from coder.sandbox import jail
 
-        # Fail closed: without a working command sandbox (bwrap on Linux), Local Coder would run the proposer's shell
-        # commands on the host with only the deny-rule guard. A scripted test model runs no real commands.
-        if self.model is None and jail(work) == "none":
-            raise RuntimeError("No command sandbox is available on this node (bwrap is missing or fails); "
-                               "the proposer will not run without one.")
-
-        model = self.model
-        if model is None:
-            from coder.llm import Client
-            chosen = {k: v for k, v in dict(model=self.model_name, profile=self.profile).items() if v is not None}
-            model = Client(self.base_url, **chosen)
-        harness = HarnessConfig.load(self.harness) if self.harness else None
-        with (folder / "events.jsonl").open("w") as log:
-            session = Session(model, work, folder / "state", auto=True, test_cmd=CHECK_CMD, harness=harness,
-                              emit=lambda e: print(json.dumps(e, default=str), file=log, flush=True))
-            timer = threading.Timer(self.wall_s, session.stop.set)
-            timer.daemon = True
-            timer.start()
-            try:
-                outcome = session.send(prompt)
-            finally:
-                timer.cancel()
-        return dict(status=outcome.status, calls=outcome.calls, malformed=outcome.malformed, text=outcome.text[-2000:])
+        # A scripted test model with no image named runs no real commands, so no sandbox is required for it.
+        executor, sandbox = (None, None) if self.model is not None and self.sif is None else self.command_sandbox(work)
+        try:
+            model = self.model
+            if model is None:
+                from coder.llm import Client
+                chosen = {k: v for k, v in dict(model=self.model_name, profile=self.profile).items() if v is not None}
+                model = Client(self.base_url, **chosen)
+            harness = HarnessConfig.load(self.harness) if self.harness else None
+            with (folder / "events.jsonl").open("w") as log:
+                session = Session(model, work, folder / "state", auto=True, test_cmd=CHECK_CMD, harness=harness,
+                                  executor=executor,
+                                  emit=lambda e: print(json.dumps(e, default=str), file=log, flush=True))
+                timer = threading.Timer(self.wall_s, session.stop.set)
+                timer.daemon = True
+                timer.start()
+                try:
+                    outcome = session.send(prompt)
+                finally:
+                    timer.cancel()
+        finally:
+            if executor is not None:
+                executor.close()
+        return dict(status=outcome.status, calls=outcome.calls, malformed=outcome.malformed, text=outcome.text[-2000:],
+                    sandbox=sandbox)
 
 
 def propose(archive, iteration, attempt, parent, agent):
@@ -376,6 +408,10 @@ def propose(archive, iteration, attempt, parent, agent):
     folder, work, prompt = prepare(archive, iteration, attempt, parent)
     try:
         run = agent(work, prompt, folder)
+    except SandboxUnavailable:
+        # A node problem, not a proposer outcome: no outcome.json is written, so the job ends without a result and
+        # the driver submits it once more, then halts for a person, instead of using up attempts and iterations.
+        raise
     except Exception as e:  # noqa: BLE001 - a crashed agent is an attempt without a variant
         run = dict(status="agent_error", error=f"{type(e).__name__}: {e}")
     return finalize(archive, iteration, attempt, parent, run)
@@ -410,13 +446,19 @@ def main(argv=None):
     r.add_argument("--profile")
     r.add_argument("--model")
     r.add_argument("--harness", type=Path, default=PROPOSER_HARNESS)
+    r.add_argument("--sif", type=Path, help="the proposer's Apptainer image (default: $PROPOSER_SIF, else "
+                                             "<LC3_SWE_ROOT>/sandbox/proposer.sif when it exists)")
     args = p.parse_args(argv)
     archive = Archive(args.archive)
     if args.command == "env":
         print("\n".join(env_lines(archive)))
         return 0
-    agent = LocalCoderAgent(args.base_url, args.profile, args.model, harness=args.harness)
-    outcome = propose(archive, args.iteration, args.attempt, args.parent, agent)
+    agent = LocalCoderAgent(args.base_url, args.profile, args.model, harness=args.harness, sif=args.sif)
+    try:
+        outcome = propose(archive, args.iteration, args.attempt, args.parent, agent)
+    except SandboxUnavailable as e:
+        print(f"Proposer not started: {e}", file=sys.stderr)
+        return 3
     print(json.dumps({k: outcome.get(k) for k in ("variant", "predicted_fix", "reason")}))
     return 0
 

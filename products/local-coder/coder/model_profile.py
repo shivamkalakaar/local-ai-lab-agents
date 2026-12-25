@@ -163,15 +163,54 @@ PROFILES = {
         "32k context and approximate token counts. Pass --model with the served model name.",
         **_GENERIC,
     ),
-    # TODO(LC3 lane C): fill these in after the vLLM checks on FarmShare. Until then they behave like
-    # generic-openai. Check: tool-call parser (native or tag), sampling from the model card, whether and how
-    # effort/thinking is passed, served context length, and stop strings.
-    "muse-glimmer-1.5": _stub("muse-glimmer-1.5", "TODO: vLLM >= 0.36 nightly; parser, sampling, effort, context."),
-    "nemotron-cascade-3": _stub(
-        "nemotron-cascade-3", "TODO: FP8 weights; some providers drop <tool_call>, so check whether <call> is needed."
+    # Checked on FarmShare with llama.cpp b13559 (--jinja), profile check job 2194885, 2026-12-24: every model
+    # below returned a parsed native tool call on the first turn and a plain answer after the tool result.
+    # Sampling rule: the publisher's values (model card or generation_config.json), else the values in the GGUF
+    # metadata; any field not given takes the neutral value (top_p 1.0, top_k off, min_p 0).
+    "muse-glimmer-1.5": ModelProfile(
+        "muse-glimmer-1.5",
+        sampling={"temperature": 1.0, "top_p": 0.95, "top_k": 64, "min_p": 0.0},
+        effort="reasoning_effort",
+        context="llamacpp",
+        tokens="llamacpp",
+        tool_format="native",
+        cache_prompt=True,
+        notes="Q8_0 GGUF. Sampling from the GGUF metadata. The template reads reasoning_effort (low cut the "
+        "reasoning from 145 to 10 characters in the check).",
     ),
-    "gemma-4-31b": _stub("gemma-4-31b", "TODO: tool-call parser, sampling, thinking switch, context."),
-    "devstral-small-2": _stub("devstral-small-2", "TODO: Mistral tool-call parser, sampling, context."),
+    "nemotron-cascade-3": ModelProfile(
+        "nemotron-cascade-3",
+        sampling={"temperature": 1.0, "top_p": 0.95, "top_k": 0, "min_p": 0.0},
+        effort="none",
+        context="llamacpp",
+        tokens="llamacpp",
+        tool_format="native",
+        cache_prompt=True,
+        notes="Q8_0 GGUF of nvidia/Nemotron-Labs-Cascade-3-30B-A3B. Sampling from the model card (its SWE "
+        "evaluations use temperature 1.0, top_p 0.95). Thinking is the template default and stays on.",
+    ),
+    "gemma-4-31b": ModelProfile(
+        "gemma-4-31b",
+        sampling={"temperature": 1.0, "top_p": 0.95, "top_k": 64, "min_p": 0.0},
+        effort="none",
+        context="llamacpp",
+        tokens="llamacpp",
+        tool_format="native",
+        cache_prompt=True,
+        notes="Q8_0 GGUF. Sampling from the GGUF metadata. Thinking is the template default and stays on; "
+        "reasoning_effort has no effect.",
+    ),
+    "devstral-small-2": ModelProfile(
+        "devstral-small-2",
+        sampling={"temperature": 0.15, "top_p": 1.0, "top_k": 0, "min_p": 0.0},
+        effort="none",
+        context="llamacpp",
+        tokens="llamacpp",
+        tool_format="native",
+        cache_prompt=True,
+        notes="Q8_0 GGUF of mistralai/Devstral-Small-2-24B-Instruct-2512. Temperature 0.15 from the model card "
+        "and generation_config.json. No thinking mode.",
+    ),
 }
 DEFAULT_PROFILE = "inkling-2-mini"
 

@@ -31,8 +31,9 @@ def test_profile_selection(tmp_path):
     assert get_profile(None) is PROFILES["inkling-2-mini"] is get_profile("inkling-2-mini")
     assert {"inkling-2-mini", "generic-openai", "muse-glimmer-1.5", "nemotron-cascade-3", "gemma-4-31b",
             "devstral-small-2"} <= set(PROFILES)
-    assert [n for n, p in PROFILES.items() if p.stub] == ["muse-glimmer-1.5", "nemotron-cascade-3",
-                                                          "gemma-4-31b", "devstral-small-2"]
+    assert [n for n, p in PROFILES.items() if p.stub] == []
+    assert all(PROFILES[n].tool_format == "native" and PROFILES[n].context == "llamacpp" for n in
+               ("muse-glimmer-1.5", "nemotron-cascade-3", "gemma-4-31b", "devstral-small-2"))
     path = tmp_path / "mine.toml"
     path.write_text('name = "mine"\nmodel = "org/m"\neffort = "none"\ncontext = "fixed:4096"\n'
                     'tokens = "approx"\ntool_format = "<call>"\nstop = ["</call>"]\n[sampling]\ntemperature = 0.2\n')

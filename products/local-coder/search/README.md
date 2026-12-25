@@ -7,10 +7,10 @@ pre-registration (`handoff/tasks/S11-preregistration.md`, frozen 2026-12-23). `r
 ## What one iteration does
 
 1. **Propose** (`propose.py`, `farmshare/lc3/search_propose.sbatch`). The proposer model is served with llama.cpp.
-   Local Coder itself is the proposer's agent loop, in auto mode, with the guard and the sandbox unchanged. Its
-   workspace holds a read-only view of the archive (every variant, its scores and traces on the search tasks), a
-   writable copy of the current best harness, and the Local Coder source. The proposer writes one variant and a
-   one-line predicted fix.
+   Local Coder is its agent loop, in auto mode, guard and sandbox unchanged. On FarmShare its
+   commands run in an offline Apptainer container (`container.py`). The workspace holds a read-only view of the
+   archive (every variant, its scores and search-task traces), a writable copy of the current best harness, and
+   the Local Coder source. The proposer writes one variant and a one-line predicted fix.
 2. **Validate** (`validate.py`, CPU job). Every changed path must be on an allow-list of editable files: the
    `HarnessConfig` file, prompt files and tool modules. Any other change, for example to `coder/guard.py`, the
    sandbox, the benchmark or the tests, rejects the variant. The config must load, name only files inside the

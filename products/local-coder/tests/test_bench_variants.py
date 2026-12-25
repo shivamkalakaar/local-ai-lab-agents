@@ -76,9 +76,11 @@ def test_proxy_forces_the_profile_settings():
     assert none == {"model": "org/n", "max_tokens": 8192}  # no Inkling sampling or effort leaks in
 
 
-def test_stub_or_nameless_profiles_are_refused_before_a_run():
+def test_stub_or_nameless_profiles_are_refused_before_a_run(tmp_path):
+    stub = tmp_path / "unchecked.toml"
+    stub.write_text('name = "unchecked"\nstub = true\neffort = "none"\ncontext = "fixed:8192"\ntokens = "approx"\n')
     with pytest.raises(ValueError, match="is a stub"):
-        variant_settings(profile="gemma-4-31b")
+        variant_settings(profile=str(stub))
     with pytest.raises(ValueError, match="names no served model"):
         variant_settings(profile="generic-openai")
 

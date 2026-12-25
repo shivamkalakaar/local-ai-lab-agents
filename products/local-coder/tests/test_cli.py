@@ -46,10 +46,12 @@ def test_model_profile_and_harness_config_flags(tmp_path, monkeypatch, capsys):
         return model
 
     monkeypatch.setattr(cli, "Client", make)
+    stub = tmp_path / "unchecked.toml"
+    stub.write_text('name = "unchecked"\nstub = true\neffort = "none"\ncontext = "fixed:8192"\ntokens = "approx"\n')
     code = cli.main(["run-task", "--workspace", str(repo), "--state-dir", str(tmp_path / "state"),
-                     "--model", "org/m", "--profile", "gemma-4-31b", "--allow-stub-profile",
+                     "--model", "org/m", "--profile", str(stub), "--allow-stub-profile",
                      "--harness-config", str(config), "Hi"])
-    assert code == 0 and seen == {"url": "http://127.0.0.1:8080/v1", "model": "org/m", "profile": "gemma-4-31b"}
+    assert code == 0 and seen == {"url": "http://127.0.0.1:8080/v1", "model": "org/m", "profile": str(stub)}
     messages, tools, _ = model.requests[0]
     assert messages[0]["content"] == "Variant system."
     assert "explore" not in {t["function"]["name"] for t in tools}
@@ -65,7 +67,9 @@ def test_bad_harness_config_or_profile_exits_cleanly(tmp_path, monkeypatch, caps
     assert "positive integer" in capsys.readouterr().err
     assert cli.main([*args, "--profile", "nope", "Hi"]) == 1
     assert "Unknown model profile" in capsys.readouterr().err
-    assert cli.main([*args, "--profile", "gemma-4-31b", "Hi"]) == 1  # stubs need --allow-stub-profile
+    stub = tmp_path / "unchecked.toml"
+    stub.write_text('name = "unchecked"\nstub = true\neffort = "none"\ncontext = "fixed:8192"\ntokens = "approx"\n')
+    assert cli.main([*args, "--profile", str(stub), "Hi"]) == 1  # stubs need --allow-stub-profile
     assert "--allow-stub-profile" in capsys.readouterr().err
 
 

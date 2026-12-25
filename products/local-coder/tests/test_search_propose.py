@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -248,3 +249,81 @@ def test_toolcheck_rejects_ways_to_run_a_string_as_code():
         assert problems, name
     ok = "import typing\nfrom . import register\n\nclass T:\n    def __init__(self, session):\n        self._session = session\n\n    def run(self, x: typing.Optional[int] = None) -> str:\n        return str(self._session)\n\nregister('t')\n"
     assert check_source(ok, "ok") == ([], ["t"])
+
+
+def test_the_proposer_refuses_to_start_without_a_sandbox(archive, monkeypatch, tmp_path):
+    from search.container import SandboxUnavailable
+
+    monkeypatch.setattr("coder.sandbox.jail", lambda root: "none")
+    monkeypatch.setattr(propose, "default_sif", lambda: tmp_path / "missing.sif")
+    agent = propose.LocalCoderAgent("http://127.0.0.1:9/v1")
+    with pytest.raises(SandboxUnavailable, match="bwrap is missing"):
+        propose.propose(archive, 1, 1, DEFAULT_ID, agent)
+    # No outcome is recorded, so the driver resubmits the job once and then halts, instead of using up iterations.
+    assert not (propose.proposal_dir(archive, 1, 1) / "outcome.json").exists()
+    code = propose.main(["run", "--archive", str(archive.root), "--iteration", "1", "--attempt", "1",
+                         "--parent", DEFAULT_ID, "--base-url", "http://127.0.0.1:9/v1"])
+    assert code == 3 and not (propose.proposal_dir(archive, 1, 1) / "outcome.json").exists()
+
+
+def test_the_sandbox_choice_prefers_the_image_then_the_jail(monkeypatch, tmp_path):
+    from search.container import SandboxUnavailable
+
+    sif = tmp_path / "proposer.sif"
+    monkeypatch.setattr(propose, "default_sif", lambda: sif)
+    monkeypatch.setattr(propose, "find_apptainer", lambda: None)
+    monkeypatch.setattr("coder.sandbox.jail", lambda root: "bwrap")
+    assert propose.LocalCoderAgent().command_sandbox(tmp_path) == (None, "bwrap")
+    sif.write_bytes(b"sif")  # an image without apptainer on PATH cannot be used
+    assert propose.LocalCoderAgent().command_sandbox(tmp_path) == (None, "bwrap")
+    monkeypatch.setattr("coder.sandbox.jail", lambda root: "none")
+    with pytest.raises(SandboxUnavailable, match="apptainer: not on PATH"):
+        propose.LocalCoderAgent().command_sandbox(tmp_path)
+    monkeypatch.setattr(propose, "find_apptainer", lambda: "apptainer")
+    monkeypatch.setattr(propose, "probe_container", lambda executor: [])
+    executor, name = propose.LocalCoderAgent().command_sandbox(tmp_path)
+    assert name == "apptainer" and executor.sif == sif.resolve() and executor.root == tmp_path.resolve()
+    executor.close()
+
+
+def test_the_proposer_runs_its_commands_in_the_container(archive, monkeypatch, tmp_path):
+    apptainer, log = fake.fake_apptainer(tmp_path / "fake")
+    sif = tmp_path / "proposer.sif"
+    sif.write_bytes(b"sif")
+    monkeypatch.setattr(propose, "probe_container", lambda executor: [])  # isolation: tests/test_search_container.py
+    model = ScriptedProposer([
+        calls(("r1", "read_file", {"path": "harness/prompts/length_nudge.txt"})),
+        calls(("w1", "write_file", {"path": "harness/prompts/length_nudge.txt", "content": "Call one tool now."}),
+               ("w2", "write_file", {"path": "predicted_fix.txt", "content": FIX})),
+        calls(("x1", "run", {"cmd": "cat ../../search.json"})),
+        calls(("t1", "run_tests", {})),
+    ])
+    agent = propose.LocalCoderAgent(model=model, sif=sif, apptainer=str(apptainer))
+    outcome = propose.propose(archive, 1, 1, DEFAULT_ID, agent)
+    assert outcome["variant"] == "v001" and outcome["run"]["sandbox"] == "apptainer", outcome
+    events = [json.loads(x) for x in (propose.proposal_dir(archive, 1, 1) / "events.jsonl").read_text().splitlines()]
+    results = {e["id"]: e for e in events if e["type"] == "tool_result"}
+    assert results["x1"]["status"] != "ok" and "outside the workspace" in results["x1"]["content"]
+    assert results["t1"]["status"] == "ok" and "OK. Config digest" in results["t1"]["content"], results["t1"]
+    execs = [c["argv"] for c in log() if "exec" in c["argv"]]
+    # The guard refused the first command before the container; the check command ran inside it.
+    assert [a[-1] for a in execs] == ["python reference/check_harness.py"]
+    work = propose.proposal_dir(archive, 1, 1) / "workspace"
+    assert execs[0][execs[0].index("--pwd") + 1] == str(work.resolve())
+    assert f"{work.resolve()}/archive:{work.resolve()}/archive:ro" in execs[0]
+    assert not Path(execs[0][execs[0].index("--workdir") + 1]).exists()  # the container's /tmp is removed
+
+
+def test_a_failed_probe_stops_the_proposer(archive, tmp_path):
+    from search.container import SandboxUnavailable
+
+    apptainer, _ = fake.fake_apptainer(tmp_path / "fake")  # runs commands on the host: no isolation
+    sif = tmp_path / "proposer.sif"
+    sif.write_bytes(b"sif")
+    agent = propose.LocalCoderAgent("http://127.0.0.1:9/v1", sif=sif, apptainer=str(apptainer))
+    with pytest.raises(SandboxUnavailable, match="archive/ is not read-only"):
+        propose.propose(archive, 1, 1, DEFAULT_ID, agent)
+    folder = propose.proposal_dir(archive, 1, 1)
+    assert not (folder / "outcome.json").exists() and not (folder / ".sandbox-probe").exists()
+    assert not os.access(folder / "workspace/archive", os.W_OK)
+
