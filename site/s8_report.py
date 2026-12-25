@@ -467,10 +467,6 @@ def ci_pts(ci, digits=2) -> str:
     return f"{pts(ci[0], digits)} to {pts(ci[1], digits)}"
 
 
-def rec_pts(x) -> str:
-    return minus(f"{x:+.2f}")
-
-
 def pct(x, digits=1) -> str:
     return f"{100 * x:.{digits}f}%"
 

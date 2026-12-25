@@ -43,6 +43,7 @@ RAW_FILES = ("config.json", "results.json", "proxy.jsonl", "report.md")
 NAME = r"([^/\s\"'`<>|:;,(){}\[\]…]+)"
 HOME_PATH = re.compile(r"/(?:Users|home/users)/" + NAME)  # macOS home, FarmShare home
 SCRATCH_PATH = re.compile(r"/scratch/users/" + NAME)  # FarmShare scratch
+PROJECT_PATH = re.compile(r"\$HOME/tinkering/[\w.-]+/hw1\b")  # the private checkout the runs used
 # `ls -l` line: permissions, link count, owner, then group (or size, with ls -o).
 LS_LINE = re.compile(r"(?m)^([-bcdlpsD][rwxsStT-]{9}[.+@]?\s+\d+\s+)(\S+)(\s+)(\S+)")
 SYSTEM_NAMES = {"root", "nobody", "daemon", "bin", "sys", "adm", "wheel", "staff", "operator", "users",
@@ -77,7 +78,7 @@ def scrub_paths(text: str) -> str:
     """Paths and ls owners (no list of names needed); also records the names it finds."""
     if not text or not isinstance(text, str):
         return text
-    return LS_LINE.sub(_ls, SCRATCH_PATH.sub(_scratch, HOME_PATH.sub(_home, text)))
+    return LS_LINE.sub(_ls, PROJECT_PATH.sub("$PROJECT", SCRATCH_PATH.sub(_scratch, HOME_PATH.sub(_home, text))))
 
 
 def name_pattern():

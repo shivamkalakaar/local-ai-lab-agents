@@ -29,7 +29,6 @@ S9_DATA = DOCS / "research" / "data" / "s9-results.json"  # written by site/s9_r
 PLAYBOOK = "playbook.html"
 POLYGLOT = f"{REPO}/blob/main/products/local-coder/bench/README.md"
 CODER_CODE = f"{REPO}/tree/main/products/local-coder"
-STUDIO_CODE = f"{REPO}/tree/main/products/agent-studio"
 
 # The harness search for small coding models (internal ID S11) is in progress. The user approved showing its entries on
 # the research index and the Local Coder page (2026-12-24); --hide-harness-search builds the pages without them.
@@ -232,7 +231,7 @@ def studies() -> list[dict]:
              title="Sentence-cited retrieval over the full LegalBench-RAG", status=("done", "Completed, Dec 2026"), questions=[],
              short=s9_short(),
              motivation="The legal evidence retrieval study traced Agent Studio's losses on legal retrieval to weak search and to quotes that were not checked against the documents. Legal RAG was designed to address both: it routes each question to the document it names and searches only that document when the routing score passes a threshold, combines keyword and dense search, and cites sentences by identifier, so the model never writes the quoted text.",
-             design="All questions and documents of LegalBench-RAG (Pipitone and Houir Alami, 2024), split by document into a development set used for all tuning and a held-out test set. The configuration is fixed before the test run. Measures: character-level precision and recall with the benchmark authors' scorer, document-routing accuracy, citation validity and the rate of unsupported statements, compared on identical questions with BM25 and the two harnesses of the legal evidence retrieval study.",
+             design="All questions and documents of LegalBench-RAG (Pipitone and Houir Alami, 2024), split by document into a development set used for all tuning and a held-out test set. The configuration was fixed before the test run. Measures: character-level precision and recall with the benchmark authors' scorer, document-routing accuracy, citation validity and the rate of unsupported statements, compared on identical questions with BM25 and the two harnesses of the legal evidence retrieval study.",
              finding=s9_finding(),
              links=[("Report", S9_REPORT), ("Legal RAG", "../products/legal-rag.html")]),
         dict(group="local-rag", anchor="fine-tuning-evidence-selection", legacy="s8",
@@ -279,10 +278,10 @@ def studies() -> list[dict]:
              finding="With the five added models, the effect on document question answering again depended on the model. Agent Studio was more accurate with Gemma 4 26B A4B (+28.0 pp, 95% CI +15.6 to +39.8) and less accurate with Nemotron 3.5 Lightning 30B-A3B (−12.9 pp, −24.7 to −1.1); with Qwen4 35B-A3B, Qwen3.8 27B and Nemotron 3.5 Super VL 120B-A12B, the 95% CI included zero. Three mixture-of-experts models of similar size (26B to 35B parameters, 3B to 4B active) gave all three outcomes, so across the eight models the sign of the effect did not follow size or architecture. On legal evidence retrieval, mini-swe-agent obtained higher precision and recall than Agent Studio with all five models; the recall difference ranged from −17.6 pp (Qwen4 35B-A3B) to −29.9 pp (Nemotron 3.5 Lightning 30B-A3B).",
              links=[("Document question answering report", RAG), ("Legal evidence retrieval report", LEGAL)]),
         dict(group="general", anchor="harness-revision", legacy="s7", title="Evidence-based harness revision",
-             status=("", "In progress"), questions=["revision"], short="Failure analysis in progress.",
+             status=("", "Paused"), questions=["revision"], short="Paused during the failure analysis; no results.",
              motivation="The studies of document question answering and legal evidence retrieval identified conditions in which Agent Studio was less accurate and less consistent than a general harness, and the legal study identified a specific failure: with gpt-oss-120b, quotes written before the result of a tool call arrived. A revision that addresses such failures should improve accuracy, but a gain measured on the questions used to find them would overstate it.",
              design="We compare transcripts of Agent Studio, mini-swe-agent and a frontier reference system (Claude Code) on the same questions, revise the harness, and accept a change only if it improves accuracy on held-out questions and on a second task type.",
-             finding="Failure analysis in progress.",
+             finding="Paused during the failure analysis, after work on the products took priority. No results are reported.",
              links=[]),
     ]
     return coder + rag + general
@@ -388,7 +387,7 @@ def research_page():
         <li><b>Legal evidence retrieval, with every model.</b> mini-swe-agent, which searches the documents with shell commands, obtained higher precision and recall than Agent Studio with all eight models; the recall difference ranged from −5.8 pp to −31.6 pp. With gpt-oss-120b, 67% of Agent Studio's quotes could not be located in the documents. <a href="#legal-evidence-retrieval">Legal evidence retrieval study</a></li>
       </ul></div>
   </div>
-  <div class="res" style="margin-top:16px"><b>Working hypothesis.</b> Two differences may explain this pattern. First, Local Coder uses the model's native tool-call format, whereas Agent Studio asks the model to write a text format of its own. Second, tools that suit one task can hinder another: on legal retrieval, shell search located exact passages more reliably than Agent Studio's tools. Neither explanation is established, because the two systems also differ in task and tools. Adding five recent open-weight models did not separate the two explanations. The evidence-based revision study tests harness revisions on held-out tasks.</div>
+  <div class="res" style="margin-top:16px"><b>Working hypothesis.</b> Two differences may explain this pattern. First, Local Coder uses the model's native tool-call format, whereas Agent Studio asks the model to write a text format of its own. Second, tools that suit one task can hinder another: on legal retrieval, shell search located exact passages more reliably than Agent Studio's tools. Neither explanation is established, because the two systems also differ in task and tools. Adding five recent open-weight models did not separate the two explanations. The evidence-based revision study, now paused, was designed to test harness revisions on held-out tasks.</div>
 </div></section>
 
 <section id="methods"><div class="w">
@@ -447,7 +446,7 @@ PRODUCTS = [
          home=[("Try it", "demo/")],
          full=[("Product page", "products/local-coder.html"), ("Try the demonstration", "demo/"), ("Evaluation", "research/#code-editing")]),
     dict(name="Legal RAG", slug="legal-rag", art="legal-rag-art.svg",
-         label="Legal search · In development", home_summary="Search and answers over contracts, each claim cited to a sentence.",
+         label="Legal search", home_summary="Search and answers over contracts, each claim cited to a sentence.",
          summary="Legal RAG retrieves passages from a collection of legal documents and answers questions about them. "
                  "Each statement in an answer cites a sentence of a source document, which opens highlighted in context.",
          home=[("Try it", "demo/legal-rag.html")],
@@ -878,14 +877,14 @@ def legal_rag_page():
               "</ul><p>The generator is Gemma 4 31B, served with llama.cpp on a dedicated GPU.</p>")
     evaluation = ("<ul>"
                   "<li>All questions and documents of LegalBench-RAG (Pipitone and Houir Alami, 2024), split by document into a development set and a held-out test set.</li>"
-                  "<li>The configuration is fixed on the development set before the test run.</li>"
+                  "<li>The configuration was fixed on the development set before the test run.</li>"
                   "<li>Measures: character-level precision and recall, document-routing accuracy, citation validity and unsupported statements, compared with BM25 and the two agent harnesses of the legal evidence retrieval study.</li>"
                   "</ul>" + legal_results() + link("Evaluation report", "../research/" + S9_REPORT))
     corpus = ("<p>The hosted demonstration indexes 1,115 contracts from CUAD and ContractNLI, both released under the "
               "Creative Commons Attribution 4.0 licence. Access requires an invite code.</p>" + link("Try Legal RAG", "../demo/legal-rag.html"))
     return (hero_split("Legal RAG", "Legal RAG retrieves passages from legal documents and answers questions about them, citing a source sentence for each statement.",
                        link("Try it", "../demo/legal-rag.html", True) + link("Evaluation", "../research/" + S9_REPORT), "legal-rag-art.svg",
-                       kicker="Legal search · In development", sand=True)
+                       kicker="Legal search", sand=True)
             + feature("How it works", design) + feature("Evaluation", evaluation) + feature("Demonstration documents", corpus)
             + supporting_research([
                 ("Sentence-cited retrieval over the full LegalBench-RAG", "../research/" + S9_REPORT,
@@ -912,7 +911,7 @@ def join_page():
             + feature("Research collaboration", '<p>We study the effects of agent design on code editing and document analysis. To propose a collaboration, contact a team member through a public profile. Include the research question, the tasks or dataset, and the contribution under consideration.</p>'
                       + link("Contact a team member", "../about/#people"))
             + feature("Software contributions", '<p>Contributions may address tool use, evaluation, documentation or the product interfaces. Identify the relevant product and describe the change in a pull request to the project repository.</p><div class="links-row">'
-                      + link("Local Coder source", CODER_CODE) + link("Agent Studio source", STUDIO_CODE) + '</div>'))
+                      + link("Local Coder source", CODER_CODE) + link("Project repository", REPO) + '</div>'))
 
 
 def build():
@@ -920,7 +919,7 @@ def build():
         ("index.html", "Local AI Lab", "", "Open-source products for code editing and document analysis.", home_page()),
         ("products/index.html", "Products", "products", "Local Coder and Legal RAG, with documentation, source code and evaluations.",
          mast("Products", "Two open-source systems that show the evidence behind each result: the tests run on an edit, or the sentence cited for a statement.") + product_cards("../", True)),
-        ("products/legal-rag.html", "Legal RAG", "products", "A retrieval system for legal documents with sentence-level citations, in development.", legal_rag_page()),
+        ("products/legal-rag.html", "Legal RAG", "products", "A retrieval system for legal documents with sentence-level citations.", legal_rag_page()),
         ("products/local-coder.html", "Local Coder", "products", "A coding agent for locally served language models.", coder_page()),
         ("demo/index.html", "Try Local Coder", "products", "A hosted Local Coder session on a dedicated GPU, by invite code.", demo_page()),
         ("demo/legal-rag.html", "Try Legal RAG", "products", "A hosted Legal RAG session on a dedicated GPU, by invite code.", legal_demo_page()),

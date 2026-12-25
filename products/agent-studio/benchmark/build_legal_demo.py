@@ -67,7 +67,7 @@ SOURCE_INFO = {
 NAMES = {"ours": "Agent Studio (ours)", "mini": "mini-swe-agent v2.4.6"}
 SHORT = {"ours": "Agent Studio", "mini": "mini-swe-agent"}
 SAMPLE_PER_SOURCE, SAMPLE_SEED = 6, 174
-PAGE_BUDGET = 2.8e6  # bytes of page data; replays are trimmed harder until the file fits
+PAGE_BUDGET = 2.9e6  # bytes of page data; replays are trimmed harder until the file fits
 CUTS = {"think": 450, "call": 400, "result": 520, "harness": 300, "user": 400, "quote": 700, "unplaced": 260}
 
 

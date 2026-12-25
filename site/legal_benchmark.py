@@ -26,7 +26,6 @@ from lab_navigation import footer, navigation, stylesheet
 
 ROOT = Path(__file__).resolve().parent.parent
 CODE_URL = "https://github.com/shivamkalakaar/local-ai-lab-agents/tree/main/products/agent-studio/benchmark"
-SITE_REPO = "https://github.com/shivamkalakaar/local-ai-lab-agents"
 DATA = ROOT / "products" / "agent-studio" / "benchmark" / "legal_benchmark.json"
 OUT = ROOT / "docs" / "products" / "legal-benchmark.html"
 PAPER = "https://arxiv.org/abs/2408.10343"

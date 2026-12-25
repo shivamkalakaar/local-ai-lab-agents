@@ -25,7 +25,6 @@ CSS = """
 --serif:var(--lab-serif);--sans:var(--lab-sans);--mono:var(--lab-mono)}
 *{box-sizing:border-box}html{background:var(--paper-2)}body{margin:0;background:var(--paper-2);color:var(--ink);font:17px/1.7 var(--sans)}
 a{color:var(--cardinal)}.w{max-width:820px;margin:0 auto;padding:28px 16px 80px}
-.top{display:flex;justify-content:space-between;font-size:14px;margin-bottom:28px}.top a{text-decoration:none}
 .eyebrow{font:600 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--cardinal);margin:0}
 h1{font:400 40px/1.12 var(--serif);letter-spacing:-.015em;margin:10px 0 8px}.lede{color:var(--ink-2);font-size:19px;margin:0 0 30px}
 article h1{font-size:30px;margin-top:44px}article h2{font:500 26px/1.2 var(--serif);margin:40px 0 8px;padding-top:16px;border-top:1px solid var(--line)}
@@ -48,10 +47,9 @@ def build() -> None:
         body = markdown.markdown(text, extensions=["tables", "fenced_code"])
         body = body.replace("<table>", '<div class="tbl"><table>').replace("</table>", "</table></div>")
         page = ("<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
-                f"<title>{html.escape(title)} · The Local AI Lab</title>\n<meta name=\"description\" content=\"{html.escape(lede)}\">\n"
+                f"<title>{html.escape(title)} · Local AI Lab</title>\n<meta name=\"description\" content=\"{html.escape(lede)}\">\n"
                 "<link rel=\"stylesheet\" href=\"../lab.css\">\n"
                 f"<style>{CSS}</style>{stylesheet('../')}\n</head>\n<body>{navigation('../', 'research')}<div class=\"w\">"
-                "<div class=\"top\"><a href=\"../index.html\">← The Local AI Lab</a><a href=\"../school/\">Agent Engineering School →</a></div>"
                 f"<p class=\"eyebrow\">Report</p><h1>{html.escape(title)}</h1><p class=\"lede\">{html.escape(lede)}</p>"
                 f"<article>{body}</article></div>{footer('../')}</body>\n</html>\n")
         (out_dir / dst).write_text(page)
