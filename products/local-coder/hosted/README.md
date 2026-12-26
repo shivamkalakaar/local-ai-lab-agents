@@ -20,6 +20,7 @@ under `/usr/local` and pinned by SHA-256 where downloaded.
 | `llama.sh` | llama-server settings shared by the demonstration and the gallery measurement |
 | `prepare.py` | Builds the workspace from the chosen source and infers a test command; checks archive and clone limits |
 | `codes.py` | Creates, lists and revokes invite codes (only SHA-256 hashes are stored) |
+| `keeper.py` | Run by hand: renews the lasting Dict entries of both demonstrations (invite codes, image id, spending ledger), which Modal expires after 7 idle days, backs them up to a Volume and restores missing ones |
 | `smoke.py`, `probe_toolchains.py` | One Sandbox without the broker: timings, isolation checks, and one project per language built through the jail |
 | `measure.py`, `measure_runner.py` | Gallery measurement: repeated headless runs per challenge, scored on the restored original tests |
 | `measurements.json`, `measure-logs/` | Measured runs shown on the demo page, and the event log of each run |
@@ -37,6 +38,7 @@ modal run hosted/modal_app.py::publish_image             # records the Sandbox i
 modal deploy hosted/modal_app.py                         # prints the broker URL
 # set DEMO_BROKER in site/lab_home.py to that URL and rebuild the site
 python hosted/codes.py add --label "Partner A" --limit 3
+modal run hosted/keeper.py                               # after a quiet week: renew, back up, restore codes/image/ledger
 python hosted/measure.py --runs 5 --sandboxes 6          # writes measurements.json for the demo page
 ```
 
