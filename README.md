@@ -84,13 +84,14 @@ Table 4 lists small-scale rebuilds of the CS329A Winter 2025 student projects. E
 - `scripts/src/`: notebook sources; `python scripts/build.py` rebuilds `notebooks/` and `projects/`.
 - `products/`: source code of Local Coder and of Agent Studio, the research system of the studies of document question answering, legal evidence retrieval and model comparison.
 - `site/`: generators for the GitHub Pages site in `docs/`.
+- `website/`: a copy of the lab's shared website, kept in step with its own repository (see `site/WEBSITE.md`).
 
 ## Models
 - `llama3.1:8b` (main model) and `llama3.2:3b` (a faster student model for notebook 11), both from Meta and served by Ollama.
 - `BAAI/bge-small-en-v1.5` for embeddings (notebook 04).
 
 ## License
-The code is released under the MIT License (see `LICENSE`).
+The code is released under the MIT License (see `LICENSE`). The license does not cover the text, portraits and artwork in `website/`.
 
 ## Citation
 To cite this repository, please use the following entry.
