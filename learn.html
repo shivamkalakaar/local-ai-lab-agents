@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Learn · The Local AI Lab</title>
+<meta name="description" content="A hands-on course in Google Colab notebooks: build AI agents that run on an open model on your own machine, with no API keys, no cloud AI, and no data leaving the box." />
+<meta property="og:title" content="Learn · The Local AI Lab" />
+<meta property="og:description" content="Build and run AI agents on your own computer. 16 modules, 2 projects and 16 research lessons, all in Colab." />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<script>
+  /* Runs before paint: enables scroll reveal and applies a saved theme choice. */
+  (function () {
+    var d = document.documentElement; d.classList.add("js");
+    try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") d.setAttribute("data-theme", t); } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Inter:wght@400;500&family=Source+Serif+4:wght@600&display=swap" />
+<link rel="stylesheet" href="assets/css/style.css?v=2026-12-23-1" />
+</head>
+<body>
+
+<!-- Generated from https://github.com/shivamkalakaar/local-ai-lab-agents (docs/index.html and README.md). -->
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">Local AI Lab</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="index.html#about">About</a>
+      <a href="index.html#people">People</a>
+      <a href="index.html#principles">Principles</a>
+      <a href="index.html#partners">Partners</a>
+      <a href="learn.html" aria-current="page">Learn</a>
+      <a class="nav-cta" href="join.html">Join Us</a>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Switch to dark theme" title="Toggle dark theme">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero learn-hero" id="about">
+    <div class="wrap">
+      <p class="eyebrow reveal">Learn</p>
+      <h1 class="reveal d1">Build AI agents on your own computer</h1>
+      <p class="lede reveal d2">A hands-on course in Google Colab notebooks. Every agent runs on an open model on the same machine (Meta Llama via Ollama), with no API keys, no cloud AI, and no data leaving the box.</p>
+      <div class="btn-row reveal d3">
+        <a class="btn" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/00_setup_first_call.ipynb" target="_blank" rel="noopener">Start with Module 00 <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-ghost" href="https://shivamkalakaar.github.io/local-ai-lab-agents/" target="_blank" rel="noopener">Read the full lessons <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-ghost" href="https://github.com/shivamkalakaar/local-ai-lab-agents" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+      <nav class="jump reveal d3" aria-label="On this page">
+        <a href="#start">Get started</a>
+        <a href="#part1">Part 1 · Engineering agents</a>
+        <a href="#projects">Projects</a>
+        <a href="#part2">Part 2 · Self-improving agents</a>
+        <a href="#past">Past projects</a>
+      </nav>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="start">
+    <div class="wrap">
+      <p class="eyebrow reveal">Get started</p>
+      <h2 class="reveal d1">Three steps, about three minutes</h2>
+      <div class="principles">
+        <div class="principle reveal d1">
+          <span class="principle-num">Step 1</span>
+          <h3>Open a notebook</h3>
+          <p>Click <b>Open in Colab</b> next to any module below. Each notebook is self-contained.</p>
+        </div>
+        <div class="principle reveal d2">
+          <span class="principle-num">Step 2</span>
+          <h3>Pick the free GPU</h3>
+          <p>In Colab, choose <b>Runtime → Change runtime type → T4 GPU</b>.</p>
+        </div>
+        <div class="principle reveal d3">
+          <span class="principle-num">Step 3</span>
+          <h3>Run the setup cell</h3>
+          <p>It installs Ollama and downloads the model (about 5 GB) in 2–3 minutes. Then run the cells top to bottom.</p>
+        </div>
+      </div>
+      <p class="section-note reveal">The same notebooks run on a laptop with Ollama installed (<code>ollama pull llama3.1:8b</code>), or against vLLM by setting <code>LAL_BASE_URL</code>.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part1">
+    <div class="wrap">
+      <p class="eyebrow reveal">Part 1 · Engineering AI agents</p>
+      <h2 class="reveal d1">From a first model call to a contract-review agent</h2>
+      <p class="section-intro reveal d2">Follows Stanford's CS329Z <i>Engineering AI Agents</i> (Fall 2026) topic by topic, with one running example: reviewing service contracts against a law firm's playbook. Every notebook ends with worked solutions to its exercises.</p>
+      <ol class="lessons">
+    <li class="lesson">
+      <span class="lesson-num">00</span>
+      <div class="lesson-body">
+        <h3>Setup and your first local model call</h3>
+        <p>Start the local model on a free Colab GPU, make your first call, and see how speed and temperature change what you get back.</p>
+        <p class="lesson-build"><span>You build</span>First local model call, speed, temperature</p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/00_setup_first_call.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+    <li class="lesson">
+      <span class="lesson-num">01</span>
+      <div class="lesson-body">
+        <h3>What an agent is, and when you don't need one</h3>
+        <p>An agent is an LLM in a loop that picks its own next step, uses tools, and sees the results. Most real business tasks should not be agents. They should be <b>workflows</b>, where your code fixes the steps and the LLM fills in the fuzzy parts.</p>
+        <p class="lesson-build"><span>You build</span>Agent loop from scratch vs. a fixed workflow</p>
+        <p class="lesson-src">Lecture 1 · Zaharia et al., "Compound AI Systems" · Weng, "LLM Powered Autonomous Agents" · Kapoor et al., "AI Agents That Matter"</p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/01_agent_loop.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+    <li class="lesson">
+      <span class="lesson-num">02</span>
+      <div class="lesson-body">
+        <h3>LLMs for builders</h3>
+        <p>Treat the model as an unreliable component with a typed interface. Force its output into a schema, and when you can check answers, sample several and keep the one that passes.</p>
+        <p class="lesson-build"><span>You build</span>Forced JSON, validation, majority vote, best-of-n</p>
+        <p class="lesson-src">Lecture 2 · DSPy · SGLang and vLLM structured output</p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/02_llms_for_builders.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+    <li class="lesson">
+      <span class="lesson-num">03</span>
+      <div class="lesson-body">
+        <h3>Context engineering</h3>
+        <p>The context window is a small, expensive desk. Put only what the next step needs on it. Quality starts to drop well before the window is full.</p>
+        <p class="lesson-build"><span>You build</span>Event log, masking, compaction, pinned rules</p>
+        <p class="lesson-src">Lectures 2 and 6 · Anthropic, "Effective Context Engineering" · LangChain, "Context Engineering" · MemGPT</p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/03_context_engineering.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+    <li class="lesson">
+      <span class="lesson-num">04</span>
+      <div class="lesson-body">
+        <h3>Retrieval (RAG)</h3>
+        <p>Retrieval finds the few passages the model needs. The default that works: search two ways (keywords and meaning), merge, rerank, and check every citation in code.</p>
+        <p class="lesson-build"><span>You build</span>Hybrid BM25 + embeddings, RRF, recall@k, checked citations</p>
+        <p class="lesson-src">Lecture 3 · Lewis et al. (RAG) · DPR · ColBERT · Anthropic, "Contextual Retrieval"</p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/04_retrieval_rag.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+    <li class="lesson">
+      <span class="lesson-num">05</span>
+      <div class="lesson-body">
+        <h3>Tools and function calling</h3>
+        <p>Spend more design effort on tools than on the prompt. A good tool is narrow, clearly described, hard to misuse, returns short output, and fails with a helpful message.</p>
+        <p class="lesson-build"><span>You build</span>Registry: validate, approve, run, truncate</p>
+        <p class="lesson-src">Lecture 4 · Toolformer · Gorilla · MCP spec · BFCL · τ-bench · SWE-agent</p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/05_tools.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+    <li class="lesson">
+      <span class="lesson-num">06</span>
+      <div class="lesson-body">
+        <h3>Design patterns</h3>
+        <p>Five workflow patterns and four agent patterns cover almost everything. Start with the simplest one that works and add complexity only when your eval shows it helps.</p>
+        <p class="lesson-build"><span>You build</span>Chaining, routing, parallel, checker loops, code actions</p>
+        <p class="lesson-src">Lecture 6 · Anthropic, "Building Effective Agents" · ReAct · Reflexion · CodeAct · ReWOO</p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/06_design_patterns.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+    <li class="lesson">
+      <span class="lesson-num">07</span>
+      <div class="lesson-body">
+        <h3>Frameworks and harnesses</h3>
+        <p>The harness is all the code around the model: the loop, tools, prompts, limits and logging. For weaker models it matters as much as the model itself. Pick it by measuring.</p>
+        <p class="lesson-build"><span>You build</span>DSPy, LangGraph, crash-safe steps</p>
+        <p class="lesson-src">Lecture 5 · DSPy · LangGraph · Temporal · Arena, "HarnessTax" · course repo lecture5-frameworks</p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/07_frameworks.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+    <li class="lesson">
+      <span class="lesson-num">08</span>
+      <div class="lesson-body">
+        <h3>Memory</h3>
+        <p>Keep memory simple, cited and approved. Plain files and plain search beat fancy memory products, and an agent that silently rewrites its own memory can't be trusted or audited.</p>
+        <p class="lesson-build"><span>You build</span>Corrections log, approved lessons, versioned memory</p>
+        <p class="lesson-src">Lecture 7 · CoALA · MemGPT · Generative Agents · MemoryArena · LoCoMo</p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/08_memory.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+    <li class="lesson">
+      <span class="lesson-num">09</span>
+      <div class="lesson-body">
+        <h3>Multi-agent systems</h3>
+        <p>Default to one strong agent plus a separate checker. Add more agents only for wide, separable work, and only when your eval shows a gain.</p>
+        <p class="lesson-build"><span>You build</span>One agent + checker vs. a team of five</p>
+        <p class="lesson-src">Lecture 8 · Kim et al., "Towards a Science of Scaling Agent Systems" · MAST · AutoGen · Anthropic multi-agent research</p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/09_multi_agent.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+    <li class="lesson">
+      <span class="lesson-num">10</span>
+      <div class="lesson-body">
+        <h3>Evaluation</h3>
+        <p>Build the eval before the agent. It is the only way to know whether a change helped, whether a cheap local model is good enough, and what to tell a customer.</p>
+        <p class="lesson-build"><span>You build</span>Code graders, baselines, pass@k vs pass^k, careful judge</p>
+        <p class="lesson-src">Lecture 10 (Terminal-Bench guest lecture) · Anthropic, "Demystifying Evals" · Zhu et al. agentic benchmark checklist · Zheng et al., LLM-as-a-Judge · tinyBenchmarks · τ-bench</p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/10_evaluation.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+    <li class="lesson">
+      <span class="lesson-num">11</span>
+      <div class="lesson-body">
+        <h3>Optimization: prompts, then weights</h3>
+        <p>Improve prompts first; it's fast and cheap. Move to weights when prompts plateau on a small model. On-policy distillation from an open teacher is the most compute-efficient way to make a small model good at one task.</p>
+        <p class="lesson-build"><span>You build</span>GEPA prompt tuning of a 3B model, GRPO core</p>
+        <p class="lesson-src">Lecture 9 · GEPA · MIPROv2 · DeepSeekMath (GRPO) · Thinking Machines, on-policy distillation · BetterTogether · FireAct</p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/11_optimization_gepa.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+    <li class="lesson">
+      <span class="lesson-num">12</span>
+      <div class="lesson-body">
+        <h3>Data and flywheels</h3>
+        <p>Every run, every human correction and every failure is data. Store it with the reason, and it becomes a test today, an example tomorrow, and training data next month.</p>
+        <p class="lesson-build"><span>You build</span>Synthetic cases, traces, corrections, SFT data</p>
+        <p class="lesson-src">Lecture 11 · Shankar, "Data Flywheels" · "Who Validates the Validators?" · SWE-smith · LIMA</p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/12_data_flywheel.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+    <li class="lesson">
+      <span class="lesson-num">13</span>
+      <div class="lesson-body">
+        <h3>Safety and guardrails</h3>
+        <p>Safety lives in the harness, not the prompt. Remove the ways data can leave and the actions that can do harm, treat every document as untrusted, and keep a person on every irreversible step.</p>
+        <p class="lesson-build"><span>You build</span>Prompt injection, safe reader, injection twins</p>
+        <p class="lesson-src">PrivacyLens · Zhang &amp; Yang, privacy risks via simulation · Contextualized Privacy Defense · OpenAI on prompt injection · Claude Code docs</p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/13_safety.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+    <li class="lesson">
+      <span class="lesson-num">14</span>
+      <div class="lesson-body">
+        <h3>Long-running and coding agents</h3>
+        <p>For jobs longer than one context window, the agent's memory must be written down: a checklist it can only mark done with evidence, a progress file, and a commit after each step.</p>
+        <p class="lesson-build"><span>You build</span>Checklist, progress file, one step per session</p>
+        <p class="lesson-src">SWE-agent · OpenHands · Anthropic, "Effective Harnesses for Long-Running Agents" · Claude Code best practices · Terminal-Bench</p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/14_long_running_agents.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+    <li class="lesson">
+      <span class="lesson-num">15</span>
+      <div class="lesson-body">
+        <h3>Capstone: a contract-review agent on a local box</h3>
+        <p>A fixed workflow, typed at every step, with code making decisions, citations checked, one checker, a human sign-off, and an eval that compares our box to the firm's current tool and the same model in the cloud.</p>
+        <p class="lesson-build"><span>You build</span>Full contract-review pipeline with eval</p>
+        <p class="lesson-src">Everything above, applied to our first pilot</p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/notebooks/15_capstone_contract_review.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="projects">
+    <div class="wrap">
+      <p class="eyebrow reveal">Projects</p>
+      <h2 class="reveal d1">Build it yourself</h2>
+      <p class="section-intro reveal d2">Our own homework-style projects, inspired by the skills CS329Z practices. They are not the course's assignments.</p>
+      <ol class="lessons">
+    <li class="lesson">
+      <span class="lesson-num">P1</span>
+      <div class="lesson-body">
+        <h3>Build your own agent harness</h3>
+        <p>Build every part of an agent harness yourself, with no framework: a reply parser that never crashes, a tool registry with deny rules and approval, a loop with turn, token and three-strikes limits, an append-only transcript, and injection resistance. Test it with a scripted fake model first, then plug in the local model.</p>
+        <p class="lesson-src">Homework-style project built on the skills of CS329Z Homework 1 · not the course's assignment</p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/projects/P1_build_your_own_harness.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+    <li class="lesson">
+      <span class="lesson-num">P2</span>
+      <div class="lesson-body">
+        <h3>Build an eval task, then test agents on it</h3>
+        <p>A benchmark task has four parts: an instruction, a starting environment, a hidden verifier that writes a reward, and a reference solution. You prove the task itself is sound, then run an agent on it several times and report pass@k and pass^k.</p>
+        <p class="lesson-src">Homework-style project built on the skills of CS329Z Homework 2 and the Terminal-Bench lecture · not the course's assignment</p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/projects/P2_build_an_eval_task.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="part2">
+    <div class="wrap">
+      <p class="eyebrow reveal">Part 2 · Self-improving AI agents</p>
+      <h2 class="reveal d1">Agents that get better on their own</h2>
+      <p class="section-intro reveal d2">Every assigned paper from Stanford's <a href="https://cs329a.stanford.edu/" target="_blank" rel="noopener">CS329A</a> (Autumn 2025) is summarized in the <a href="https://shivamkalakaar.github.io/local-ai-lab-agents/" target="_blank" rel="noopener">full lessons</a>, and each lecture has a runnable notebook on the local model.</p>
+      <div class="callout reveal">
+        <p><b>The big idea:</b> an agent gets better only as fast as you can check its work automatically. Almost every paper is a way to use a checker: to pick the best answer, to give feedback, to search, or to train.</p>
+        <ol>
+          <li><b>More tries plus a good checker can beat a bigger model.</b> Sampling many answers keeps raising the chance one is right; a checker captures that gain, while majority vote flattens early (A01).</li>
+          <li><b>Weak checkers, combined, make a strong one.</b> A model judge, answer agreement and simple rules can be weighted into one reliable verifier (A02).</li>
+          <li><b>Feedback from running code is the best teacher.</b> Train or loop on real test results, and pick among attempts by running tests (A03, A08).</li>
+          <li><b>Search beats hand design, but only with an automatic score.</b> Propose, score, keep the best, repeat. If the score has a loophole, the search will find it (A06).</li>
+          <li><b>RL on checkable rewards is now cheap enough to use.</b> A05 trains a 360M-parameter model with GRPO on a free Colab GPU.</li>
+          <li><b>Measure how long a task an agent can finish.</b> Time horizon and expert-graded work say more to a customer than a benchmark score (A10).</li>
+        </ol>
+      </div>
+      <ol class="lessons">
+    <li class="lesson">
+      <span class="lesson-num">A01</span>
+      <div class="lesson-body">
+        <h3>Test-time compute scaling</h3>
+        <p>You can buy accuracy at answer time instead of training time: let the model try many times, or revise its own work, and keep a good answer. The gain is only real if something can tell which try is right, and the best way to spend the compute depends on how hard the question is.</p>
+        <p class="lesson-meta">4 papers</p>
+        <p class="lesson-src">CS329A Lecture 2 (Sep 26)</p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a01_test_time_compute.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+    <li class="lesson">
+      <span class="lesson-num">A02</span>
+      <div class="lesson-body">
+        <h3>Robust verification</h3>
+        <p>More tries only help if something can tell right from wrong. Verifiers score candidate answers, either the whole answer (outcome) or each step (process), and several weak verifiers combined can come close to a perfect checker.</p>
+        <p class="lesson-meta">4 papers</p>
+        <p class="lesson-src">CS329A Lecture 3 (Sep 29)</p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a02_verification.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+    <li class="lesson">
+      <span class="lesson-num">A03</span>
+      <div class="lesson-body">
+        <h3>Learning from feedback with tools and code</h3>
+        <p>A model improves when the world answers back: tool results, test results, or a written set of rules. Use outside signals you can check, not the model&#x27;s own opinion of itself, and log every loop so it can become training data later.</p>
+        <p class="lesson-meta">3 papers</p>
+        <p class="lesson-src">CS329A Lecture 4 (Oct 3)</p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a03_feedback_tools_code.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+    <li class="lesson">
+      <span class="lesson-num">A04</span>
+      <div class="lesson-body">
+        <h3>Multi-step reasoning and planning</h3>
+        <p>Hard tasks need more than one straight pass. Search a tree of steps and back up from dead ends, split a task only when a direct try fails, spend budget on new ideas or on refining old ones depending on feedback, and run independent steps at the same time. Every step you log can become step-level training data.</p>
+        <p class="lesson-meta">5 papers</p>
+        <p class="lesson-src">CS329A Lecture 5 (Oct 6)</p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a04_planning_search.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+    <li class="lesson">
+      <span class="lesson-num">A05</span>
+      <div class="lesson-body">
+        <h3>Train-time scaling and RL</h3>
+        <p>If a program can check the answer, the model can improve by training on its own attempts: keep or reward what the checker accepts, and push away from what it rejects. STaR does this with supervised fine-tuning; GRPO and DAPO do it with reinforcement learning.</p>
+        <p class="lesson-meta">3 papers</p>
+        <p class="lesson-src">CS329A Lecture 6 (Oct 10)</p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a05_rl_training.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+    <li class="lesson">
+      <span class="lesson-num">A06</span>
+      <div class="lesson-body">
+        <h3>Open-ended evolution of self-improving agents</h3>
+        <p>Let an LLM propose changes to code, agents or experiments, score every proposal automatically, and keep an archive of what worked to build on. Progress comes from the evaluator and the archive; the LLM supplies the guesses.</p>
+        <p class="lesson-meta">4 papers</p>
+        <p class="lesson-src">CS329A Lecture 7 (Oct 13)</p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a06_open_ended_evolution.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+    <li class="lesson">
+      <span class="lesson-num">A07</span>
+      <div class="lesson-body">
+        <h3>Self-improvement with search and deep research agents</h3>
+        <p>You can make an agent better without training it by searching. Search over answers: draw many programs, keep the ones that pass the examples, group them by behavior, and submit one per group. Search for knowledge: let the model pause mid-thought, look something up, boil the results down, and keep reasoning.</p>
+        <p class="lesson-meta">3 papers</p>
+        <p class="lesson-src">CS329A Lecture 8 (Oct 17)</p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a07_search_deep_research.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+    <li class="lesson">
+      <span class="lesson-num">A08</span>
+      <div class="lesson-body">
+        <h3>Agentic frameworks for software engineering</h3>
+        <p>Code is the easiest place to self-improve because the computer grades the work: tests pass or fail, and code runs faster or slower. Sample many attempts, let tests (even model-written ones) pick the winner, and give the agent clear feedback from the system, such as a profiler, instead of a bare number.</p>
+        <p class="lesson-meta">3 papers</p>
+        <p class="lesson-src">CS329A Lecture 13 (Nov 3)</p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a08_agentic_swe.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+    <li class="lesson">
+      <span class="lesson-num">A09</span>
+      <div class="lesson-body">
+        <h3>Augmenting agents with memory</h3>
+        <p>A model only sees its context window, and long contexts are slow and costly. You can give an agent more memory at three layers: let the agent page facts in and out (MemGPT), let the server reuse work it already did on the same text (KV-cache reuse: CacheBlend, LMCache), or compress a corpus into a small trained memory ahead of time (Cartridges).</p>
+        <p class="lesson-meta">4 papers</p>
+        <p class="lesson-src">CS329A Lecture 14 (Nov 7), guest lecturer Junchen Jiang (LMCache, UChicago)</p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a09_memory.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+    <li class="lesson">
+      <span class="lesson-num">A10</span>
+      <div class="lesson-body">
+        <h3>Agentic evaluations and long-horizon tasks</h3>
+        <p>Benchmark percentages do not tell a customer what an agent can do. Measure agents in human terms: the length of task (in human minutes) they finish half the time, whether an expert would prefer their work product over another expert&#x27;s, and, for research reports, separate scores for coverage, retrieval and citations.</p>
+        <p class="lesson-meta">3 papers</p>
+        <p class="lesson-src">CS329A Lecture 17 (Nov 17)</p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a10_evals_long_horizon.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+    <li class="lesson">
+      <span class="lesson-num">A11</span>
+      <div class="lesson-body">
+        <h3>Guest lectures and reasoning frontiers</h3>
+        <p>The guest talks trace one arc: models that reason step by step, sample and vote, learn from checkable rewards, and act in software and the physical world. The course assigned no papers for these talks, so every reading here is our pick of the speaker&#x27;s best-known public work on the talk&#x27;s topic, not the course&#x27;s reading list.</p>
+        <p class="lesson-meta">11 papers</p>
+        <p class="lesson-src">CS329A guest lectures: Lecture 9 (Oct 20) Melvin Johnson, 15 (Nov 10) Denny Zhou, 16 (Nov 14) Thang Luong, 18 (Nov 21) Misha Laskin, 19 (Dec 1) Danny Driess; Lecture 20 (Dec 5) Future research areas</p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a/a11_guest_lectures.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="past">
+    <div class="wrap">
+      <p class="eyebrow reveal">Past student projects</p>
+      <h2 class="reveal d1">CS329A projects, rebuilt small</h2>
+      <p class="section-intro reveal d2">Small rebuilds of the CS329A Winter 2025 student projects. They credit the original authors and run on the local model.</p>
+      <ol class="lessons">
+    <li class="lesson">
+      <span class="lesson-num">AP1</span>
+      <div class="lesson-body">
+        <h3>AppBench: Benchmarking AI-Generated Web Applications</h3>
+        <p>Code benchmarks check functions with unit tests. Nothing checked whether an AI-built web app is usable: does navigation work, does state survive a refresh, are errors handled?</p>
+        <p class="lesson-meta">Original by Ethan Hellman, Brendan McLaughlin, Abhinav Lalwani, Belinda Mo · <a href="https://cs329a.stanford.edu/winter2025projects/appbench.pdf" target="_blank" rel="noopener">Paper <span aria-hidden="true">↗</span></a></p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a_projects/ap1_appbench.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+    <li class="lesson">
+      <span class="lesson-num">AP2</span>
+      <div class="lesson-body">
+        <h3>PRIME: Planning with Reflective Iterative Multi-Agentic Exploration</h3>
+        <p>Reasoning tricks such as reflection, debate and voting are applied ad hoc, with no principled way to choose the right one for each step of a multi-step plan.</p>
+        <p class="lesson-meta">Original by Chelsea Zou, Samuel Liu, Jui Khankari (the poster lists Chelsea Zou, Jui Khankari, Miriam Cheng) · <a href="https://cs329a.stanford.edu/winter2025projects/prime.pdf" target="_blank" rel="noopener">Paper <span aria-hidden="true">↗</span></a></p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a_projects/ap2_prime.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+    <li class="lesson">
+      <span class="lesson-num">AP3</span>
+      <div class="lesson-body">
+        <h3>Enhancing Mathematical Reasoning in LLMs through Reasoning Distillation, GRPO, and Multi-agent PRM Reranking</h3>
+        <p>Olympiad-level math (the AIMO prize) needs long, consistent reasoning, and models spend many tokens getting there.</p>
+        <p class="lesson-meta">Original by Abhinav Agarwal, Shree Reddy, Carlo Baronio, Shubhra Mishra · <a href="https://cs329a.stanford.edu/winter2025projects/enhancing.pdf" target="_blank" rel="noopener">Paper <span aria-hidden="true">↗</span></a></p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a_projects/ap3_math_reasoning.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+    <li class="lesson">
+      <span class="lesson-num">AP4</span>
+      <div class="lesson-body">
+        <h3>Towards Effective Meta-Agents: Designing Agents that Design Agents (paper: Inefficiencies of Meta Agents for Agent Design)</h3>
+        <p>Meta-agents such as ADAS write new agents in a sample-evaluate-iterate loop. Do they learn from past designs, are the designs diverse enough to combine, and is the design cost ever worth it?</p>
+        <p class="lesson-meta">Original by Batu El, Mert Yuksekgonul, James Zou · <a href="https://cs329a.stanford.edu/winter2025projects/batu.pdf" target="_blank" rel="noopener">Paper <span aria-hidden="true">↗</span></a></p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a_projects/ap4_meta_agents.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+    <li class="lesson">
+      <span class="lesson-num">AP5</span>
+      <div class="lesson-body">
+        <h3>ARCHON Augmented: Planning and Web-Enhanced Components</h3>
+        <p>Archon stacks inference-time techniques (generate, fuse, critique, rank, verify, unit tests) but has only seven building blocks, no tool use or web search, and its strong results relied on about 70B models.</p>
+        <p class="lesson-meta">Original by Megan Mou, Sherry Xie, Emily Zhang, Andrew Park · <a href="https://cs329a.stanford.edu/winter2025projects/archon.pdf" target="_blank" rel="noopener">Paper <span aria-hidden="true">↗</span></a></p>
+      </div>
+      <a class="lesson-link" href="https://colab.research.google.com/github/shivamkalakaar/local-ai-lab-agents/blob/main/cs329a_projects/ap5_archon_augmented.ipynb" target="_blank" rel="noopener">Open in Colab <span class="arrow" aria-hidden="true">↗</span></a>
+    </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="inside">
+    <div class="wrap">
+      <p class="eyebrow reveal">What's inside</p>
+      <h2 class="reveal d1">Open models, synthetic data, open source</h2>
+      <div class="principles">
+        <div class="principle reveal d1">
+          <span class="principle-num">Models</span>
+          <h3>Meta Llama, served by Ollama</h3>
+          <p><code>llama3.1:8b</code> as the main model and <code>llama3.2:3b</code> as a fast student. <code>bge-small-en-v1.5</code> for embeddings.</p>
+        </div>
+        <div class="principle reveal d2">
+          <span class="principle-num">Data</span>
+          <h3>Synthetic contracts</h3>
+          <p>20 made-up service agreements with planted problems and their answers, plus a sample playbook. No real contracts or client data.</p>
+        </div>
+        <div class="principle reveal d3">
+          <span class="principle-num">License</span>
+          <h3>MIT, on GitHub</h3>
+          <p>Notebooks, helpers and data are open source. <a href="https://github.com/shivamkalakaar/local-ai-lab-agents" target="_blank" rel="noopener">Browse the repo</a> or read the contributing guide to add a notebook.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div>
+        <div class="f-brand">The Local AI Lab</div>
+        <p class="f-desc">The full stack to run AI on your own computers: hardware, open models, agents and training. A student lab at Stanford University.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="index.html#about">About</a></li>
+          <li><a href="index.html#stack">What we build</a></li>
+          <li><a href="index.html#people">People</a></li>
+          <li><a href="index.html#principles">Principles</a></li>
+          <li><a href="learn.html">Learn</a></li>
+          <li><a href="index.html#partners">Partners</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> The Local AI Lab</span>
+      <span>Stanford University</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/main.js?v=2026-11-03-5"></script>
+</body>
+</html>
