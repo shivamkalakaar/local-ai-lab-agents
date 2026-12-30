@@ -262,7 +262,7 @@ def demos_page(frame):
       <div class="cta demo-example" id="game">
         <div class="cta-text">
           <h3 class="reveal">Example: a platform game</h3>
-          <p class="reveal d1">Local Coder wrote this game from the following request and two bug reports, in about 17 minutes.</p>
+          <p class="reveal d1">Local Coder wrote this game from the following request.</p>
           <blockquote class="reveal d1">{esc(GAME_REQUEST)}</blockquote>
           <div class="btn-row reveal d2">
             <a class="btn" href="assets/games/kips-big-adventure.html">Play the game</a>
