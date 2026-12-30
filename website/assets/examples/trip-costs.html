@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trip Splitter — Who pays whom?</title>
+<style>
+  :root{
+    --bg:#eef6f5; --card:#ffffff; --ink:#17312e; --muted:#5d7370;
+    --teal:#0f766e; --teal-dark:#0b5c56; --accent:#f59e0b;
+    --good:#15803d; --bad:#b91c1c; --line:#d9e6e3; --radius:16px;
+    --shadow:0 6px 24px rgba(15,60,55,.10);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:linear-gradient(180deg,#d9efec 0%,var(--bg) 320px);
+    color:var(--ink); line-height:1.45;
+  }
+  header{
+    max-width:1100px; margin:0 auto; padding:28px 16px 8px;
+    display:flex; flex-wrap:wrap; gap:16px; align-items:flex-end; justify-content:space-between;
+  }
+  header h1{margin:0; font-size:clamp(1.7rem,6vw,2.5rem); letter-spacing:-.02em}
+  header h1 .emoji{font-size:.9em}
+  header p{margin:6px 0 0; color:var(--muted); max-width:34rem}
+  .currency-wrap{display:flex; align-items:center; gap:8px; font-weight:600}
+  select,input[type="text"],input[type="number"]{
+    font:inherit; font-size:16px; /* 16px prevents iOS auto-zoom */
+    padding:11px 12px; border:1.5px solid var(--line); border-radius:10px;
+    background:#fff; color:var(--ink); width:100%; min-height:44px;
+  }
+  select{width:auto}
+  .currency-wrap select{min-width:110px}
+  main{
+    max-width:1100px; margin:0 auto; padding:12px 16px 24px;
+    display:grid; grid-template-columns:1fr; gap:16px;
+  }
+  @media (min-width:900px){
+    main{grid-template-columns:1.08fr .92fr; align-items:start}
+  }
+  section.card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:18px;
+  }
+  section.card h2{margin:0 0 4px; font-size:1.25rem}
+  section.card h3{margin:22px 0 8px; font-size:1.05rem}
+  .hint{color:var(--muted); font-size:.92rem; margin:4px 0 12px}
+  .count-badge{
+    display:inline-block; background:#e6f2f0; color:var(--teal-dark);
+    border-radius:999px; padding:2px 10px; font-size:.85rem; font-weight:700; vertical-align:middle;
+  }
+  /* People */
+  #people-list{list-style:none; margin:0 0 12px; padding:0; display:grid; gap:8px}
+  #people-list li{display:flex; gap:8px; align-items:stretch}
+  #people-list input{flex:1; min-width:0}
+  button{
+    font:inherit; font-size:16px; min-height:44px; padding:10px 16px;
+    border-radius:10px; border:1.5px solid transparent; cursor:pointer; font-weight:600;
+  }
+  button.primary{background:var(--teal); color:#fff}
+  button.primary:hover{background:var(--teal-dark)}
+  button.primary:disabled{background:#9fb8b4; cursor:not-allowed}
+  button.ghost{background:#fff; border-color:var(--line); color:var(--ink)}
+  button.ghost:hover{border-color:var(--teal); color:var(--teal-dark)}
+  button.remove{
+    background:#fff1f1; color:var(--bad); border-color:#f3c2c2;
+    width:48px; padding:0; flex:0 0 auto; font-size:1.15rem;
+  }
+  button.remove:hover{background:#fde3e3}
+  /* Expense form */
+  .field{margin-bottom:14px}
+  .field label{display:block; font-weight:600; margin-bottom:6px}
+  .row{display:grid; grid-template-columns:1fr; gap:12px}
+  @media (min-width:560px){ .row{grid-template-columns:1.4fr 1fr} }
+  .chips{display:flex; flex-wrap:wrap; gap:8px}
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; min-height:44px;
+    padding:8px 14px; border:1.5px solid var(--line); border-radius:999px;
+    background:#f8fbfa; cursor:pointer; font-weight:600; user-select:none;
+  }
+  .chip input{position:absolute; opacity:0; width:1px; height:1px}
+  .chip:has(input:checked){background:var(--teal); border-color:var(--teal); color:#fff}
+  .chip:has(input:focus-visible){outline:3px solid var(--accent); outline-offset:2px}
+  .chip-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
+  .chip-actions button{min-height:40px; padding:8px 12px; font-size:.95rem}
+  .error{
+    display:none; background:#fef2f2; color:var(--bad); border:1px solid #f3c2c2;
+    border-radius:10px; padding:10px 12px; margin:0 0 12px; font-weight:600;
+  }
+  .error.show{display:block}
+  #expense-form .submit{width:100%}
+  /* Expense list */
+  #expense-list{list-style:none; margin:0; padding:0; display:grid; gap:10px}
+  .expense{
+    border:1px solid var(--line); border-radius:12px; padding:12px;
+    display:flex; gap:12px; align-items:flex-start; background:#fcfdfd;
+  }
+  .expense .body{flex:1; min-width:0}
+  .expense .desc{font-weight:700; overflow-wrap:anywhere}
+  .expense .meta{color:var(--muted); font-size:.92rem; overflow-wrap:anywhere}
+  .expense .amount{font-weight:800; white-space:nowrap}
+  .expense .remove{width:44px; min-height:44px}
+  .empty{color:var(--muted); border:1.5px dashed var(--line); border-radius:12px; padding:16px; text-align:center}
+  .total-line{margin:12px 0 0; font-weight:700}
+  /* Balances */
+  #balance-list{display:grid; gap:10px}
+  .person{
+    border:1px solid var(--line); border-radius:12px; padding:12px;
+    display:grid; grid-template-columns:1fr auto; gap:4px 12px; align-items:center;
+  }
+  .person .name{font-weight:800}
+  .person .nums{grid-column:1 / -1; color:var(--muted); font-size:.92rem; display:flex; flex-wrap:wrap; gap:4px 14px}
+  .badge{font-weight:800; white-space:nowrap; padding:4px 10px; border-radius:999px; font-size:.92rem}
+  .badge.creditor{background:#e8f7ec; color:var(--good)}
+  .badge.debtor{background:#fdecec; color:var(--bad)}
+  .badge.settled{background:#eef1f0; color:var(--muted)}
+  /* Settlement */
+  #settlement-list{list-style:none; margin:12px 0; padding:0; display:grid; gap:10px}
+  #settlement-list li{
+    display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px;
+    border:1.5px solid #bfe3dd; background:#f2fbf9; border-radius:12px; padding:14px;
+    font-size:1.05rem;
+  }
+  #settlement-list .arrow{color:var(--teal); font-weight:900}
+  #settlement-list .amt{margin-left:auto; font-weight:900; font-size:1.15rem; white-space:nowrap}
+  .settled-banner{
+    background:#e8f7ec; color:var(--good); font-weight:800; border-radius:12px;
+    padding:16px; text-align:center; font-size:1.05rem;
+  }
+  .actions{display:flex; flex-wrap:wrap; gap:10px; grid-column:1 / -1}
+  .actions button{flex:1 1 160px}
+  footer{
+    max-width:1100px; margin:0 auto; padding:0 16px 32px; color:var(--muted); font-size:.94rem;
+  }
+  footer .box{
+    background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:16px;
+  }
+  footer h2{margin:0 0 6px; color:var(--ink); font-size:1.05rem}
+  footer p{margin:0 0 8px}
+  footer p:last-child{margin-bottom:0}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1><span class="emoji" aria-hidden="true">🏝️</span> Trip Splitter</h1>
+    <p>Add who paid, how much, and for whom. We work out the fewest possible payments to settle up.</p>
+  </div>
+  <div class="currency-wrap">
+    <label for="currency">Currency</label>
+    <select id="currency">
+      <option value="EUR">€ Euro</option>
+      <option value="USD">$ US dollar</option>
+      <option value="GBP">£ Pound sterling</option>
+    </select>
+  </div>
+</header>
+
+<main>
+  <!-- Friends -->
+  <section class="card" aria-labelledby="people-heading">
+    <h2 id="people-heading">Friends <span class="count-badge" id="people-count">0 / 10</span></h2>
+    <p class="hint">Tap a name to rename. You can add up to ten people — the settlement is guaranteed optimal for any group up to that size.</p>
+    <ul id="people-list"></ul>
+    <button class="primary" id="add-person" type="button">+ Add friend</button>
+  </section>
+
+  <!-- Expenses -->
+  <section class="card" aria-labelledby="expenses-heading">
+    <h2 id="expenses-heading">Expenses</h2>
+    <p class="hint">Each expense is split equally among the people it was for. Leftover cents go one each to the first people in the list, so shares always add up exactly.</p>
+
+    <form id="expense-form" novalidate>
+      <p class="error" id="form-error" role="alert"></p>
+      <div class="field">
+        <label for="expense-desc">What was it for?</label>
+        <input type="text" id="expense-desc" placeholder="e.g. Hotel, dinner, taxi…" autocomplete="off">
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="expense-amount">How much?</label>
+          <input type="text" id="expense-amount" inputmode="decimal" placeholder="0.00" autocomplete="off" required>
+        </div>
+        <div class="field">
+          <label for="expense-payer">Who paid?</label>
+          <select id="expense-payer"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label id="beneficiaries-label">For whom? (split equally)</label>
+        <div class="chips" id="beneficiary-list" role="group" aria-labelledby="beneficiaries-label"></div>
+        <div class="chip-actions">
+          <button class="ghost" type="button" id="select-all">Everyone</button>
+          <button class="ghost" type="button" id="select-payer">Only the payer</button>
+        </div>
+      </div>
+      <button class="primary submit" type="submit">+ Add expense</button>
+    </form>
+
+    <h3>All expenses <span class="count-badge" id="expense-count">0</span></h3>
+    <ul id="expense-list"></ul>
+    <p class="total-line" id="total-line"></p>
+  </section>
+
+  <!-- Balances -->
+  <section class="card" aria-labelledby="balances-heading">
+    <h2 id="balances-heading">Balances</h2>
+    <p class="hint">Paid minus their fair share. Positive means the trip owes them; negative means they owe the trip.</p>
+    <div id="balance-list"></div>
+  </section>
+
+  <!-- Settlement -->
+  <section class="card" aria-labelledby="settlement-heading">
+    <h2 id="settlement-heading">Who pays whom</h2>
+    <p class="hint" id="settlement-summary" aria-live="polite"></p>
+    <div id="settlement-body"></div>
+    <p class="hint">This is the true minimum number of payments for this group — not just a greedy guess. See “How the minimum is found” below.</p>
+  </section>
+
+  <div class="actions">
+    <button class="ghost" id="load-example" type="button">↺ Load example trip</button>
+    <button class="ghost" id="clear-all" type="button">Clear everything</button>
+  </div>
+</main>
+
+<footer>
+  <div class="box">
+    <h2>How the minimum is found</h2>
+    <p>First, every expense is split in whole cents, giving each friend a balance (what they are owed, or what they owe).
+       Then the friends are partitioned into the largest possible number of groups whose balances each add up to exactly zero.
+       Each such group of <em>m</em> people can be settled in <em>m&nbsp;−&nbsp;1</em> payments, and no solution can use fewer than
+       <em>n&nbsp;−&nbsp;(number of groups)</em> payments overall — so maximising the number of zero-sum groups gives the optimum.</p>
+    <p>The search is exact: it examines all <em>2<sup>n</sup></em> subsets of friends (at most 1,024 for ten people) with a
+       dynamic-programming pass, instead of settling the biggest debts first and hoping for the best.</p>
+  </div>
+</footer>
+<noscript><p style="padding:16px;text-align:center">This page needs JavaScript to calculate balances.</p></noscript>
+
+<script>
+"use strict";
+
+/* ================= Pure logic (no DOM — testable) ================= */
+
+/* Parse "12", "12.5", "12,50", " €12.50 " into integer cents, or NaN. */
+function parseAmountToCents(value) {
+  if (typeof value === "number") {
+    if (!isFinite(value)) return NaN;
+    return Math.round(value * 100);
+  }
+  if (typeof value !== "string") return NaN;
+  const cleaned = value.trim().replace(/[^0-9.,-]/g, "").replace(",", ".");
+  if (!/^-?\d+(\.\d+)?$/.test(cleaned)) return NaN;
+  return Math.round(parseFloat(cleaned) * 100);
+}
+
+/* Split amountCents equally among beneficiaryIds (in the given order).
+   Remainder cents go one each to the earliest beneficiaries. */
+function splitAmountCents(amountCents, beneficiaryIds) {
+  const shares = {};
+  const n = beneficiaryIds.length;
+  if (n === 0) return shares;
+  const base = Math.floor(amountCents / n);
+  const remainder = amountCents - base * n; // 0 <= remainder < n for amount >= 0
+  beneficiaryIds.forEach((id, i) => {
+    shares[id] = base + (i < remainder ? 1 : 0);
+  });
+  return shares;
+}
+
+/* people: [{id, name}], expenses: [{id, description, amountCents, payerId, beneficiaryIds}]
+   Returns, in people order: [{id, name, paidCents, shareCents, balanceCents}]
+   Beneficiaries are taken in people-list order for the remainder-cent rule. */
+function computeBalances(people, expenses) {
+  const byId = {};
+  const order = new Map();
+  people.forEach((p, i) => {
+    byId[p.id] = { id: p.id, name: p.name, paidCents: 0, shareCents: 0, balanceCents: 0 };
+    order.set(p.id, i);
+  });
+  for (const e of expenses) {
+    if (!byId[e.payerId]) continue;
+    byId[e.payerId].paidCents += e.amountCents;
+    const ordered = (e.beneficiaryIds || [])
+      .filter((id) => byId[id])
+      .sort((a, b) => order.get(a) - order.get(b));
+    const shares = splitAmountCents(e.amountCents, ordered);
+    for (const id of Object.keys(shares)) byId[id].shareCents += shares[id];
+  }
+  const result = people.map((p) => byId[p.id]);
+  result.forEach((r) => { r.balanceCents = r.paidCents - r.shareCents; });
+  return result;
+}
+
+/* Exact minimum settlement.
+   balances: [{id, name, balanceCents}] (positive = is owed, negative = owes).
+   Returns [{fromId, fromName, toId, toName, amountCents}] with the fewest
+   possible payments. Method: DP over subsets (2^n, n <= 10) to partition
+   into the maximum number of zero-sum groups, then settle each group
+   greedily (creditor <-> debtor), which uses exactly groupSize-1 payments
+   for a maximal partition. See the footer explanation in the page. */
+function findMinimumSettlements(balances) {
+  const active = balances.filter((b) => b.balanceCents !== 0);
+  const n = active.length;
+  if (n === 0) return [];
+
+  const size = 1 << n;
+  const sums = new Array(size).fill(0);
+  for (let mask = 1; mask < size; mask++) {
+    const lsb = mask & -mask;
+    const idx = 31 - Math.clz32(lsb);
+    sums[mask] = sums[mask ^ lsb] + active[idx].balanceCents;
+  }
+
+  const NEG = -Infinity;
+  const dp = new Array(size).fill(NEG);
+  const choice = new Array(size).fill(0);
+  dp[0] = 0;
+  for (let mask = 1; mask < size; mask++) {
+    for (let sub = mask; sub > 0; sub = (sub - 1) & mask) {
+      if (sums[sub] === 0 && dp[mask ^ sub] !== NEG) {
+        const cand = dp[mask ^ sub] + 1;
+        if (cand > dp[mask]) { dp[mask] = cand; choice[mask] = sub; }
+      }
+    }
+  }
+
+  const groups = [];
+  let mask = size - 1;
+  while (mask !== 0) {
+    const sub = choice[mask];
+    if (!sub) break; // unreachable when total balance is zero
+    groups.push(sub);
+    mask ^= sub;
+  }
+
+  const transfers = [];
+  for (const groupMask of groups) {
+    const members = [];
+    for (let i = 0; i < n; i++) {
+      if (groupMask & (1 << i)) {
+        members.push({ id: active[i].id, name: active[i].name, balance: active[i].balanceCents });
+      }
+    }
+    while (true) {
+      let creditor = null, debtor = null;
+      for (const m of members) {
+        if (m.balance > 0 && (!creditor || m.balance > creditor.balance)) creditor = m;
+        if (m.balance < 0 && (!debtor || m.balance < debtor.balance)) debtor = m;
+      }
+      if (!creditor || !debtor) break;
+      const amountCents = Math.min(creditor.balance, -debtor.balance);
+      transfers.push({
+        fromId: debtor.id, fromName: debtor.name,
+        toId: creditor.id, toName: creditor.name,
+        amountCents
+      });
+      creditor.balance -= amountCents;
+      debtor.balance += amountCents;
+    }
+  }
+  return transfers;
+}
+
+/* Example: six friends on a trip. */
+function makeExample() {
+  const people = [
+    { id: "p1", name: "Maya" },
+    { id: "p2", name: "Leo" },
+    { id: "p3", name: "Sofia" },
+    { id: "p4", name: "Tom" },
+    { id: "p5", name: "Ana" },
+    { id: "p6", name: "Jack" }
+  ];
+  const all = people.map((p) => p.id);
+  const expenses = [
+    { id: "e1", description: "Hotel — 3 nights", amountCents: 24000, payerId: "p1", beneficiaryIds: all.slice() },
+    { id: "e2", description: "Groceries & supplies", amountCents: 8640, payerId: "p2", beneficiaryIds: all.slice() },
+    { id: "e3", description: "Dinner at the seaside restaurant", amountCents: 12000, payerId: "p3", beneficiaryIds: ["p1", "p2", "p3", "p4"] },
+    { id: "e4", description: "Taxi to the airport", amountCents: 4550, payerId: "p4", beneficiaryIds: ["p4", "p5", "p6"] },
+    { id: "e5", description: "Museum & tour tickets", amountCents: 7200, payerId: "p5", beneficiaryIds: all.slice() },
+    { id: "e6", description: "Coffee & snacks", amountCents: 3890, payerId: "p6", beneficiaryIds: ["p3", "p4", "p5", "p6"] }
+  ];
+  return { people, expenses, currency: "EUR" };
+}
+
+if (typeof window !== "undefined") {
+  window.TripSplitter = { parseAmountToCents, splitAmountCents, computeBalances, findMinimumSettlements, makeExample };
+}
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { parseAmountToCents, splitAmountCents, computeBalances, findMinimumSettlements, makeExample };
+}
+
+/* ================= Page wiring ================= */
+if (typeof document !== "undefined") {
+  const MAX_PEOPLE = 10;
+  const STORAGE_KEY = "trip-splitter-v1";
+  let uid = 1000;
+  const nextId = (prefix) => prefix + (++uid);
+
+  let state = load() || makeExample();
+  // Resume the id counter past every id already stored. Without this, a
+  // reload resets uid to 1000, so the next friend/expense reuses an id
+  // from before the reload — and removing one would remove all sharing it.
+  for (const item of [...state.people, ...state.expenses]) {
+    const match = /(\d+)$/.exec(item.id || "");
+    if (match) uid = Math.max(uid, Number(match[1]));
+  }
+  let selectedBeneficiaries = new Set(state.people.map((p) => p.id));
+  let selectedPayer = state.people.length ? state.people[0].id : null;
+
+  const $ = (id) => document.getElementById(id);
+  const peopleListEl = $("people-list"), payerEl = $("expense-payer"),
+        beneficiaryEl = $("beneficiary-list"), expenseListEl = $("expense-list"),
+        balanceListEl = $("balance-list"), settlementBodyEl = $("settlement-body");
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      if (!Array.isArray(data.people) || !Array.isArray(data.expenses)) return null;
+      return data;
+    } catch (_) { return null; }
+  }
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+  function fmt(cents, currency) {
+    try {
+      return new Intl.NumberFormat(undefined, { style: "currency", currency: currency || state.currency || "EUR" }).format(cents / 100);
+    } catch (_) { return (cents / 100).toFixed(2); }
+  }
+  function personName(id) {
+    const p = state.people.find((x) => x.id === id);
+    return p ? p.name : "Someone";
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function pruneExpenses() {
+    const ids = new Set(state.people.map((p) => p.id));
+    state.expenses = state.expenses.filter((e) => ids.has(e.payerId)).map((e) => ({
+      ...e, beneficiaryIds: e.beneficiaryIds.filter((id) => ids.has(id))
+    })).filter((e) => e.beneficiaryIds.length > 0);
+    selectedBeneficiaries = new Set([...selectedBeneficiaries].filter((id) => ids.has(id)));
+    if (!ids.has(selectedPayer)) selectedPayer = state.people.length ? state.people[0].id : null;
+  }
+
+  function renderPeople() {
+    $("people-count").textContent = state.people.length + " / " + MAX_PEOPLE;
+    $("add-person").disabled = state.people.length >= MAX_PEOPLE;
+    peopleListEl.innerHTML = "";
+    if (state.people.length === 0) {
+      const li = document.createElement("li");
+      li.innerHTML = '<p class="empty" style="margin:0">No friends yet — add the first one below.</p>';
+      peopleListEl.appendChild(li);
+      return;
+    }
+    state.people.forEach((p) => {
+      const li = document.createElement("li");
+      const input = document.createElement("input");
+      input.type = "text"; input.value = p.name; input.setAttribute("aria-label", "Friend's name");
+      input.addEventListener("change", () => {
+        const name = input.value.trim();
+        if (name) p.name = name; else input.value = p.name;
+        save(); renderAll();
+      });
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "remove"; btn.textContent = "×";
+      btn.setAttribute("aria-label", "Remove " + p.name);
+      btn.addEventListener("click", () => {
+        state.people = state.people.filter((x) => x.id !== p.id);
+        pruneExpenses(); save(); renderAll();
+      });
+      li.append(input, btn);
+      peopleListEl.appendChild(li);
+    });
+  }
+
+  function renderFormOptions() {
+    payerEl.innerHTML = "";
+    if (state.people.length === 0) {
+      const opt = document.createElement("option");
+      opt.textContent = "Add a friend first"; opt.value = "";
+      payerEl.appendChild(opt); payerEl.disabled = true;
+    } else {
+      payerEl.disabled = false;
+      state.people.forEach((p) => {
+        const opt = document.createElement("option");
+        opt.value = p.id; opt.textContent = p.name;
+        payerEl.appendChild(opt);
+      });
+      if (!state.people.some((p) => p.id === selectedPayer)) selectedPayer = state.people[0].id;
+      payerEl.value = selectedPayer;
+    }
+    beneficiaryEl.innerHTML = "";
+    state.people.forEach((p) => {
+      const label = document.createElement("label");
+      label.className = "chip";
+      const cb = document.createElement("input");
+      cb.type = "checkbox"; cb.value = p.id;
+      cb.checked = selectedBeneficiaries.has(p.id);
+      cb.addEventListener("change", () => {
+        if (cb.checked) selectedBeneficiaries.add(p.id); else selectedBeneficiaries.delete(p.id);
+      });
+      label.append(cb, document.createTextNode(p.name));
+      beneficiaryEl.appendChild(label);
+    });
+  }
+
+  function renderExpenses() {
+    $("expense-count").textContent = state.expenses.length;
+    expenseListEl.innerHTML = "";
+    if (state.expenses.length === 0) {
+      expenseListEl.innerHTML = '<li class="empty">No expenses yet. Add the first one above.</li>';
+    } else {
+      state.expenses.forEach((e) => {
+        const li = document.createElement("li");
+        li.className = "expense";
+        const body = document.createElement("div");
+        body.className = "body";
+        const desc = document.createElement("div");
+        desc.className = "desc";
+        desc.textContent = e.description || "Expense";
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent = "Paid by " + personName(e.payerId) + " · split among " +
+          e.beneficiaryIds.map(personName).join(", ");
+        body.append(desc, meta);
+        const amt = document.createElement("span");
+        amt.className = "amount"; amt.textContent = fmt(e.amountCents);
+        const btn = document.createElement("button");
+        btn.type = "button"; btn.className = "remove"; btn.textContent = "×";
+        btn.setAttribute("aria-label", "Remove " + (e.description || "expense"));
+        btn.addEventListener("click", () => {
+          state.expenses = state.expenses.filter((x) => x.id !== e.id);
+          save(); renderAll();
+        });
+        li.append(body, amt, btn);
+        expenseListEl.appendChild(li);
+      });
+    }
+    const total = state.expenses.reduce((s, e) => s + e.amountCents, 0);
+    $("total-line").textContent = state.expenses.length
+      ? "Total spent: " + fmt(total)
+      : "";
+  }
+
+  function renderSummary() {
+    const balances = computeBalances(state.people, state.expenses);
+    balanceListEl.innerHTML = "";
+    if (balances.length === 0) {
+      balanceListEl.innerHTML = '<p class="empty">Add friends and expenses to see balances.</p>';
+    }
+    balances.forEach((b) => {
+      const div = document.createElement("div");
+      div.className = "person";
+      const name = document.createElement("span");
+      name.className = "name"; name.textContent = b.name;
+      const badge = document.createElement("span");
+      if (b.balanceCents > 0) {
+        badge.className = "badge creditor"; badge.textContent = "Gets back " + fmt(b.balanceCents);
+      } else if (b.balanceCents < 0) {
+        badge.className = "badge debtor"; badge.textContent = "Owes " + fmt(-b.balanceCents);
+      } else {
+        badge.className = "badge settled"; badge.textContent = "Settled";
+      }
+      const nums = document.createElement("div");
+      nums.className = "nums";
+      nums.textContent = "Paid " + fmt(b.paidCents) + "  ·  Fair share " + fmt(b.shareCents);
+      div.append(name, badge, nums);
+      balanceListEl.appendChild(div);
+    });
+
+    const transfers = findMinimumSettlements(balances);
+    $("settlement-summary").textContent = transfers.length === 0
+      ? ""
+      : transfers.length + (transfers.length === 1 ? " payment" : " payments") +
+        " — the fewest possible for this group.";
+    if (transfers.length === 0) {
+      settlementBodyEl.innerHTML =
+        '<p class="settled-banner">🎉 All settled up — nobody owes anybody!</p>';
+    } else {
+      const ol = document.createElement("ol");
+      ol.id = "settlement-list";
+      transfers.forEach((t) => {
+        const li = document.createElement("li");
+        li.innerHTML = "<strong></strong> <span class=\"arrow\">→</span> <strong></strong> <span class=\"amt\"></span>";
+        li.children[0].textContent = t.fromName + " pays";
+        li.children[1].textContent = t.toName;
+        li.children[2].textContent = fmt(t.amountCents);
+        ol.appendChild(li);
+      });
+      settlementBodyEl.innerHTML = "";
+      settlementBodyEl.appendChild(ol);
+    }
+  }
+
+  function renderAll() {
+    renderPeople(); renderFormOptions(); renderExpenses(); renderSummary();
+    $("currency").value = state.currency || "EUR";
+  }
+  function showError(msg) {
+    const el = $("form-error");
+    el.textContent = msg || "";
+    el.classList.toggle("show", Boolean(msg));
+  }
+
+  $("expense-form").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const amountCents = parseAmountToCents($("expense-amount").value);
+    if (!state.people.length) { showError("Add at least one friend first."); return; }
+    if (Number.isNaN(amountCents) || amountCents <= 0) { showError("Enter an amount greater than zero."); return; }
+    if (!state.people.some((p) => p.id === payerEl.value)) { showError("Choose who paid."); return; }
+    const bens = state.people.filter((p) => selectedBeneficiaries.has(p.id)).map((p) => p.id);
+    if (bens.length === 0) { showError("Choose at least one person this was for."); return; }
+    state.expenses.push({
+      id: nextId("e"),
+      description: $("expense-desc").value.trim(),
+      amountCents,
+      payerId: payerEl.value,
+      beneficiaryIds: bens
+    });
+    selectedPayer = payerEl.value;
+    $("expense-desc").value = ""; $("expense-amount").value = "";
+    showError(""); save(); renderAll();
+    $("expense-desc").focus();
+  });
+
+  payerEl.addEventListener("change", () => { selectedPayer = payerEl.value; });
+
+  $("add-person").addEventListener("click", () => {
+    if (state.people.length >= MAX_PEOPLE) return;
+    const person = { id: nextId("p"), name: "New friend" };
+    state.people.push(person);
+    selectedBeneficiaries.add(person.id);
+    save(); renderAll();
+    const inputs = peopleListEl.querySelectorAll("input");
+    const last = inputs[inputs.length - 1];
+    if (last) { last.focus(); last.select(); }
+  });
+
+  $("select-all").addEventListener("click", () => {
+    selectedBeneficiaries = new Set(state.people.map((p) => p.id));
+    renderFormOptions();
+  });
+  $("select-payer").addEventListener("click", () => {
+    if (payerEl.value) selectedBeneficiaries = new Set([payerEl.value]);
+    renderFormOptions();
+  });
+
+  $("currency").addEventListener("change", (ev) => {
+    state.currency = ev.target.value; save(); renderAll();
+  });
+
+  $("load-example").addEventListener("click", () => {
+    state = makeExample();
+    selectedBeneficiaries = new Set(state.people.map((p) => p.id));
+    selectedPayer = state.people[0].id;
+    $("expense-desc").value = ""; $("expense-amount").value = "";
+    showError(""); save(); renderAll();
+  });
+
+  $("clear-all").addEventListener("click", () => {
+    state = { people: [], expenses: [], currency: state.currency || "EUR" };
+    selectedBeneficiaries = new Set(); selectedPayer = null;
+    $("expense-desc").value = ""; $("expense-amount").value = "";
+    showError(""); save(); renderAll();
+  });
+
+  renderAll();
+}
+</script>
+</body>
+</html>

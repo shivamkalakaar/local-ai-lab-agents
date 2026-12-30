@@ -20,6 +20,8 @@ Both products can be tried on one page, `demos.html`. The demo servers answer on
 | `index.html`, `join.html`, `learn.html`, `assets/js/`, `assets/css/style.css`, portraits, all in `website/` | by hand, in either repository |
 | `assets/video/` | recorded with the scripts in the private product repository (`videos/`); shows only what a user sees |
 | `assets/games/` | games written by Local Coder, kept exactly as it wrote them |
+| `assets/examples/` | pages written or repaired by Local Coder, kept exactly as it left them; `room-bookings/before/` is our own page with three deliberate errors |
+| `site/legal_examples.json` | the recorded Legal RAG questions of the Demos page; made with the scripts in the private product repository (`videos/`), never by hand |
 | `demos.html`, `research.html`, `assets/css/pages.css` | only by `site/website_pages.py` |
 | `docs/index.html`, `docs/demos.html`, `docs/research.html`, `docs/join.html`, `docs/assets/` | only by `site/website_pages.py` |
 
