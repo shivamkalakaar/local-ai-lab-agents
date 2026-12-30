@@ -5,8 +5,8 @@
 docs/school/index.html   course home: a short introduction, then one card per module
 docs/m/<id>.html         slide lesson (site/lessons/<id>.md), then the notebook walkthrough and reference material
 
-It then runs site/product_agent_studio.py, site/research_pages.py and site/lab_home.py;
-lab_home.py writes docs/index.html (the Local AI Lab home page).
+It then runs site/agent_studio_results.py, site/research_pages.py and site/website_pages.py;
+website_pages.py writes docs/index.html (the Local AI Lab home page).
 """
 import html
 import re
@@ -330,10 +330,10 @@ def build():
                                                       needs_mermaid="mermaid" in body, desc=i["summary"]))
     have = sum(1 for m in ORDER if INFO[m]["lesson"])
     print(f"home + {len(ORDER)} module pages; {have} with slide lessons")
-    import product_agent_studio  # noqa: E402  Local AI Lab product pages
+    import agent_studio_results  # noqa: E402
     import research_pages  # noqa: E402
     import website_pages  # noqa: E402
-    product_agent_studio.build()
+    agent_studio_results.build()
     research_pages.build()
     website_pages.main([])                              # docs/index.html: the Local AI Lab home
 

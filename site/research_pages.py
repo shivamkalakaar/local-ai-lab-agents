@@ -14,8 +14,6 @@ import markdown
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = [
-    ("harness-research.md", "harness.html", "Design choices in open-source agent harnesses",
-     "A source-code review of how Pi, Codex CLI, Gemini CLI and other open-source agents parse tool calls, display long outputs and report permission decisions."),
     ("playbook.md", "playbook.html", "12 rules for building agents",
      "Design rules drawn from Stanford CS329Z, from writing the evaluation first to deciding whether a model requires fine-tuning."),
 ]

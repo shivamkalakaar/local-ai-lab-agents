@@ -82,7 +82,6 @@ Table 4 lists small-scale rebuilds of the CS329A Winter 2025 student projects. E
 - `lal/`: helper modules for starting Ollama, calling the model, loading data and scoring, plus the P1 reference harness.
 - `data/`: 20 **synthetic** service agreements with planted issues and their answer keys, plus a sample playbook. `data/gen.py` regenerates them. The data contain no real contracts or client information.
 - `scripts/src/`: notebook sources; `python scripts/build.py` rebuilds `notebooks/` and `projects/`.
-- `products/`: source code of Agent Studio, the research system of the studies of document question answering, legal evidence retrieval and model comparison.
 - `site/`: generators for the GitHub Pages site in `docs/`.
 - `website/`: a copy of the lab's shared website, kept in step with its own repository (see `site/WEBSITE.md`).
 

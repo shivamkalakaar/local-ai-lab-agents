@@ -354,10 +354,7 @@ def research_page(frame):
 
 # Reports that exist only on GitHub Pages, next to the course. They get one section on its Research page.
 REPORTS = [
-    ("research/agent-studio.html", "Agent Studio", "A research system for questions about documents and email, with its results and replays."),
-    ("products/harness-benchmark.html", "Harness comparison on document question answering", "Two harnesses, eight self-hosted models and 62 questions."),
-    ("products/legal-benchmark.html", "Harness comparison on legal evidence retrieval", "The same harnesses and models on the 776 questions of LegalBench-RAG-mini."),
-    ("research/harness.html", "Design choices in open-source agent harnesses", "A review of the source code of more than 15 systems."),
+    ("research/agent-studio.html", "Agent Studio: results", "Three studies on questions about documents, email and contracts."),
     ("research/playbook.html", "12 rules for building agents", "Design rules drawn from Stanford CS329Z."),
 ]
 
@@ -371,6 +368,10 @@ MOVED = {
     "products/local-coder-replays.html": ("../research.html#code-editing", "Harness effect on code editing"),
     "demo/index.html": ("../demos.html#local-coder", "Try Local Coder"),
     "demo/legal-rag.html": ("../demos.html#legal-rag", "Try Legal RAG"),
+    "products/agent-studio.html": ("../research/agent-studio.html", "Agent Studio: results"),
+    "products/harness-benchmark.html": ("../research/agent-studio.html#document-question-answering", "Agent Studio: results"),
+    "products/legal-benchmark.html": ("../research/agent-studio.html#legal-evidence-retrieval", "Agent Studio: results"),
+    "research/harness.html": ("../research.html", "Research"),
     "research/index.html": ("../research.html", "Research"),
     "research/legal-retrieval-full-scale.html": ("../research.html#legal-retrieval-full-scale", "Sentence-cited retrieval over the full LegalBench-RAG"),
     "research/s9-legal-rag.html": ("../research.html#legal-retrieval-full-scale", "Sentence-cited retrieval over the full LegalBench-RAG"),
@@ -392,7 +393,7 @@ def pages_site(files):
   <section class="section section-alt" id="reports">
     <div class="wrap">
       <p class="eyebrow reveal">Reports</p>
-      <h2 class="reveal d1">Full reports</h2>
+      <h2 class="reveal d1">More from our research</h2>
       <ol class="lessons">{rows}
       </ol>
     </div>
