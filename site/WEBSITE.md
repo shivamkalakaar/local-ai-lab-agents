@@ -19,6 +19,7 @@ Both products can be tried on one page, `demos.html`. The demo servers answer on
 |---|---|
 | `index.html`, `join.html`, `learn.html`, `assets/js/`, `assets/css/style.css`, portraits, all in `website/` | by hand, in either repository |
 | `assets/video/` | recorded with the scripts in the private product repository (`videos/`); shows only what a user sees |
+| `assets/games/` | games written by Local Coder, kept exactly as it wrote them |
 | `demos.html`, `research.html`, `assets/css/pages.css` | only by `site/website_pages.py` |
 | `docs/index.html`, `docs/demos.html`, `docs/research.html`, `docs/join.html`, `docs/assets/` | only by `site/website_pages.py` |
 

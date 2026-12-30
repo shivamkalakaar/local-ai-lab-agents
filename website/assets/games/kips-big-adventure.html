@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Kip's Big Adventure</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#1a2436;font-family:'Segoe UI',system-ui,sans-serif;color:#fff;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:16px}
+  h1{font-size:clamp(22px,4vw,36px);letter-spacing:1px;margin-bottom:4px}
+  h1 span{color:#ffb340}
+  p.sub{opacity:.8;margin-bottom:12px;font-size:14px;text-align:center}
+  #wrap{position:relative;width:min(960px,100%);aspect-ratio:16/9;box-shadow:0 12px 40px rgba(0,0,0,.5);border-radius:12px;overflow:hidden}
+  canvas{width:100%;height:100%;display:block;background:#6ec6ff;touch-action:none}
+  .touch{position:absolute;bottom:10px;display:none;gap:8px;z-index:5}
+  .touch button{width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(0,0,0,.35);color:#fff;font-size:20px}
+  #left{left:10px}#right{right:10px}
+  @media(pointer:coarse){.touch{display:flex}}
+  .keys{margin-top:12px;font-size:13px;opacity:.85;text-align:center;line-height:1.7}
+  kbd{background:#2d3a52;border:1px solid #4a5d82;border-bottom-width:3px;border-radius:5px;padding:1px 7px;font-family:inherit}
+</style>
+</head>
+<body>
+<h1>KIP'S <span>BIG ADVENTURE</span></h1>
+<p class="sub">Help Kip the fox collect coins and reach the golden flag!</p>
+<div id="wrap">
+  <canvas id="game" width="960" height="540"></canvas>
+  <div class="touch" id="left"><button data-k="left">&#9664;</button><button data-k="down">&#9660;</button></div>
+  <div class="touch" id="right"><button data-k="jump">&#9650;</button><button data-k="right">&#9654;</button></div>
+</div>
+<p class="keys"><kbd>&larr;</kbd><kbd>&rarr;</kbd> / <kbd>A</kbd><kbd>D</kbd> move &nbsp; <kbd>Space</kbd> / <kbd>W</kbd> / <kbd>&uarr;</kbd> jump &nbsp; <kbd>P</kbd> pause &nbsp; <kbd>R</kbd> restart<br>Stomp enemies by landing on them. Don't fall in pits!</p>
+<script>
+"use strict";
+const cv=document.getElementById('game'),ctx=cv.getContext('2d');
+const W=960,H=540,T=48; // canvas 960x540, tile 48px, 12-row level
+const keys={},pressed={};
+addEventListener('keydown',e=>{if(!keys[e.code])pressed[e.code]=true;keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
+  if(e.code==='KeyP'&&state==='play')state='pause';else if(e.code==='KeyP'&&state==='pause')state='play';
+  if(e.code==='KeyR')reset();});
+addEventListener('keyup',e=>keys[e.code]=false);
+document.querySelectorAll('.touch button').forEach(b=>{
+  const k=b.dataset.k;
+  const on=e=>{e.preventDefault();keys[k]=true;if(k==='jump')pressed.jump=true;};
+  const off=e=>{e.preventDefault();keys[k]=false;};
+  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);
+});
+// --- Level: rows of chars, 0..14 (15 rows). # ground, B brick, ? question, P pipe body, = platform, C coin, E enemy, F flag, S start
+const MAP=[
+"                                                                                                                                                                                    ",
+"                                                                                                                                                                                    ",
+"                                                                                                                                                                                    ",
+"                                                                                                                                                                                    ",
+"                                                                                                                                                                                    ",
+"                                                                                                                                                                                    ",
+"                                 CCC                              CCC                                        CCC                                         CCC                        ",
+"            CCC         CCC     ====           CCC               =====C   ====                 CCC          =====  C              ====    CCC           ===== C                     ",
+"            B??     CC  B??   P        CCC     ?B?     P    CCC       ?          CCC      P    ?B?    CCC          ?    P  CCC            B??     CC          ? P     CC            ",
+"  S               E         E P     E        E      E  P          E          E          E P       E           E       E P           E         E            E    P E            F    ",
+"####################  #################   ##################   ##################   ##################   ##################   ###################   ##################  ############",
+"####################  #################   ##################   ##################   ##################   ##################   ###################   ##################  ############"];
+const ROWS=MAP.length,COLS=MAP[0].length,WORLD_W=COLS*T;
+let tiles=[],coins=[],enemies=[],flag=null,spawn={x:2*T,y:0};
+function build(){
+  tiles=MAP.map(r=>r.split(''));coins=[];enemies=[];flag=null;
+  MAP.forEach((row,y)=>row.split('').forEach((ch,x)=>{
+    if(ch==='C')coins.push({x:x*T+12,y:y*T+12,taken:false,ph:Math.random()*6});
+    if(ch==='E')enemies.push({x:x*T+4,y:y*T+8,w:40,h:38,vx:-0.7,alive:true,squash:0,ph:Math.random()*6});
+    if(ch==='F')flag={x:x*T+24,y:y*T,baseY:(y+1)*T};
+    if(ch==='S')spawn={x:x*T,y:(y+1)*T-44};
+  }));
+}
+function solid(x,y){ if(y<0)return false; if(x<0||x>=COLS)return true; if(y>=ROWS)return false; return '#BP='.includes(tiles[y][x]); }
+const P={x:0,y:0,w:34,h:44,vx:0,vy:0,face:1,onGround:false,coyote:0,jbuf:0,dead:0,run:0};
+// Tiny WebAudio bleeps (no audio files needed)
+let AC=null,muted=false;
+function beep(freq,dur,type='square',vol=.06,slide=0){
+  if(muted)return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain(); o.type=type; o.frequency.value=freq;
+    if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,freq+slide),AC.currentTime+dur);
+    g.gain.setValueAtTime(vol,AC.currentTime); g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+dur);
+    o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime+dur);}catch(e){}
+}
+const sfx={jump:()=>beep(300,.15,'square',.05,400),coin:()=>{beep(900,.08,'square',.05);setTimeout(()=>beep(1350,.12,'square',.05),70);},
+  stomp:()=>beep(220,.12,'sawtooth',.06,-140),hurt:()=>beep(200,.25,'sawtooth',.06,-120),win:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.18,'square',.06),i*130))};
+let cam=0,score=0,coinCount=0,lives=3,time=300,state='title',msgT=0,particles=[];
+function reset(){build();Object.assign(P,{x:spawn.x,y:spawn.y,vx:0,vy:0,dead:0});score=0;coinCount=0;lives=3;time=300;cam=0;state='title';particles=[];}
+reset();
+function jumpHeld(){return keys.Space||keys.ArrowUp||keys.KeyW||keys.jump;}
+function leftHeld(){return keys.ArrowLeft||keys.KeyA||keys.left;}
+function rightHeld(){return keys.ArrowRight||keys.KeyD||keys.right;}
+function burst(x,y,n,col){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*4,vy:-Math.random()*4-1,l:30+Math.random()*20,col});}
+function hurt(){
+  if(P.dead)return; lives--; sfx.hurt(); burst(P.x+P.w/2,P.y+P.h/2,18,'#ff6b6b');
+  if(lives<=0){state='over';return;}
+  P.x=spawn.x;P.y=spawn.y;P.vx=P.vy=0;P.dead=40;
+}
+function update(){
+  if(state!=='play'){ if(state==='title'&&(pressed.Space||pressed.Enter||keys.jump))state='play'; return; }
+  if(P.dead>0)P.dead--; // invulnerability timer after losing a life
+  time-=1/60; if(time<=0){lives--; time=300; if(lives<=0)state='over'; else {P.x=spawn.x;P.y=spawn.y;P.vx=P.vy=0;}}
+  const accel=P.onGround?0.55:0.35;
+  if(leftHeld()){P.vx-=accel;P.face=-1;} if(rightHeld()){P.vx+=accel;P.face=1;}
+  if(!leftHeld()&&!rightHeld())P.vx*=P.onGround?0.78:0.94;
+  P.vx=Math.max(-4.6,Math.min(4.6,P.vx));
+  if(jumpHeld()&&!pressed.jumpPrev){P.jbuf=7;} pressed.jumpPrev=jumpHeld();
+  if(P.onGround)P.coyote=7; else if(P.coyote>0)P.coyote--;
+  if(P.jbuf>0)P.jbuf--;
+  if(P.jbuf>0&&P.coyote>0){P.vy=-12.2;P.onGround=false;P.coyote=0;P.jbuf=0;sfx.jump();burst(P.x+17,P.y+44,5,'#fff');}
+  if(!jumpHeld()&&P.vy<-5)P.vy=-5; // variable jump height
+  P.vy=Math.min(14,P.vy+0.55);
+  // move X
+  P.x+=P.vx;
+  let x0=Math.floor(P.x/T),x1=Math.floor((P.x+P.w-1)/T),y0=Math.floor(P.y/T),y1=Math.floor((P.y+P.h-1)/T);
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(solid(x,y)){if(P.vx>0)P.x=x*T-P.w-0.01;else if(P.vx<0)P.x=(x+1)*T+0.01;P.vx=0;}
+  // move Y
+  P.y+=P.vy; P.onGround=false;
+  x0=Math.floor(P.x/T);x1=Math.floor((P.x+P.w-1)/T);y0=Math.floor(P.y/T);y1=Math.floor((P.y+P.h-1)/T);
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(solid(x,y)){
+    if(P.vy>0){P.y=y*T-P.h-0.01;P.onGround=true;}
+    else if(P.vy<0){P.y=(y+1)*T+0.01; if(tiles[y]&&tiles[y][x]==='?'){tiles[y][x]='B';coinCount++;score+=100;burst(x*T+24,y*T+24,10,'#ffd93b');}}
+    P.vy=0;
+  }
+  if(Math.abs(P.vx)>0.3&&P.onGround)P.run+=Math.abs(P.vx)*0.08;
+  P.x=Math.max(0,Math.min(WORLD_W-P.w,P.x));
+  if(P.y>H+80)hurt();
+  // coins
+  for(const c of coins)if(!c.taken&&P.x<c.x+24&&P.x+P.w>c.x&&P.y<c.y+24&&P.y+P.h>c.y){c.taken=true;coinCount++;score+=50;sfx.coin();burst(c.x+12,c.y+12,8,'#ffd93b');}
+  // enemies
+  for(const e of enemies){
+    if(!e.alive){if(e.squash>0)e.squash--;continue;}
+    if(Math.abs(e.x-P.x)>600)continue;
+    e.x+=e.vx;
+    if(solid(Math.floor((e.vx>0?e.x+e.w:e.x)/T),Math.floor((e.y+e.h/2)/T)))e.vx*=-1;
+    // simple ground check ahead
+    if(!solid(Math.floor((e.vx>0?e.x+e.w+2:e.x-2)/T),Math.floor((e.y+e.h+2)/T)))e.vx*=-1;
+    if(P.x<e.x+e.w&&P.x+P.w>e.x&&P.y<e.y+e.h&&P.y+P.h>e.y){
+      if(P.vy>1&&P.y+P.h-e.y<22){e.alive=false;e.squash=28;P.vy=-8;score+=200;sfx.stomp();burst(e.x+20,e.y+10,12,'#c9a0ff');}
+      else hurt();
+    }
+  }
+  particles=particles.filter(p=>(p.l--)>0); particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=0.15;});
+  cam=Math.max(0,Math.min(WORLD_W-W,P.x+P.w/2-W/2));
+  if(flag&&P.x+P.w>flag.x&&P.x<flag.x+20)state='win';
+  for(const k in pressed)pressed[k]=false;
+}
+function drawTile(x,y,ch){
+  const px=x*T,py=y*T;
+  if(ch==='#'){ctx.fillStyle=y>13?'#9c5a2e':'#5dbb4a';ctx.fillRect(px,py,T,T);
+    if(y<=13){ctx.fillStyle='#4da83a';ctx.fillRect(px,py,T,10);}else{ctx.fillStyle='#7a4423';ctx.fillRect(px,py+8,T,3);ctx.fillRect(px+8,py+24,T,3);}}
+  else if(ch==='B'){ctx.fillStyle='#c1663a';ctx.fillRect(px+1,py+1,T-2,T-2);ctx.strokeStyle='#7a3a1c';ctx.strokeRect(px+3,py+3,T-6,T-6);ctx.beginPath();ctx.moveTo(px,py+24);ctx.lineTo(px+48,py+24);ctx.moveTo(px+24,py);ctx.lineTo(px+24,py+24);ctx.stroke();}
+  else if(ch==='?'){ctx.fillStyle='#ffb340';ctx.fillRect(px+2,py+2,T-4,T-4);ctx.fillStyle='#fff';ctx.font='bold 26px sans-serif';ctx.textAlign='center';ctx.fillText('?',px+24,py+34);}
+  else if(ch==='P'){ctx.fillStyle='#2ea84f';ctx.fillRect(px,py,T,T);ctx.fillStyle='#258a40';ctx.fillRect(px,py,T,6);}
+  else if(ch==='='){ctx.fillStyle='#e8b13c';ctx.fillRect(px,py+30,T,18);ctx.fillStyle='#c78f24';for(let i=0;i<4;i++)ctx.fillRect(px+4+i*12,py+30,6,18);}
+}
+function drawKip(x,y,face,run,onGround){
+  ctx.save();ctx.translate(x+17,y+44);ctx.scale(face,1);
+  ctx.fillStyle='#f39c3d';ctx.beginPath();ctx.ellipse(-12,0,7,4,0,0,7);ctx.fill(); // tail-ish
+  ctx.fillStyle='#f5a93b';ctx.fillRect(-8,-30,22,26); // body
+  ctx.fillStyle='#fff3d6';ctx.fillRect(-2,-26,12,20); // belly
+  ctx.fillStyle='#f5a93b';ctx.fillRect(2,-44,22,18); // head
+  ctx.beginPath();ctx.moveTo(4,-43);ctx.lineTo(0,-56);ctx.lineTo(12,-45);ctx.fill(); // ear
+  ctx.beginPath();ctx.moveTo(20,-43);ctx.lineTo(27,-55);ctx.lineTo(24,-43);ctx.fill();
+  ctx.fillStyle='#222';ctx.beginPath();ctx.arc(17,-36,3,0,7);ctx.fill();
+  ctx.fillStyle='#ff7b7b';ctx.fillRect(2,-30,20,5); // scarf
+  const lp=onGround?Math.sin(run)*6:5;
+  ctx.fillStyle='#7a4a21';ctx.fillRect(-8+lp,-6,9,6);ctx.fillRect(2-lp,-6,9,6); // feet
+  ctx.restore();
+}
+function draw(){
+  const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#4db8ff');sky.addColorStop(1,'#bdeaff');
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  // parallax hills & clouds
+  ctx.fillStyle='rgba(255,255,255,.9)';
+  for(let i=0;i<14;i++){const cx=((i*260-cam*0.3)%(W+300))-150;ctx.beginPath();ctx.arc(cx,70+((i*37)%40),28,0,7);ctx.arc(cx+30,76,22,0,7);ctx.arc(cx-30,78,20,0,7);ctx.fill();}
+  ctx.fillStyle='#8fd86a';
+  for(let i=0;i<8;i++){const hx=((i*420-cam*0.5)%(W+500))-250;ctx.beginPath();ctx.arc(hx,470,110,Math.PI,0);ctx.fill();}
+  ctx.save();ctx.translate(-Math.round(cam),0);
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const ch=tiles[y][x];if('#BP?='.includes(ch))drawTile(x,y,ch);}
+  for(const c of coins)if(!c.taken){const s=Math.sin(Date.now()/200+c.ph)*3;ctx.fillStyle='#ffd93b';ctx.beginPath();ctx.arc(c.x+12,c.y+12+s,11,0,7);ctx.fill();ctx.strokeStyle='#d4a017';ctx.stroke();ctx.fillStyle='#fff3a0';ctx.fillRect(c.x+9,c.y+6+s,5,12);}
+  // flag
+  if(flag){ctx.fillStyle='#888';ctx.fillRect(flag.x-3,flag.y-120,6,flag.baseY-flag.y+120);ctx.fillStyle='#ffd93b';ctx.beginPath();ctx.arc(flag.x,flag.y-128,12,0,7);ctx.fill();
+    ctx.fillStyle='#ff5964';ctx.beginPath();ctx.moveTo(flag.x+3,flag.y-116);ctx.lineTo(flag.x+44,flag.y-104);ctx.lineTo(flag.x+3,flag.y-92);ctx.fill();}
+  // enemies (Grumbles)
+  for(const e of enemies){if(!e.alive&&e.squash<=0)continue;const h=e.alive?e.h:12;
+    ctx.fillStyle='#8a5cf6';ctx.beginPath();ctx.ellipse(e.x+20,e.y+e.h-h/2,20,h/2,0,0,7);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(e.x+13,e.y+e.h-h+12,6,0,7);ctx.arc(e.x+27,e.y+e.h-h+12,6,0,7);ctx.fill();
+    ctx.fillStyle='#222';ctx.beginPath();ctx.arc(e.x+13+(e.vx>0?2:-2),e.y+e.h-h+12,3,0,7);ctx.arc(e.x+27+(e.vx>0?2:-2),e.y+e.h-h+12,3,0,7);ctx.fill();
+    ctx.fillStyle='#5b34b8';ctx.fillRect(e.x+6,e.y+e.h-6,8,6);ctx.fillRect(e.x+26,e.y+e.h-6,8,6);}
+  if(state!=='title')drawKip(P.x,P.y,P.face,P.run,P.onGround);
+  for(const p of particles){ctx.globalAlpha=Math.min(1,p.l/20);ctx.fillStyle=p.col;ctx.fillRect(p.x,p.y,5,5);}
+  ctx.globalAlpha=1;ctx.restore();
+  // HUD
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(10,10,330,38);
+  ctx.fillStyle='#fff';ctx.font='bold 20px sans-serif';ctx.textAlign='left';
+  ctx.fillText('SCORE '+String(score).padStart(6,'0'),20,36);
+  ctx.fillStyle='#ffd93b';ctx.fillText('Coins: '+coinCount,190,36);
+  ctx.fillStyle='#fff';ctx.fillText('Lives: '+lives+'  Time: '+Math.max(0,Math.ceil(time)),520,36);
+  if(state==='title'){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 56px sans-serif';ctx.fillText("KIP'S BIG ADVENTURE",W/2,200);ctx.font='22px sans-serif';ctx.fillText('Collect coins, stomp Grumbles, reach the flag!',W/2,250);ctx.fillText('Press SPACE to start',W/2,310);}
+  if(state==='pause'){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 44px sans-serif';ctx.fillText('PAUSED',W/2,H/2);}
+  if(state==='over'){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 48px sans-serif';ctx.fillText('GAME OVER',W/2,220);ctx.font='22px sans-serif';ctx.fillText('Score: '+score+'   Coins: '+coinCount,W/2,270);ctx.fillText('Press R to try again',W/2,310);}
+  if(state==='win'){ctx.fillStyle='rgba(255,210,60,.25)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 52px sans-serif';ctx.fillText('YOU WIN!',W/2,220);ctx.font='24px sans-serif';ctx.fillText('Score: '+score+'   Coins: '+coinCount,W/2,275);ctx.fillText('Press R to play again',W/2,315);}
+}
+// game loop (fixed-ish 60fps)
+let last=0;function loop(t){requestAnimationFrame(loop);if(t-last<16)return;last=t;update();draw();}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
