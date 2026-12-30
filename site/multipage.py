@@ -13,7 +13,7 @@ import re
 import sys
 from pathlib import Path
 
-from lab_navigation import navigation, stylesheet
+from lab_navigation import footer as site_footer, navigation, stylesheet
 
 import markdown
 
@@ -38,6 +38,9 @@ GROUPS = [
 ORDER = [i for _, gs in GROUPS for _, ids in gs for i in ids]
 
 PAGE_CSS = """
+body{margin:0;padding-inline:0}
+.wrap{box-sizing:border-box;max-width:1228px;padding-inline:max(24px, env(safe-area-inset-left, 0px)) max(24px, env(safe-area-inset-right, 0px))}
+@media (max-width:560px){.wrap{padding-inline:18px}}
 .lecture-fig{margin:14px 0 4px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper)}
 .lecture-fig img{display:block;width:100%;height:auto}
 .lecture-fig figcaption{font:12.5px var(--f-mono);color:var(--muted);padding:7px 12px;border-top:1px solid var(--line);background:var(--paper)}
@@ -46,23 +49,23 @@ PAGE_CSS = """
 .topbar a{text-decoration:none}
 .crumbs{color:var(--muted)}
 .lesson{max-width:860px;font-size:17px;line-height:1.72}
-.lesson h2{font:500 24px/1.25 var(--f-display);letter-spacing:-.01em;margin:34px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+.lesson h2{font:500 31px/1.15 var(--f-display);letter-spacing:-.01em;margin:34px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
 .lesson h2:first-of-type{border-top:0;padding-top:0;margin-top:8px}
-.lesson h3{font:600 19px/1.3 var(--f-display);letter-spacing:-.005em;margin:22px 0 6px}
+.lesson h3{font:500 24px/1.2 var(--f-display);letter-spacing:-.005em;margin:22px 0 6px}
 .lesson p,.lesson li{max-width:70ch}
 .lesson pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow-x:auto;font:13px/1.55 var(--f-mono);font-variant-ligatures:none;color:var(--ink)}
 .lesson pre code{background:none;padding:0}
 .lesson table{min-width:0;font-size:15px}
 .lesson .tbl{max-width:72ch}
 .deck{display:flex;flex-direction:column;gap:18px;margin:10px 0 30px}
-.deck-sec{font:500 22px/1.25 var(--f-display);letter-spacing:-.01em;margin:26px 0 0;padding:14px 0 6px;border-top:1px solid var(--ink);scroll-margin-top:16px}
+.deck-sec{font:500 28px/1.15 var(--f-display);letter-spacing:-.01em;margin:26px 0 0;padding:14px 0 6px;border-top:1px solid var(--ink);scroll-margin-top:0}
 .deck-sec span{display:block;font:500 11px var(--f-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin-bottom:4px}
 .deck-toc{border:1px solid var(--line);border-radius:8px;padding:14px 20px;background:var(--paper);margin:0 0 6px}
 .deck-toc ol{margin:8px 0 0;padding-left:22px}.deck-toc li{margin:3px 0}.deck-toc li span{color:var(--muted);font-size:13px}
 .deck-src{color:var(--muted);font-size:14px;margin:0 0 12px}
 .slide{border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:20px 26px 18px}
 .slide-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
-.slide-top h3{font:600 21px/1.25 var(--f-display);letter-spacing:-.01em;margin:0}
+.slide-top h3{font:500 25px/1.2 var(--f-display);letter-spacing:-.01em;margin:0}
 .slide-no{font:500 12px var(--f-mono);color:var(--muted);white-space:nowrap}
 .slide ul{margin:6px 0;padding-left:22px}.slide li{margin:5px 0}.slide li ul{margin:2px 0}
 .slide p{margin:8px 0}
@@ -72,7 +75,7 @@ PAGE_CSS = """
 .lesson-meta{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:14px;margin:4px 0 22px}
 .lesson-summary{font-size:19px;line-height:1.55;padding:16px 20px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;max-width:68ch;margin:6px 0 24px}
 .deeper{margin-top:48px;padding-top:8px;border-top:1px solid var(--ink)}
-.deeper>h2.deeper-title{font:400 26px/1.2 var(--f-display);letter-spacing:-.015em;margin:18px 0 4px}
+.deeper>h2.deeper-title{font:500 34px/1.12 var(--f-display);letter-spacing:-.015em;margin:18px 0 4px}
 .deeper>p.deeper-sub{color:var(--muted);margin:0 0 10px}
 .pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:44px 0 10px}
 .pager a{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--paper);text-decoration:none;color:var(--ink)}
@@ -81,12 +84,12 @@ PAGE_CSS = """
 .pager .next{text-align:right;grid-column:2}
 .cards-group{margin:30px 0 8px}
 .cards-group h3{font:500 12px var(--f-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0 0 10px}
-.part-title{font:400 26px/1.2 var(--f-display);letter-spacing:-.015em;margin:46px 0 4px}
+.part-title{font:500 34px/1.12 var(--f-display);letter-spacing:-.015em;margin:46px 0 4px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .card{display:flex;flex-direction:column;gap:6px;padding:16px 18px;background:var(--paper);border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--ink);min-width:0;transition:border-color .15s}
 .card:hover{border-color:var(--accent)}
 .card .num{font:500 12px var(--f-mono);color:var(--accent)}
-.card .t{font:600 18px/1.25 var(--f-display);letter-spacing:-.005em}
+.card .t{font:500 22px/1.2 var(--f-display);letter-spacing:-.005em}
 .card .s{font-size:14.5px;color:var(--muted);line-height:1.5}
 .card .go{margin-top:auto;padding-top:6px;font:500 13px var(--f-body);color:var(--accent)}
 .card.done .num::after{content:" · done ✓"}
@@ -256,12 +259,12 @@ def build():
 
     def page(title, body, sub, needs_mermaid=False, desc=""):
         mer = ('<script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs"; '
-               'mermaid.initialize({startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default"});</script>\n') if needs_mermaid else ""
+               'mermaid.initialize({startOnLoad: true, theme: (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark" ? "dark" : "default"});</script>\n') if needs_mermaid else ""
         return ("<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
                 "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n"
                 f"<title>{html.escape(title)}</title>\n<meta name=\"description\" content=\"{html.escape(desc)}\">\n"
                 + "\n".join(links) + "\n" + css.replace("</style>", PAGE_CSS + "</style>") + stylesheet("../") + "\n</head>\n"
-                f"<body data-total=\"{total}\">\n" + navigation("../", "school") + body + SCRIPT + mer + "</body>\n</html>\n")
+                f"<body data-total=\"{total}\">\n" + navigation("../", "school") + body + site_footer("../") + SCRIPT + mer + "</body>\n</html>\n")
 
     # ---------- home page
     cards = []
@@ -329,10 +332,10 @@ def build():
     print(f"home + {len(ORDER)} module pages; {have} with slide lessons")
     import product_agent_studio  # noqa: E402  Local AI Lab product pages
     import research_pages  # noqa: E402
-    import lab_home  # noqa: E402
+    import website_pages  # noqa: E402
     product_agent_studio.build()
     research_pages.build()
-    lab_home.build()                                    # docs/index.html: the Local AI Lab home
+    website_pages.main([])                              # docs/index.html: the Local AI Lab home
 
 
 if __name__ == "__main__":

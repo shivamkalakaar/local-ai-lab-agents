@@ -1,40 +1,90 @@
-@font-face{font-family:'Instrument Sans';font-style:italic;font-weight:400 700;font-display:swap;src:url(fonts/instrument-sans-italic.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/instrument-sans-normal.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/jetbrains-mono-normal.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:'Source Serif 4';font-style:italic;font-weight:300 700;font-display:swap;src:url(fonts/source-serif-4-italic.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:'Source Serif 4';font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/source-serif-4-normal.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-/* Local AI Lab design tokens and navigation. Fonts: Source Serif 4, Instrument Sans, JetBrains Mono (SIL OFL 1.1, see fonts/OFL-*.txt). */
+/* Design tokens, header and footer of the lessons and reports. They copy website/assets/css/style.css, the design of the lab's
+   website, under their own names, so that lab.css and the lesson styles can use them. Alegreya and Inter come from Google Fonts. */
 :root {
-  color-scheme: light dark;
-  --lab-paper: #f8f7f2; --lab-ink: #1b1c1a; --lab-muted: #5d5f59; --lab-line: #dcdad1;
+  color-scheme: light;
+  --lab-paper: #f8f7f2; --lab-ink: #1b1c1a; --lab-muted: #5d5f59; --lab-line: #dcdad1; --lab-nav-bg: rgba(248,247,242,.82);
   --lab-surface: #ffffff; --lab-tint: #eef1ea; --lab-accent: #3e6b52; --lab-accent-strong: #2f533f; --lab-on-accent: #ffffff;
   --lab-sage: #d4e2d4; --lab-sky: #d6e3ea; --lab-sand: #ece2cd; --lab-lilac: #ddd8e8;
-  --lab-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
-  --lab-sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --lab-serif: "Alegreya", Georgia, "Times New Roman", serif;
+  --lab-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --lab-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
+/* The two dark blocks must stay identical: the first follows the system, the second the reader's own choice. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark; --lab-nav-bg: rgba(18,19,17,.82);
     --lab-paper: #121311; --lab-ink: #ecebe5; --lab-muted: #b4b5ae; --lab-line: #33352f;
     --lab-surface: #1a1c19; --lab-tint: #1f2620; --lab-accent: #9cc8a9; --lab-accent-strong: #bfdcc7; --lab-on-accent: #121311;
     --lab-sage: #2a3a2e; --lab-sky: #26333b; --lab-sand: #3a3428; --lab-lilac: #322e3c;
   }
 }
-.lab-nav { background: var(--lab-paper); color: var(--lab-ink); border-bottom: 1px solid var(--lab-line); }
-.lab-nav .lab-nav-inner { box-sizing: border-box; max-width: 1184px; padding: 0 32px; min-height: 64px; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-.lab-nav a { text-decoration: none; color: inherit; }
-.lab-nav .lab-brand { display: inline-flex; align-items: center; gap: 10px; font: 600 20px/1 var(--lab-serif); letter-spacing: -.01em; }
-.lab-brand span { width: 14px; height: 18px; display: inline-block; background: repeating-linear-gradient(90deg,var(--lab-accent) 0 3px,transparent 3px 6px); transform: skewY(-20deg); }
-.lab-nav .lab-links { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 24px; }
-.lab-nav .lab-links a { font: 500 15px/1.4 var(--lab-sans); padding: 8px 0 6px; border-bottom: 1.5px solid transparent; }
-.lab-nav .lab-links a[aria-current], .lab-nav .lab-links a:not(.lab-cta):hover { border-color: currentColor; }
-.lab-nav .lab-links a[aria-current] { color: var(--lab-accent); }
-.lab-nav .lab-links a.lab-cta { background: var(--lab-ink); color: var(--lab-paper); border: 0; border-radius: 999px; padding: 7px 16px; margin-left: 4px; }
-.lab-nav .lab-links a.lab-cta:hover { background: var(--lab-accent); color: var(--lab-on-accent); }
-.lab-nav a:focus-visible { outline: 2px solid var(--lab-accent); outline-offset: 3px; }
-@media(max-width:820px) {
-  .lab-nav .lab-nav-inner { min-height: 0; align-items: start; flex-direction: column; gap: 6px; padding: 14px 16px 8px; }
-  .lab-nav .lab-links { width: 100%; gap: 0 18px; }
-  .lab-nav .lab-links a { font-size: 14px; padding: 10px 0; }
-  .lab-nav .lab-links a.lab-cta { padding: 7px 14px; margin: 4px 0; }
+:root[data-theme="dark"] {
+    color-scheme: dark; --lab-nav-bg: rgba(18,19,17,.82);
+    --lab-paper: #121311; --lab-ink: #ecebe5; --lab-muted: #b4b5ae; --lab-line: #33352f;
+    --lab-surface: #1a1c19; --lab-tint: #1f2620; --lab-accent: #9cc8a9; --lab-accent-strong: #bfdcc7; --lab-on-accent: #121311;
+    --lab-sage: #2a3a2e; --lab-sky: #26333b; --lab-sand: #3a3428; --lab-lilac: #322e3c;
 }
+html { scroll-padding-top: 84px; }
+
+.lab-nav { position: sticky; top: 0; z-index: 100; background: var(--lab-nav-bg); color: var(--lab-ink); border-bottom: 1px solid var(--lab-line);
+  -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px); }
+.lab-nav .lab-nav-inner { box-sizing: border-box; max-width: 1140px; margin: 0 auto; padding: 14px 28px; display: flex; align-items: center; gap: 24px; }
+.lab-nav a { text-decoration: none; }
+.lab-nav .lab-brand { display: inline-flex; align-items: center; gap: 10px; font: 600 20px/1 "Source Serif 4", Georgia, serif; letter-spacing: -.01em; color: var(--lab-ink); white-space: nowrap; }
+.lab-nav .lab-brand::before { content: ""; width: 14px; height: 18px; flex: none; background: repeating-linear-gradient(90deg, var(--lab-accent) 0 3px, transparent 3px 6px); transform: skewY(-20deg); }
+.lab-nav .lab-links { margin-left: auto; display: flex; align-items: center; gap: 4px; justify-content: flex-end; }
+.lab-nav .lab-links a { font: 500 14.5px/1.65 var(--lab-sans); color: var(--lab-muted); padding: 7px 12px; border-radius: 8px; transition: background .15s, color .15s; }
+.lab-nav .lab-links a:hover { background: var(--lab-tint); color: var(--lab-ink); }
+.lab-nav .lab-links a[aria-current] { color: var(--lab-accent); }
+.lab-nav .lab-links a.lab-cta { margin-left: 8px; padding: 8px 16px; background: var(--lab-accent); color: var(--lab-on-accent); white-space: nowrap; }
+.lab-nav .lab-links a.lab-cta:hover { background: var(--lab-accent-strong); color: var(--lab-on-accent); }
+.lab-nav a:focus-visible, .lab-theme:focus-visible { outline: 2px solid var(--lab-accent); outline-offset: 2px; }
+.lab-theme { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin-left: 4px; padding: 0;
+  border: 1px solid var(--lab-line); border-radius: 50%; background: transparent; color: var(--lab-muted); cursor: pointer; }
+.lab-theme:hover { background: var(--lab-tint); color: var(--lab-ink); }
+.lab-theme svg { width: 17px; height: 17px; }
+.lab-theme .icon-sun { display: none; }
+:root[data-theme="dark"] .lab-theme .icon-sun { display: block; }
+:root[data-theme="dark"] .lab-theme .icon-moon { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .lab-theme .icon-sun { display: block; }
+  :root:not([data-theme="light"]) .lab-theme .icon-moon { display: none; }
+}
+/* Narrow screens drop links to keep the header on one line, at the widths of the website. The footer still has them all. */
+@media (max-width: 1060px) { .lab-links a[href$="#about"], .lab-links a[href$="#partners"] { display: none; } }
+@media (max-width: 860px) { .lab-nav .lab-links { gap: 0; } .lab-nav .lab-links a { padding: 7px 8px; } }
+@media (max-width: 800px) { .lab-links a[href$="#faq"] { display: none; } }
+@media (max-width: 760px) { .lab-links a[href$="#principles"] { display: none; } }
+@media (max-width: 680px) { .lab-links a[href$="#people"], .lab-links a[href$="research.html"] { display: none; } }
+@media (max-width: 560px) {
+  .lab-nav .lab-nav-inner { padding: 12px 18px; gap: 12px; }
+  .lab-nav .lab-brand { font-size: 18px; }
+  .lab-nav .lab-links a { font-size: 13.5px; padding: 6px 7px; }
+  .lab-nav .lab-links a.lab-cta { margin-left: 4px; padding: 7px 11px; }
+  .lab-theme { width: 32px; height: 32px; margin-left: 0; }
+}
+@media (max-width: 400px) {
+  .lab-nav .lab-nav-inner { gap: 6px; padding: 12px 14px; }
+  .lab-nav .lab-brand { font-size: 16.5px; }
+  .lab-nav .lab-links a { font-size: 13px; padding: 6px 4px; }
+  .lab-nav .lab-links a.lab-cta { padding: 7px 9px; }
+  .lab-theme { width: 30px; height: 30px; }
+}
+
+footer.lab-foot { margin-top: 72px; padding: 72px 0 40px; border-top: 1px solid var(--lab-line); background: var(--lab-paper); color: var(--lab-muted); font: 400 14.5px/1.65 var(--lab-sans); }
+.lab-foot .lab-foot-inner { box-sizing: border-box; max-width: 1140px; margin: 0 auto; padding: 0 28px; }
+.lab-foot a { color: var(--lab-ink); text-decoration: none; }
+.lab-foot a:hover { color: var(--lab-accent); }
+.lab-foot .lab-foot-top { display: grid; grid-template-columns: 1.7fr 1fr 1fr; gap: 36px; padding-bottom: 48px; border-bottom: 1px solid var(--lab-line); }
+.lab-foot .lab-foot-top > :last-child { grid-column: -2; }
+.lab-foot p { margin: 0; }
+.lab-foot .lab-foot-brand { font: 500 24px/1.2 var(--lab-serif); color: var(--lab-ink); margin-bottom: 12px; }
+.lab-foot .lab-foot-desc { max-width: 34ch; }
+.lab-foot .lab-foot-head { font: 500 12px/1.4 var(--lab-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--lab-ink); margin-bottom: 16px; }
+.lab-foot ul { list-style: none; margin: 0; padding: 0; }
+.lab-foot li { margin: 0 0 9px; }
+.lab-foot .lab-foot-bottom { display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; padding-top: 28px; font-size: 13px; }
+@media (max-width: 820px) { .lab-foot .lab-foot-top { grid-template-columns: 1fr 1fr; gap: 30px; } }
+@media (max-width: 560px) { .lab-foot .lab-foot-inner { padding: 0 18px; } }
+@media (max-width: 480px) { .lab-foot .lab-foot-top { grid-template-columns: 1fr; } .lab-foot .lab-foot-top > :last-child { grid-column: auto; } }

@@ -2,13 +2,25 @@
 
 `website/` is a copy of [av1659/local-ai-website](https://github.com/av1659/local-ai-website), the public website of the Local AI Lab. It is connected with `git subtree`, so both repositories can change it.
 
+The same pages appear at two addresses:
+
+| Address | Source |
+|---|---|
+| https://local-ai.stanford.edu | `main` of `av1659/local-ai-website` |
+| https://shivamkalakaar.github.io/local-ai-lab-agents/ | `docs/` on `main` of this repository |
+
+`site/website_pages.py` copies the shared pages from `website/` into `docs/`, so the two sites look the same. The lessons (`docs/school/`, `docs/m/`) and the reports exist only in `docs/`; they take the same header, footer and colors from `site/lab_navigation.py` and `docs/lab-nav.css`.
+
+Both products can be tried on one page, `demos.html`. The demo servers answer only the addresses they know. From any other address the page shows a link to the Demos page on GitHub Pages.
+
 ## Who changes what
 
 | Part | Changed in |
 |---|---|
-| `index.html`, `join.html`, `learn.html`, `assets/js/`, `assets/css/style.css`, portraits | by hand, in either repository |
+| `index.html`, `join.html`, `learn.html`, `assets/js/`, `assets/css/style.css`, portraits, all in `website/` | by hand, in either repository |
 | `assets/video/` | recorded with the scripts in the private product repository (`videos/`); shows only what a user sees |
 | `demos.html`, `research.html`, `assets/css/pages.css` | only by `site/website_pages.py` |
+| `docs/index.html`, `docs/demos.html`, `docs/research.html`, `docs/join.html`, `docs/assets/` | only by `site/website_pages.py` |
 
 The generated pages take their header and footer from `join.html`. After a change to the header, the footer or a study, run the script again.
 
