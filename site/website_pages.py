@@ -267,7 +267,6 @@ def demos_page(frame):
           <div class="btn-row reveal d2">
             <a class="btn" href="assets/games/kips-big-adventure.html">Play the game</a>
           </div>
-          <p class="demo-note reveal d2">This was a private session of the current version with Muse Glimmer 1.5 30B on a rented NVIDIA A100 GPU. The sessions below run an earlier version with Inkling 2 Mini, which did not complete the same request in one session.</p>
         </div>
         {video("kips-big-adventure", "A fox runs and jumps through the level of the finished game and reaches the flag", "The finished game, played by a script from the start to the flag.", 810)}
       </div>
